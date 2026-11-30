@@ -18,7 +18,7 @@ coder web                    # the same agent in the browser
 coder eval path/to/suite     # run a task suite against the agent
 ```
 
-The package is on PyPI. To follow the repository instead:
+The package is on PyPI, the current version is `0.2.1`. To follow the repository instead:
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
 ## What it does
