@@ -56,16 +56,18 @@ a { color: var(--accent); text-decoration: none; }
 }
 
 /* The sidebar is two rows: the sessions take the room that is left, the files
-   keep the room they need at the bottom and are never covered. */
-.sidebar { display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
-.sidebar > section { display: flex; flex-direction: column; min-height: 0; }
+   keep the room they need at the bottom and are never covered. The column is
+   pinned to the width of the sidebar: a long title in the list must not widen
+   it, or the button above it grows with it and its label leaves the column. */
+.sidebar { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.sidebar > section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .sidebar > section > h2, .sidebar > section > .row { flex: none; }
 .sidebar > section:last-child {
   padding-top: 8px;
   border-top: 1px solid var(--border);
 }
-#sessions { flex: 0 1 auto; min-height: 0; overflow: auto; }
-#files { flex: 0 1 auto; min-height: 60px; max-height: 22vh; overflow: auto; }
+#sessions { flex: 0 1 auto; min-height: 0; min-width: 0; overflow: auto; }
+#files { flex: 0 1 auto; min-height: 60px; max-height: 22vh; min-width: 0; overflow: auto; }
 
 /* The button that opens the list of the sessions and folds it back. */
 button.toggle { align-self: flex-start; font-size: 12px; padding: 2px 8px; color: var(--muted); background: none; }
