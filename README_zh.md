@@ -3,6 +3,7 @@
 > 英文版：[README.md](https://github.com/sds819/coder-agent/blob/main/README.md)
 
 [![Docs](https://img.shields.io/badge/Docs-green?style=for-the-badge&logo=materialformkdocs&logoColor=white)](https://github.com/sds819/coder-agent/tree/main/docs)
+[![PyPI](https://img.shields.io/pypi/v/coder-agent?style=for-the-badge&logo=pypi&logoColor=white)](https://pypi.org/project/coder-agent/)
 
 `coder` 是一个交互式 coding agent：它读代码、写代码、跑命令，然后告诉你它改了什么。
 它能跑在终端里，**也能**跑在浏览器里，还是一个能当库用的东西。

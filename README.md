@@ -3,6 +3,7 @@
 > 中文版：[README_zh.md](https://github.com/sds819/coder-agent/blob/main/README_zh.md)
 
 [![Docs](https://img.shields.io/badge/Docs-green?style=for-the-badge&logo=materialformkdocs&logoColor=white)](https://github.com/sds819/coder-agent/tree/main/docs)
+[![PyPI](https://img.shields.io/pypi/v/coder-agent?style=for-the-badge&logo=pypi&logoColor=white)](https://pypi.org/project/coder-agent/)
 
 `coder` is an interactive coding agent: it reads the code, writes the code, runs
 the commands and tells you what it changed. It runs in the terminal **and** in
