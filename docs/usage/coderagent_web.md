@@ -45,6 +45,9 @@ Three columns:
   is listed under the summary of its first question and not under its id; the
   counts (turns and cost) are in the tooltip of the entry. A model that has no
   price shows `$?` there: the money is unknown, not zero.
+  The list shows the ten newest sessions; the button under it opens the rest
+  and folds them back. The panel of the files stays at the bottom of the column
+  and is never covered by the sessions: the two lists scroll on their own.
   The panel of the files lists the directories that are open to the agent
   (`permissions.include_dirs`) and nothing else: the other files and
   directories of the disk are refused.

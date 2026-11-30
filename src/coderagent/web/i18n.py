@@ -68,6 +68,8 @@ STRINGS: dict[str, dict[str, str]] = {
     "en": {
         "history": "earlier turns",
         "earlier_turns": "{count} earlier turns",
+        "sessions_more": "Show all {count} sessions",
+        "sessions_fewer": "Show the newest ten only",
         "rewritten": "the agent was given: {text}",
         "tool": "tool",
         "approval": "approval: {tool}",
@@ -169,6 +171,8 @@ STRINGS: dict[str, dict[str, str]] = {
     "zh": {
         "history": "之前的几轮",
         "earlier_turns": "之前的 {count} 轮",
+        "sessions_more": "展开全部 {count} 个会话",
+        "sessions_fewer": "只看最近 10 个",
         "rewritten": "给 agent 的是：{text}",
         "tool": "工具",
         "approval": "审批：{tool}",

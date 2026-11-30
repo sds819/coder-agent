@@ -55,6 +55,22 @@ a { color: var(--accent); text-decoration: none; }
   background: var(--panel);
 }
 
+/* The sidebar is two rows: the sessions take the room that is left, the files
+   keep the room they need at the bottom and are never covered. */
+.sidebar { display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+.sidebar > section { display: flex; flex-direction: column; min-height: 0; }
+.sidebar > section > h2, .sidebar > section > .row { flex: none; }
+.sidebar > section:last-child {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+#sessions { flex: 0 1 auto; min-height: 0; overflow: auto; }
+#files { flex: 0 1 auto; min-height: 60px; max-height: 22vh; overflow: auto; }
+
+/* The button that opens the list of the sessions and folds it back. */
+button.toggle { align-self: flex-start; font-size: 12px; padding: 2px 8px; color: var(--muted); background: none; }
+button.toggle:hover { color: var(--accent); border-color: var(--border); }
+
 .inspector { border-right: none; border-left: 1px solid var(--border); }
 
 h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }

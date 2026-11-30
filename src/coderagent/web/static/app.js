@@ -47,6 +47,8 @@ const state = {
   images: [],
   working: null,
   workingTimer: null,
+  sessions: [],
+  sessionsOpen: false,
 };
 
 function el(tag, className, text) {
@@ -502,12 +504,23 @@ async function loadChanges() {
 
 // -- the sessions ----------------------------------------------------------
 
+/* How many sessions the list shows before it is opened. The rest is behind a
+   button: the list of the files under it has to stay visible. */
+const SESSIONS_SHOWN = 10;
+
 async function loadSessions() {
   const list = document.getElementById("sessions");
   if (!list) return;
   const data = await api("/api/sessions");
+  state.sessions = data.sessions;
+  renderSessions();
+}
+
+function renderSessions() {
+  const list = document.getElementById("sessions");
+  if (!list) return;
   list.innerHTML = "";
-  for (const session of data.sessions) {
+  for (const session of state.sessionsOpen ? state.sessions : state.sessions.slice(0, SESSIONS_SHOWN)) {
     /* The list shows the first question of the session. The counts are in the
        tooltip: the cost of a model that has no price is not worth showing. */
     const item = el("li", "", session.title);
@@ -516,6 +529,23 @@ async function loadSessions() {
     item.onclick = () => openSession(session.id);
     list.appendChild(item);
   }
+  renderSessionsToggle(list);
+}
+
+/* The button that opens the list of the sessions and folds it back. */
+function renderSessionsToggle(list) {
+  let button = document.getElementById("sessions-toggle");
+  if (!button) {
+    button = el("button", "toggle");
+    button.id = "sessions-toggle";
+    button.onclick = () => {
+      state.sessionsOpen = !state.sessionsOpen;
+      renderSessions();
+    };
+    list.after(button);
+  }
+  button.hidden = state.sessions.length <= SESSIONS_SHOWN;
+  button.textContent = state.sessionsOpen ? t("sessions_fewer") : t("sessions_more", { count: state.sessions.length });
 }
 
 async function openSession(id) {
