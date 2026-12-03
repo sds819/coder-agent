@@ -2289,7 +2289,8 @@ open; the server ends those streams itself, so it stops at once.</p>
   and is never covered by the sessions: the two lists scroll on their own.
   The panel of the files lists the directories that are open to the agent
   (<code>permissions.include_dirs</code>) and nothing else: the other files and
-  directories of the disk are refused.</li>
+  directories of the disk are refused. The path of the panel is absolute, so
+  the <strong>Default</strong> button brings it back to the directory the agent works in.</li>
 <li><strong>Middle</strong>: the conversation. Messages are bubbles, tool calls are cards with
   the output and the diff of the change, approvals are cards with three
   buttons. The box under the conversation takes a message or a slash command
