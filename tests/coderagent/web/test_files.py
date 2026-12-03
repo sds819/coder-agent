@@ -1,6 +1,10 @@
 """The files of the working directory, seen from the browser."""
 
+from pathlib import Path
+
 import pytest
+
+import coderagent
 
 pytest.importorskip("fastapi")
 
@@ -28,6 +32,29 @@ def test_the_tree_is_listed_to_the_depth_that_is_asked_for(project):
     entries = project.get("/api/files", params={"path": "", "depth": -1}).json()["entries"]
 
     assert any(entry["path"].endswith("sub/nested.txt") for entry in entries)
+
+
+def test_the_default_directory_is_listed(project):
+    """The path of the panel is absolute, so the way back to the default directory is needed."""
+    listing = project.get("/api/files", params={"path": ".", "depth": 1}).json()
+
+    assert "hello.txt" in [entry["name"] for entry in listing["entries"]]
+
+
+def test_the_page_has_a_button_to_go_back_to_the_default_directory(project):
+    """The button brings the panel of the files back to the directory of the agent."""
+    page = project.get("/").text
+
+    assert 'id="files-home"' in page
+    assert 'id="list-files"' in page
+    assert 'id="file-path"' in page
+
+
+def test_the_button_is_wired():
+    """The button of the page calls the list of the files with the default directory."""
+    script = Path(coderagent.__file__).parent / "web" / "static" / "app.js"
+
+    assert 'getElementById("files-home")' in script.read_text(encoding="utf-8")
 
 
 def test_a_file_is_read(project):

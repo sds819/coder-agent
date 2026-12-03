@@ -7,6 +7,18 @@ import pytest
 from coderagent.web.server import check_address
 
 
+def test_the_browser_does_not_keep_an_old_script(make_client):
+    """The page has to run the code of the server, not the code of yesterday.
+
+    Without a `Cache-Control` of its own the browser guesses how long a script
+    is good for: the button is on the page and nothing happens when it is
+    clicked.
+    """
+    response = make_client().get("/static/app.js")
+
+    assert response.headers["cache-control"] == "no-cache"
+
+
 def test_a_free_address_is_accepted():
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))

@@ -1279,6 +1279,17 @@ function wire() {
     };
   }
 
+  /* The button that brings the panel of the files back to the directory the
+     agent works in: the paths the panel shows are absolute. */
+  const homeButton = document.getElementById("files-home");
+  if (homeButton) {
+    homeButton.onclick = () => {
+      const input = document.getElementById("file-path");
+      if (input) input.value = ".";
+      listFiles(".").catch((error) => bubble("error", error.message));
+    };
+  }
+
   const modeSelect = document.getElementById("permission-mode");
   if (modeSelect) {
     modeSelect.onchange = async () => {

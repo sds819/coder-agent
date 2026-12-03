@@ -50,7 +50,8 @@ Three columns:
   and is never covered by the sessions: the two lists scroll on their own.
   The panel of the files lists the directories that are open to the agent
   (`permissions.include_dirs`) and nothing else: the other files and
-  directories of the disk are refused.
+  directories of the disk are refused. The path of the panel is absolute, so
+  the **Default** button brings it back to the directory the agent works in.
 - **Middle**: the conversation. Messages are bubbles, tool calls are cards with
   the output and the diff of the change, approvals are cards with three
   buttons. The box under the conversation takes a message or a slash command

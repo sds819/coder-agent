@@ -69,6 +69,12 @@ a { color: var(--accent); text-decoration: none; }
 #sessions { flex: 0 1 auto; min-height: 0; min-width: 0; overflow: auto; }
 #files { flex: 0 1 auto; min-height: 60px; max-height: 22vh; min-width: 0; overflow: auto; }
 
+/* The row of the files: the path takes the width that is left, the buttons keep
+   theirs. The heading carries the two buttons of the panel. */
+.sidebar .row input { flex: 1; min-width: 0; }
+.sidebar .row button { flex: none; }
+.sidebar .row.heading h2 { flex: 1; min-width: 0; }
+
 /* The button that opens the list of the sessions and folds it back. */
 button.toggle { align-self: flex-start; font-size: 12px; padding: 2px 8px; color: var(--muted); background: none; }
 button.toggle:hover { color: var(--accent); border-color: var(--border); }

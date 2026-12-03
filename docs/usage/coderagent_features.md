@@ -1236,6 +1236,8 @@ and `○` (pending).
 - **The chat page** — three columns: the sessions and the files on the left,
   the conversation in the middle, the status, the changes and the file on the
   right.
+- **The panel of the files comes back** — its path is absolute, so the
+  **Default** button brings it back to the directory the agent works in.
 - **The answer streams in** — over a server sent event stream, and a browser
   that comes late reads the whole answer.
 - **The settings page** — the model as a form: the name, the address, the key and

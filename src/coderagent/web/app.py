@@ -55,6 +55,20 @@ def create_app(
     app.include_router(router)
     app.include_router(skills_router)
 
+    @app.middleware("http")
+    async def fresh_static(request: Request, call_next):
+        """The browser must not keep an old script.
+
+        Without a `Cache-Control` of its own the browser guesses how long a
+        script is good for, and the page then runs the code of yesterday: a
+        button that is on the page does nothing. The files are small and the
+        server is on the machine of the user, so the browser may ask.
+        """
+        response = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     languages = available_languages()
     codes = [language.code for language in languages]
     templates = {language.code: Jinja2Templates(directory=str(TEMPLATES / language.code)) for language in languages}
