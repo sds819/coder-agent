@@ -20,6 +20,15 @@ coder eval path/to/suite     # 拿一个任务集跑这个 agent
 这个包已经发到 PyPI 上，现在的版本是 `0.2.2`。想跟着仓库走：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
+### 0.2.2 有什么新的
+
+- **文件面板能回来**——面板里的路径是绝对路径，**默认目录**那个按钮把它带回 agent
+  干活的那个目录。
+- **浏览器不再留旧脚本**——静态文件都带 `Cache-Control: no-cache`，所以页面上有的
+  按钮就一定点得动。
+
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.2)里有全部内容。
+
 ## 它能做什么
 
 **工具。** 十四个内置工具：`read`、`write`、`edit`、`multi_edit` 和 `apply_patch` 改文件；

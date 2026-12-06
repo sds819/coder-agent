@@ -21,6 +21,15 @@ coder eval path/to/suite     # run a task suite against the agent
 The package is on PyPI, the current version is `0.2.2`. To follow the repository instead:
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
+### What's new in 0.2.2
+
+- **The panel of the files comes back** — its path is absolute, so the **Default** button brings it
+  back to the directory the agent works in.
+- **The browser does not keep an old script** — the static files are sent with
+  `Cache-Control: no-cache`, so a button that is on the page always works.
+
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.2) have the rest.
+
 ## What it does
 
 **Tools.** Fourteen built-ins: `read`, `write`, `edit`, `multi_edit` and `apply_patch` to change
