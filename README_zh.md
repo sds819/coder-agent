@@ -17,17 +17,18 @@ coder web                    # 同一个 agent，跑在浏览器里
 coder eval path/to/suite     # 拿一个任务集跑这个 agent
 ```
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.2`。想跟着仓库走：
+这个包已经发到 PyPI 上，现在的版本是 `0.2.3`。想跟着仓库走：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
-### 0.2.2 有什么新的
+### 0.2.3 有什么新的
 
-- **文件面板能回来**——面板里的路径是绝对路径，**默认目录**那个按钮把它带回 agent
-  干活的那个目录。
-- **浏览器不再留旧脚本**——静态文件都带 `Cache-Control: no-cache`，所以页面上有的
-  按钮就一定点得动。
+- **会读 cc-switch**——你自己的配置没写端点和钥匙时，它们来自
+  [cc-switch](https://github.com/farion1231/cc-switch) 选中的那条中转站；Claude Code 那条和
+  Codex 那条各走各的协议。
+- **裸名也能找到它**——`MiniMax-M2.7` 会被叫成 `openai/MiniMax-M2.7`，走每个中转站都说的
+  那个协议；自己带着钥匙的厂商还是直接跟它说话。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.2)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.3)里有全部内容。
 
 ## 它能做什么
 
