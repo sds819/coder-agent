@@ -558,6 +558,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#whats-new-in-022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's new in 0.2.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-it-does" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1838,6 +1849,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#whats-new-in-022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's new in 0.2.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-it-does" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1958,6 +1980,14 @@ coder<span class="w"> </span><span class="nb">eval</span><span class="w"> </span
 </code></pre></div>
 <p>The package is on PyPI, the current version is <code>0.2.2</code>. To follow the repository instead:
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>.</p>
+<h3 id="whats-new-in-022">What's new in 0.2.2</h3>
+<ul>
+<li><strong>The panel of the files comes back</strong> — its path is absolute, so the <strong>Default</strong> button brings it
+  back to the directory the agent works in.</li>
+<li><strong>The browser does not keep an old script</strong> — the static files are sent with
+  <code>Cache-Control: no-cache</code>, so a button that is on the page always works.</li>
+</ul>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.2">The release notes</a> have the rest.</p>
 <h2 id="what-it-does">What it does</h2>
 <p><strong>Tools.</strong> Fourteen built-ins: <code>read</code>, <code>write</code>, <code>edit</code>, <code>multi_edit</code> and <code>apply_patch</code> to change
 files; <code>glob</code>, <code>grep</code> and <code>ls</code> to find code; <code>bash</code>, <code>bash_output</code> and <code>bash_kill</code> to run commands
@@ -2016,6 +2046,9 @@ waits for the try-out — a configuration that does not work yet is worth writin
 later. The terminal interface has the same three steps (<code>/model name=… base=… key=… retries=…</code>,
 <code>/model --test</code>, <code>/model --save</code>), and the settings page of the browser has a <strong>Test</strong> button next
 to <strong>Save</strong>.</p>
+<p><strong>cc-switch.</strong> The agent reads the files that <a href="https://github.com/farion1231/cc-switch">cc-switch</a>
+writes for Claude Code and for Codex, so the relay is configured in one place: the endpoint and
+the key come from there when your own configuration does not say.</p>
 <p><strong>Pictures.</strong> When a picture is sent to a model nobody knows anything about, the agent asks it
 once — with a picture of one color and the question what color it is — and writes the answer to
 your own configuration file. The next time the configuration says it, and the model is never asked

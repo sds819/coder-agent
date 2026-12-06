@@ -586,6 +586,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.2 有什么新的
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1821,6 +1832,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.2 有什么新的
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1923,6 +1945,14 @@ coder<span class="w"> </span><span class="nb">eval</span><span class="w"> </span
 </code></pre></div>
 <p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.2</code>。想跟着仓库走：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
+<h3 id="022">0.2.2 有什么新的</h3>
+<ul>
+<li><strong>文件面板能回来</strong>——面板里的路径是绝对路径，<strong>默认目录</strong>那个按钮把它带回 agent
+  干活的那个目录。</li>
+<li><strong>浏览器不再留旧脚本</strong>——静态文件都带 <code>Cache-Control: no-cache</code>，所以页面上有的
+  按钮就一定点得动。</li>
+</ul>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.2">发布说明</a>里有全部内容。</p>
 <h2 id="_1">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
@@ -1971,6 +2001,8 @@ coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">
 <p>试一下和写下来是两件事：<code>--test</code> 什么都不写，写下来也不等试的结果——暂时还不好用的配置也值得
 先写下来，等下再修。终端界面里也是这三步（<code>/model name=… base=… key=… retries=…</code>、
 <code>/model --test</code>、<code>/model --save</code>），浏览器的设置页上则是<strong>保存</strong>旁边的一个<strong>测试</strong>按钮。</p>
+<p><strong>cc-switch。</strong> agent 会读 <a href="https://github.com/farion1231/cc-switch">cc-switch</a> 给 Claude Code
+和 Codex 写的那些文件，所以中转站只配一次：你自己没写端点和钥匙的时候，它们就从那儿来。</p>
 <p><strong>图片。</strong> 把图片发给一个谁也不了解它能不能看的模型时，agent 会问它一次——发一张纯色的图，
 问它是什么颜色——然后把答案写进你自己的配置文件。下一次配置里已经有答案了，就不再问。
 看不到图片的模型会被直接拒绝这一轮，而不是编一个答案出来。</p>

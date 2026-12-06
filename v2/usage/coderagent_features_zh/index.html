@@ -806,6 +806,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="配置">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cc-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cc-switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2608,6 +2625,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="配置">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cc-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cc-switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3630,6 +3664,42 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 </table>
 <p><strong>项目</strong>和用户不一样：仓库不能弄坏用户的会话，所以它写错的地方被一个键一个键地
 丢掉，文件里其余的部分照旧。项目也只能把会话的天花板调低，不能调高。</p>
+<h3 id="cc-switch">cc-switch</h3>
+<p><a href="https://github.com/farion1231/cc-switch">cc-switch</a> 是给客户端换中转站的：它把当前
+选的那条写进 Claude Code 的文件（<code>~/.claude/settings.json</code>）和 Codex 的文件
+（<code>~/.codex/config.toml</code>）。coding agent 读的是同样这两个文件，所以中转站只配一次。</p>
+<table>
+<thead>
+<tr>
+<th>模型名说的是</th>
+<th>端点和钥匙来自</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>anthropic/…</code>（或者 <code>claude-…</code>）</td>
+<td>Claude Code 那条：<code>ANTHROPIC_BASE_URL</code> 和 <code>ANTHROPIC_AUTH_TOKEN</code></td>
+</tr>
+<tr>
+<td><code>openai/…</code></td>
+<td>Codex 那条：<code>base_url</code> 和 <code>experimental_bearer_token</code></td>
+</tr>
+</tbody>
+</table>
+<p>它们是<strong>最后一档</strong>：先是用户的 shell，然后是 <code>~/.coderagent/.env</code>，然后是
+<code>~/.coderagent/config.yaml</code> 里的 <code>model.api_base</code> 和 <code>model.api_key</code>，最后才轮到
+cc-switch。<strong>模型名不跟它走</strong>——跟哪个模型说话是 coding agent 自己的事。</p>
+<p>所以一份什么都不写的配置，照样能跟 cc-switch 选中的中转站说话：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ~/.coderagent/config.yaml</span>
+<span class="nt">model</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai/MiniMax-M3</span>
+</code></pre></div>
+<p><code>coder model</code> 会告诉它要去哪儿：</p>
+<div class="highlight"><pre><span></span><code>model: openai/MiniMax-M3
+provider: openai
+api base: https://api.example.com/v1
+api key: set (********abcd) from the environment (OPENAI_API_KEY)
+</code></pre></div>
 <h2 id="_12">工具</h2>
 <p>十四个内置工具：</p>
 <table>

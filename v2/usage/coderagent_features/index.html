@@ -778,6 +778,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cc-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cc-switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2608,6 +2625,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cc-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cc-switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3662,6 +3696,46 @@ of the user, and the <code>-c key=value</code> overrides of the command line.</p
 the session, so what it writes wrong is left out, key by key, and the rest of
 its file is kept. The projects may also lower the ceilings of a session, never
 raise them.</p>
+<h3 id="cc-switch">cc-switch</h3>
+<p><a href="https://github.com/farion1231/cc-switch">cc-switch</a> switches the relay of a
+client: it writes what it has selected into the files of Claude Code
+(<code>~/.claude/settings.json</code>) and of Codex (<code>~/.codex/config.toml</code>). The coding
+agent reads the same two files, so the relay is configured in one place.</p>
+<table>
+<thead>
+<tr>
+<th>The model says</th>
+<th>The endpoint and the key come from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>anthropic/…</code> (or <code>claude-…</code>)</td>
+<td>the entry of Claude Code: <code>ANTHROPIC_BASE_URL</code> and <code>ANTHROPIC_AUTH_TOKEN</code></td>
+</tr>
+<tr>
+<td><code>openai/…</code></td>
+<td>the entry of Codex: <code>base_url</code> and <code>experimental_bearer_token</code></td>
+</tr>
+</tbody>
+</table>
+<p>They are the <strong>last resort</strong>: the shell of the user comes first, then
+<code>~/.coderagent/.env</code>, then the <code>model.api_base</code> and <code>model.api_key</code> of
+<code>~/.coderagent/config.yaml</code>, and only then cc-switch. The name of the model is
+not taken from there — which model to talk to is the business of the coding
+agent.</p>
+<p>So a configuration that says nothing about the address and the key still talks
+to the relay that cc-switch has selected:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ~/.coderagent/config.yaml</span>
+<span class="nt">model</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai/MiniMax-M3</span>
+</code></pre></div>
+<p><code>coder model</code> then says where it is going:</p>
+<div class="highlight"><pre><span></span><code>model: openai/MiniMax-M3
+provider: openai
+api base: https://api.example.com/v1
+api key: set (********abcd) from the environment (OPENAI_API_KEY)
+</code></pre></div>
 <h2 id="the-tools">The tools</h2>
 <p>The fourteen built-in tools:</p>
 <table>
