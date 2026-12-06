@@ -17,7 +17,7 @@ coder web                    # 同一个 agent，跑在浏览器里
 coder eval path/to/suite     # 拿一个任务集跑这个 agent
 ```
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.1`。想跟着仓库走：
+这个包已经发到 PyPI 上，现在的版本是 `0.2.2`。想跟着仓库走：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ## 它能做什么
