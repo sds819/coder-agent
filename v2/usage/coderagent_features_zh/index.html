@@ -3686,6 +3686,9 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 </tr>
 </tbody>
 </table>
+<p>名字里没有厂商的，由中转站的协议说了算：<code>claude-…</code> 走 Claude Code 那条，其余的系列
+（<code>MiniMax-…</code>、<code>deepseek-…</code>、<code>gpt-…</code>）走 Codex 那条——那是每个中转站都说的协议。
+自己带着钥匙的厂商就直接跟它说话，谁都不认识的名字原样留着。</p>
 <p>它们是<strong>最后一档</strong>：先是用户的 shell，然后是 <code>~/.coderagent/.env</code>，然后是
 <code>~/.coderagent/config.yaml</code> 里的 <code>model.api_base</code> 和 <code>model.api_key</code>，最后才轮到
 cc-switch。<strong>模型名不跟它走</strong>——跟哪个模型说话是 coding agent 自己的事。</p>
@@ -3694,6 +3697,7 @@ cc-switch。<strong>模型名不跟它走</strong>——跟哪个模型说话是
 <span class="nt">model</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai/MiniMax-M3</span>
 </code></pre></div>
+<p>裸名也一样：<code>model_name: MiniMax-M2.7</code> 会被叫成 <code>openai/MiniMax-M2.7</code>，走中转站的协议。</p>
 <p><code>coder model</code> 会告诉它要去哪儿：</p>
 <div class="highlight"><pre><span></span><code>model: openai/MiniMax-M3
 provider: openai

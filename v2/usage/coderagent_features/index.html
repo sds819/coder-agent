@@ -3719,6 +3719,11 @@ agent reads the same two files, so the relay is configured in one place.</p>
 </tr>
 </tbody>
 </table>
+<p>A name that says no provider is served by the protocol of the relay: <code>claude-…</code>
+takes the entry of Claude Code, and every other family (<code>MiniMax-…</code>,
+<code>deepseek-…</code>, <code>gpt-…</code>) takes the entry of Codex, that every relay speaks. A
+vendor that has a key of its own is spoken to directly, and a name nobody
+knows stays as it is.</p>
 <p>They are the <strong>last resort</strong>: the shell of the user comes first, then
 <code>~/.coderagent/.env</code>, then the <code>model.api_base</code> and <code>model.api_key</code> of
 <code>~/.coderagent/config.yaml</code>, and only then cc-switch. The name of the model is
@@ -3730,6 +3735,8 @@ to the relay that cc-switch has selected:</p>
 <span class="nt">model</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai/MiniMax-M3</span>
 </code></pre></div>
+<p>The same is true of a bare name: <code>model_name: MiniMax-M2.7</code> is called
+<code>openai/MiniMax-M2.7</code>, over the protocol of the relay.</p>
 <p><code>coder model</code> then says where it is going:</p>
 <div class="highlight"><pre><span></span><code>model: openai/MiniMax-M3
 provider: openai
