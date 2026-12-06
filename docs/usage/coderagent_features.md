@@ -328,6 +328,12 @@ agent reads the same two files, so the relay is configured in one place.
 | `anthropic/…` (or `claude-…`) | the entry of Claude Code: `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` |
 | `openai/…` | the entry of Codex: `base_url` and `experimental_bearer_token` |
 
+A name that says no provider is served by the protocol of the relay: `claude-…`
+takes the entry of Claude Code, and every other family (`MiniMax-…`,
+`deepseek-…`, `gpt-…`) takes the entry of Codex, that every relay speaks. A
+vendor that has a key of its own is spoken to directly, and a name nobody
+knows stays as it is.
+
 They are the **last resort**: the shell of the user comes first, then
 `~/.coderagent/.env`, then the `model.api_base` and `model.api_key` of
 `~/.coderagent/config.yaml`, and only then cc-switch. The name of the model is
@@ -342,6 +348,9 @@ to the relay that cc-switch has selected:
 model:
   model_name: openai/MiniMax-M3
 ```
+
+The same is true of a bare name: `model_name: MiniMax-M2.7` is called
+`openai/MiniMax-M2.7`, over the protocol of the relay.
 
 `coder model` then says where it is going:
 

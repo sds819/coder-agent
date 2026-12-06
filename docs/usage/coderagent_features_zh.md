@@ -295,6 +295,10 @@ Switched from deepseek/deepseek-flash to deepseek/deepseek-chat: the context has
 | `anthropic/…`（或者 `claude-…`） | Claude Code 那条：`ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN` |
 | `openai/…` | Codex 那条：`base_url` 和 `experimental_bearer_token` |
 
+名字里没有厂商的，由中转站的协议说了算：`claude-…` 走 Claude Code 那条，其余的系列
+（`MiniMax-…`、`deepseek-…`、`gpt-…`）走 Codex 那条——那是每个中转站都说的协议。
+自己带着钥匙的厂商就直接跟它说话，谁都不认识的名字原样留着。
+
 它们是**最后一档**：先是用户的 shell，然后是 `~/.coderagent/.env`，然后是
 `~/.coderagent/config.yaml` 里的 `model.api_base` 和 `model.api_key`，最后才轮到
 cc-switch。**模型名不跟它走**——跟哪个模型说话是 coding agent 自己的事。
@@ -306,6 +310,8 @@ cc-switch。**模型名不跟它走**——跟哪个模型说话是 coding agent
 model:
   model_name: openai/MiniMax-M3
 ```
+
+裸名也一样：`model_name: MiniMax-M2.7` 会被叫成 `openai/MiniMax-M2.7`，走中转站的协议。
 
 `coder model` 会告诉它要去哪儿：
 

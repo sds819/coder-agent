@@ -107,3 +107,20 @@ def test_the_switcher_fills_the_gap_of_the_configuration(monkeypatch):
     effective = settings.effective_of(ModelConfig(model_name="openai/MiniMax-M3"), {})
 
     assert effective["model_kwargs"]["api_base"] == "https://relay.test/v1"
+
+
+def test_a_bare_name_takes_the_endpoint_of_the_switcher(home, monkeypatch):
+    _codex(
+        home,
+        'model_provider = "custom"\n\n[model_providers.custom]\n'
+        'base_url = "https://relay.test/v1"\nexperimental_bearer_token = "sk-the-key"\n',
+    )
+    monkeypatch.delenv("OPENAI_API_BASE", raising=False)
+    monkeypatch.delenv("MINIMAX_API_KEY", raising=False)
+
+    switcher.apply()
+
+    effective = settings.effective_of(ModelConfig(model_name="MiniMax-M2.7"), {})
+
+    assert effective["model_name"] == "openai/MiniMax-M2.7"
+    assert effective["model_kwargs"]["api_base"] == "https://relay.test/v1"

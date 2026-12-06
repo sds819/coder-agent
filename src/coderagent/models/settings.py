@@ -115,7 +115,9 @@ def effective_api_key(cwd: Path) -> str:
     """The key the agent would use: the one of the settings, the one of the alias or the one of the environment."""
     config = load_config([], cwd=cwd)
     name, params = resolve_alias(config.model.litellm_config, config.model.model_name)
-    base = str(config.model.api_base or config.model.model_kwargs.get("api_base") or params.get("api_base") or "")
+    base = str(
+        config.model.api_base or config.model.model_kwargs.get("api_base") or params.get("api_base") or env_base(name)
+    )
     key = (
         config.model.api_key
         or config.model.model_kwargs.get("api_key")
@@ -135,9 +137,11 @@ def model_view_of(model: ModelConfig) -> dict[str, Any]:
     kwargs = dict(model.model_kwargs)
     resolved, alias = resolve_alias(model.litellm_config, model.model_name)
     base = str(model.api_base or kwargs.get("api_base") or alias.get("api_base") or "")
-    provider = provider_of(resolved, base)
+    effective = base or env_base(resolved)
+    """The address that is in use: the one of the settings, else the one of the environment."""
+    provider = provider_of(resolved, effective)
     own_key = model.api_key or kwargs.get("api_key") or alias.get("api_key")
-    key = own_key or env_api_key(resolved, base)
+    key = own_key or env_api_key(resolved, effective)
     return {
         "model_name": model.model_name,
         "provider": provider,

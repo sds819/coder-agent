@@ -112,6 +112,19 @@ def env_base(name: str, api_base: str = "") -> str:
     """The endpoint the environment has for this model.
 
     It is where the agent talks to when the configuration does not say:
-    the address of the relay that cc-switch has selected lives there.
+    the address of the relay that cc-switch has selected lives there. A name
+    of a known family, whose vendor has no key of its own, is served by the
+    OpenAI protocol, that every relay speaks.
     """
-    return os.getenv(BASE_VARS.get(provider_of(name, api_base), ""), "")
+    provider = provider_of(name, api_base)
+    base = os.getenv(BASE_VARS.get(provider, ""), "")
+    if base or split(name)[0]:
+        """The provider has an endpoint of its own, or the name says which one to use."""
+        return base
+    if not provider:
+        """A name nobody knows stays as it is: there is nothing to guess."""
+        return ""
+    if os.getenv(env_var(provider), ""):
+        """The vendor has a key of its own: it is spoken to directly."""
+        return ""
+    return os.getenv(BASE_VARS["openai"], "")

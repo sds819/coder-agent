@@ -3,6 +3,7 @@
 from coderagent.models.provider import (
     FAMILIES,
     PROVIDERS,
+    env_base,
     env_key,
     env_var,
     normalize,
@@ -86,3 +87,35 @@ def test_the_key_of_the_environment_is_the_one_of_the_provider(monkeypatch):
 
 def test_the_families_are_the_ones_of_litellm():
     assert all(provider in PROVIDERS for provider in FAMILIES.values())
+
+
+def test_a_bare_name_of_a_known_family_takes_the_endpoint_of_the_relay(monkeypatch):
+    monkeypatch.delenv("MINIMAX_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_BASE", "https://relay.test/v1")
+
+    assert env_base("MiniMax-M2.7") == "https://relay.test/v1"
+    assert normalize("MiniMax-M2.7", env_base("MiniMax-M2.7")) == "openai/MiniMax-M2.7"
+
+
+def test_the_vendor_that_has_a_key_of_its_own_is_spoken_to_directly(monkeypatch):
+    monkeypatch.setenv("MINIMAX_API_KEY", "sk-env")
+    monkeypatch.setenv("OPENAI_API_BASE", "https://relay.test/v1")
+
+    assert env_base("MiniMax-M2.7") == ""
+    assert env_key("MiniMax-M2.7") == "sk-env"
+
+
+def test_a_name_nobody_knows_is_not_guessed(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_BASE", "https://relay.test/v1")
+
+    assert env_base("some-model-nobody-knows") == ""
+    assert normalize("some-model-nobody-knows") == "some-model-nobody-knows"
+
+
+def test_a_name_with_its_own_provider_is_not_guessed(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_BASE", "https://relay.test/v1")
+    monkeypatch.delenv("ANTHROPIC_BASE_URL", raising=False)
+
+    assert env_base("minimax/MiniMax-M2.7") == ""
+    assert env_base("openai/MiniMax-M3") == "https://relay.test/v1"
+    assert env_base("anthropic/claude-sonnet-4-5") == ""
