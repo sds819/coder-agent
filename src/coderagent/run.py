@@ -42,6 +42,7 @@ from coderagent.extensions.reflect import (
 from coderagent.models import verbosity
 from coderagent.models.backends import LiteLLMBackend
 from coderagent.models.gateway import ModelGateway
+from coderagent.models.provider import env_base
 from coderagent.models.router import ModelRouter
 from coderagent.paths import config_home
 from coderagent.skills import load_skills, skill_index
@@ -73,15 +74,17 @@ def remember_capability(model: str, modality: str, supported: bool) -> None:
 
 
 def build_model(config: Config, model_name: str = "") -> ModelBackend:
+    name = model_name or config.model.model_name
+    # the configuration does not say where to go: the environment may
     return LiteLLMBackend(
-        model_name or config.model.model_name,
+        name,
         model_kwargs=config.model.model_kwargs,
         set_cache_control=config.model.set_cache_control,
         litellm_config=config.model.litellm_config,
         reasoning_effort=config.model.reasoning_effort,
         max_retries=config.model.max_retries,
         api_key=config.model.api_key,
-        api_base=config.model.api_base,
+        api_base=config.model.api_base or env_base(name),
     )
 
 

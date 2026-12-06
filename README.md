@@ -107,6 +107,10 @@ later. The terminal interface has the same three steps (`/model name=… base=�
 `/model --test`, `/model --save`), and the settings page of the browser has a **Test** button next
 to **Save**.
 
+**cc-switch.** The agent reads the files that [cc-switch](https://github.com/farion1231/cc-switch)
+writes for Claude Code and for Codex, so the relay is configured in one place: the endpoint and
+the key come from there when your own configuration does not say.
+
 **Pictures.** When a picture is sent to a model nobody knows anything about, the agent asks it
 once — with a picture of one color and the question what color it is — and writes the answer to
 your own configuration file. The next time the configuration says it, and the model is never asked

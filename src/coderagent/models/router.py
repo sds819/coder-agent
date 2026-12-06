@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from coderagent.config.schema import COMPARISONS, ModelConfig, parse_condition
 from coderagent.models.backends import LiteLLMBackend
+from coderagent.models.provider import env_base
 
 STRONG_PURPOSE = "strong"
 """The purpose of a model that is stronger than the main one."""
@@ -93,6 +94,7 @@ class ModelRouter:
 
     def backend_for(self, name: str):
         """The backend of a model name."""
+        # the configuration does not say where to go: the environment may
         return LiteLLMBackend(
             name,
             model_kwargs=self.config.model_kwargs,
@@ -100,7 +102,7 @@ class ModelRouter:
             reasoning_effort=self.config.reasoning_effort,
             max_retries=self.config.max_retries,
             api_key=self.config.api_key,
-            api_base=self.config.api_base,
+            api_base=self.config.api_base or env_base(name),
         )
 
     def _purpose(self, purpose: str, context: dict) -> str:

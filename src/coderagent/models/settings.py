@@ -12,7 +12,7 @@ from typing import Any
 from coderagent.config.loader import load_config
 from coderagent.config.schema import ModelConfig
 from coderagent.models.litellm_config import resolve as resolve_alias
-from coderagent.models.provider import env_key, env_var, normalize
+from coderagent.models.provider import env_base, env_key, env_var, normalize
 from coderagent.models.provider import provider_of as provider_of_model
 
 
@@ -90,6 +90,11 @@ def effective_of(model: ModelConfig, overrides: dict) -> dict:
     resolved, params = resolve_alias(aliases, name)
     merged = params | kwargs
     base = str(merged.get("api_base") or "")
+    if not base:
+        base = env_base(resolved)
+        """The configuration does not say where to go: the environment may."""
+        if base:
+            merged["api_base"] = base
     return {
         "model_name": normalize(resolved, base),
         "requested": name,
@@ -160,10 +165,12 @@ def key_text(view: dict) -> str:
 
 def view_text(view: dict, path: str = "") -> str:
     """The settings of the model, as the terminal and the interface show them."""
+    base = str(view.get("api_base", "")) or env_base(str(view.get("model_name", "")))
+    """The address that is in use: the one of the settings, else the one of the environment."""
     lines = [
         f"model: {view.get('model_name', '')}",
         f"provider: {view.get('provider', '') or '(none)'}",
-        f"api base: {view.get('api_base', '') or '(none)'}",
+        f"api base: {base or '(none)'}",
         f"api key: {key_text(view)}",
         f"max retries: {view.get('max_retries', 0)}",
     ]

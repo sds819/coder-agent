@@ -316,6 +316,42 @@ the session, so what it writes wrong is left out, key by key, and the rest of
 its file is kept. The projects may also lower the ceilings of a session, never
 raise them.
 
+### cc-switch
+
+[cc-switch](https://github.com/farion1231/cc-switch) switches the relay of a
+client: it writes what it has selected into the files of Claude Code
+(`~/.claude/settings.json`) and of Codex (`~/.codex/config.toml`). The coding
+agent reads the same two files, so the relay is configured in one place.
+
+| The model says | The endpoint and the key come from |
+|---|---|
+| `anthropic/…` (or `claude-…`) | the entry of Claude Code: `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` |
+| `openai/…` | the entry of Codex: `base_url` and `experimental_bearer_token` |
+
+They are the **last resort**: the shell of the user comes first, then
+`~/.coderagent/.env`, then the `model.api_base` and `model.api_key` of
+`~/.coderagent/config.yaml`, and only then cc-switch. The name of the model is
+not taken from there — which model to talk to is the business of the coding
+agent.
+
+So a configuration that says nothing about the address and the key still talks
+to the relay that cc-switch has selected:
+
+```yaml
+# ~/.coderagent/config.yaml
+model:
+  model_name: openai/MiniMax-M3
+```
+
+`coder model` then says where it is going:
+
+```
+model: openai/MiniMax-M3
+provider: openai
+api base: https://api.example.com/v1
+api key: set (********abcd) from the environment (OPENAI_API_KEY)
+```
+
 ## The tools
 
 The fourteen built-in tools:

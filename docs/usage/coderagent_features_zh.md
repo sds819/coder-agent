@@ -284,6 +284,38 @@ Switched from deepseek/deepseek-flash to deepseek/deepseek-chat: the context has
 **项目**和用户不一样：仓库不能弄坏用户的会话，所以它写错的地方被一个键一个键地
 丢掉，文件里其余的部分照旧。项目也只能把会话的天花板调低，不能调高。
 
+### cc-switch
+
+[cc-switch](https://github.com/farion1231/cc-switch) 是给客户端换中转站的：它把当前
+选的那条写进 Claude Code 的文件（`~/.claude/settings.json`）和 Codex 的文件
+（`~/.codex/config.toml`）。coding agent 读的是同样这两个文件，所以中转站只配一次。
+
+| 模型名说的是 | 端点和钥匙来自 |
+|---|---|
+| `anthropic/…`（或者 `claude-…`） | Claude Code 那条：`ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN` |
+| `openai/…` | Codex 那条：`base_url` 和 `experimental_bearer_token` |
+
+它们是**最后一档**：先是用户的 shell，然后是 `~/.coderagent/.env`，然后是
+`~/.coderagent/config.yaml` 里的 `model.api_base` 和 `model.api_key`，最后才轮到
+cc-switch。**模型名不跟它走**——跟哪个模型说话是 coding agent 自己的事。
+
+所以一份什么都不写的配置，照样能跟 cc-switch 选中的中转站说话：
+
+```yaml
+# ~/.coderagent/config.yaml
+model:
+  model_name: openai/MiniMax-M3
+```
+
+`coder model` 会告诉它要去哪儿：
+
+```
+model: openai/MiniMax-M3
+provider: openai
+api base: https://api.example.com/v1
+api key: set (********abcd) from the environment (OPENAI_API_KEY)
+```
+
 ## 工具
 
 十四个内置工具：

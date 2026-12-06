@@ -30,6 +30,16 @@ PROVIDERS = {
 }
 """The provider of a model and the environment variable of its key."""
 
+BASE_VARS = {
+    "anthropic": "ANTHROPIC_BASE_URL",
+    "openai": "OPENAI_API_BASE",
+}
+"""The provider and the environment variable of its endpoint.
+
+Only the two protocols that the switchers of a client speak: the Anthropic
+one and the OpenAI one, which every relay speaks.
+"""
+
 FAMILIES = {
     "gpt-": "openai",
     "o1": "openai",
@@ -96,3 +106,12 @@ def env_var(provider: str) -> str:
 def env_key(name: str, api_base: str = "") -> str:
     """The key the environment has for this model."""
     return os.getenv(env_var(provider_of(name, api_base)), "")
+
+
+def env_base(name: str, api_base: str = "") -> str:
+    """The endpoint the environment has for this model.
+
+    It is where the agent talks to when the configuration does not say:
+    the address of the relay that cc-switch has selected lives there.
+    """
+    return os.getenv(BASE_VARS.get(provider_of(name, api_base), ""), "")

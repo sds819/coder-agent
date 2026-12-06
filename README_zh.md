@@ -97,6 +97,9 @@ coder model --test                                            # 试一下这个�
 先写下来，等下再修。终端界面里也是这三步（`/model name=… base=… key=… retries=…`、
 `/model --test`、`/model --save`），浏览器的设置页上则是**保存**旁边的一个**测试**按钮。
 
+**cc-switch。** agent 会读 [cc-switch](https://github.com/farion1231/cc-switch) 给 Claude Code
+和 Codex 写的那些文件，所以中转站只配一次：你自己没写端点和钥匙的时候，它们就从那儿来。
+
 **图片。** 把图片发给一个谁也不了解它能不能看的模型时，agent 会问它一次——发一张纯色的图，
 问它是什么颜色——然后把答案写进你自己的配置文件。下一次配置里已经有答案了，就不再问。
 看不到图片的模型会被直接拒绝这一轮，而不是编一个答案出来。
