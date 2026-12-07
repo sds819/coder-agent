@@ -586,10 +586,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#023" class="md-nav__link">
+  <a href="#024" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.3 有什么新的
+        0.2.4 有什么新的
       
     </span>
   </a>
@@ -1832,10 +1832,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#023" class="md-nav__link">
+  <a href="#024" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.3 有什么新的
+        0.2.4 有什么新的
       
     </span>
   </a>
@@ -1943,17 +1943,16 @@ coder<span class="w">                        </span><span class="c1"># 终端界
 coder<span class="w"> </span>web<span class="w">                    </span><span class="c1"># 同一个 agent，跑在浏览器里</span>
 coder<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>path/to/suite<span class="w">     </span><span class="c1"># 拿一个任务集跑这个 agent</span>
 </code></pre></div>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.3</code>。想跟着仓库走：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.4</code>。想跟着仓库走：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
-<h3 id="023">0.2.3 有什么新的</h3>
+<h3 id="024">0.2.4 有什么新的</h3>
 <ul>
-<li><strong>会读 cc-switch</strong>——你自己的配置没写端点和钥匙时，它们来自
-  <a href="https://github.com/farion1231/cc-switch">cc-switch</a> 选中的那条中转站；Claude Code 那条和
-  Codex 那条各走各的协议。</li>
-<li><strong>裸名也能找到它</strong>——<code>MiniMax-M2.7</code> 会被叫成 <code>openai/MiniMax-M2.7</code>，走每个中转站都说的
-  那个协议；自己带着钥匙的厂商还是直接跟它说话。</li>
+<li><strong>页面成了玻璃的</strong>——网页版的每一块面板都把身后颜色的那份模糊收进来，像 Apple 那样；
+  颜色只住在一块变量里，于是深色模式就是文件底下一块变量，别的什么都不用知道。</li>
+<li><strong>顶栏说出了你在哪儿</strong>——导航是 Apple 那种分段控件：当前页面的那个链接，
+  是一排里被抬起来的那个。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.3">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.4">发布说明</a>里有全部内容。</p>
 <h2 id="_1">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
