@@ -820,6 +820,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-look-of-the-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The look of the pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-language-of-the-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2104,6 +2115,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-look-of-the-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The look of the pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-language-of-the-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2562,6 +2584,36 @@ letting you believe that a change in the file took effect.</p>
 <p>The pin is the mode the sessions <strong>start</strong> with, not a lock: the chat page
 can still switch the mode of a session, because that is a decision you take
 in front of the session, not a setting of the file.</p>
+<h2 id="the-look-of-the-pages">The look of the pages</h2>
+<p>There are three looks, and the box in the top bar picks one of them:</p>
+<table>
+<thead>
+<tr>
+<th>Look</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Glass</strong></td>
+<td>The panels are panes of glass: they take the colours of what is behind them, blurred, over a soft background of colours. The day and the night follow the system.</td>
+</tr>
+<tr>
+<td><strong>Day</strong></td>
+<td>The panels are solid and pale, there is no blur and no colour behind them. The text is easiest to read this way.</td>
+</tr>
+<tr>
+<td><strong>Night</strong></td>
+<td>The same, in the dark.</td>
+</tr>
+</tbody>
+</table>
+<p>The choice is kept in the <code>coder_theme</code> cookie, so the server renders that look
+right away: there is no flash of the other one when the page comes up.</p>
+<p>The palette is the same in the day and in the night — the colours of one are
+written next to the colours of the other, and <code>light-dark()</code> picks the pair that
+the <code>color-scheme</code> of the page asks for. The look in the box decides whether
+that is the system (<code>glass</code>), the day (<code>light</code>) or the night (<code>dark</code>).</p>
 <h2 id="the-language-of-the-pages">The language of the pages</h2>
 <p>The pages are in Chinese for a visitor from a Chinese region (China, Hong
 Kong, Macau, Taiwan) and in English everywhere else. The region of the visitor

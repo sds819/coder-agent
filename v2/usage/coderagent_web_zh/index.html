@@ -864,6 +864,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#look" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        页面的样子
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#language" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2114,6 +2125,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#look" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        页面的样子
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#language" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2727,6 +2749,35 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <code>allow</code>/<code>deny</code>/<code>always</code> → <code>400</code>；建会话 → <code>201</code>；消息收下了 → <code>202</code>。</p>
 <p>消息的请求体是 <code>{"text": "...", "images": ["data:image/png;base64,..."]}</code>。<code>images</code> 可以不给；
 给了的话每个都得是模型接口收的类型、且不超过 5 MB 的 data url，不然是 <code>400</code>。</p>
+<h2 id="look">页面的样子</h2>
+<p>页面有三种样子，顶栏那个下拉框挑一种：</p>
+<table>
+<thead>
+<tr>
+<th>样子</th>
+<th>是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>玻璃</strong></td>
+<td>面板是玻璃的：把身后颜色的那份模糊收进来，底下一层柔和的彩色。白天黑夜<strong>跟系统走</strong></td>
+</tr>
+<tr>
+<td><strong>白天</strong></td>
+<td>面板是实的、浅色的，没有模糊，身后也没有颜色。字最好读的一种</td>
+</tr>
+<tr>
+<td><strong>黑夜</strong></td>
+<td>同样的样子，深色的</td>
+</tr>
+</tbody>
+</table>
+<p>选完记在 <code>coder_theme</code> 这个 cookie 里，所以服务端直接就渲染成那个样子——
+页面出来的时候不会先闪一下别的样子。</p>
+<p>白天和黑夜<strong>是同一套配色</strong>（每个颜色两两写在一起，白天一色、夜里一色），
+由页面的 <code>color-scheme</code> 决定取哪一对；顶栏里选的那个样子决定它是跟系统（<code>glass</code>）、
+白天（<code>light</code>）还是黑夜（<code>dark</code>）。</p>
 <h2 id="language">页面的语言</h2>
 <p>页面给中文地区（大陆、香港、澳门、台湾）的人看是中文，其它地方是英文。
 决定的是访客所在的地方。</p>
