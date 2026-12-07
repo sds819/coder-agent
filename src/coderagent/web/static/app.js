@@ -958,7 +958,7 @@ async function loadSites() {
     for (const site of data.sites || []) {
       const tab = el("button", "tab", siteName(site));
       tab.dataset.site = site.id;
-      tab.style.setProperty("--site-accent", site.accent || "#6aa9ff");
+      tab.style.setProperty("--site-accent", site.accent || "#0071e3");
       tab.onclick = () => showSite(site);
       box.appendChild(tab);
     }
@@ -982,7 +982,7 @@ async function showSite(site, refresh = false) {
     tab.classList.toggle("active", tab.dataset.site === site.id);
   }
   panel.innerHTML = "";
-  panel.style.setProperty("--site-accent", site.accent || "#6aa9ff");
+  panel.style.setProperty("--site-accent", site.accent || "#0071e3");
   panel.appendChild(el("div", "note", t("skills_site_loading")));
   try {
     const data = await api(`/api/skills/sites/${encodeURIComponent(site.id)}${refresh ? "?refresh=true" : ""}`);
