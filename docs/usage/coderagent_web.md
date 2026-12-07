@@ -276,6 +276,24 @@ The pin is the mode the sessions **start** with, not a lock: the chat page
 can still switch the mode of a session, because that is a decision you take
 in front of the session, not a setting of the file.
 
+## The look of the pages
+
+There are three looks, and the box in the top bar picks one of them:
+
+| Look | What it is |
+|---|---|
+| **Glass** | The panels are panes of glass: they take the colours of what is behind them, blurred, over a soft background of colours. The day and the night follow the system. |
+| **Day** | The panels are solid and pale, there is no blur and no colour behind them. The text is easiest to read this way. |
+| **Night** | The same, in the dark. |
+
+The choice is kept in the `coder_theme` cookie, so the server renders that look
+right away: there is no flash of the other one when the page comes up.
+
+The palette is the same in the day and in the night — the colours of one are
+written next to the colours of the other, and `light-dark()` picks the pair that
+the `color-scheme` of the page asks for. The look in the box decides whether
+that is the system (`glass`), the day (`light`) or the night (`dark`).
+
 ## The language of the pages
 
 The pages are in Chinese for a visitor from a Chinese region (China, Hong
