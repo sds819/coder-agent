@@ -2310,7 +2310,9 @@ coder<span class="w"> </span>web
   列表默认只列<strong>最近 10 个</strong>会话，下面那个按钮把它们全展开，再点一下又收起来。
   文件面板始终待在左栏底部，不会被会话列表挤掉——两个列表各滚各的。
   文件面板只列<strong>开着给 agent 的那些目录</strong>（<code>permissions.include_dirs</code>），别的文件和目录
-  一律拒绝。面板里的路径是绝对路径，所以<strong>默认目录</strong>那个按钮能把它带回 agent 干活的那个目录。</li>
+  一律拒绝。面板里的路径是绝对路径，所以<strong>默认目录</strong>那个按钮能把它带回 agent 干活的那个目录。
+  面板在哪种系统上都讲同一种话：路径是绝对的，分隔符一律是 <code>/</code>——面板给出的路径原样发回去就行。
+  写成 Windows 那种样子（<code>sub\file.txt</code>）也认。</li>
 <li><strong>中栏</strong>：对话。消息是气泡，工具调用是卡片（带输出和这次改动的 diff），审批是带三个
   按钮的卡片。下面的输入框既能发消息也能发 slash 命令（<code>/help</code>、<code>/clear</code>、<code>/cost</code>……，
   和终端里是同一套命令）。</li>

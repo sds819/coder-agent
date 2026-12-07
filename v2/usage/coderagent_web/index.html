@@ -2312,7 +2312,11 @@ open; the server ends those streams itself, so it stops at once.</p>
   The panel of the files lists the directories that are open to the agent
   (<code>permissions.include_dirs</code>) and nothing else: the other files and
   directories of the disk are refused. The path of the panel is absolute, so
-  the <strong>Default</strong> button brings it back to the directory the agent works in.</li>
+  the <strong>Default</strong> button brings it back to the directory the agent works in.
+  The panel speaks one language on every system: the paths it shows are
+  absolute and use <code>/</code> as the separator, so a path it shows can be sent back
+  unchanged. A path written the way Windows writes it (<code>sub\file.txt</code>) is
+  understood as well.</li>
 <li><strong>Middle</strong>: the conversation. Messages are bubbles, tool calls are cards with
   the output and the diff of the change, approvals are cards with three
   buttons. The box under the conversation takes a message or a slash command
