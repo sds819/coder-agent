@@ -1503,6 +1503,9 @@ async function start() {
   await loadSessions().catch(() => {});
   const data = await api("/api/sessions", { method: "POST" });
   await openSession(data.id);
+  /* The panel of the files shows the directory the agent works in right away:
+     the visitor does not have to ask for it first. */
+  await listFiles(".").catch(() => {});
   setInterval(refreshStatus, 2000);
 }
 
