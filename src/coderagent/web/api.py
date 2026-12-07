@@ -442,7 +442,8 @@ def diff(path: str, request: Request) -> dict[str, Any]:
     cwd = request.app.state.cwd
     policy = files.policy_for(_config(request), cwd)
     try:
-        return {"path": path, "diff": files.diff(cwd, path, policy)}
+        path, text = files.diff(cwd, path, policy)
+        return {"path": path, "diff": text}
     except files.OutsideBounds as error:
         raise HTTPException(status_code=403, detail=str(error))
     except OSError as error:

@@ -40,7 +40,7 @@ def policy_for(config: Config, cwd: Path) -> PermissionPolicy:
 
 def resolve(cwd: Path, path: str, policy: PermissionPolicy) -> Path:
     """The absolute path of a file of the working directory."""
-    target = Path(path or ".")
+    target = _target(cwd, path)
     resolved = (target if target.is_absolute() else cwd / target).resolve()
     if not policy.within_bounds(str(resolved)):
         raise OutsideBounds(f"'{path}' is outside the working directory {policy.cwd}")
@@ -48,6 +48,33 @@ def resolve(cwd: Path, path: str, policy: PermissionPolicy) -> Path:
     if denied:
         raise OutsideBounds(f"'{path}' is denied by the configuration ('{denied}')")
     return resolved
+
+
+def canonical(path: Path) -> str:
+    """The path the way the browser gets it: absolute, `/` as the separator.
+
+    Windows writes the separator as a backslash. The panel speaks one language
+    on every system, so that a path it shows can be sent back unchanged.
+    """
+    return path.as_posix()
+
+
+def _target(cwd: Path, path: str) -> Path:
+    """The path the way the visitor wrote it, or the way the other systems write it.
+
+    `sub\\file.txt` is a directory and a file on Windows and one long name on
+    macOS and Linux. The name that is really there wins; the other one is the
+    way out.
+    """
+    given = Path(path or ".")
+    if "\\" not in path or _there(cwd, given):
+        return given
+    return Path(path.replace("\\", "/"))
+
+
+def _there(cwd: Path, target: Path) -> bool:
+    """Whether the path is there, relative to the working directory of the session."""
+    return (target if target.is_absolute() else cwd / target).exists()
 
 
 def listing(cwd: Path, path: str, depth: int, policy: PermissionPolicy) -> tuple[str, list[dict[str, Any]]]:
@@ -76,13 +103,13 @@ def _entries(target: Path, depth: int) -> tuple[str, list[dict[str, Any]]]:
     entries = []
     for absolute, kind in list_entries(target, depth):
         entries.append(_entry(absolute, kind == "d"))
-    return target.as_posix(), entries
+    return canonical(target), entries
 
 
 def _entry(absolute: Path, is_dir: bool) -> dict[str, Any]:
     """One entry of the list. The path is absolute: the browser sends it back."""
     return {
-        "path": absolute.as_posix(),
+        "path": canonical(absolute),
         "name": absolute.name,
         "is_dir": is_dir,
         "size": absolute.stat().st_size if not is_dir else 0,
@@ -100,16 +127,16 @@ def read(cwd: Path, path: str, policy: PermissionPolicy, config: Config) -> dict
         config=config.tools,
     )
     result = ReadTool().run({"path": str(target)}, context)
-    return {"path": str(target), "content": result.content, "is_error": result.is_error}
+    return {"path": canonical(target), "content": result.content, "is_error": result.is_error}
 
 
-def diff(cwd: Path, path: str, policy: PermissionPolicy) -> str:
-    """The changes of the working tree for a path."""
+def diff(cwd: Path, path: str, policy: PermissionPolicy) -> tuple[str, str]:
+    """The changes of the working tree for a path, and the path itself."""
     target = resolve(cwd, path, policy)
     if not target.is_relative_to(cwd):
         """The file is not in the working tree: it has no diff."""
-        return ""
+        return canonical(target), ""
     result = subprocess.run(["git", "diff", "--", str(target)], cwd=cwd, capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        return result.stderr.strip() or f"git diff failed with code {result.returncode}"
-    return result.stdout
+        return canonical(target), result.stderr.strip() or f"git diff failed with code {result.returncode}"
+    return canonical(target), result.stdout

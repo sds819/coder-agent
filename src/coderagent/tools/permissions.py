@@ -391,6 +391,8 @@ class PermissionPolicy:
         relative = self._relative(path)
         name = Path(path).name
         for pattern in self.deny_paths:
+            """Windows writes the separator as a backslash: the rule is the same rule."""
+            pattern = pattern.replace("\\", "/")
             regex = glob_to_regex(pattern)
             if regex.match(relative) or regex.match(name):
                 return pattern

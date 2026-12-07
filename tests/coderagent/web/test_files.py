@@ -107,5 +107,42 @@ def test_only_the_directories_of_the_agent_are_listed(make_client, tmp_path, mon
     listing = project.get("/api/files", params={"path": ""}).json()
 
     assert [entry["name"] for entry in listing["entries"]] == ["note.txt"]
-    assert listing["path"] == str(workspace)
+    assert listing["path"] == workspace.as_posix()
     assert project.get("/api/files", params={"path": str(tmp_path)}).status_code == 403
+
+
+def test_the_paths_of_the_panel_are_the_same_on_every_system(project, tmp_path):
+    """The panel speaks one language: absolute paths, `/` as the separator."""
+    entries = project.get("/api/files", params={"path": "", "depth": -1}).json()["entries"]
+
+    assert [entry["path"] for entry in entries if entry["name"] == "nested.txt"] == [
+        (tmp_path / "sub" / "nested.txt").as_posix()
+    ]
+
+
+def test_a_file_written_the_way_windows_writes_it_is_the_same_file(project):
+    """`sub\\nested.txt` and `sub/nested.txt` are one file, whichever system the server runs on."""
+    with_slashes = project.get("/api/file", params={"path": "sub/nested.txt"})
+    with_backslashes = project.get("/api/file", params={"path": "sub\\nested.txt"})
+
+    assert with_slashes.status_code == 200
+    assert with_backslashes.status_code == 200
+    assert with_backslashes.json()["content"] == with_slashes.json()["content"]
+    assert with_backslashes.json()["path"] == with_slashes.json()["path"]
+
+
+def test_the_path_that_is_answered_is_the_one_that_was_asked_for(project, tmp_path):
+    """The panel shows a path it can send back, not the one that was typed."""
+    answer = project.get("/api/file", params={"path": "hello.txt"}).json()
+
+    assert answer["path"] == (tmp_path / "hello.txt").as_posix()
+    assert project.get("/api/diff", params={"path": "hello.txt"}).json()["path"] == (tmp_path / "hello.txt").as_posix()
+
+
+def test_a_denied_path_written_the_way_windows_writes_it_is_refused(make_client, tmp_path):
+    """The rule of the configuration is the same rule on every system."""
+    (tmp_path / "secrets").mkdir()
+    (tmp_path / "secrets" / "key.txt").write_text("token\n", encoding="utf-8")
+    project = make_client(project_config="permissions:\n  deny_paths: ['secrets\\**']\n")
+
+    assert project.get("/api/file", params={"path": "secrets/key.txt"}).status_code == 403

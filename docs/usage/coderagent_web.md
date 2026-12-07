@@ -52,6 +52,10 @@ Three columns:
   (`permissions.include_dirs`) and nothing else: the other files and
   directories of the disk are refused. The path of the panel is absolute, so
   the **Default** button brings it back to the directory the agent works in.
+  The panel speaks one language on every system: the paths it shows are
+  absolute and use `/` as the separator, so a path it shows can be sent back
+  unchanged. A path written the way Windows writes it (`sub\file.txt`) is
+  understood as well.
 - **Middle**: the conversation. Messages are bubbles, tool calls are cards with
   the output and the diff of the change, approvals are cards with three
   buttons. The box under the conversation takes a message or a slash command
