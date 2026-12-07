@@ -8,11 +8,11 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">coder</a>
+    <a class="brand{% if path == '/' %} active{% endif %}" href="/">coder</a>
     <nav>
-      <a href="/">Chat</a>
-      <a href="/skills">Skills</a>
-      <a href="/settings">Settings</a>
+      <a href="/" class="{% if path == '/' %}active{% endif %}">Chat</a>
+      <a href="/skills" class="{% if path.startswith('/skills') %}active{% endif %}">Skills</a>
+      <a href="/settings" class="{% if path.startswith('/settings') %}active{% endif %}">Settings</a>
     </nav>
     <span class="spacer"></span>
     <select class="language" title="the language you pick here wins over the region of your address"

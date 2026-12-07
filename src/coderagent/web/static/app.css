@@ -95,10 +95,33 @@ a { color: var(--accent); text-decoration: none; }
   -webkit-backdrop-filter: blur(28px) saturate(180%);
 }
 
-.brand { font-weight: 700; letter-spacing: 0.02em; }
-.topbar nav { display: flex; gap: 14px; }
-.topbar nav a { color: var(--text); opacity: 0.8; }
-.topbar nav a:hover { opacity: 1; color: var(--accent); }
+.brand { font-weight: 700; letter-spacing: 0.02em; color: var(--text); }
+.brand.active { color: var(--accent); }
+
+/* The navigation is the segmented control of Apple: the page you are on is the
+   one that is lifted out of the row. */
+.topbar nav {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+}
+.topbar nav a {
+  color: var(--muted);
+  opacity: 1;
+  font-size: 13px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.topbar nav a:hover { color: var(--text); }
+.topbar nav a.active {
+  color: var(--text);
+  background: var(--glass-strong);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16);
+}
 .spacer { flex: 1; }
 .language { font-size: 12px; color: var(--muted); background: var(--field); border: 1px solid var(--edge); border-radius: 999px; padding: 3px 8px; }
 .status { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 12px; }

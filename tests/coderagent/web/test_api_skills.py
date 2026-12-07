@@ -79,8 +79,18 @@ def test_the_page_is_there(make_client):
 def test_the_page_is_in_the_navigation(make_client):
     client = make_client()
 
-    assert '<a href="/skills">Skills</a>' in client.get("/").text
-    assert '<a href="/skills">技能</a>' in client.get("/?lang=zh").text
+    assert '<a href="/skills" class="">Skills</a>' in client.get("/").text
+    assert '<a href="/skills" class="">技能</a>' in client.get("/?lang=zh").text
+
+
+def test_the_page_of_the_visitor_is_the_one_that_is_marked(make_client):
+    """The link of the page you are on is the one that is active."""
+    client = make_client()
+
+    assert '<a href="/skills" class="active">Skills</a>' in client.get("/skills").text
+    assert '<a href="/skills" class="">Skills</a>' in client.get("/").text
+    assert '<a href="/" class="active">Chat</a>' in client.get("/").text
+    assert '<a href="/settings" class="active">Settings</a>' in client.get("/settings").text
 
 
 def test_no_skills_are_installed(make_client, home):

@@ -8,11 +8,11 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">coder</a>
+    <a class="brand{% if path == '/' %} active{% endif %}" href="/">coder</a>
     <nav>
-      <a href="/">聊天</a>
-      <a href="/skills">技能</a>
-      <a href="/settings">设置</a>
+      <a href="/" class="{% if path == '/' %}active{% endif %}">聊天</a>
+      <a href="/skills" class="{% if path.startswith('/skills') %}active{% endif %}">技能</a>
+      <a href="/settings" class="{% if path.startswith('/settings') %}active{% endif %}">设置</a>
     </nav>
     <span class="spacer"></span>
     <select class="language" title="这里选的语言比地址所在的地区说了算"

@@ -84,6 +84,7 @@ def create_app(
                 "cwd": str(cwd),
                 "language": language,
                 "languages": languages,
+                "path": request.url.path,
                 "strings": STRINGS[language],
                 "dots": list(FRAMES),
                 # the dots that say the agent is working: the same as in the terminal
