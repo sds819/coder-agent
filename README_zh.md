@@ -17,18 +17,17 @@ coder web                    # 同一个 agent，跑在浏览器里
 coder eval path/to/suite     # 拿一个任务集跑这个 agent
 ```
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.3`。想跟着仓库走：
+这个包已经发到 PyPI 上，现在的版本是 `0.2.4`。想跟着仓库走：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
-### 0.2.3 有什么新的
+### 0.2.4 有什么新的
 
-- **会读 cc-switch**——你自己的配置没写端点和钥匙时，它们来自
-  [cc-switch](https://github.com/farion1231/cc-switch) 选中的那条中转站；Claude Code 那条和
-  Codex 那条各走各的协议。
-- **裸名也能找到它**——`MiniMax-M2.7` 会被叫成 `openai/MiniMax-M2.7`，走每个中转站都说的
-  那个协议；自己带着钥匙的厂商还是直接跟它说话。
+- **页面成了玻璃的**——网页版的每一块面板都把身后颜色的那份模糊收进来，像 Apple 那样；
+  颜色只住在一块变量里，于是深色模式就是文件底下一块变量，别的什么都不用知道。
+- **顶栏说出了你在哪儿**——导航是 Apple 那种分段控件：当前页面的那个链接，
+  是一排里被抬起来的那个。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.3)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.4)里有全部内容。
 
 ## 它能做什么
 

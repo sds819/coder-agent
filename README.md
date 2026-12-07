@@ -18,20 +18,19 @@ coder web                    # the same agent in the browser
 coder eval path/to/suite     # run a task suite against the agent
 ```
 
-The package is on PyPI, the current version is `0.2.3`. To follow the repository instead:
+The package is on PyPI, the current version is `0.2.4`. To follow the repository instead:
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
-### What's new in 0.2.3
+### What's new in 0.2.4
 
-- **cc-switch is read** — the endpoint and the key come from the relay that
-  [cc-switch](https://github.com/farion1231/cc-switch) has selected, when your own
-  configuration does not say. The model of Claude Code and the model of Codex keep
-  their own protocol.
-- **A bare name finds the relay too** — `MiniMax-M2.7` is called
-  `openai/MiniMax-M2.7`, over the protocol that every relay speaks. A vendor that
-  has a key of its own is spoken to directly.
+- **The pages are glass** — every panel of the web interface takes the colours of
+  what is behind it, blurred, the way Apple does it. The colours live in one block
+  of variables, so the dark mode is one block at the bottom and nothing else has to
+  know about it.
+- **The top bar says where you are** — the navigation is the segmented control of
+  Apple: the link of the page you are on is the one that is lifted out of the row.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.3) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.4) have the rest.
 
 ## What it does
 
