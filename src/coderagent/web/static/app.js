@@ -714,6 +714,18 @@ async function chooseLanguage(code) {
   }
 }
 
+// -- the look of the pages ----------------------------------------------------
+
+const THEME_KEY = "coder_theme";
+
+/* The look of the pages: the glass of Apple, the plain day, the plain night.
+   The attribute on the page is all the browser needs; the cookie is what the
+   server reads the next time, so the page comes up in the same look. */
+function chooseTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.cookie = `${THEME_KEY}=${theme}; path=/; max-age=31536000; samesite=lax`;
+}
+
 // -- the skills -------------------------------------------------------------
 
 const skillState = { staged: null, force: false };

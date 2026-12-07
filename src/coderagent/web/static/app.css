@@ -1,54 +1,72 @@
 /* The look of the pages: glass over a soft background, the way Apple does it.
    The colours live in the variables at the top, so the dark mode is one block
-   at the bottom and nothing else has to know about it. */
+   at the bottom and nothing else has to know about it.
+
+   There are three looks, and the visitor picks one in the top bar:
+   the glass, the plain day and the plain night. The `light-dark()` of a
+   colour takes the day or the night, following the `color-scheme` of the page,
+   so the day and the night are the same palette in two colours. */
 
 :root {
   color-scheme: light dark;
-  --accent: #0071e3;
-  --accent-soft: rgba(0, 113, 227, 0.12);
-  --ok: #1d9e4b;
-  --warn: #c77700;
-  --err: #d70015;
-  --text: #1d1d1f;
-  --muted: #6e6e73;
-  --on-accent: #ffffff;
-  --base: #eef1f6;
-  --mesh-1: rgba(122, 184, 255, 0.55);
-  --mesh-2: rgba(213, 168, 255, 0.5);
-  --mesh-3: rgba(255, 177, 200, 0.5);
-  --select: rgba(0, 113, 227, 0.28);
-  --glass: rgba(255, 255, 255, 0.55);
-  --glass-strong: rgba(255, 255, 255, 0.72);
-  --glass-line: rgba(255, 255, 255, 0.65);
-  --edge: rgba(0, 0, 0, 0.08);
-  --field: rgba(255, 255, 255, 0.62);
-  --shadow: 0 10px 30px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --accent: light-dark(#0071e3, #4c9bff);
+  --accent-soft: light-dark(rgba(0, 113, 227, 0.12), rgba(76, 155, 255, 0.18));
+  --ok: light-dark(#1d9e4b, #3fd07a);
+  --warn: light-dark(#c77700, #ffb340);
+  --err: light-dark(#d70015, #ff6961);
+  --text: light-dark(#1d1d1f, #f2f2f7);
+  --muted: light-dark(#6e6e73, #a1a1aa);
+  --on-accent: light-dark(#ffffff, #06121f);
+  --base: light-dark(#eef1f6, #0d1017);
+  --select: light-dark(rgba(0, 113, 227, 0.28), rgba(76, 155, 255, 0.34));
+  --mesh-1: light-dark(rgba(122, 184, 255, 0.55), rgba(58, 116, 255, 0.32));
+  --mesh-2: light-dark(rgba(213, 168, 255, 0.5), rgba(150, 84, 255, 0.28));
+  --mesh-3: light-dark(rgba(255, 177, 200, 0.5), rgba(255, 88, 140, 0.26));
+  --glass: light-dark(rgba(255, 255, 255, 0.55), rgba(28, 32, 42, 0.55));
+  --glass-strong: light-dark(rgba(255, 255, 255, 0.72), rgba(34, 39, 50, 0.75));
+  --glass-line: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.12));
+  --edge: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  --field: light-dark(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.08));
+  --shadow: 0 10px 30px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.45)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.07));
   --radius: 12px;
   --radius-lg: 18px;
+
+  /* The blur of the panels and the colours behind them. The plain looks say
+     `none` and a flat colour, so the page is not glass any more. */
+  --blur: blur(28px) saturate(180%);
+  --backdrop:
+    radial-gradient(1100px 620px at 8% -12%, var(--mesh-1), transparent 60%),
+    radial-gradient(900px 520px at 102% -4%, var(--mesh-2), transparent 60%),
+    radial-gradient(900px 640px at 48% 116%, var(--mesh-3), transparent 60%),
+    var(--base);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent: #4c9bff;
-    --accent-soft: rgba(76, 155, 255, 0.18);
-    --ok: #3fd07a;
-    --warn: #ffb340;
-    --err: #ff6961;
-    --text: #f2f2f7;
-    --muted: #a1a1aa;
-    --on-accent: #06121f;
-    --base: #0d1017;
-    --mesh-1: rgba(58, 116, 255, 0.32);
-    --mesh-2: rgba(150, 84, 255, 0.28);
-    --mesh-3: rgba(255, 88, 140, 0.26);
-    --select: rgba(76, 155, 255, 0.34);
-    --glass: rgba(28, 32, 42, 0.55);
-    --glass-strong: rgba(34, 39, 50, 0.75);
-    --glass-line: rgba(255, 255, 255, 0.12);
-    --edge: rgba(255, 255, 255, 0.1);
-    --field: rgba(255, 255, 255, 0.08);
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  }
+/* The plain day: the panels are solid, there is no blur and no colour behind
+   them. Only the palette of the day is left. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-line: rgba(0, 0, 0, 0.1);
+  --edge: rgba(0, 0, 0, 0.14);
+  --field: #f3f4f7;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+  --blur: none;
+  --backdrop: var(--base);
+}
+
+/* The plain night: the same, in the dark. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --glass: #1b1f28;
+  --glass-strong: #232833;
+  --glass-line: rgba(255, 255, 255, 0.12);
+  --edge: rgba(255, 255, 255, 0.14);
+  --field: #2a2f3b;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --blur: none;
+  --backdrop: var(--base);
 }
 
 * { box-sizing: border-box; }
@@ -63,11 +81,7 @@ body {
   overflow: hidden;
   color: var(--text);
   font: 14px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  background:
-    radial-gradient(1100px 620px at 8% -12%, var(--mesh-1), transparent 60%),
-    radial-gradient(900px 520px at 102% -4%, var(--mesh-2), transparent 60%),
-    radial-gradient(900px 640px at 48% 116%, var(--mesh-3), transparent 60%),
-    var(--base);
+  background: var(--backdrop);
   background-attachment: fixed;
 }
 
@@ -75,8 +89,8 @@ body {
    is behind it, blurred, and a thin line of light on its edge. */
 .glass {
   background: var(--glass);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
   box-shadow: var(--shadow);
 }
@@ -91,8 +105,8 @@ a { color: var(--accent); text-decoration: none; }
   padding: 8px 16px;
   border-bottom: 1px solid var(--glass-line);
   background: var(--glass);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
 }
 
 .brand { font-weight: 700; letter-spacing: 0.02em; color: var(--text); }
@@ -123,7 +137,7 @@ a { color: var(--accent); text-decoration: none; }
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16);
 }
 .spacer { flex: 1; }
-.language { font-size: 12px; color: var(--muted); background: var(--field); border: 1px solid var(--edge); border-radius: 999px; padding: 3px 8px; }
+.language, .theme { font-size: 12px; color: var(--muted); background: var(--field); border: 1px solid var(--edge); border-radius: 999px; padding: 3px 8px; }
 .status { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 
 .layout {
@@ -139,8 +153,8 @@ a { color: var(--accent); text-decoration: none; }
   overflow: auto;
   min-height: 0;
   background: var(--glass);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
 }
 
 /* The sidebar is two rows: the sessions take the room that is left, the files
@@ -212,8 +226,8 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-lg);
   background: var(--glass);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   box-shadow: var(--shadow);
 }
 .history > summary {
@@ -235,8 +249,8 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
   border-radius: var(--radius-lg);
   border: 1px solid var(--glass-line);
   background: var(--glass-strong);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
   white-space: pre-wrap;
   word-break: break-word;
@@ -263,8 +277,8 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-lg);
   background: var(--glass);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   box-shadow: var(--shadow);
   overflow: hidden;
 }
@@ -302,8 +316,8 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
   padding: 12px;
   border-top: 1px solid var(--glass-line);
   background: var(--glass);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
 }
 .composer-row { display: flex; gap: 8px; align-items: flex-end; }
 .composer textarea { flex: 1; resize: vertical; }
@@ -354,8 +368,8 @@ button.primary:hover { filter: brightness(1.06); border-color: transparent; }
   padding: 24px;
   border-radius: var(--radius-lg);
   background: var(--glass);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
   box-shadow: var(--shadow);
 }
@@ -393,8 +407,8 @@ dd { margin: 0; font-family: ui-monospace, Menlo, monospace; word-break: break-a
   border-radius: var(--radius-lg);
   padding: 10px;
   background: var(--glass);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   box-shadow: var(--shadow);
 }
 .skill-grid .skill-head { flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -429,8 +443,8 @@ button.ghost { background: transparent; box-shadow: none; }
   gap: 10px;
   align-items: flex-start;
   background: var(--glass);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
@@ -453,8 +467,8 @@ button.ghost { background: transparent; box-shadow: none; }
 dialog {
   color: var(--text);
   background: var(--glass-strong);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-lg);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);

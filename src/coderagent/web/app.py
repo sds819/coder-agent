@@ -17,6 +17,7 @@ from coderagent.web.api import router
 from coderagent.web.i18n import COOKIE, DEFAULT_LANGUAGE, LANGUAGES, STRINGS, Language, locale_of
 from coderagent.web.sessions import SessionRegistry
 from coderagent.web.skills_api import router as skills_router
+from coderagent.web.theme import theme_of
 
 TEMPLATES = Path(__file__).parent / "templates"
 
@@ -87,6 +88,7 @@ def create_app(
                 "path": request.url.path,
                 "strings": STRINGS[language],
                 "dots": list(FRAMES),
+                "theme": theme_of(request),
                 # the dots that say the agent is working: the same as in the terminal
             },
         )

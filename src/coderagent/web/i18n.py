@@ -167,6 +167,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "skills_site_prev": "‹",
         "skills_site_next": "›",
         "skills_site_page": "page {page} of {count}",
+        "theme": "the look of the pages",
+        "theme_glass": "Glass",
+        "theme_light": "Day",
+        "theme_dark": "Night",
     },
     "zh": {
         "history": "之前的几轮",
@@ -270,6 +274,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "skills_site_prev": "‹",
         "skills_site_next": "›",
         "skills_site_page": "第 {page} 页，共 {count} 页",
+        "theme": "页面的样子",
+        "theme_glass": "玻璃",
+        "theme_light": "白天",
+        "theme_dark": "黑夜",
     },
 }
 """The strings the browser shows. The templates have their own text."""

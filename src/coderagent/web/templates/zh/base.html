@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh" data-theme="{{ theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,11 @@
       <a href="/settings" class="{% if path.startswith('/settings') %}active{% endif %}">设置</a>
     </nav>
     <span class="spacer"></span>
+    <select class="theme" title="{{ strings.theme }}" onchange="chooseTheme(this.value)">
+      <option value="glass"{% if theme == 'glass' %} selected{% endif %}>{{ strings.theme_glass }}</option>
+      <option value="light"{% if theme == 'light' %} selected{% endif %}>{{ strings.theme_light }}</option>
+      <option value="dark"{% if theme == 'dark' %} selected{% endif %}>{{ strings.theme_dark }}</option>
+    </select>
     <select class="language" title="这里选的语言比地址所在的地区说了算"
             onchange="chooseLanguage(this.value)">
       {% for option in languages %}
