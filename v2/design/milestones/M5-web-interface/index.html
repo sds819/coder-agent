@@ -2883,7 +2883,7 @@ import mini 的包。那段重试搬进了 <code>src/coderagent/compat/retry.py<
 <td>F5.1</td>
 <td>模型配置页</td>
 <td>P0</td>
-<td><code>/settings</code>，显式字段（模型名、接口地址、API key、最多重试）；其余的模型设置写在配置文件里</td>
+<td><code>/settings</code>，显式字段（厂商、模型名、接口地址、API key、最多重试）；厂商和模型名由后台拼成一个名字，其余的模型设置写在配置文件里</td>
 </tr>
 <tr>
 <td>F5.2</td>
@@ -3210,9 +3210,14 @@ executor._prepare()
 </thead>
 <tbody>
 <tr>
+<td><code>provider</code></td>
+<td><code>model.model_name</code> 的前缀</td>
+<td>单选：已知的那几个厂商，或者不写；后台把它拼在名字前面</td>
+</tr>
+<tr>
 <td><code>model_name</code></td>
 <td><code>model.model_name</code></td>
-<td>如 <code>deepseek/deepseek-flash</code>；厂商写在前面或省略都行</td>
+<td>光模型的名字，如 <code>MiniMax-M2.7</code>；和厂商合起来是 <code>openai/MiniMax-M2.7</code></td>
 </tr>
 <tr>
 <td><code>api_base</code></td>
@@ -3237,8 +3242,8 @@ executor._prepare()
 <h3 id="82">8.2 分层来源</h3>
 <p><strong>模型的那一份没有了</strong>：<code>GET /api/config</code> 里的 <code>sources</code> 和 <code>layers</code> 两段都删了——
 页面上没有它们的用处，脚本要查配置就去看文件。剩下的 <code>model</code> 段只有页面要的那几项：
-<code>model_name</code>、<code>provider</code>、<code>api_base</code>、<code>api_key_set</code>、<code>api_key_hint</code>、<code>key_source</code>、
-<code>key_env</code>、<code>max_retries</code>。</p>
+<code>model_name</code>、<code>name_provider</code>、<code>model_part</code>、<code>provider</code>、<code>providers</code>、<code>api_base</code>、
+<code>api_key_set</code>、<code>api_key_hint</code>、<code>key_source</code>、<code>key_env</code>、<code>max_retries</code>。</p>
 <p><strong>权限还留着来源</strong>：<code>permissions_view()</code> 的 <code>source</code> 按 <code>config_layers()</code> 逐层判断每个
 权限字段来自哪一层（见 §8.6）。</p>
 <h3 id="83">8.3 写入</h3>

@@ -2372,8 +2372,12 @@ what it cost.</p>
 </thead>
 <tbody>
 <tr>
+<td>Provider</td>
+<td>The provider of the model: one of the known ones (<code>openai</code>, <code>anthropic</code>, …) or nothing. The backend puts it in front of the name</td>
+</tr>
+<tr>
 <td>Model name</td>
-<td><code>model.model_name</code>, e.g. <code>deepseek/deepseek-flash</code>. The provider may be in front of the name (<code>openai/MiniMax-M2.7</code>, <code>openai:MiniMax-M2.7</code>) or left out (<code>MiniMax-M2.7</code>): the page shows the provider it worked out</td>
+<td>The name of the model on its own (<code>MiniMax-M2.7</code>). The provider and the name together are <code>model.model_name</code> (<code>openai/MiniMax-M2.7</code>). The page shows the provider it worked out</td>
 </tr>
 <tr>
 <td>API base</td>
@@ -2396,6 +2400,11 @@ the review model (<code>model.review_model</code>), the routing (<code>model.rou
 aliases file (<code>model.litellm_config</code>). The <strong>API</strong> still takes all of them:
 <code>PUT /api/config/model</code> writes what it is given, and a setting that is not
 sent stays as it is in the file.</p>
+<p>The <strong>API</strong> takes the provider and the name apart as well: <code>provider</code> and
+<code>model_name</code> are joined into one name by the backend (<code>openai</code> and
+<code>MiniMax-M2.7</code> become <code>openai/MiniMax-M2.7</code>). A name that says nothing about
+its provider is left as it is, and an alias keeps its own name: the file of
+the aliases knows it that way.</p>
 <p>The parameters of the call itself (<code>model</code>, <code>messages</code>, <code>tools</code>, <code>stream</code>,
 <code>stream_options</code>) belong to the agent: the page refuses them instead of
 writing a file that the agent would not start with.</p>

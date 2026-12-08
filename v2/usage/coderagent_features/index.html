@@ -4952,8 +4952,9 @@ and <code>○</code> (pending).</p>
   <strong>Default</strong> button brings it back to the directory the agent works in.</li>
 <li><strong>The answer streams in</strong> — over a server sent event stream, and a browser
   that comes late reads the whole answer.</li>
-<li><strong>The settings page</strong> — the model as a form: the name, the address, the key and
-  the retries. The rest of the model is written in the configuration file.</li>
+<li><strong>The settings page</strong> — the model as a form: the provider, the name, the
+  address, the key and the retries. The backend joins the provider and the name
+  into one name. The rest of the model is written in the configuration file.</li>
 <li><strong>The connectivity test</strong> — a <strong>Test</strong> button on the settings page: one cheap
   call, it says whether the model calls the tools at all, and it writes nothing.
   <strong>Save</strong> is a step of its own and does not wait for the test.</li>

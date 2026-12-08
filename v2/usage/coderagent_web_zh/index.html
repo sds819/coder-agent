@@ -2350,8 +2350,12 @@ slash 命令不能带图。</p>
 </thead>
 <tbody>
 <tr>
-<td>Model name</td>
-<td><code>model.model_name</code>，比如 <code>deepseek/deepseek-flash</code>。厂商可以写在前面（<code>openai/MiniMax-M2.7</code>、<code>openai:MiniMax-M2.7</code>），也可以不写（<code>MiniMax-M2.7</code>）：页面会显示算出来的厂商</td>
+<td>厂商</td>
+<td>模型的厂商：已知的那几个（<code>openai</code>、<code>anthropic</code>……）或者不写。后台会把它拼在名字前面</td>
+</tr>
+<tr>
+<td>模型名</td>
+<td>光模型的名字（<code>MiniMax-M2.7</code>）。厂商和名字合起来是 <code>model.model_name</code>（<code>openai/MiniMax-M2.7</code>）。页面会显示算出来的厂商</td>
 </tr>
 <tr>
 <td>API base</td>
@@ -2372,6 +2376,9 @@ slash 命令不能带图。</p>
 （<code>model.routing</code> 和 <code>model.routing_rules</code>）、附加参数（<code>model.model_kwargs</code>）
 和别名文件（<code>model.litellm_config</code>）。<strong>API</strong> 这些都还收：<code>PUT /api/config/model</code>
 照单全收，不传的设置在文件里原样不动。</p>
+<p><strong>API</strong> 也收分开的两项：<code>provider</code> 和 <code>model_name</code> 由后台拼成一个名字
+（<code>openai</code> 加 <code>MiniMax-M2.7</code> → <code>openai/MiniMax-M2.7</code>）。不写厂商的名字原样留着；
+别名也还是它自己的名字——别名文件是那样认它的。</p>
 <p>这次调用自己的参数（<code>model</code>、<code>messages</code>、<code>tools</code>、<code>stream</code>、<code>stream_options</code>）是 agent 设的：
 页面直接拒绝，不写进一个 agent 起不来的文件。</p>
 <p>页面读的是<strong>配置文件</strong>；命令行上的 <code>-m</code> 和 <code>-c</code> 是给会话用的，所以
