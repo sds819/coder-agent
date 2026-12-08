@@ -664,6 +664,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        升级
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2015,6 +2026,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        升级
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2193,6 +2215,7 @@
 <p>本页用最短的路径把 <code>coder</code>（本仓库里的交互式 coding agent）跑起来，并说明日常怎么用它。</p>
 <ul>
 <li><a href="#install">安装</a></li>
+<li><a href="#upgrade">升级</a></li>
 <li><a href="#model">配置模型和 API key</a></li>
 <li><a href="#first-session">第一次会话</a></li>
 <li><a href="#web">也可以在浏览器里跑</a></li>
@@ -2321,6 +2344,38 @@ coder<span class="w"> </span>--list
 </tbody>
 </table>
 <p><code>coder</code> 在真终端里开界面，不在终端里就跑一轮然后回答。</p>
+<h2 id="upgrade">升级</h2>
+<p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>coder-agent<span class="w">       </span><span class="c1"># 自己建的 venv</span>
+uv<span class="w"> </span>tool<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span class="w">             </span><span class="c1"># uv tool 装的</span>
+pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span class="w">                </span><span class="c1"># pipx 装的</span>
+</code></pre></div>
+<p>用 <code>pip install -e</code> 装在克隆里的，改的是 <code>git pull</code>。</p>
+<p>path 上是哪个版本，三处会说：<code>coder --version</code>、会话里的 <code>/status</code>、浏览器的面板。</p>
+<p>技能是另一回事：</p>
+<table>
+<thead>
+<tr>
+<th>技能</th>
+<th>怎么更新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>随包来的</td>
+<td>跟着包</td>
+</tr>
+<tr>
+<td>从注册处装来的</td>
+<td>技能页上的<strong>检查更新</strong>按钮</td>
+</tr>
+<tr>
+<td>你自己写的</td>
+<td>不更新——它是你的</td>
+</tr>
+</tbody>
+</table>
+<p>插件没有自己的更新机制：它是在 path 上被找到的，靠名字信任。</p>
 <h2 id="model">配置模型和 API key</h2>
 <p>模型走 <a href="https://github.com/BerriAI/litellm">litellm</a>，所以任何 litellm 支持的模型都能用。厂商前缀可以写（<code>anthropic/…</code>、<code>deepseek/…</code>），也可以不写，见下面「模型名怎么写」。</p>
 <p>API key 从环境变量读，名字就是厂商的名字：<code>ANTHROPIC_API_KEY</code>、<code>OPENAI_API_KEY</code>、<code>DEEPSEEK_API_KEY</code>、<code>OPENROUTER_API_KEY</code>……厂商前缀就是路由，见下面的表。</p>

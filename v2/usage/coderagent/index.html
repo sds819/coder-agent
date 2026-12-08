@@ -574,6 +574,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#upgrading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2242,6 +2253,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#upgrading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrading
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2763,6 +2785,40 @@ coder<span class="w"> </span>--list
 </code></pre></div>
 <p>The command is <code>coder</code>. It opens the terminal interface when the terminal is
 interactive, and takes one task and answers when it is not.</p>
+<h3 id="upgrading">Upgrading</h3>
+<p>The package does not update itself. The installer that put it there updates it:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>coder-agent<span class="w">       </span><span class="c1"># a venv of your own</span>
+uv<span class="w"> </span>tool<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span class="w">             </span><span class="c1"># a uv tool</span>
+pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span class="w">                </span><span class="c1"># a pipx tool</span>
+</code></pre></div>
+<p>A clone that was installed with <code>pip install -e</code> is changed with <code>git pull</code>.</p>
+<p>The version that is on the path is told in three places: <code>coder --version</code>,
+<code>/status</code> inside a session and the panel of the browser.</p>
+<p>The skills are a thing of their own:</p>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>How it is updated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One that came with the package</td>
+<td>With the package</td>
+</tr>
+<tr>
+<td>One that was installed from a registry</td>
+<td>The <strong>Check for an update</strong> button of the skill page</td>
+</tr>
+<tr>
+<td>One you wrote yourself</td>
+<td>Never — it is yours</td>
+</tr>
+</tbody>
+</table>
+<p>The plugins have no update of their own: they are found on the path and trusted
+by name.</p>
 <h2 id="the-first-session">The first session</h2>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>my-project
 coder
@@ -2845,6 +2901,10 @@ The name of the model is <code>model.model_name</code> in the configuration, or
 <tr>
 <td><code>--tui</code></td>
 <td>Start the interface, even when there is no terminal</td>
+</tr>
+<tr>
+<td><code>--version</code></td>
+<td>Say the version of the agent and stop</td>
 </tr>
 </tbody>
 </table>

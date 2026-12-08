@@ -586,6 +586,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        升级
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#025" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -597,7 +608,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         它能做什么
@@ -608,7 +619,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         模型
@@ -619,7 +630,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         文档
@@ -630,7 +641,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         有问题
@@ -641,7 +652,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         来历
@@ -1832,6 +1843,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        升级
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#025" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1843,7 +1865,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         它能做什么
@@ -1854,7 +1876,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         模型
@@ -1865,7 +1887,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         文档
@@ -1876,7 +1898,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         有问题
@@ -1887,7 +1909,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         来历
@@ -1954,6 +1976,17 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 <code>coder</code> 直接在 path 上。</p>
 <p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.5</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
+<h3 id="_1">升级</h3>
+<p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>coder-agent<span class="w">       </span><span class="c1"># 自己建的 venv</span>
+uv<span class="w"> </span>tool<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span class="w">             </span><span class="c1"># uv tool 装的</span>
+pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span class="w">                </span><span class="c1"># pipx 装的</span>
+</code></pre></div>
+<p><code>coder --version</code> 说 path 上是哪个版本，会话里的 <code>/status</code> 也说，浏览器的面板上
+同样说。</p>
+<p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
+<strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
+机制：它是在 path 上被找到的，靠名字信任。</p>
 <h3 id="025">0.2.5 有什么新的</h3>
 <ul>
 <li><strong>三种样子</strong>——顶栏那个下拉框挑一种：Apple 那种玻璃、实心的白天、实心的黑夜。
@@ -1962,7 +1995,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
   不会先闪一下别的样子。</li>
 </ul>
 <p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.5">发布说明</a>里有全部内容。</p>
-<h2 id="_1">它能做什么</h2>
+<h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
 <code>todo_write</code> 记任务清单；<code>task</code> 起一个子 agent；<code>skill</code> 加载技能。</p>
@@ -1996,7 +2029,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 <p><strong>警告</strong></p>
 <p>网页版<strong>没有认证</strong>：能访问端口的人就能驱动 agent 在当前目录里跑命令，所以默认只听 <code>127.0.0.1</code>。</p>
 </blockquote>
-<h2 id="_2">模型</h2>
+<h2 id="_3">模型</h2>
 <p>模型走 <a href="https://github.com/BerriAI/litellm">litellm</a>，所以 litellm 支持的模型都能用，只要带上
 厂商前缀（<code>anthropic/…</code>、<code>deepseek/…</code>）。厂商的 key 从环境变量读（<code>ANTHROPIC_API_KEY</code>、
 <code>OPENAI_API_KEY</code> 等），或者从 <code>~/.coderagent/.env</code> 读。</p>
@@ -2015,7 +2048,7 @@ coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">
 <p><strong>图片。</strong> 把图片发给一个谁也不了解它能不能看的模型时，agent 会问它一次——发一张纯色的图，
 问它是什么颜色——然后把答案写进你自己的配置文件。下一次配置里已经有答案了，就不再问。
 看不到图片的模型会被直接拒绝这一轮，而不是编一个答案出来。</p>
-<h2 id="_3">文档</h2>
+<h2 id="_4">文档</h2>
 <p><code>docs/usage</code> 里：</p>
 <ul>
 <li><a href="../usage/coderagent_quickstart/">快速开始</a>——装上、配置模型、跑第一轮</li>
@@ -2053,7 +2086,7 @@ coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">
 <li><a href="../design/coderagent-design-logic/">设计逻辑</a>——它为什么长成这样：承重的决定、不变量、取舍</li>
 <li><a href="../design/coderagent-answers/">答问录</a>——关于这个 agent 的 41 个问题和答案</li>
 </ul>
-<h2 id="_4">有问题</h2>
+<h2 id="_5">有问题</h2>
 <ul>
 <li><strong>哪儿坏了</strong>：<a href="https://github.com/sds819/coder-agent/issues/new/choose">提一个 bug</a>——模板里会问
   报错信息和复现步骤。最近一次会话的日志在 <code>~/.coderagent/sessions</code>（<code>coder export</code> 能导出来）。</li>
@@ -2061,7 +2094,7 @@ coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">
 <li><strong>想问个问题</strong>：<a href="https://github.com/sds819/coder-agent/issues/new/choose">提一个问题</a>，或者到
   <a href="https://discord.gg/AVEFbBn2rH">Discord</a> 上说。</li>
 </ul>
-<h2 id="_5">来历</h2>
+<h2 id="_6">来历</h2>
 <p>这个 agent 建立在 <a href="https://github.com/SWE-agent/mini-swe-agent">mini-swe-agent</a> 的想法之上：
 消息的线性历史、只用 <code>bash</code> 一个工具跑命令、litellm 的模型层，以及随它而来的那些沙箱环境
 （Docker、Singularity、bubblewrap、contree、SWE-ReX）。其余的——agent 的循环、工具系统和权限层、
