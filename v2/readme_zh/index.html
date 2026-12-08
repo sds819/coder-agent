@@ -597,10 +597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#025" class="md-nav__link">
+  <a href="#026" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.5 有什么新的
+        0.2.6 有什么新的
       
     </span>
   </a>
@@ -1854,10 +1854,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#025" class="md-nav__link">
+  <a href="#026" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.5 有什么新的
+        0.2.6 有什么新的
       
     </span>
   </a>
@@ -1974,7 +1974,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
 <code>coder</code> 直接在 path 上。</p>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.5</code>。想跟着仓库走（那样要装 <code>git</code>）：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.6</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="_1">升级</h3>
 <p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
@@ -1987,14 +1987,17 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
 <strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。</p>
-<h3 id="025">0.2.5 有什么新的</h3>
+<h3 id="026">0.2.6 有什么新的</h3>
 <ul>
-<li><strong>三种样子</strong>——顶栏那个下拉框挑一种：Apple 那种玻璃、实心的白天、实心的黑夜。
-  白天和黑夜没有模糊，字最好读。</li>
-<li><strong>样子记下来了</strong>——记在 cookie 里，服务端直接就渲染成那个样子，页面出来时
-  不会先闪一下别的样子。</li>
+<li><strong>设置页把厂商和模型拆成两项</strong>——厂商是一个列表，模型名自己填，后台把两个拼成一个名字。
+  是 litellm 别名的那个名字保持原样。</li>
+<li><strong>版本说得出来了</strong>——<code>coder --version</code>、会话里的 <code>/status</code>、浏览器的面板都说 path 上是哪个版本。</li>
+<li><strong>README 说了安装需要什么</strong>——要一个自己的 Python 环境，这样 <code>pip install</code> 装不上时也有出路；
+  也说了装好之后怎么升级。</li>
+<li><strong>文件面板在任何系统上都说同一种话</strong>——它显示的路径是绝对的，用 <code>/</code> 分隔，所以显示出来的路径
+  可以原样发回去。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.5">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.6">发布说明</a>里有全部内容。</p>
 <h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
