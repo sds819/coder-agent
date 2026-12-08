@@ -2329,7 +2329,9 @@ coder<span class="w"> </span>--list
 <span class="c1"># 3. 命令行直接指定</span>
 coder<span class="w"> </span>-m<span class="w"> </span>deepseek/deepseek-flash<span class="w"> </span>--task<span class="w"> </span><span class="s2">"..."</span>
 </code></pre></div>
-<p>全局 <code>.env</code> 在 <code>~/.coderagent/.env</code>（也能放在 mini-swe-agent 以前用的那个路径里，两个都读）。</p>
+<p>全局 <code>.env</code> 在 <code>~/.coderagent/.env</code>。mini-swe-agent 以前用的那个文件也读
+（Linux 上是 <code>~/.config/mini-swe-agent/.env</code>，macOS 上是
+<code>~/Library/Application Support/mini-swe-agent/.env</code>）：两个都读，coding agent 的那份优先。</p>
 <p>模型的优先级是：<strong>配置文件里的 <code>model.model_name</code> &gt; 环境变量 <code>MSWEA_MODEL_NAME</code> &gt; 内置默认值</strong>。
 没配置时默认用 <code>anthropic/claude-sonnet-4-5</code>。</p>
 <h3 id="model-write">把模型写下来</h3>

@@ -4590,7 +4590,7 @@ Commit everything with the message: $ARGUMENTS
 <ul>
 <li><strong>默认是本机</strong>——命令就在工作目录里跑。</li>
 <li><strong>也可以是容器</strong>——<code>docker</code>、<code>singularity</code>、<code>bubblewrap</code>、<code>contree</code>，
-  还有 SWE-rex 的远程沙箱。是随 mini-swe-agent 一起搬过来的那一批环境。</li>
+  还有 SWE-rex 的远程沙箱。是随 mini-swe-agent 一起搬过来的那一批环境，现在是这个包的一部分。</li>
 <li><strong>三档</strong>——<code>sandbox.mode</code> 是 <code>full-access</code>（默认）、<code>workspace-write</code> 或者
   <code>read-only</code>。由<strong>操作系统</strong>来执行：macOS 上是 Seatbelt，Linux 上是 bubblewrap。</li>
 <li><strong>只有 <code>bash</code> 进沙箱</strong>——文件工具还在工作目录里。<code>read-only</code> 那一档把它们也拒了。</li>

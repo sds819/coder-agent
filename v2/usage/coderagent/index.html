@@ -2768,7 +2768,10 @@ what the session has cost so far, the sandbox and the permission mode.</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>--task<span class="w"> </span><span class="s2">"fix the failing test in tests/test_parser.py"</span>
 </code></pre></div>
 <p>The keys of the model come from the environment or from the <code>.env</code> file of the
-user (<code>~/.coderagent/.env</code>; the file that mini-swe-agent used is read too).
+user (<code>~/.coderagent/.env</code>). The file that mini-swe-agent used is read as well
+(<code>~/.config/mini-swe-agent/.env</code> on Linux,
+<code>~/Library/Application Support/mini-swe-agent/.env</code> on macOS); the file of the
+coding agent wins over it.
 The name of the model is <code>model.model_name</code> in the configuration, or
 <code>MSWEA_MODEL_NAME</code> in the environment.</p>
 <h2 id="the-command-line">The command line</h2>
