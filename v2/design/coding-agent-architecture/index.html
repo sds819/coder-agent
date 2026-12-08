@@ -2965,7 +2965,7 @@ M0–M5 落地之后，几处实现与草图不同（下文逐条标出）。要
 </table>
 <blockquote>
 <p>这一列当年是「import mini 的包」。2026-11-26 把 <code>src/minisweagent/</code> 整个拿掉了，
-借来的 311 行搬进 <code>src/coderagent/compat/</code>，六种沙箱搬进 <code>src/coderagent/environments/</code>
+借来的 311 行搬进 <code>src/coderagent/compat/</code>，沙箱（本地一个 + 远程六种）搬进 <code>src/coderagent/environments/</code>
 ——见 <a href="../coderagent-standalone/">coderagent-standalone.md</a>。<strong>今天这个仓库不依赖 mini 的任何包。</strong></p>
 </blockquote>
 <hr>
@@ -3917,6 +3917,20 @@ uvicorn（fastapi 已进核心依赖，uvicorn 还在 <code>web</code> extra 里
 │   ├── sandbox.py           # build_environment()：装配执行环境
 │   ├── subagent.py          # 子 Agent 的定义与运行
 │   └── telemetry.py         # 指标与 trace
+├── compat/                 # 借自 mini 的那 311 行（见 §12）
+│   ├── config_spec.py      # get_config_from_spec：单个配置来源的解析
+│   ├── serialize.py        # recursive_merge：配置分层合并
+│   ├── retry.py            # retry()：模型调用的重试
+│   ├── cache_control.py    # set_cache_control：Anthropic 的缓存标记
+│   └── exceptions.py       # FormatError 等异常
+├── environments/           # 沙箱：本地一个 + 远程六种
+│   ├── local.py            # LocalEnvironment：subprocess 沙箱原语
+│   ├── docker.py           # DockerEnvironment
+│   ├── singularity.py      # SingularityEnvironment
+│   ├── bubblewrap.py       # BubblewrapEnvironment
+│   ├── contree.py          # ContreeEnvironment
+│   ├── swerex_docker.py    # SWE-ReX（Docker）
+│   └── swerex_modal.py     # SWE-ReX（Modal）
 ├── models/
 │   ├── gateway.py           # ModelGateway（记账 + 统一入口）
 │   ├── streaming.py         # ModelEvent, 增量 tool_call 拼接
@@ -4530,7 +4544,7 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 <blockquote>
 <p><strong>这段规划已经作废。</strong> 2026-11-26 把 <code>src/minisweagent/</code> 整个拿掉了（见
 <a href="../coderagent-standalone/">coderagent-standalone.md</a>）：借来的那 311 行搬进了
-<code>src/coderagent/compat/</code>，六种沙箱搬进了 <code>src/coderagent/environments/</code>。
+<code>src/coderagent/compat/</code>，沙箱（本地一个 + 远程六种）搬进了 <code>src/coderagent/environments/</code>。
 <strong>今天这个仓库不依赖 mini 的任何包</strong>，下面是当时的规划，保留是为了说清「为什么长这样」。</p>
 </blockquote>
 <p>当时允许依赖的公共面（视为稳定契约）：
@@ -4551,7 +4565,7 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 <tbody>
 <tr>
 <td><code>minisweagent.environments.*</code></td>
-<td><code>coderagent/environments/</code>（local / docker / singularity / bubblewrap / contree / SWE-ReX）</td>
+<td><code>coderagent/environments/</code>（本地一个 + 远程六种：docker / singularity / bubblewrap / contree / SWE-ReX）</td>
 </tr>
 <tr>
 <td><code>minisweagent.config.get_config_from_spec</code></td>

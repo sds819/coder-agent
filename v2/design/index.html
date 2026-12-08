@@ -1929,7 +1929,7 @@
 <p>承 mini-swe-agent 的<strong>下半部分</strong>（Model/Environment 协议、litellm 封装、YAML 配置、subprocess 沙箱原语），
 重写它的<strong>上半部分</strong>（主循环、工具系统、上下文治理、权限层），再补上 Codex/Claude Code 的<strong>扩展生态</strong>（MCP / Hooks / Skills / Subagent）。</p>
 <p><strong>下半部分现在住在自己家里</strong>：<code>src/coderagent/compat/</code>（那 311 行）与 <code>src/coderagent/environments/</code>
-（六种沙箱）。2026-11-26 之后这个仓库不再依赖 <code>minisweagent</code> 这个包，见
+（沙箱：本地一个 + 远程六种）。2026-11-26 之后这个仓库不再依赖 <code>minisweagent</code> 这个包，见
 <a href="coderagent-standalone/">coderagent-standalone.md</a>。</p>
 </blockquote>
 <h2 id="_4">阅读顺序</h2>

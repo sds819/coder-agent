@@ -2690,7 +2690,7 @@
 <h1 id="mini-swe-agent">去掉 mini-swe-agent 的核心模块：分析与取舍</h1>
 <blockquote>
 <p><strong>状态：已做。</strong> 2026-11-26 把 <code>src/minisweagent/</code> 整个拿掉了（<code>cf1f670</code>、<code>7f4dbb7</code>），
-借来的那 311 行搬进了 <code>src/coderagent/compat/</code>，六种沙箱搬进了 <code>src/coderagent/environments/</code>。
+借来的那 311 行搬进了 <code>src/coderagent/compat/</code>，沙箱（本地一个 + 远程六种）搬进了 <code>src/coderagent/environments/</code>。
 <strong>下面这份文档是那天的快照</strong>：文中的路径、行号和文件数说的是<strong>拿掉之前</strong>的样子，
 照着找是找不到的——mini 的源码在上游仓库 <code>sds819/mini-swe-agent</code> 里。</p>
 </blockquote>
