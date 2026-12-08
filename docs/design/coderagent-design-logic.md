@@ -33,9 +33,9 @@ mini-SWE-agent 是**基准测试用的极简单轮 agent**。它的三条假设�
 
 | 假设 | 表现 | 在 coderagent 里是否成立 |
 |---|---|---|
-| **线性历史** | `self.messages` 只是一个不断 `extend` 的列表（`src/minisweagent/agents/default.py:42`） | ❌ 打断 |
-| **一次性** | `run()` 跑完就返回结果（`src/minisweagent/agents/default.py:88`） | ❌ 打断 |
-| **只有 bash** | 唯一的工具是一个 `bash`（`src/minisweagent/models/utils/actions_toolcall.py`） | ❌ 打断 |
+| **线性历史** | `self.messages` 只是一个不断 `extend` 的列表（上游 mini 的 `agents/default.py:42`） | ❌ 打断 |
+| **一次性** | `run()` 跑完就返回结果（上游 mini 的 `agents/default.py:88`） | ❌ 打断 |
+| **只有 bash** | 唯一的工具是一个 `bash`（上游 mini 的 `models/utils/actions_toolcall.py`） | ❌ 打断 |
 
 三条假设各对应一个真实需求：
 

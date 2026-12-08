@@ -1134,6 +1134,11 @@ Web 层的测试在 `tests/coderagent/web/`：测试文件首行有 `pytest.impo
 
 ## 12. 与 mini-swe-agent 的依赖边界
 
+> **后来变了**：2026-11-26 把 `src/minisweagent/` 整个拿掉了（见
+> [coderagent-standalone.md](coderagent-standalone.md)），借来的那 311 行搬进了
+> `src/coderagent/compat/`。**现在这个仓库不依赖 mini 的任何包**，下面这份「允许依赖的公共面」
+> 是当时的规划。
+
 允许依赖的公共面（视为稳定契约）：
 - `minisweagent.Model` / `Environment` / `Agent` Protocol
 - `minisweagent.config.get_config_from_spec` / `builtin_config_dir`
