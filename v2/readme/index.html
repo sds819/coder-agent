@@ -569,10 +569,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-026" class="md-nav__link">
+  <a href="#whats-new-in-027" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.2.6
+        What's new in 0.2.7
       
     </span>
   </a>
@@ -1871,10 +1871,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-026" class="md-nav__link">
+  <a href="#whats-new-in-027" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.2.6
+        What's new in 0.2.7
       
     </span>
   </a>
@@ -2010,7 +2010,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> and <code>pipx install coder-agent</code> do the same in one
 step and put <code>coder</code> on the path.</p>
-<p>The package is on PyPI, the current version is <code>0.2.6</code>. To follow the
+<p>The package is on PyPI, the current version is <code>0.2.7</code>. To follow the
 repository instead (<code>git</code> is needed for that):
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>.</p>
 <h3 id="upgrading">Upgrading</h3>
@@ -2027,21 +2027,15 @@ with the package, the ones that were installed from a registry are updated by
 the <strong>Check for an update</strong> button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.</p>
-<h3 id="whats-new-in-026">What's new in 0.2.6</h3>
+<h3 id="whats-new-in-027">What's new in 0.2.7</h3>
 <ul>
-<li><strong>The settings page picks the provider and the model apart</strong> — the provider
-  is a list, the model name is free text, and the backend puts the two
-  together. A name that is an alias of the litellm file keeps its own.</li>
-<li><strong>The version is told</strong> — <code>coder --version</code>, the <code>/status</code> of a session and
-  the panel of the browser say which version is on the path.</li>
-<li><strong>The readme says what the installation needs</strong> — a Python environment of
-  your own, so that a <code>pip install</code> that fails has a way out — and how to
-  update the package afterwards.</li>
-<li><strong>The panel of the files speaks one language on every system</strong> — the paths
-  it shows are absolute and use <code>/</code>, so a path it shows can be sent back
-  unchanged.</li>
+<li><strong>The web interface works out of the box</strong> — the server that serves it comes
+  with the package now, so <code>pip install coder-agent</code> gives an agent whose
+  <code>coder web</code> starts instead of one that stops on a missing uvicorn.</li>
+<li><strong>The installation is one command</strong> — the docs and the design pages say
+  <code>pip install coder-agent</code> again; the <code>web</code> extra keeps the templates.</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.6">The release notes</a> have the rest.</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.7">The release notes</a> have the rest.</p>
 <h2 id="what-it-does">What it does</h2>
 <p><strong>Tools.</strong> Fourteen built-ins: <code>read</code>, <code>write</code>, <code>edit</code>, <code>multi_edit</code> and <code>apply_patch</code> to change
 files; <code>glob</code>, <code>grep</code> and <code>ls</code> to find code; <code>bash</code>, <code>bash_output</code> and <code>bash_kill</code> to run commands
