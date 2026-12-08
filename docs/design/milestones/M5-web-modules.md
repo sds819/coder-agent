@@ -5,6 +5,8 @@
 > 状态：已完成（M5 的代码已落地，本文按现有实现逐模块描述，未决问题见 §16）。
 > 后来的改动（2026-11-20）：fastapi 进了**核心依赖**，本文里「fastapi 只在 `web` extra 里」那几条
 > 已经过时；`web/__init__.py` 不在模块层 import fastapi / uvicorn 这条仍然成立。
+> 后来的改动（2026-12-08）：uvicorn 也进了**核心依赖**，本文里「uvicorn 只在 `web` extra 里」那几条
+> 已经过时；惰性导入这条仍然成立。
 > 后来的改动（2026-11-26）：文中那行 `MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT` 是 M5 当时的写法——
 > 那时直接 import mini 的包，那段重试搬进了 `src/coderagent/compat/retry.py`（见
 > [coderagent-standalone.md](../coderagent-standalone.md)）。**这个仓库不依赖 mini 的任何包。**
@@ -342,7 +344,7 @@ def serve(cwd, host="127.0.0.1", port=8765, config_spec=None, model=None,
 
 | 步骤 | 为什么 |
 |---|---|
-| `import uvicorn` 放在函数体里 | uvicorn 只在 `web` extra 里 |
+| `import uvicorn` 放在函数体里 | `import coderagent` 不该拉起 uvicorn |
 | `litellm.suppress_debug_info = True` | litellm 的 banner 会打乱 SSE |
 | `os.environ["MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT"] = str(config.model.max_retries)` | mini 的重试次数**来自环境变量**，不是 `model.max_retries`；不接这个线，设置页的「重试次数」就是摆设 |
 | `host not in LOOPBACK` → 警告 | 非回环 = 谁能访问端口谁就能驱动 agent |

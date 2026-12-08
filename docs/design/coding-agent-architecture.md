@@ -594,7 +594,7 @@ FastAPI 的事件循环里**绝不**跑 agent 代码——碰文件系统/模型
 模板目录、`i18n.py` 的 `LANGUAGES`/`STRINGS`、以及 `REGION_LANGUAGES`。
 
 **依赖边界**：`web/__init__.py` 只有 docstring——`import coderagent` **不会**拉起
-uvicorn（fastapi 已进核心依赖，uvicorn 还在 `web` extra 里）；`ui/cli.py` 的 `web`
+uvicorn（fastapi 和 uvicorn 都已进核心依赖，但都不在模块层 import）；`ui/cli.py` 的 `web`
 子命令在函数体里惰性导入。
 
 #### Web 版的功能清单
@@ -1199,12 +1199,12 @@ include = ["coderagent*"]
 coder = "coderagent.ui.cli:app"
 ```
 
-Web 版的**服务进程**还是可选依赖（`import coderagent` 不该拉起 uvicorn）：
-fastapi 已进核心依赖，uvicorn 和 jinja2 留在 `web` extra 里。
+Web 版的**服务进程**还是惰性导入（`import coderagent` 不该拉起 uvicorn）：
+fastapi 和 uvicorn 都已进核心依赖，jinja2 留在 `web` extra 里。
 
 ```toml
 [project.optional-dependencies]
-web = ["uvicorn", "jinja2"]
+web = ["jinja2"]
 ```
 
 ### 12.2 M5 对既有文件的改动（全部是加法）

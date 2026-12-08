@@ -858,6 +858,7 @@ dependencies = [
     { name = "textual" },
     { name = "typer", version = "0.29.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "typer", version = "0.29.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "uvicorn" },
 ]
 
 [package.optional-dependencies]
@@ -865,7 +866,6 @@ dev = [
     { name = "boto3" },
     { name = "contree-sdk" },
     { name = "httpx" },
-    { name = "jinja2" },
     { name = "mike" },
     { name = "mkdocs-glightbox" },
     { name = "mkdocs-include-markdown-plugin" },
@@ -883,13 +883,11 @@ dev = [
     { name = "pytest-xdist" },
     { name = "ruff" },
     { name = "swe-rex" },
-    { name = "uvicorn" },
 ]
 full = [
     { name = "boto3" },
     { name = "contree-sdk" },
     { name = "httpx" },
-    { name = "jinja2" },
     { name = "mcp" },
     { name = "mike" },
     { name = "mkdocs-glightbox" },
@@ -908,7 +906,6 @@ full = [
     { name = "pytest-xdist" },
     { name = "ruff" },
     { name = "swe-rex" },
-    { name = "uvicorn" },
 ]
 mcp = [
     { name = "mcp" },
@@ -921,7 +918,6 @@ sandbox = [
 ]
 web = [
     { name = "jinja2" },
-    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -941,8 +937,7 @@ requires-dist = [
     { name = "contree-sdk", marker = "extra == 'sandbox'", specifier = ">=0.2.0,<0.3" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
-    { name = "jinja2" },
-    { name = "jinja2", marker = "extra == 'dev'", specifier = ">=3.1.5" },
+    { name = "jinja2", specifier = ">=3.1.5" },
     { name = "jinja2", marker = "extra == 'web'", specifier = ">=3.1.5" },
     { name = "litellm", specifier = ">=1.75.5,!=1.82.7,!=1.82.8" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.0.0" },
@@ -969,8 +964,7 @@ requires-dist = [
     { name = "tenacity" },
     { name = "textual" },
     { name = "typer" },
-    { name = "uvicorn", marker = "extra == 'dev'", specifier = ">=0.30" },
-    { name = "uvicorn", marker = "extra == 'web'", specifier = ">=0.30" },
+    { name = "uvicorn", specifier = ">=0.30" },
 ]
 provides-extras = ["full", "sandbox", "dev", "web", "mcp"]
 

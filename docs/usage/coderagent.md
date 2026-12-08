@@ -53,10 +53,10 @@ pip install coder-agent
 
 | Extra | What it adds |
 |---|---|
-| none | The agent: litellm, textual, typer, fastapi |
+| none | The agent: litellm, textual, typer, fastapi, uvicorn |
 | `mcp` | The MCP servers |
 | `sandbox` | The remote sandboxes: swe-rex, modal, boto3, contree-sdk |
-| `web` | The web interface: uvicorn and jinja2 (fastapi is in the core) |
+| `web` | The templates of the web interface: jinja2 |
 | `full` | Everything: `dev` + `sandbox` + `mcp` |
 
 ```bash
@@ -351,7 +351,7 @@ program runs on your machine, so the choice is yours.
 The same agent, in the browser:
 
 ```bash
-pip install "coder-agent[web]"
+pip install coder-agent
 coder web
 ```
 

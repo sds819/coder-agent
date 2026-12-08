@@ -32,7 +32,7 @@ classifiers = [
 dependencies = [
     "pyyaml",
     "requests",
-    "jinja2",
+    "jinja2>=3.1.5",  # the templates of the web interface
     "pydantic >= 2.0",  # v2 required for safe mutable default arguments
     "litellm >= 1.75.5, != 1.82.7, != 1.82.8", # Security: Skip compromised 1.82.7/8; requires 1.75.5+ for GPT-5
     "tenacity",
@@ -42,6 +42,7 @@ dependencies = [
     "platformdirs",
     "textual",
     "fastapi>=0.115",  # the web interface of the coding agent
+    "uvicorn>=0.30",  # the server of the web interface
 ]
 
 [project.optional-dependencies]
@@ -73,13 +74,10 @@ dev = [
     "mkdocs-glightbox",
     "mkdocs-redirects",
     "coder-agent[sandbox]",
-    "uvicorn>=0.30",
-    "jinja2>=3.1.5",
     "httpx>=0.27",
 ]
 
 web = [
-    "uvicorn>=0.30",
     "jinja2>=3.1.5",
 ]
 

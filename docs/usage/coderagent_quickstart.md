@@ -63,10 +63,10 @@ pip install coder-agent
 
 | extra | 装什么 |
 |---|---|
-| 不装 | agent 本身：litellm、textual、typer、fastapi |
+| 不装 | agent 本身：litellm、textual、typer、fastapi、uvicorn |
 | `mcp` | MCP 服务器 |
 | `sandbox` | 远端的沙箱：swe-rex、modal、boto3、contree-sdk |
-| `web` | 网页版：uvicorn 和 jinja2（fastapi 本来就在核心依赖里） |
+| `web` | 网页版的模板：jinja2 |
 | `full` | 一切：`dev` + `sandbox` + `mcp` |
 
 ```bash
@@ -261,7 +261,7 @@ agent 会自己读代码、改文件、跑测试。写入文件前它会先存�
 ## 也可以在浏览器里跑 {#web}
 
 ```bash
-pip install "coder-agent[web]"
+pip install coder-agent
 coder web
 ```
 
