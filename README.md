@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.2.5`. To follow the
+The package is on PyPI, the current version is `0.2.6`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,15 +56,21 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.2.5
+### What's new in 0.2.6
 
-- **Three looks** — the box in the top bar picks one: the glass of Apple, the
-  plain day or the plain night. The day and the night are solid, without the
-  blur, so the text is easiest to read that way.
-- **The look is kept** — it is remembered in a cookie, so the server renders
-  that look right away and the page does not flash the other one.
+- **The settings page picks the provider and the model apart** — the provider
+  is a list, the model name is free text, and the backend puts the two
+  together. A name that is an alias of the litellm file keeps its own.
+- **The version is told** — `coder --version`, the `/status` of a session and
+  the panel of the browser say which version is on the path.
+- **The readme says what the installation needs** — a Python environment of
+  your own, so that a `pip install` that fails has a way out — and how to
+  update the package afterwards.
+- **The panel of the files speaks one language on every system** — the paths
+  it shows are absolute and use `/`, so a path it shows can be sent back
+  unchanged.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.5) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.6) have the rest.
 
 ## What it does
 

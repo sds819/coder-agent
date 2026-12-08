@@ -30,7 +30,7 @@ pip install coder-agent
 `uv tool install coder-agent` 和 `pipx install coder-agent` 一步就装好，
 `coder` 直接在 path 上。
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.5`。想跟着仓库走（那样要装 `git`）：
+这个包已经发到 PyPI 上，现在的版本是 `0.2.6`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ### 升级
@@ -50,14 +50,17 @@ pipx upgrade coder-agent                # pipx 装的
 **检查更新**按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。
 
-### 0.2.5 有什么新的
+### 0.2.6 有什么新的
 
-- **三种样子**——顶栏那个下拉框挑一种：Apple 那种玻璃、实心的白天、实心的黑夜。
-  白天和黑夜没有模糊，字最好读。
-- **样子记下来了**——记在 cookie 里，服务端直接就渲染成那个样子，页面出来时
-  不会先闪一下别的样子。
+- **设置页把厂商和模型拆成两项**——厂商是一个列表，模型名自己填，后台把两个拼成一个名字。
+  是 litellm 别名的那个名字保持原样。
+- **版本说得出来了**——`coder --version`、会话里的 `/status`、浏览器的面板都说 path 上是哪个版本。
+- **README 说了安装需要什么**——要一个自己的 Python 环境，这样 `pip install` 装不上时也有出路；
+  也说了装好之后怎么升级。
+- **文件面板在任何系统上都说同一种话**——它显示的路径是绝对的，用 `/` 分隔，所以显示出来的路径
+  可以原样发回去。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.5)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.6)里有全部内容。
 
 ## 它能做什么
 
