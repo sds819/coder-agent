@@ -1,7 +1,7 @@
 # 去掉 mini-swe-agent 的核心模块：分析与取舍
 
 > **状态：已做。** 2026-11-26 把 `src/minisweagent/` 整个拿掉了（`cf1f670`、`7f4dbb7`），
-> 借来的那 311 行搬进了 `src/coderagent/compat/`，六种沙箱搬进了 `src/coderagent/environments/`。
+> 借来的那 311 行搬进了 `src/coderagent/compat/`，沙箱（本地一个 + 远程六种）搬进了 `src/coderagent/environments/`。
 > **下面这份文档是那天的快照**：文中的路径、行号和文件数说的是**拿掉之前**的样子，
 > 照着找是找不到的——mini 的源码在上游仓库 `sds819/mini-swe-agent` 里。
 

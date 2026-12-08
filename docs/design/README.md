@@ -40,7 +40,7 @@
 > 重写它的**上半部分**（主循环、工具系统、上下文治理、权限层），再补上 Codex/Claude Code 的**扩展生态**（MCP / Hooks / Skills / Subagent）。
 >
 > **下半部分现在住在自己家里**：`src/coderagent/compat/`（那 311 行）与 `src/coderagent/environments/`
-> （六种沙箱）。2026-11-26 之后这个仓库不再依赖 `minisweagent` 这个包，见
+> （沙箱：本地一个 + 远程六种）。2026-11-26 之后这个仓库不再依赖 `minisweagent` 这个包，见
 > [coderagent-standalone.md](coderagent-standalone.md)。
 
 ## 阅读顺序

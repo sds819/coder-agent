@@ -28,7 +28,7 @@ mini-SWE-agent 是**基准测试用的极简单轮 agent**：一个 bash 工具�
 | 异常分层（`FormatError` 等） | `coderagent/compat/exceptions.py` | MCP / Hooks / Skills / Subagent 扩展层 |
 
 > 这一列当年是「import mini 的包」。2026-11-26 把 `src/minisweagent/` 整个拿掉了，
-> 借来的 311 行搬进 `src/coderagent/compat/`，六种沙箱搬进 `src/coderagent/environments/`
+> 借来的 311 行搬进 `src/coderagent/compat/`，沙箱（本地一个 + 远程六种）搬进 `src/coderagent/environments/`
 > ——见 [coderagent-standalone.md](coderagent-standalone.md)。**今天这个仓库不依赖 mini 的任何包。**
 
 ---
@@ -779,6 +779,20 @@ src/coderagent/
 │   ├── sandbox.py           # build_environment()：装配执行环境
 │   ├── subagent.py          # 子 Agent 的定义与运行
 │   └── telemetry.py         # 指标与 trace
+├── compat/                 # 借自 mini 的那 311 行（见 §12）
+│   ├── config_spec.py      # get_config_from_spec：单个配置来源的解析
+│   ├── serialize.py        # recursive_merge：配置分层合并
+│   ├── retry.py            # retry()：模型调用的重试
+│   ├── cache_control.py    # set_cache_control：Anthropic 的缓存标记
+│   └── exceptions.py       # FormatError 等异常
+├── environments/           # 沙箱：本地一个 + 远程六种
+│   ├── local.py            # LocalEnvironment：subprocess 沙箱原语
+│   ├── docker.py           # DockerEnvironment
+│   ├── singularity.py      # SingularityEnvironment
+│   ├── bubblewrap.py       # BubblewrapEnvironment
+│   ├── contree.py          # ContreeEnvironment
+│   ├── swerex_docker.py    # SWE-ReX（Docker）
+│   └── swerex_modal.py     # SWE-ReX（Modal）
 ├── models/
 │   ├── gateway.py           # ModelGateway（记账 + 统一入口）
 │   ├── streaming.py         # ModelEvent, 增量 tool_call 拼接
@@ -1141,7 +1155,7 @@ Web 层的测试在 `tests/coderagent/web/`：测试文件首行有 `pytest.impo
 
 > **这段规划已经作废。** 2026-11-26 把 `src/minisweagent/` 整个拿掉了（见
 > [coderagent-standalone.md](coderagent-standalone.md)）：借来的那 311 行搬进了
-> `src/coderagent/compat/`，六种沙箱搬进了 `src/coderagent/environments/`。
+> `src/coderagent/compat/`，沙箱（本地一个 + 远程六种）搬进了 `src/coderagent/environments/`。
 > **今天这个仓库不依赖 mini 的任何包**，下面是当时的规划，保留是为了说清「为什么长这样」。
 
 当时允许依赖的公共面（视为稳定契约）：
@@ -1157,7 +1171,7 @@ Web 层的测试在 `tests/coderagent/web/`：测试文件首行有 `pytest.impo
 
 | 当年的依赖 | 现在的住处 |
 |---|---|
-| `minisweagent.environments.*` | `coderagent/environments/`（local / docker / singularity / bubblewrap / contree / SWE-ReX） |
+| `minisweagent.environments.*` | `coderagent/environments/`（本地一个 + 远程六种：docker / singularity / bubblewrap / contree / SWE-ReX） |
 | `minisweagent.config.get_config_from_spec` | `coderagent/compat/config_spec.py` |
 | `minisweagent.models.utils.retry` | `coderagent/compat/retry.py` |
 | `minisweagent.models.utils.cache_control` | `coderagent/compat/cache_control.py` |
