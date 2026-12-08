@@ -5,6 +5,9 @@
 > 状态：已完成。代码已落地，测试与使用文档已补齐。
 > 后来的改动（2026-11-20）：fastapi 进了**核心依赖**，`web` extra 只剩 uvicorn 和 jinja2——
 > 本文里「fastapi 是可选依赖」那几条已经过时，其余（惰性导入、不在 `__init__.py` 里 import）仍然成立。
+> 后来的改动（2026-11-26）：文中 `minisweagent/models/utils/retry.py` 是 M5 当时的写法——那时直接
+> import mini 的包。那段重试搬进了 `src/coderagent/compat/retry.py`（见
+> [coderagent-standalone.md](../coderagent-standalone.md)）。**这个仓库不依赖 mini 的任何包。**
 > 配套：[M5-web-modules.md](M5-web-modules.md) 讲模块与函数级别的设计（本文讲总体设计）。
 
 ---

@@ -5,6 +5,9 @@
 > 状态：已完成（M5 的代码已落地，本文按现有实现逐模块描述，未决问题见 §16）。
 > 后来的改动（2026-11-20）：fastapi 进了**核心依赖**，本文里「fastapi 只在 `web` extra 里」那几条
 > 已经过时；`web/__init__.py` 不在模块层 import fastapi / uvicorn 这条仍然成立。
+> 后来的改动（2026-11-26）：文中那行 `MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT` 是 M5 当时的写法——
+> 那时直接 import mini 的包，那段重试搬进了 `src/coderagent/compat/retry.py`（见
+> [coderagent-standalone.md](../coderagent-standalone.md)）。**这个仓库不依赖 mini 的任何包。**
 
 M5 那篇讲的是「为什么这么做」。本文讲的是「具体是哪个函数、参数是什么、返回什么」。
 两者配合看：**先读 M5 的 §2–§11 建立认知，再查本文的表格定位到具体函数。**

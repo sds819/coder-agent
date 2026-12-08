@@ -4,6 +4,11 @@
 > 产出：一个 `coder` CLI，能以 headless 模式完成多轮对话并落盘 JSONL 轨迹。
 > 依赖：无（首个里程碑）。
 > 后续解锁：M1 工具系统、M2 上下文治理。
+>
+> **文中的 `minisweagent.*` 路径是 M0 当时的写法**：那时直接 import mini 的包。
+> 2026-11-26 之后那些代码搬进了 `src/coderagent/compat/`（`config_spec.py`、
+> `serialize.py`、`retry.py`、`exceptions.py`）与 `src/coderagent/environments/`
+> ——见 [coderagent-standalone.md](../coderagent-standalone.md)。**这个仓库不依赖 mini 的任何包。**
 
 ---
 

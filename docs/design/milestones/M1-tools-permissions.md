@@ -3,6 +3,10 @@
 > 目标：模型能用结构化工具（read / write / edit / glob / grep / ls / todo_write）读写代码；写操作与危险 bash 受权限策略控制。
 > 依赖：M0（Session/EventBus/Loop/Config 已就位）。
 > 后续解锁：M2（上下文治理）、M3（审批 UI、diff 预览）。
+>
+> 后来的改动（2026-11-26）：文中 `minisweagent` 的路径是 M1 当时的写法——那时直接 import mini 的包。
+> 那几行代码搬进了 `src/coderagent/compat/`（`exceptions.py`）与 `src/coderagent/environments/local.py`
+> （见 [coderagent-standalone.md](../coderagent-standalone.md)）。**这个仓库不依赖 mini 的任何包。**
 
 ---
 

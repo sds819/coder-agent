@@ -3,6 +3,11 @@
 > 目标：把 coding agent 从「一个人用的 CLI」升级为「可扩展、可分工、可学习的系统」。
 > 依赖：M0–M3 全部完成。
 > 本里程碑多为可选功能，可按需裁剪。
+>
+> 后来的改动（2026-11-26）：文中 `minisweagent.environments.*` 是 M4 当时的写法——那时直接 import mini 的包。
+> 六种沙箱搬进了 `src/coderagent/environments/`，按名字从 `config/schema.py:ENVIRONMENT_CLASSES`
+> 那张表 import（见 [coderagent-standalone.md](../coderagent-standalone.md)）。
+> **这个仓库不依赖 mini 的任何包。**
 
 ---
 

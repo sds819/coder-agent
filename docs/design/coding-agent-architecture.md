@@ -1,6 +1,6 @@
-# Coding Agent 架构设计（基于 mini-SWE-agent）
+# Coding Agent 架构设计
 
-> 目标：在 mini-SWE-agent 的极简哲学之上，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
+> 目标：承 mini-SWE-agent 的极简哲学，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
 > 技术栈：Python 3.10+ / litellm / pydantic / typer / jinja2，代码位于 `src/coderagent/`。
 >
 > **这份文档是设计稿**，写于 M0 之前，是「为什么这么分层、这么定」的依据。
@@ -19,13 +19,17 @@ mini-SWE-agent 是**基准测试用的极简单轮 agent**：一个 bash 工具�
 
 因此不能直接改造 mini 的主循环（它的线性历史假设是硬约束），而应**复用其下半部分，重写其上半部分**：
 
-| 复用（不改） | 重写（新增） |
-|---|---|
-| `Model` / `Environment` / `Agent` Protocol 风格 | 多轮会话循环（Session/Run 分离） |
-| `litellm` 模型封装、缓存控制、成本核算 | 工具系统（结构化 tool calling + 权限策略） |
-| YAML 配置体系 `get_config_from_spec` | 上下文引擎（compaction / 分层记忆） |
-| `LocalEnvironment` 的 `subprocess.run` 沙箱原语 | 会话持久化与恢复（resume / fork / checkpoint） |
-| `minisweagent.exceptions` 的异常分层 | MCP / Hooks / Skills / Subagent 扩展层 |
+| 复用（不改） | 现在的住处 | 重写（新增） |
+|---|---|---|
+| `Model` / `Environment` / `Agent` Protocol 风格 | `coderagent/core/protocols.py` | 多轮会话循环（Session/Run 分离） |
+| `litellm` 模型封装、缓存控制、成本核算 | `coderagent/models/` | 工具系统（结构化 tool calling + 权限策略） |
+| YAML 配置体系 `get_config_from_spec` | `coderagent/compat/config_spec.py` | 上下文引擎（compaction / 分层记忆） |
+| `LocalEnvironment` 的 `subprocess.run` 沙箱原语 | `coderagent/environments/local.py` | 会话持久化与恢复（resume / fork / checkpoint） |
+| 异常分层（`FormatError` 等） | `coderagent/compat/exceptions.py` | MCP / Hooks / Skills / Subagent 扩展层 |
+
+> 这一列当年是「import mini 的包」。2026-11-26 把 `src/minisweagent/` 整个拿掉了，
+> 借来的 311 行搬进 `src/coderagent/compat/`，六种沙箱搬进 `src/coderagent/environments/`
+> ——见 [coderagent-standalone.md](coderagent-standalone.md)。**今天这个仓库不依赖 mini 的任何包。**
 
 ---
 
@@ -187,7 +191,7 @@ class EventBus:
 
 ### 4.2 L1 执行层
 
-直接复用 `minisweagent.environments`，但扩展 `Environment` 协议以支持**多命令并行**与**工作目录隔离**：
+直接复用 mini 的环境实现（现在住在 `coderagent/environments/`），但扩展 `Environment` 协议以支持**多命令并行**与**工作目录隔离**：
 
 ```python
 # src/coderagent/tools/builtin/shell.py
@@ -197,7 +201,8 @@ class CodingEnvironment(LocalEnvironment):
 ```
 
 实现策略：
-- **默认**：`minisweagent.environments.local.LocalEnvironment` + `docker.DockerEnvironment`（后者作为 `--sandbox docker`）。
+- **默认**：`coderagent/environments/local.py` 的 `LocalEnvironment` + `docker.DockerEnvironment`
+  （后者作为 `--sandbox docker`）。
 - **checkpoint**：在 `LocalEnvironment` 上用 `git stash`/`git diff` 快照文件树；在 Docker 上用 `docker commit` 快照镜像。
 
 > 实现与草图的差别：没有单独的 `core/environment.py`，环境装配在 `core/sandbox.py`
@@ -436,7 +441,7 @@ class ModelEvent:
     cost: float = 0.0
 ```
 
-重试沿用 `minisweagent.models.utils.retry`，但需区分：
+重试沿用 mini 的 `retry()`（现在在 `coderagent/compat/retry.py`），但需区分：
 - 可重试：429/5xx/超时
 - 不可重试：认证失败/上下文超限（→ 触发压缩后重试一次）
 
@@ -828,14 +833,14 @@ src/coderagent/
 │   └── defaults.yaml
 ├── testing/
 │   └── scripted_model.py    # 脚本化假模型（测试用）
-└── run.py                   # 组合装配（类似 mini 的 run/mini.py）
+└── run.py                   # 组合装配（当年参照 mini 的 run/mini.py）
 ```
 
 ---
 
 ## 7. 配置设计
 
-沿用 mini 的「YAML + 命令行 key=value 递归合并」，扩展为四层：
+沿用 mini 的「YAML + 命令行 key=value 递归合并」（今天在 `coderagent/compat/` 与 `coderagent/config/`），扩展为四层：
 
 ```
 内置 defaults.yaml  <  项目 .coderagent/config.yaml  <  用户 ~/.coderagent/config.yaml  <  CLI 参数
@@ -976,7 +981,7 @@ model.api_key  >  model.model_kwargs.api_key  >  别名文件 litellm_params.api
 | 6 | 工具描述按上下文预算动态裁剪 | 全量发送 | 工具多时 tool schema 本身可能占 10k+ token |
 | 7 | Hooks 用「子进程 + JSON」的 Claude Code 兼容格式 | 自定义 Python 插件 | 零依赖、跨语言、易于用户编写 |
 | 8 | MCP 工具统一命名 `mcp__server__tool` | 服务端原名 | 避免与内置工具冲突，与 Claude Code 生态兼容 |
-| 9 | 独立顶层包 `src/coderagent/`，而非 `minisweagent/coder/` | 嵌套 | 保持上游仓库干净，日后可独立拆仓；同时需改 pyproject 的 packages.find |
+| 9 | 独立顶层包 `src/coderagent/`，而非 `minisweagent/coder/` | 嵌套 | 保持上游仓库干净，日后可独立拆仓；同时需改 pyproject 的 packages.find（**2026-11-26 真的拆了**：仓库改名 `coder-agent`，mini 的包整个删掉） |
 | 10 | 子 Agent 后置到 M4 | 首版实现 | 复杂度高、收益依赖模型能力；先把主循环与上下文治理做扎实 |
 | 11 | Web 版**不改核心**，只做另一个事件订阅者 | 为 web 重写一套循环 | 会话/工具/权限/事件日志全复用；浏览器里开的会话能用 `coder --resume` 在终端接着聊 |
 | 12 | 服务端 → 浏览器用 **SSE** | WebSocket | 单向推送、自带重连、心跳现成；没有双向实时需求，少一个协议少一份状态 |
@@ -1086,7 +1091,7 @@ model.api_key  >  model.model_kwargs.api_key  >  别名文件 litellm_params.api
 
 - [ ] 该里程碑的「出口条件」全部达成
 - [ ] 新增功能有对应单测，且失败路径（错误、超时、边界）被覆盖
-- [ ] 未引入对 `minisweagent` 内部实现的依赖（只用公开 API）
+- [ ] 未引入对 `minisweagent` 内部实现的依赖（只用公开 API）——**这条已作废**：现在连公开 API 都不依赖了
 - [ ] ruff / pre-commit 通过
 - [ ] headless 与 TUI 行为一致（同一 trace 可复现）
 - [ ] 里程碑文档中的任务清单全部勾选
@@ -1123,7 +1128,7 @@ Web 层的测试在 `tests/coderagent/web/`：测试文件首行有 `pytest.impo
 | 上下文估算不准（tokenizer 差异） | 仍会 OOM | 预留 `reserved_output`（默认 8000 token）+ 超限异常兜底触发强制压缩 |
 | TUI 与 headless 行为分叉 | 线上问题难复现 | 核心逻辑（loop/context/tools）与 UI 完全解耦，headless 为准 |
 | 权限规则误伤 | 体验差 | 提供 `/permissions` 查看命中规则与来源；拒绝时回传原因让模型改写 |
-| 上游 mini-swe-agent 演进冲突 | 维护成本 | `coderagent` 只依赖 `minisweagent` 的稳定公共 API（Protocol/配置/环境），版本化锁定 |
+| 上游 mini-swe-agent 演进冲突 | 维护成本 | **已消除**：2026-11-26 起不依赖 `minisweagent` 任何包，借来的代码在 `coderagent/compat/` 与 `coderagent/environments/` 里 |
 | Web 版**没有认证**，能访问端口就能驱动 agent | 高 | 默认只听 `127.0.0.1`；`--host` 非回环时打印警告；文档明写信任模型同 `coder` 命令行 |
 | 每会话一个 `AgentLoop` ⇒ 每会话一套 MCP server 线程 | 中 | loop 懒建（第一次跑 turn 才建）；会话多了仍会涨，文档说明 |
 | 跨站请求驱动 agent（CSRF） | 中 | 写接口要 `X-Coder-Client: 1` 头，跨站浏览器发不出（预检不通过） |
@@ -1134,12 +1139,12 @@ Web 层的测试在 `tests/coderagent/web/`：测试文件首行有 `pytest.impo
 
 ## 12. 与 mini-swe-agent 的依赖边界
 
-> **后来变了**：2026-11-26 把 `src/minisweagent/` 整个拿掉了（见
-> [coderagent-standalone.md](coderagent-standalone.md)），借来的那 311 行搬进了
-> `src/coderagent/compat/`。**现在这个仓库不依赖 mini 的任何包**，下面这份「允许依赖的公共面」
-> 是当时的规划。
+> **这段规划已经作废。** 2026-11-26 把 `src/minisweagent/` 整个拿掉了（见
+> [coderagent-standalone.md](coderagent-standalone.md)）：借来的那 311 行搬进了
+> `src/coderagent/compat/`，六种沙箱搬进了 `src/coderagent/environments/`。
+> **今天这个仓库不依赖 mini 的任何包**，下面是当时的规划，保留是为了说清「为什么长这样」。
 
-允许依赖的公共面（视为稳定契约）：
+当时允许依赖的公共面（视为稳定契约）：
 - `minisweagent.Model` / `Environment` / `Agent` Protocol
 - `minisweagent.config.get_config_from_spec` / `builtin_config_dir`
 - `minisweagent.environments.{local,docker,singularity}` 及 `extra/*`
@@ -1148,12 +1153,27 @@ Web 层的测试在 `tests/coderagent/web/`：测试文件首行有 `pytest.impo
 
 **不**依赖其内部实现（`agents/default.py` 的循环、`agents/interactive.py` 的审批逻辑），这两处在本项目中重写。
 
-在 `pyproject.toml` 中调整打包：
+### 12.1 今天的样子
+
+| 当年的依赖 | 现在的住处 |
+|---|---|
+| `minisweagent.environments.*` | `coderagent/environments/`（local / docker / singularity / bubblewrap / contree / SWE-ReX） |
+| `minisweagent.config.get_config_from_spec` | `coderagent/compat/config_spec.py` |
+| `minisweagent.models.utils.retry` | `coderagent/compat/retry.py` |
+| `minisweagent.models.utils.cache_control` | `coderagent/compat/cache_control.py` |
+| `minisweagent.exceptions.FormatError` | `coderagent/compat/exceptions.py` |
+| `minisweagent.utils.serialize.recursive_merge` | `coderagent/compat/serialize.py` |
+
+还在的两处「像 mini」的地方，都是有意留的：
+- 全局 `.env` 兼容 mini 的老路径（`user_config_dir("mini-swe-agent")/.env`，`coderagent/paths.py:load_global_env()`）；
+- 环境变量沿用 `MSWEA_` 前缀。
+
+打包（今天的 `pyproject.toml` 只打自己的包）：
 
 ```toml
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["minisweagent*", "coderagent*"]
+include = ["coderagent*"]
 ```
 
 新增入口：
@@ -1171,7 +1191,7 @@ fastapi 已进核心依赖，uvicorn 和 jinja2 留在 `web` extra 里。
 web = ["uvicorn", "jinja2"]
 ```
 
-### 12.1 M5 对既有文件的改动（全部是加法）
+### 12.2 M5 对既有文件的改动（全部是加法）
 
 | 文件 | 改动 |
 |---|---|

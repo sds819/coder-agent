@@ -1,6 +1,6 @@
 # Coding Agent 设计文档集
 
-> 目标：在 mini-SWE-agent 的极简哲学之上，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
+> 目标：承 mini-SWE-agent 的极简哲学，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
 > 状态：实现中（WIP）。M0 / M1 / M2 / M3 / M4 / M5 已完成。
 
 ## 里程碑进度
@@ -25,7 +25,7 @@
 | [coderagent-context.md](coderagent-context.md) | **专题：上下文管理与压缩**——怎么组上下文、怎么切、摘要怎么保证不丢东西、工具调用怎么进上下文 |
 | [coderagent-vs-codex.md](coderagent-vs-codex.md) | **对照 Codex**：还差什么——P0/P1/P2 差距清单、两个真 bug、别照抄的地方、推进顺序 |
 | [coderagent-skill-hub.md](coderagent-skill-hub.md) | **技能市场与网页技能页**：从网络下载技能——三种来源、预览后安装、三层沙箱、锁文件、`/skills` 页面 |
-| [coderagent-standalone.md](coderagent-standalone.md) | **专题：能不能去掉 mini-swe-agent 的核心模块**——coderagent 到底借了什么、三个方案、利弊、风险清单、迁移路线 |
+| [coderagent-standalone.md](coderagent-standalone.md) | **专题：去掉 mini-swe-agent 核心模块**——coderagent 到底借了什么、三个方案、利弊、风险清单、迁移路线（已完成） |
 | [milestones/M0-skeleton.md](milestones/M0-skeleton.md) | M0 骨架与配置：Session / EventBus / Loop / Config 的逐条任务分解 |
 | [milestones/M1-tools-permissions.md](milestones/M1-tools-permissions.md) | M1 工具系统与权限：ToolRegistry / PermissionPolicy / 内置工具规范 |
 | [milestones/M2-context-session.md](milestones/M2-context-session.md) | M2 上下文治理与会话管理：结构化压缩 / 恢复 / 检查点 |
@@ -36,8 +36,12 @@
 
 ## 一句话设计哲学
 
-> 复用 mini-swe-agent 的**下半部分**（Model/Environment 协议、litellm 封装、YAML 配置、subprocess 沙箱原语），
+> 承 mini-swe-agent 的**下半部分**（Model/Environment 协议、litellm 封装、YAML 配置、subprocess 沙箱原语），
 > 重写它的**上半部分**（主循环、工具系统、上下文治理、权限层），再补上 Codex/Claude Code 的**扩展生态**（MCP / Hooks / Skills / Subagent）。
+>
+> **下半部分现在住在自己家里**：`src/coderagent/compat/`（那 311 行）与 `src/coderagent/environments/`
+> （六种沙箱）。2026-11-26 之后这个仓库不再依赖 `minisweagent` 这个包，见
+> [coderagent-standalone.md](coderagent-standalone.md)。
 
 ## 阅读顺序
 
@@ -71,4 +75,4 @@
 | Web 版的路径安全三层 | M5 §9.1、M5-web-modules §10 |
 | 权限的两个入口（设置页 / 聊天页） | M5 §8.5 |
 | 跨里程碑接口契约 | 主架构 §9.3 |
-| 与上游的依赖边界 | 主架构 §12 |
+| 与上游的依赖边界（今天已经断开） | 主架构 §12 |

@@ -52,6 +52,10 @@ mini-SWE-agent 是**基准测试用的极简单轮 agent**。它的三条假设�
 YAML 配置、subprocess 沙箱原语），重写它的上半部分（主循环、工具系统、上下文治理、权限层）**。
 这个取舍在 [coding-agent-architecture.md](coding-agent-architecture.md) §1 有完整表格。
 
+> 那「下半部分」现在住在 `src/coderagent/compat/` 与 `src/coderagent/environments/`：
+> 2026-11-26 把 `src/minisweagent/` 整个删掉了，借来的 311 行搬进了自己家
+> （见 [coderagent-standalone.md](coderagent-standalone.md)）。**这个仓库不依赖 mini 的任何包。**
+
 下面三条承重决策（§2.1–2.3），就是重写出来的部分的骨架；
 §2.4–2.6 讲工具调用链本身的三个决定。
 
@@ -385,7 +389,8 @@ web 的环形缓冲只保留非瞬时条目（`src/coderagent/web/sessions.py:99
 
 **决策**：环境是可插拔的（`build_environment()`，`src/coderagent/core/sandbox.py:26`，
 在 `src/coderagent/run.py:143` 被调用），
-复用 mini 的 `minisweagent.environments.get_environment`，支持 local / docker /
+复用 mini 的那几种环境实现（现在是 `src/coderagent/environments/`，按名字从
+`config/schema.py:ENVIRONMENT_CLASSES` 那张表 import），支持 local / docker /
 singularity / swerex_docker / swerex_modal / bubblewrap / contree 七种。
 
 **代价**：本地模式下没有隔离，安全性完全依赖权限层。所以权限层才必须是**唯一**

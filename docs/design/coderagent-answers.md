@@ -674,7 +674,7 @@ JSON 顶层：`format`、`label`、`suite`、`model`、`fingerprint`、`config`�
 **结论**：`core/sandbox.py` 的 `build_environment(config.sandbox, cwd)`。
 
 - `sandbox.type == "local"` → `CodingEnvironment(cwd=会话目录)`，就是本机 subprocess。
-- 其它类型 → 走 mini-SWE-agent 的环境（`swerex_docker`、Modal、bubblewrap、contree），`SandboxConfig` 是 `extra="allow"`，`image` 之类的参数直接透传。
+- 其它类型 → 走远程沙箱（`swerex_docker`、Modal、bubblewrap、contree，实现在 `coderagent/environments/`），`SandboxConfig` 是 `extra="allow"`，`image` 之类的参数直接透传。
 
 **管住的**：只有 `bash`（以及 verify 命令）进沙箱。
 
