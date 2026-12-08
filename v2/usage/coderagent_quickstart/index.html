@@ -2208,6 +2208,13 @@
 <p>要 Python 3.10 或更新的版本；从仓库装还要有 <code>git</code>。</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
+<p>包装进你自己的环境里：操作系统管着的那个系统 Python 不让人往里装
+（<code>externally-managed-environment</code>）。</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>--version<span class="w">           </span><span class="c1"># 3.10 或更新的版本</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>coder-agent
+</code></pre></div>
 <p>这就是全部的安装步骤。想跟着仓库走：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <p>要改代码就在克隆里干活：</p>
@@ -2675,6 +2682,15 @@ coder<span class="w"> </span><span class="nb">export</span><span class="w"> </sp
 <p>账是<strong>每个会话自己的</strong>：<code>/clear</code> 之后的新会话从 0 开始，不会背着上一段会话的账。<code>cost_limit</code> 也是每个会话的预算。</p>
 <p><code>/cost</code>、<code>/status</code> 和 <code>coder export</code> 报的是同一个数字。</p>
 <h2 id="faq">常见问题</h2>
+<p><strong>「pip install 装不上」</strong>
+两个原因：Python 太老（要 3.10 或更新的版本），或者那个 Python 是操作系统管着的，
+不让人往里装（<code>externally-managed-environment</code>）。装进一个自己的环境里：</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>--version<span class="w">           </span><span class="c1"># 3.10 或更新的版本</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>coder-agent
+</code></pre></div>
+<p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 也是一步到位。</p>
 <p><strong>「找不到 API key」</strong>
 key 必须在环境变量里，或者在 <code>~/.coderagent/.env</code> 里。
 <code>coder</code> 启动时会读这个 <code>.env</code>，读不到就报认证错误。

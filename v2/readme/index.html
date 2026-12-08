@@ -1978,7 +1978,18 @@ coder<span class="w">                        </span><span class="c1"># the termi
 coder<span class="w"> </span>web<span class="w">                    </span><span class="c1"># the same agent in the browser</span>
 coder<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>path/to/suite<span class="w">     </span><span class="c1"># run a task suite against the agent</span>
 </code></pre></div>
-<p>The package is on PyPI, the current version is <code>0.2.5</code>. To follow the repository instead:
+<p>Python 3.10 or newer is needed. The package goes into an environment of your
+own — a system Python that the operating system manages refuses to be written
+to (<code>externally-managed-environment</code>):</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>--version<span class="w">           </span><span class="c1"># 3.10 or newer</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>coder-agent
+</code></pre></div>
+<p><code>uv tool install coder-agent</code> and <code>pipx install coder-agent</code> do the same in one
+step and put <code>coder</code> on the path.</p>
+<p>The package is on PyPI, the current version is <code>0.2.5</code>. To follow the
+repository instead (<code>git</code> is needed for that):
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>.</p>
 <h3 id="whats-new-in-025">What's new in 0.2.5</h3>
 <ul>

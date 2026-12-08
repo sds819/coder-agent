@@ -2664,6 +2664,13 @@ is the <code>coder-agent</code> package.</p>
 repository.</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
+<p>The package goes into an environment of your own: a system Python that the
+operating system manages refuses to be written to (<code>externally-managed-environment</code>).</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>--version<span class="w">           </span><span class="c1"># 3.10 or newer</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>coder-agent
+</code></pre></div>
 <p>That is the whole installation. To follow the repository instead:
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>.</p>
 <p>To change the code, work in a clone:</p>

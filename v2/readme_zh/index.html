@@ -1943,7 +1943,16 @@ coder<span class="w">                        </span><span class="c1"># 终端界
 coder<span class="w"> </span>web<span class="w">                    </span><span class="c1"># 同一个 agent，跑在浏览器里</span>
 coder<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>path/to/suite<span class="w">     </span><span class="c1"># 拿一个任务集跑这个 agent</span>
 </code></pre></div>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.5</code>。想跟着仓库走：
+<p>要 Python 3.10 或更新的版本。包装进你自己的环境里——操作系统管着的那个系统 Python
+不让人往里装（<code>externally-managed-environment</code>）：</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>--version<span class="w">           </span><span class="c1"># 3.10 或更新的版本</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>coder-agent
+</code></pre></div>
+<p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
+<code>coder</code> 直接在 path 上。</p>
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.5</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="025">0.2.5 有什么新的</h3>
 <ul>
