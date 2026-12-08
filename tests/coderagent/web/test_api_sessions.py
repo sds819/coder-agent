@@ -6,6 +6,7 @@ pytest.importorskip("fastapi")
 
 from coderagent.core.telemetry import collect  # noqa: E402
 from coderagent.testing.scripted_model import ScriptedModel  # noqa: E402
+from coderagent.version import __version__  # noqa: E402
 
 
 def test_a_new_session_is_created_and_listed(make_client):
@@ -35,6 +36,7 @@ def test_the_status_of_a_session_shows_where_it_is(make_client, tmp_path):
     assert status["cwd"] == str(tmp_path)
     assert status["busy"] is False
     assert status["mode"] == "default"
+    assert status["version"] == __version__
 
 
 def test_the_status_says_that_a_model_without_a_price_has_no_money(make_client, send, wait_for):

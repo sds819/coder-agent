@@ -600,6 +600,7 @@ def _lines_of(path: Path) -> list[str]:
 
 def _status(context: CommandContext, argument: str) -> None:
     from coderagent.core.telemetry import money
+    from coderagent.version import __version__
 
     session = context.session
     context.say(
@@ -610,7 +611,8 @@ def _status(context: CommandContext, argument: str) -> None:
         f"cost: {money(session.total_cost, context.loop.model.priced)}\n"
         f"cwd: {session.cwd}\n"
         f"mode: {context.policy.mode.value}\n"
-        f"sandbox: {context.config.sandbox.type} ({context.config.sandbox.mode})"
+        f"sandbox: {context.config.sandbox.type} ({context.config.sandbox.mode})\n"
+        f"version: {__version__}"
     )
 
 

@@ -19,6 +19,7 @@ from coderagent.models.backends import priced_name
 from coderagent.run import build_loop, build_store, remember_capability, run_turn
 from coderagent.ui.render import last_message, render
 from coderagent.ui.spinner import TerminalDots
+from coderagent.version import __version__
 
 app = typer.Typer(rich_markup_mode="rich", invoke_without_command=True, no_args_is_help=False)
 
@@ -193,8 +194,12 @@ def main(
     fork: str = typer.Option("", "--fork", help="Copy the session with this id and continue in the copy"),
     list_sessions: bool = typer.Option(False, "--list", help="List the sessions of this directory"),
     tui: bool = typer.Option(False, "--tui", help="Start the terminal interface"),
+    version: bool = typer.Option(False, "--version", help="Show the version of the agent and stop"),
 ) -> None:
     # fmt: on
+    if version:
+        typer.echo(f"coder {__version__}")
+        raise typer.Exit()
     if ctx.invoked_subcommand is not None:
         return
     config = read_config(config_spec + ([f"profile={profile}"] if profile else []), cwd)

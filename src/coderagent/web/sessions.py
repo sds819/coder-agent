@@ -23,6 +23,7 @@ from coderagent.core.session import Session, SessionStore
 from coderagent.models.backends import has_price, priced_name
 from coderagent.run import build_loop, build_store, remember_capability, settle
 from coderagent.tools.permissions import PermissionMode
+from coderagent.version import __version__
 from coderagent.web.approver import WebApprover
 from coderagent.web.events import TRANSIENT_KINDS, normalize
 
@@ -324,6 +325,7 @@ class SessionRuntime:
             "state": session.state.value,
             "sandbox": self.config.sandbox.type,
             "busy": self.busy.is_set(),
+            "version": __version__,
         }
 
     def mode(self) -> str:

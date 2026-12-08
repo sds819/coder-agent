@@ -20,6 +20,7 @@ from coderagent.testing.factory import build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import COMMANDS, CommandContext, find, load_builtins, run
+from coderagent.version import __version__
 
 
 def _context(tmp_path, responses=None) -> tuple[CommandContext, list[str]]:
@@ -134,7 +135,9 @@ def test_the_help_of_a_command_of_the_project(tmp_path):
 
 def test_status_shows_the_session(tmp_path):
     context, output = _context(tmp_path)
-    assert context.session.id in _run(context, output, "/status")
+    answer = _run(context, output, "/status")
+    assert context.session.id in answer
+    assert f"version: {__version__}" in answer
 
 
 def test_the_mode_can_be_switched(tmp_path):

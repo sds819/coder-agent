@@ -13,6 +13,7 @@ from coderagent.core.session import SessionStore
 from coderagent.paths import config_home
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.ui.cli import app, main_impl
+from coderagent.version import __version__
 
 
 def _config(tmp_path, monkeypatch):
@@ -90,6 +91,12 @@ def test_help_is_available():
     assert "--output-format" in help_text
     assert "--profile" in help_text
     assert "--output-schema" in help_text
+
+
+def test_the_version_is_shown():
+    result = CliRunner().invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert result.output.strip() == f"coder {__version__}"
 
 
 def _model(*arguments: str, tmp_path=None) -> "CliRunner":
