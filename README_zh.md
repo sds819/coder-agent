@@ -17,7 +17,20 @@ coder web                    # 同一个 agent，跑在浏览器里
 coder eval path/to/suite     # 拿一个任务集跑这个 agent
 ```
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.5`。想跟着仓库走：
+要 Python 3.10 或更新的版本。包装进你自己的环境里——操作系统管着的那个系统 Python
+不让人往里装（`externally-managed-environment`）：
+
+```bash
+python3 --version           # 3.10 或更新的版本
+python3 -m venv .venv
+source .venv/bin/activate
+pip install coder-agent
+```
+
+`uv tool install coder-agent` 和 `pipx install coder-agent` 一步就装好，
+`coder` 直接在 path 上。
+
+这个包已经发到 PyPI 上，现在的版本是 `0.2.5`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ### 0.2.5 有什么新的

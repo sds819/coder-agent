@@ -13,6 +13,16 @@ repository.
 pip install coder-agent
 ```
 
+The package goes into an environment of your own: a system Python that the
+operating system manages refuses to be written to (`externally-managed-environment`).
+
+```bash
+python3 --version           # 3.10 or newer
+python3 -m venv .venv
+source .venv/bin/activate
+pip install coder-agent
+```
+
 That is the whole installation. To follow the repository instead:
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 

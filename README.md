@@ -18,7 +18,22 @@ coder web                    # the same agent in the browser
 coder eval path/to/suite     # run a task suite against the agent
 ```
 
-The package is on PyPI, the current version is `0.2.5`. To follow the repository instead:
+Python 3.10 or newer is needed. The package goes into an environment of your
+own — a system Python that the operating system manages refuses to be written
+to (`externally-managed-environment`):
+
+```bash
+python3 --version           # 3.10 or newer
+python3 -m venv .venv
+source .venv/bin/activate
+pip install coder-agent
+```
+
+`uv tool install coder-agent` and `pipx install coder-agent` do the same in one
+step and put `coder` on the path.
+
+The package is on PyPI, the current version is `0.2.5`. To follow the
+repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
 ### What's new in 0.2.5

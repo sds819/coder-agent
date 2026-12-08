@@ -22,6 +22,16 @@
 pip install coder-agent
 ```
 
+包装进你自己的环境里：操作系统管着的那个系统 Python 不让人往里装
+（`externally-managed-environment`）。
+
+```bash
+python3 --version           # 3.10 或更新的版本
+python3 -m venv .venv
+source .venv/bin/activate
+pip install coder-agent
+```
+
 这就是全部的安装步骤。想跟着仓库走：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
@@ -439,6 +449,19 @@ coder export --session <id> --format otel --out trace.otlp
 `/cost`、`/status` 和 `coder export` 报的是同一个数字。
 
 ## 常见问题 {#faq}
+
+**「pip install 装不上」**
+两个原因：Python 太老（要 3.10 或更新的版本），或者那个 Python 是操作系统管着的，
+不让人往里装（`externally-managed-environment`）。装进一个自己的环境里：
+
+```bash
+python3 --version           # 3.10 或更新的版本
+python3 -m venv .venv
+source .venv/bin/activate
+pip install coder-agent
+```
+
+`uv tool install coder-agent` 和 `pipx install coder-agent` 也是一步到位。
 
 **「找不到 API key」**
 key 必须在环境变量里，或者在 `~/.coderagent/.env` 里。
