@@ -99,7 +99,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#coding-agent-mini-swe-agent" class="md-skip">
+        <a href="#coding-agent" class="md-skip">
           Skip to content
         </a>
       
@@ -1865,10 +1865,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#121-m5" class="md-nav__link">
+  <a href="#121" class="md-nav__link">
     <span class="md-ellipsis">
       
-        12.1 M5 对既有文件的改动（全部是加法）
+        12.1 今天的样子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-m5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 M5 对既有文件的改动（全部是加法）
       
     </span>
   </a>
@@ -2848,10 +2859,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#121-m5" class="md-nav__link">
+  <a href="#121" class="md-nav__link">
     <span class="md-ellipsis">
       
-        12.1 M5 对既有文件的改动（全部是加法）
+        12.1 今天的样子
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-m5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 M5 对既有文件的改动（全部是加法）
       
     </span>
   </a>
@@ -2889,9 +2911,9 @@
   
 
 
-<h1 id="coding-agent-mini-swe-agent">Coding Agent 架构设计（基于 mini-SWE-agent）</h1>
+<h1 id="coding-agent">Coding Agent 架构设计</h1>
 <blockquote>
-<p>目标：在 mini-SWE-agent 的极简哲学之上，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
+<p>目标：承 mini-SWE-agent 的极简哲学，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
 技术栈：Python 3.10+ / litellm / pydantic / typer / jinja2，代码位于 <code>src/coderagent/</code>。</p>
 <p><strong>这份文档是设计稿</strong>，写于 M0 之前，是「为什么这么分层、这么定」的依据。
 M0–M5 落地之后，几处实现与草图不同（下文逐条标出）。要看<strong>现在长什么样</strong>，
@@ -2909,32 +2931,43 @@ M0–M5 落地之后，几处实现与草图不同（下文逐条标出）。要
 <thead>
 <tr>
 <th>复用（不改）</th>
+<th>现在的住处</th>
 <th>重写（新增）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Model</code> / <code>Environment</code> / <code>Agent</code> Protocol 风格</td>
+<td><code>coderagent/core/protocols.py</code></td>
 <td>多轮会话循环（Session/Run 分离）</td>
 </tr>
 <tr>
 <td><code>litellm</code> 模型封装、缓存控制、成本核算</td>
+<td><code>coderagent/models/</code></td>
 <td>工具系统（结构化 tool calling + 权限策略）</td>
 </tr>
 <tr>
 <td>YAML 配置体系 <code>get_config_from_spec</code></td>
+<td><code>coderagent/compat/config_spec.py</code></td>
 <td>上下文引擎（compaction / 分层记忆）</td>
 </tr>
 <tr>
 <td><code>LocalEnvironment</code> 的 <code>subprocess.run</code> 沙箱原语</td>
+<td><code>coderagent/environments/local.py</code></td>
 <td>会话持久化与恢复（resume / fork / checkpoint）</td>
 </tr>
 <tr>
-<td><code>minisweagent.exceptions</code> 的异常分层</td>
+<td>异常分层（<code>FormatError</code> 等）</td>
+<td><code>coderagent/compat/exceptions.py</code></td>
 <td>MCP / Hooks / Skills / Subagent 扩展层</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>这一列当年是「import mini 的包」。2026-11-26 把 <code>src/minisweagent/</code> 整个拿掉了，
+借来的 311 行搬进 <code>src/coderagent/compat/</code>，六种沙箱搬进 <code>src/coderagent/environments/</code>
+——见 <a href="../coderagent-standalone/">coderagent-standalone.md</a>。<strong>今天这个仓库不依赖 mini 的任何包。</strong></p>
+</blockquote>
 <hr>
 <h2 id="2">2. 能力差距分析</h2>
 <h3 id="21-mini-swe-agent">2.1 mini-SWE-agent 现状</h3>
@@ -3166,14 +3199,15 @@ Web 版尤其如此——它把每个会话的 turn 放在自己的 worker 线�
 不是按字符串 topic。</p>
 </blockquote>
 <h3 id="42-l1">4.2 L1 执行层</h3>
-<p>直接复用 <code>minisweagent.environments</code>，但扩展 <code>Environment</code> 协议以支持<strong>多命令并行</strong>与<strong>工作目录隔离</strong>：</p>
+<p>直接复用 mini 的环境实现（现在住在 <code>coderagent/environments/</code>），但扩展 <code>Environment</code> 协议以支持<strong>多命令并行</strong>与<strong>工作目录隔离</strong>：</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># src/coderagent/tools/builtin/shell.py</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CodingEnvironment</span><span class="p">(</span><span class="n">LocalEnvironment</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""本机 subprocess 环境：超时 kill 进程组、去掉 mini 的「任务完成」哨兵。"""</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cmd</span><span class="p">,</span> <span class="n">cwd</span><span class="p">,</span> <span class="n">env</span><span class="p">):</span> <span class="o">...</span>
 </code></pre></div>
 <p>实现策略：
-- <strong>默认</strong>：<code>minisweagent.environments.local.LocalEnvironment</code> + <code>docker.DockerEnvironment</code>（后者作为 <code>--sandbox docker</code>）。
+- <strong>默认</strong>：<code>coderagent/environments/local.py</code> 的 <code>LocalEnvironment</code> + <code>docker.DockerEnvironment</code>
+  （后者作为 <code>--sandbox docker</code>）。
 - <strong>checkpoint</strong>：在 <code>LocalEnvironment</code> 上用 <code>git stash</code>/<code>git diff</code> 快照文件树；在 Docker 上用 <code>docker commit</code> 快照镜像。</p>
 <blockquote>
 <p>实现与草图的差别：没有单独的 <code>core/environment.py</code>，环境装配在 <code>core/sandbox.py</code>
@@ -3433,7 +3467,7 @@ Web 版尤其如此——它把每个会话的 turn 放在自己的 worker 线�
     <span class="n">tool_call</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 </code></pre></div>
-<p>重试沿用 <code>minisweagent.models.utils.retry</code>，但需区分：
+<p>重试沿用 mini 的 <code>retry()</code>（现在在 <code>coderagent/compat/retry.py</code>），但需区分：
 - 可重试：429/5xx/超时
 - 不可重试：认证失败/上下文超限（→ 触发压缩后重试一次）</p>
 <p><strong>上下文超限的特殊处理</strong>：捕获 <code>ContextWindowExceededError</code> → 强制压缩 → 重发一次。这是真实使用中最高频的失败模式。</p>
@@ -3937,11 +3971,11 @@ uvicorn（fastapi 已进核心依赖，uvicorn 还在 <code>web</code> extra 里
 │   └── defaults.yaml
 ├── testing/
 │   └── scripted_model.py    # 脚本化假模型（测试用）
-└── run.py                   # 组合装配（类似 mini 的 run/mini.py）
+└── run.py                   # 组合装配（当年参照 mini 的 run/mini.py）
 </code></pre></div>
 <hr>
 <h2 id="7">7. 配置设计</h2>
-<p>沿用 mini 的「YAML + 命令行 key=value 递归合并」，扩展为四层：</p>
+<p>沿用 mini 的「YAML + 命令行 key=value 递归合并」（今天在 <code>coderagent/compat/</code> 与 <code>coderagent/config/</code>），扩展为四层：</p>
 <div class="highlight"><pre><span></span><code>内置 defaults.yaml  &lt;  项目 .coderagent/config.yaml  &lt;  用户 ~/.coderagent/config.yaml  &lt;  CLI 参数
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="c1"># ~/.coderagent/config.yaml（项目的这份不带 model 段）</span>
@@ -4134,7 +4168,7 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 <td>9</td>
 <td>独立顶层包 <code>src/coderagent/</code>，而非 <code>minisweagent/coder/</code></td>
 <td>嵌套</td>
-<td>保持上游仓库干净，日后可独立拆仓；同时需改 pyproject 的 packages.find</td>
+<td>保持上游仓库干净，日后可独立拆仓；同时需改 pyproject 的 packages.find（<strong>2026-11-26 真的拆了</strong>：仓库改名 <code>coder-agent</code>，mini 的包整个删掉）</td>
 </tr>
 <tr>
 <td>10</td>
@@ -4370,7 +4404,7 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 <ul>
 <li>[ ] 该里程碑的「出口条件」全部达成</li>
 <li>[ ] 新增功能有对应单测，且失败路径（错误、超时、边界）被覆盖</li>
-<li>[ ] 未引入对 <code>minisweagent</code> 内部实现的依赖（只用公开 API）</li>
+<li>[ ] 未引入对 <code>minisweagent</code> 内部实现的依赖（只用公开 API）——<strong>这条已作废</strong>：现在连公开 API 都不依赖了</li>
 <li>[ ] ruff / pre-commit 通过</li>
 <li>[ ] headless 与 TUI 行为一致（同一 trace 可复现）</li>
 <li>[ ] 里程碑文档中的任务清单全部勾选</li>
@@ -4462,7 +4496,7 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 <tr>
 <td>上游 mini-swe-agent 演进冲突</td>
 <td>维护成本</td>
-<td><code>coderagent</code> 只依赖 <code>minisweagent</code> 的稳定公共 API（Protocol/配置/环境），版本化锁定</td>
+<td><strong>已消除</strong>：2026-11-26 起不依赖 <code>minisweagent</code> 任何包，借来的代码在 <code>coderagent/compat/</code> 与 <code>coderagent/environments/</code> 里</td>
 </tr>
 <tr>
 <td>Web 版<strong>没有认证</strong>，能访问端口就能驱动 agent</td>
@@ -4494,22 +4528,60 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 <hr>
 <h2 id="12-mini-swe-agent">12. 与 mini-swe-agent 的依赖边界</h2>
 <blockquote>
-<p><strong>后来变了</strong>：2026-11-26 把 <code>src/minisweagent/</code> 整个拿掉了（见
-<a href="../coderagent-standalone/">coderagent-standalone.md</a>），借来的那 311 行搬进了
-<code>src/coderagent/compat/</code>。<strong>现在这个仓库不依赖 mini 的任何包</strong>，下面这份「允许依赖的公共面」
-是当时的规划。</p>
+<p><strong>这段规划已经作废。</strong> 2026-11-26 把 <code>src/minisweagent/</code> 整个拿掉了（见
+<a href="../coderagent-standalone/">coderagent-standalone.md</a>）：借来的那 311 行搬进了
+<code>src/coderagent/compat/</code>，六种沙箱搬进了 <code>src/coderagent/environments/</code>。
+<strong>今天这个仓库不依赖 mini 的任何包</strong>，下面是当时的规划，保留是为了说清「为什么长这样」。</p>
 </blockquote>
-<p>允许依赖的公共面（视为稳定契约）：
+<p>当时允许依赖的公共面（视为稳定契约）：
 - <code>minisweagent.Model</code> / <code>Environment</code> / <code>Agent</code> Protocol
 - <code>minisweagent.config.get_config_from_spec</code> / <code>builtin_config_dir</code>
 - <code>minisweagent.environments.{local,docker,singularity}</code> 及 <code>extra/*</code>
 - <code>minisweagent.models.utils.{retry,cache_control,actions_toolcall}</code>
 - <code>minisweagent.exceptions</code></p>
 <p><strong>不</strong>依赖其内部实现（<code>agents/default.py</code> 的循环、<code>agents/interactive.py</code> 的审批逻辑），这两处在本项目中重写。</p>
-<p>在 <code>pyproject.toml</code> 中调整打包：</p>
+<h3 id="121">12.1 今天的样子</h3>
+<table>
+<thead>
+<tr>
+<th>当年的依赖</th>
+<th>现在的住处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minisweagent.environments.*</code></td>
+<td><code>coderagent/environments/</code>（local / docker / singularity / bubblewrap / contree / SWE-ReX）</td>
+</tr>
+<tr>
+<td><code>minisweagent.config.get_config_from_spec</code></td>
+<td><code>coderagent/compat/config_spec.py</code></td>
+</tr>
+<tr>
+<td><code>minisweagent.models.utils.retry</code></td>
+<td><code>coderagent/compat/retry.py</code></td>
+</tr>
+<tr>
+<td><code>minisweagent.models.utils.cache_control</code></td>
+<td><code>coderagent/compat/cache_control.py</code></td>
+</tr>
+<tr>
+<td><code>minisweagent.exceptions.FormatError</code></td>
+<td><code>coderagent/compat/exceptions.py</code></td>
+</tr>
+<tr>
+<td><code>minisweagent.utils.serialize.recursive_merge</code></td>
+<td><code>coderagent/compat/serialize.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>还在的两处「像 mini」的地方，都是有意留的：
+- 全局 <code>.env</code> 兼容 mini 的老路径（<code>user_config_dir("mini-swe-agent")/.env</code>，<code>coderagent/paths.py:load_global_env()</code>）；
+- 环境变量沿用 <code>MSWEA_</code> 前缀。</p>
+<p>打包（今天的 <code>pyproject.toml</code> 只打自己的包）：</p>
 <div class="highlight"><pre><span></span><code><span class="k">[tool.setuptools.packages.find]</span>
 <span class="n">where</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span>
-<span class="n">include</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"minisweagent*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"coderagent*"</span><span class="p">]</span>
+<span class="n">include</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"coderagent*"</span><span class="p">]</span>
 </code></pre></div>
 <p>新增入口：</p>
 <div class="highlight"><pre><span></span><code><span class="k">[project.scripts]</span>
@@ -4520,7 +4592,7 @@ fastapi 已进核心依赖，uvicorn 和 jinja2 留在 <code>web</code> extra �
 <div class="highlight"><pre><span></span><code><span class="k">[project.optional-dependencies]</span>
 <span class="n">web</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"uvicorn"</span><span class="p">,</span><span class="w"> </span><span class="s2">"jinja2"</span><span class="p">]</span>
 </code></pre></div>
-<h3 id="121-m5">12.1 M5 对既有文件的改动（全部是加法）</h3>
+<h3 id="122-m5">12.2 M5 对既有文件的改动（全部是加法）</h3>
 <table>
 <thead>
 <tr>

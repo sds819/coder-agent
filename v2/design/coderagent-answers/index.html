@@ -3726,7 +3726,7 @@
 <p><strong>结论</strong>：<code>core/sandbox.py</code> 的 <code>build_environment(config.sandbox, cwd)</code>。</p>
 <ul>
 <li><code>sandbox.type == "local"</code> → <code>CodingEnvironment(cwd=会话目录)</code>，就是本机 subprocess。</li>
-<li>其它类型 → 走 mini-SWE-agent 的环境（<code>swerex_docker</code>、Modal、bubblewrap、contree），<code>SandboxConfig</code> 是 <code>extra="allow"</code>，<code>image</code> 之类的参数直接透传。</li>
+<li>其它类型 → 走远程沙箱（<code>swerex_docker</code>、Modal、bubblewrap、contree，实现在 <code>coderagent/environments/</code>），<code>SandboxConfig</code> 是 <code>extra="allow"</code>，<code>image</code> 之类的参数直接透传。</li>
 </ul>
 <p><strong>管住的</strong>：只有 <code>bash</code>（以及 verify 命令）进沙箱。</p>
 <p><strong>管不住的</strong>：<code>read</code> / <code>write</code> / <code>edit</code> / <code>glob</code> / <code>grep</code> / <code>ls</code> 这些文件系统工具<strong>直接操作宿主机文件系统</strong>。</p>

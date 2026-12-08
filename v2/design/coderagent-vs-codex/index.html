@@ -3046,7 +3046,7 @@ CRLF 变体和「不唯一」的报错，可读性不错。<strong><code>apply_p
   所以旧配置文件不会报错。</li>
 <li><code>model.max_retries</code> 改成<strong>从配置走到 backend</strong>：
   <code>LiteLLMBackend</code> 多一个 <code>max_retries</code>，重试的时候交给它
-  （<code>minisweagent/models/utils/retry.py</code> 的 <code>retry()</code> 多一个 <code>attempts</code> 参数）。
+  （<code>coderagent/compat/retry.py</code> 的 <code>retry()</code> 多一个 <code>attempts</code> 参数）。
   主模型、<code>model.routing</code> 的子模型、<code>/model</code> 换模型、自定义命令、网页版的
   连接测试——<strong>每一处</strong>建 backend 的地方都带上这个数。</li>
 <li>网页版的两处「环境变量 hack」删了：服务器不再设

@@ -2648,6 +2648,9 @@
 <p>目标：从「能跑」到「好用」——TUI 实时渲染、diff 预览、审批弹窗、MCP 工具、Hooks、自定义命令。
 依赖：M0（EventBus/Session）、M1（Tool/Registry/Policy）、M2（Context/Checkpoint）。
 后续解锁：M4（子 Agent、Skills、插件）。</p>
+<p>后来的改动（2026-11-26）：文中 <code>minisweagent.exceptions</code> 是 M3 当时的写法——那时直接 import mini 的包。
+<code>FormatError</code> 搬进了 <code>src/coderagent/compat/exceptions.py</code>（见 <a href="../../coderagent-standalone/">coderagent-standalone.md</a>）。
+<strong>这个仓库不依赖 mini 的任何包。</strong></p>
 </blockquote>
 <hr>
 <h2 id="1">1. 交付物清单</h2>

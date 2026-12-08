@@ -2732,6 +2732,11 @@
 <p>所以结论不是「给 mini 加功能」，而是：<strong>复用 mini 的下半部分（模型/环境协议、litellm 封装、
 YAML 配置、subprocess 沙箱原语），重写它的上半部分（主循环、工具系统、上下文治理、权限层）</strong>。
 这个取舍在 <a href="../coding-agent-architecture/">coding-agent-architecture.md</a> §1 有完整表格。</p>
+<blockquote>
+<p>那「下半部分」现在住在 <code>src/coderagent/compat/</code> 与 <code>src/coderagent/environments/</code>：
+2026-11-26 把 <code>src/minisweagent/</code> 整个删掉了，借来的 311 行搬进了自己家
+（见 <a href="../coderagent-standalone/">coderagent-standalone.md</a>）。<strong>这个仓库不依赖 mini 的任何包。</strong></p>
+</blockquote>
 <p>下面三条承重决策（§2.1–2.3），就是重写出来的部分的骨架；
 §2.4–2.6 讲工具调用链本身的三个决定。</p>
 <hr>
@@ -3052,7 +3057,8 @@ MCP 断了 → 重连一次；模型返回格式不对 → 归一化后继续。
 <p><strong>问题</strong>：命令要在哪跑？要不要容器？</p>
 <p><strong>决策</strong>：环境是可插拔的（<code>build_environment()</code>，<code>src/coderagent/core/sandbox.py:26</code>，
 在 <code>src/coderagent/run.py:143</code> 被调用），
-复用 mini 的 <code>minisweagent.environments.get_environment</code>，支持 local / docker /
+复用 mini 的那几种环境实现（现在是 <code>src/coderagent/environments/</code>，按名字从
+<code>config/schema.py:ENVIRONMENT_CLASSES</code> 那张表 import），支持 local / docker /
 singularity / swerex_docker / swerex_modal / bubblewrap / contree 七种。</p>
 <p><strong>代价</strong>：本地模式下没有隔离，安全性完全依赖权限层。所以权限层才必须是<strong>唯一</strong>
 的执行路径（§2.3）——不能有绕过它去跑命令的地方。</p>

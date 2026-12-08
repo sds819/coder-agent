@@ -1801,7 +1801,7 @@
 
 <h1 id="coding-agent">Coding Agent 设计文档集</h1>
 <blockquote>
-<p>目标：在 mini-SWE-agent 的极简哲学之上，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
+<p>目标：承 mini-SWE-agent 的极简哲学，构建一个对标 Codex CLI / Claude Code 的交互式 coding agent。
 状态：实现中（WIP）。M0 / M1 / M2 / M3 / M4 / M5 已完成。</p>
 </blockquote>
 <h2 id="_1">里程碑进度</h2>
@@ -1892,7 +1892,7 @@
 </tr>
 <tr>
 <td><a href="coderagent-standalone/">coderagent-standalone.md</a></td>
-<td><strong>专题：能不能去掉 mini-swe-agent 的核心模块</strong>——coderagent 到底借了什么、三个方案、利弊、风险清单、迁移路线</td>
+<td><strong>专题：去掉 mini-swe-agent 核心模块</strong>——coderagent 到底借了什么、三个方案、利弊、风险清单、迁移路线（已完成）</td>
 </tr>
 <tr>
 <td><a href="milestones/M0-skeleton/">milestones/M0-skeleton.md</a></td>
@@ -1926,8 +1926,11 @@
 </table>
 <h2 id="_3">一句话设计哲学</h2>
 <blockquote>
-<p>复用 mini-swe-agent 的<strong>下半部分</strong>（Model/Environment 协议、litellm 封装、YAML 配置、subprocess 沙箱原语），
+<p>承 mini-swe-agent 的<strong>下半部分</strong>（Model/Environment 协议、litellm 封装、YAML 配置、subprocess 沙箱原语），
 重写它的<strong>上半部分</strong>（主循环、工具系统、上下文治理、权限层），再补上 Codex/Claude Code 的<strong>扩展生态</strong>（MCP / Hooks / Skills / Subagent）。</p>
+<p><strong>下半部分现在住在自己家里</strong>：<code>src/coderagent/compat/</code>（那 311 行）与 <code>src/coderagent/environments/</code>
+（六种沙箱）。2026-11-26 之后这个仓库不再依赖 <code>minisweagent</code> 这个包，见
+<a href="coderagent-standalone/">coderagent-standalone.md</a>。</p>
 </blockquote>
 <h2 id="_4">阅读顺序</h2>
 <ol>
@@ -2033,7 +2036,7 @@
 <td>主架构 §9.3</td>
 </tr>
 <tr>
-<td>与上游的依赖边界</td>
+<td>与上游的依赖边界（今天已经断开）</td>
 <td>主架构 §12</td>
 </tr>
 </tbody>
