@@ -2703,17 +2703,17 @@
 <tbody>
 <tr>
 <td><strong>线性历史</strong></td>
-<td><code>self.messages</code> 只是一个不断 <code>extend</code> 的列表（<code>src/minisweagent/agents/default.py:42</code>）</td>
+<td><code>self.messages</code> 只是一个不断 <code>extend</code> 的列表（上游 mini 的 <code>agents/default.py:42</code>）</td>
 <td>❌ 打断</td>
 </tr>
 <tr>
 <td><strong>一次性</strong></td>
-<td><code>run()</code> 跑完就返回结果（<code>src/minisweagent/agents/default.py:88</code>）</td>
+<td><code>run()</code> 跑完就返回结果（上游 mini 的 <code>agents/default.py:88</code>）</td>
 <td>❌ 打断</td>
 </tr>
 <tr>
 <td><strong>只有 bash</strong></td>
-<td>唯一的工具是一个 <code>bash</code>（<code>src/minisweagent/models/utils/actions_toolcall.py</code>）</td>
+<td>唯一的工具是一个 <code>bash</code>（上游 mini 的 <code>models/utils/actions_toolcall.py</code>）</td>
 <td>❌ 打断</td>
 </tr>
 </tbody>

@@ -4493,6 +4493,12 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 </table>
 <hr>
 <h2 id="12-mini-swe-agent">12. 与 mini-swe-agent 的依赖边界</h2>
+<blockquote>
+<p><strong>后来变了</strong>：2026-11-26 把 <code>src/minisweagent/</code> 整个拿掉了（见
+<a href="../coderagent-standalone/">coderagent-standalone.md</a>），借来的那 311 行搬进了
+<code>src/coderagent/compat/</code>。<strong>现在这个仓库不依赖 mini 的任何包</strong>，下面这份「允许依赖的公共面」
+是当时的规划。</p>
+</blockquote>
 <p>允许依赖的公共面（视为稳定契约）：
 - <code>minisweagent.Model</code> / <code>Environment</code> / <code>Agent</code> Protocol
 - <code>minisweagent.config.get_config_from_spec</code> / <code>builtin_config_dir</code>
