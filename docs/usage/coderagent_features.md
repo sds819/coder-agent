@@ -1285,8 +1285,9 @@ and `○` (pending).
   **Default** button brings it back to the directory the agent works in.
 - **The answer streams in** — over a server sent event stream, and a browser
   that comes late reads the whole answer.
-- **The settings page** — the model as a form: the name, the address, the key and
-  the retries. The rest of the model is written in the configuration file.
+- **The settings page** — the model as a form: the provider, the name, the
+  address, the key and the retries. The backend joins the provider and the name
+  into one name. The rest of the model is written in the configuration file.
 - **The connectivity test** — a **Test** button on the settings page: one cheap
   call, it says whether the model calls the tools at all, and it writes nothing.
   **Save** is a step of its own and does not wait for the test.

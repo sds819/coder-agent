@@ -89,8 +89,42 @@ def test_the_model_of_the_response_is_the_one_the_page_shows(make_client):
         "key_source",
         "max_retries",
         "model_name",
+        "model_part",
+        "name_provider",
         "provider",
+        "providers",
     ]
+
+
+def test_the_provider_and_the_model_are_put_together_by_the_backend(make_client):
+    client = make_client()
+
+    client.put("/api/config/model", json={"provider": "openai", "model_name": "MiniMax-M2.7"})
+
+    model = client.get("/api/config").json()["model"]
+    assert model["model_name"] == "openai/MiniMax-M2.7"
+    assert model["name_provider"] == "openai"
+    assert model["model_part"] == "MiniMax-M2.7"
+
+
+def test_the_page_offers_the_providers_to_choose_from(make_client):
+    client = make_client()
+
+    client.put("/api/config/model", json={"provider": "openai", "model_name": "MiniMax-M2.7"})
+
+    providers = client.get("/api/config").json()["model"]["providers"]
+    assert "openai" in providers
+    assert "anthropic" in providers
+
+
+def test_the_test_uses_the_provider_that_is_chosen(make_client):
+    client = make_client()
+
+    answer = client.post(
+        "/api/config/model/test", json={"provider": "not-a-real-provider", "model_name": "nope"}
+    ).json()
+
+    assert answer["resolved"]["model_name"] == "not-a-real-provider/nope"
 
 
 def test_a_model_that_does_not_work_is_reported_not_raised(make_client):
@@ -346,13 +380,21 @@ def test_the_page_offers_no_levels_of_the_model(make_client):
 
 
 def test_the_page_offers_the_model_the_address_and_the_key(make_client):
-    """The page keeps the four settings that decide which model is called."""
+    """The page keeps the five settings that decide which model is called."""
     page = make_client().get("/settings").text
 
-    for field in ("model-name", "api-base", "api-key", "max-retries"):
+    for field in ("model-provider", "model-name", "api-base", "api-key", "max-retries"):
         assert f'id="{field}"' in page
     for gone in ("litellm-config", "routing", "routing-rules", "model-kwargs", "review-model"):
         assert f'id="{gone}"' not in page
+
+
+def test_the_page_picks_the_provider_and_the_model_apart(make_client):
+    """The provider is one choice, the name is written: the backend puts them together."""
+    page = make_client().get("/settings").text
+
+    assert '<select id="model-provider">' in page
+    assert '<input id="model-name"' in page
 
 
 def test_the_page_has_no_second_panel_to_test_a_model(make_client):

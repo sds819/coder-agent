@@ -16,7 +16,7 @@
 
 | 编号 | 功能 | 优先级 | 说明 |
 |---|---|---|---|
-| F5.1 | 模型配置页 | P0 | `/settings`，显式字段（模型名、接口地址、API key、最多重试）；其余的模型设置写在配置文件里 |
+| F5.1 | 模型配置页 | P0 | `/settings`，显式字段（厂商、模型名、接口地址、API key、最多重试）；厂商和模型名由后台拼成一个名字，其余的模型设置写在配置文件里 |
 | F5.2 | 聊天页 | P0 | `/`，跑 agent、流式输出、工具卡、diff 预览 |
 | F5.3 | 事件流 | P0 | SSE 推送；环形缓冲 + `since` 断线续传 |
 | F5.4 | 工具审批 | P0 | 浏览器点 Allow / Deny / Always；超时自动 DENY |
@@ -237,7 +237,8 @@ executor._prepare()
 
 | 字段 | 落点 | 说明 |
 |---|---|---|
-| `model_name` | `model.model_name` | 如 `deepseek/deepseek-flash`；厂商写在前面或省略都行 |
+| `provider` | `model.model_name` 的前缀 | 单选：已知的那几个厂商，或者不写；后台把它拼在名字前面 |
+| `model_name` | `model.model_name` | 光模型的名字，如 `MiniMax-M2.7`；和厂商合起来是 `openai/MiniMax-M2.7` |
 | `api_base` | `model.api_base` | **显式字段**，因为它直通 litellm |
 | `api_key` | `model.api_key` | 密码框；服务端只回 `api_key_set` + 掩码 hint |
 | `max_retries` | `model.max_retries` | 死配置，接线见 §8.5 |
@@ -250,8 +251,8 @@ executor._prepare()
 
 **模型的那一份没有了**：`GET /api/config` 里的 `sources` 和 `layers` 两段都删了——
 页面上没有它们的用处，脚本要查配置就去看文件。剩下的 `model` 段只有页面要的那几项：
-`model_name`、`provider`、`api_base`、`api_key_set`、`api_key_hint`、`key_source`、
-`key_env`、`max_retries`。
+`model_name`、`name_provider`、`model_part`、`provider`、`providers`、`api_base`、
+`api_key_set`、`api_key_hint`、`key_source`、`key_env`、`max_retries`。
 
 **权限还留着来源**：`permissions_view()` 的 `source` 按 `config_layers()` 逐层判断每个
 权限字段来自哪一层（见 §8.6）。

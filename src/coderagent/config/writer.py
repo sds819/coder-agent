@@ -14,7 +14,7 @@ from coderagent.config.loader import DEFAULTS_PATH
 from coderagent.config.schema import PURPOSES, ModelConfig, PermissionConfig, check_routing_rule
 from coderagent.models.call import check_reserved
 from coderagent.models.reasoning import EFFORTS
-from coderagent.models.settings import api_base_of
+from coderagent.models.settings import api_base_of, join_name
 from coderagent.models.verbosity import VERBOSITIES
 from coderagent.paths import config_home
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode
@@ -148,9 +148,19 @@ def write_user_model(payload: dict) -> Path:
             model.setdefault(field, legacy)
 
     name = payload.get("model_name")
-    if isinstance(name, str):
-        _keep(model, "model_name", name.strip(), defaults["model_name"])
     aliases = payload.get("litellm_config")
+    alias_path = (
+        aliases.strip() if isinstance(aliases, str) and aliases.strip() else str(model.get("litellm_config") or "")
+    )
+    provider = payload.get("provider")
+    if isinstance(name, str):
+        """The page has two fields: the provider and the model. The backend puts them together."""
+        _keep(
+            model,
+            "model_name",
+            join_name(provider if isinstance(provider, str) else "", name, alias_path),
+            defaults["model_name"],
+        )
     if isinstance(aliases, str):
         _keep(model, "litellm_config", aliases.strip(), defaults["litellm_config"])
     base = payload.get("api_base")

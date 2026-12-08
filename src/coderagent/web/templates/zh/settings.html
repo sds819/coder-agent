@@ -10,10 +10,16 @@
   </p>
 
   <form id="model-form">
+    <label>厂商
+      <select id="model-provider">
+        <option value="">（无）</option>
+      </select>
+      <small id="model-provider-note" class="source"></small>
+      <small class="source">模型的厂商，后台会把它拼在名字前面。不写的时候由接口地址和模型系列来定</small>
+    </label>
     <label>模型名
-      <input id="model-name" placeholder="deepseek/deepseek-flash">
-      <small id="model-provider" class="source"></small>
-      <small class="source">厂商可以写在名字前面（<code>openai/MiniMax-M2.7</code>、<code>openai:MiniMax-M2.7</code>），也可以不写（<code>MiniMax-M2.7</code>）。不写的时候由接口地址和模型系列来定</small>
+      <input id="model-name" placeholder="MiniMax-M2.7">
+      <small class="source">模型的名字，不带厂商</small>
     </label>
     <label>接口地址
       <input id="api-base" placeholder="https://api.deepseek.com">

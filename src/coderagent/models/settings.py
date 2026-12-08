@@ -11,8 +11,9 @@ from typing import Any
 
 from coderagent.config.loader import load_config
 from coderagent.config.schema import ModelConfig
+from coderagent.models.litellm_config import deployments
 from coderagent.models.litellm_config import resolve as resolve_alias
-from coderagent.models.provider import env_base, env_key, env_var, normalize
+from coderagent.models.provider import PROVIDERS, env_base, env_key, env_var, join, normalize, split
 from coderagent.models.provider import provider_of as provider_of_model
 
 
@@ -39,6 +40,18 @@ def api_base_of(endpoint: str) -> str:
 def provider_of(model_name: str, api_base: str = "") -> str:
     """The provider of a model: the name says it, the endpoint does, the family does."""
     return provider_of_model(model_name, api_base)
+
+
+def join_name(provider: str, model: str, aliases: str = "") -> str:
+    """The name of a model with the provider in front of it.
+
+    The provider that is chosen wins over the one that is written in the name.
+    An alias keeps its own name: the file of the aliases knows it that way.
+    """
+    name = model.strip()
+    if not name or (aliases and name in deployments(aliases)):
+        return name
+    return join(provider, name)
 
 
 def env_api_key(model_name: str, api_base: str = "") -> str:
@@ -77,6 +90,9 @@ def effective_of(model: ModelConfig, overrides: dict) -> dict:
         name = overrides["model_name"].strip()
     if isinstance(overrides.get("litellm_config"), str) and overrides["litellm_config"].strip():
         aliases = overrides["litellm_config"].strip()
+    provider = overrides.get("provider")
+    """The page has two fields: the provider and the model. The backend puts them together."""
+    name = join_name(provider if isinstance(provider, str) else "", name, aliases)
     for key in ("api_base", "api_key"):
         value = overrides.get(key)
         if isinstance(value, str):
@@ -142,9 +158,17 @@ def model_view_of(model: ModelConfig) -> dict[str, Any]:
     provider = provider_of(resolved, effective)
     own_key = model.api_key or kwargs.get("api_key") or alias.get("api_key")
     key = own_key or env_api_key(resolved, effective)
+    written, bare = split(model.model_name)
+    providers = sorted(PROVIDERS)
+    if written and written not in providers:
+        """A provider that is not one of ours is still the one of the user."""
+        providers = [*providers, written]
     return {
         "model_name": model.model_name,
+        "name_provider": written,
+        "model_part": bare,
         "provider": provider,
+        "providers": providers,
         "api_base": str(model.api_base or kwargs.get("api_base") or ""),
         "api_key_set": bool(key),
         "api_key_hint": hint(key),

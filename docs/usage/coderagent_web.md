@@ -116,7 +116,8 @@ The model configuration, in a form:
 
 | Field | What it is |
 |---|---|
-| Model name | `model.model_name`, e.g. `deepseek/deepseek-flash`. The provider may be in front of the name (`openai/MiniMax-M2.7`, `openai:MiniMax-M2.7`) or left out (`MiniMax-M2.7`): the page shows the provider it worked out |
+| Provider | The provider of the model: one of the known ones (`openai`, `anthropic`, …) or nothing. The backend puts it in front of the name |
+| Model name | The name of the model on its own (`MiniMax-M2.7`). The provider and the name together are `model.model_name` (`openai/MiniMax-M2.7`). The page shows the provider it worked out |
 | API base | `model.api_base` — the address of the provider |
 | API key | `model.api_key`, or the key of the provider in the environment. A click shows it, a second click hides it again. The page says where the key comes from: the settings, or which variable of the environment |
 | Retries | `model.max_retries` |
@@ -128,6 +129,12 @@ the review model (`model.review_model`), the routing (`model.routing` and
 aliases file (`model.litellm_config`). The **API** still takes all of them:
 `PUT /api/config/model` writes what it is given, and a setting that is not
 sent stays as it is in the file.
+
+The **API** takes the provider and the name apart as well: `provider` and
+`model_name` are joined into one name by the backend (`openai` and
+`MiniMax-M2.7` become `openai/MiniMax-M2.7`). A name that says nothing about
+its provider is left as it is, and an alias keeps its own name: the file of
+the aliases knows it that way.
 
 The parameters of the call itself (`model`, `messages`, `tools`, `stream`,
 `stream_options`) belong to the agent: the page refuses them instead of

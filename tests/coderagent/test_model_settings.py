@@ -80,7 +80,7 @@ def test_what_a_model_takes_is_added_to_the_settings_that_are_there():
     assert model["capabilities"] == {"openai/MiniMax-M3": {"image": False}}
 
 
-def test_the_view_shows_the_eight_settings(tmp_path):
+def test_the_view_shows_the_settings_of_the_page(tmp_path):
     view = settings.model_view(tmp_path)
 
     assert sorted(view) == [
@@ -91,8 +91,68 @@ def test_the_view_shows_the_eight_settings(tmp_path):
         "key_source",
         "max_retries",
         "model_name",
+        "model_part",
+        "name_provider",
         "provider",
+        "providers",
     ]
+
+
+def test_the_view_says_the_provider_that_is_written_in_the_name(tmp_path):
+    writer.write_user_model({"model_name": "openai/MiniMax-M2.7"})
+
+    view = settings.model_view(tmp_path)
+
+    assert view["name_provider"] == "openai"
+    assert view["model_part"] == "MiniMax-M2.7"
+    assert view["provider"] == "openai"
+    assert "openai" in view["providers"]
+
+
+def test_the_view_says_that_no_provider_is_written_in_the_name(tmp_path):
+    writer.write_user_model({"model_name": "MiniMax-M2.7"})
+
+    view = settings.model_view(tmp_path)
+
+    assert view["name_provider"] == ""
+    assert view["model_part"] == "MiniMax-M2.7"
+
+
+def test_the_provider_and_the_model_are_put_together():
+    """The page has two fields: the backend joins them."""
+    writer.write_user_model({"provider": "openai", "model_name": "MiniMax-M2.7"})
+
+    assert _user_file()["model"]["model_name"] == "openai/MiniMax-M2.7"
+
+
+def test_the_provider_that_is_chosen_wins_over_the_one_that_is_written():
+    writer.write_user_model({"provider": "anthropic", "model_name": "openai/MiniMax-M2.7"})
+
+    assert _user_file()["model"]["model_name"] == "anthropic/MiniMax-M2.7"
+
+
+def test_a_name_without_a_provider_is_not_given_one():
+    writer.write_user_model({"provider": "", "model_name": "MiniMax-M2.7"})
+
+    assert _user_file()["model"]["model_name"] == "MiniMax-M2.7"
+
+
+def test_an_alias_keeps_its_own_name(tmp_path):
+    """The file of the aliases knows the model by that name: the provider does not change it."""
+    aliases = tmp_path / "litellm_config.yaml"
+    aliases.write_text(
+        "model_list:\n  - model_name: my-alias\n    litellm_params:\n      model: openai/MiniMax-M2.7\n",
+        encoding="utf-8",
+    )
+    writer.write_user_model({"provider": "anthropic", "model_name": "my-alias", "litellm_config": str(aliases)})
+
+    assert _user_file()["model"]["model_name"] == "my-alias"
+
+
+def test_the_try_out_uses_the_provider_that_is_chosen(tmp_path):
+    effective = settings.effective_model(tmp_path, {"provider": "openai", "model_name": "MiniMax-M2.7"})
+
+    assert effective["model_name"] == "openai/MiniMax-M2.7"
 
 
 def test_the_view_says_the_provider_and_where_the_key_comes_from(tmp_path, monkeypatch):

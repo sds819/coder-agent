@@ -6,6 +6,7 @@ from coderagent.models.provider import (
     env_base,
     env_key,
     env_var,
+    join,
     normalize,
     provider_of,
     split,
@@ -68,6 +69,23 @@ def test_the_name_litellm_is_called_with_carries_the_provider():
 def test_the_provider_of_a_name_is_not_rewritten():
     """The name of the user is what the file keeps: the resolution happens at the call."""
     assert normalize("not-a-real-provider/nope") == "not-a-real-provider/nope"
+
+
+def test_the_provider_that_is_chosen_goes_in_front_of_the_name():
+    assert join("openai", "MiniMax-M2.7") == "openai/MiniMax-M2.7"
+
+
+def test_the_provider_that_is_chosen_wins_over_the_one_that_is_written():
+    assert join("anthropic", "openai/MiniMax-M2.7") == "anthropic/MiniMax-M2.7"
+
+
+def test_a_name_without_a_provider_stays_as_it_is():
+    assert join("", "MiniMax-M2.7") == "MiniMax-M2.7"
+    assert join("", "openai/MiniMax-M2.7") == "openai/MiniMax-M2.7"
+
+
+def test_a_name_that_is_not_there_is_not_given_a_provider():
+    assert join("openai", "") == ""
 
 
 def test_every_provider_has_a_key():

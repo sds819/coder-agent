@@ -11,10 +11,16 @@
   </p>
 
   <form id="model-form">
+    <label>Provider
+      <select id="model-provider">
+        <option value="">(none)</option>
+      </select>
+      <small id="model-provider-note" class="source"></small>
+      <small class="source">the provider of the model; the backend puts it in front of the name. Leave it empty when the endpoint or the family of the model decides</small>
+    </label>
     <label>Model name
-      <input id="model-name" placeholder="deepseek/deepseek-flash">
-      <small id="model-provider" class="source"></small>
-      <small class="source">the provider may be written in front of the name (<code>openai/MiniMax-M2.7</code>, <code>openai:MiniMax-M2.7</code>) or left out (<code>MiniMax-M2.7</code>). Without one, the endpoint and the family of the model decide</small>
+      <input id="model-name" placeholder="MiniMax-M2.7">
+      <small class="source">the name of the model on its own, without the provider</small>
     </label>
     <label>API base
       <input id="api-base" placeholder="https://api.deepseek.com">

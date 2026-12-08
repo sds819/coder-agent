@@ -1397,8 +1397,17 @@ async function startSettings() {
   const model = data.model;
   const permissions = data.permissions || {};
   document.getElementById("config-path").textContent = data.user_config_path;
-  document.getElementById("model-name").value = model.model_name || "";
-  const providerNote = document.getElementById("model-provider");
+  const providerSelect = document.getElementById("model-provider");
+  while (providerSelect.options.length > 1) providerSelect.remove(1);
+  for (const name of model.providers || []) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    providerSelect.appendChild(option);
+  }
+  providerSelect.value = model.name_provider || "";
+  document.getElementById("model-name").value = model.model_part || "";
+  const providerNote = document.getElementById("model-provider-note");
   if (providerNote) {
     providerNote.textContent = model.provider ? t("provider_is", { provider: model.provider }) : "";
   }
@@ -1436,6 +1445,7 @@ async function startSettings() {
   const message = document.getElementById("config-message");
   const payload = () => {
     const form = {
+      provider: providerSelect.value,
       model_name: document.getElementById("model-name").value.trim(),
       api_base: document.getElementById("api-base").value.trim(),
       max_retries: Number(document.getElementById("max-retries").value || 0),

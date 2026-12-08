@@ -74,6 +74,19 @@ def split(name: str) -> tuple[str, str]:
     return "", name
 
 
+def join(provider: str, model: str) -> str:
+    """The name of a model with the provider in front of it.
+
+    The provider that is chosen wins over the one that is written in the name:
+    the page has two fields, and the backend puts them together. A name that
+    says nothing about its provider keeps its own.
+    """
+    name = model.strip()
+    if not name or not provider.strip():
+        return name
+    return f"{provider.strip().lower()}/{split(name)[1]}"
+
+
 def provider_of(name: str, api_base: str = "") -> str:
     """The provider of a model: the name says it, the endpoint does, the family does."""
     provider, model = split(name)

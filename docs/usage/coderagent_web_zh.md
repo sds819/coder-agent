@@ -106,7 +106,8 @@ slash 命令不能带图。
 
 | 字段 | 落到哪 |
 |---|---|
-| Model name | `model.model_name`，比如 `deepseek/deepseek-flash`。厂商可以写在前面（`openai/MiniMax-M2.7`、`openai:MiniMax-M2.7`），也可以不写（`MiniMax-M2.7`）：页面会显示算出来的厂商 |
+| 厂商 | 模型的厂商：已知的那几个（`openai`、`anthropic`……）或者不写。后台会把它拼在名字前面 |
+| 模型名 | 光模型的名字（`MiniMax-M2.7`）。厂商和名字合起来是 `model.model_name`（`openai/MiniMax-M2.7`）。页面会显示算出来的厂商 |
 | API base | `model.api_base`——第三方模型的地址 |
 | API key | `model.api_key`。点一下显示，再点一下收起。页面会写明 key 的来源：设置里的，还是环境变量里的 |
 | Max retries | `model.max_retries` |
@@ -116,6 +117,10 @@ slash 命令不能带图。
 （`model.routing` 和 `model.routing_rules`）、附加参数（`model.model_kwargs`）
 和别名文件（`model.litellm_config`）。**API** 这些都还收：`PUT /api/config/model`
 照单全收，不传的设置在文件里原样不动。
+
+**API** 也收分开的两项：`provider` 和 `model_name` 由后台拼成一个名字
+（`openai` 加 `MiniMax-M2.7` → `openai/MiniMax-M2.7`）。不写厂商的名字原样留着；
+别名也还是它自己的名字——别名文件是那样认它的。
 
 这次调用自己的参数（`model`、`messages`、`tools`、`stream`、`stream_options`）是 agent 设的：
 页面直接拒绝，不写进一个 agent 起不来的文件。
