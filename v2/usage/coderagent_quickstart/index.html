@@ -2265,7 +2265,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 <tbody>
 <tr>
 <td>不装</td>
-<td>agent 本身：litellm、textual、typer、fastapi</td>
+<td>agent 本身：litellm、textual、typer、fastapi、uvicorn</td>
 </tr>
 <tr>
 <td><code>mcp</code></td>
@@ -2277,7 +2277,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </tr>
 <tr>
 <td><code>web</code></td>
-<td>网页版：uvicorn 和 jinja2（fastapi 本来就在核心依赖里）</td>
+<td>网页版的模板：jinja2</td>
 </tr>
 <tr>
 <td><code>full</code></td>
@@ -2510,7 +2510,7 @@ coder
 </code></pre></div>
 <p>agent 会自己读代码、改文件、跑测试。写入文件前它会先存一个 checkpoint，可以用 <code>/rewind</code> 退回去。</p>
 <h2 id="web">也可以在浏览器里跑</h2>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"coder-agent[web]"</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 coder<span class="w"> </span>web
 </code></pre></div>
 <p>同一个 agent，在浏览器里跑：聊天页是终端界面的窗口版，设置页可以把模型和 API key 配好（API key 只写进用户级的 <code>~/.coderagent/config.yaml</code>，永远不明文回浏览器）。</p>

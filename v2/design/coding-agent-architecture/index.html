@@ -3660,7 +3660,7 @@ FastAPI 的事件循环里<strong>绝不</strong>跑 agent 代码——碰文件
 最高，其次是地址所在的地区，最后才是浏览器的 <code>accept-language</code>。加一种语言要动三处：
 模板目录、<code>i18n.py</code> 的 <code>LANGUAGES</code>/<code>STRINGS</code>、以及 <code>REGION_LANGUAGES</code>。</p>
 <p><strong>依赖边界</strong>：<code>web/__init__.py</code> 只有 docstring——<code>import coderagent</code> <strong>不会</strong>拉起
-uvicorn（fastapi 已进核心依赖，uvicorn 还在 <code>web</code> extra 里）；<code>ui/cli.py</code> 的 <code>web</code>
+uvicorn（fastapi 和 uvicorn 都已进核心依赖，但都不在模块层 import）；<code>ui/cli.py</code> 的 <code>web</code>
 子命令在函数体里惰性导入。</p>
 <h4 id="web">Web 版的功能清单</h4>
 <table>
@@ -4603,10 +4603,10 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 <div class="highlight"><pre><span></span><code><span class="k">[project.scripts]</span>
 <span class="n">coder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"coderagent.ui.cli:app"</span>
 </code></pre></div>
-<p>Web 版的<strong>服务进程</strong>还是可选依赖（<code>import coderagent</code> 不该拉起 uvicorn）：
-fastapi 已进核心依赖，uvicorn 和 jinja2 留在 <code>web</code> extra 里。</p>
+<p>Web 版的<strong>服务进程</strong>还是惰性导入（<code>import coderagent</code> 不该拉起 uvicorn）：
+fastapi 和 uvicorn 都已进核心依赖，jinja2 留在 <code>web</code> extra 里。</p>
 <div class="highlight"><pre><span></span><code><span class="k">[project.optional-dependencies]</span>
-<span class="n">web</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"uvicorn"</span><span class="p">,</span><span class="w"> </span><span class="s2">"jinja2"</span><span class="p">]</span>
+<span class="n">web</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"jinja2"</span><span class="p">]</span>
 </code></pre></div>
 <h3 id="122-m5">12.2 M5 对既有文件的改动（全部是加法）</h3>
 <table>

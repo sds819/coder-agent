@@ -2720,7 +2720,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 <tbody>
 <tr>
 <td>none</td>
-<td>The agent: litellm, textual, typer, fastapi</td>
+<td>The agent: litellm, textual, typer, fastapi, uvicorn</td>
 </tr>
 <tr>
 <td><code>mcp</code></td>
@@ -2732,7 +2732,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </tr>
 <tr>
 <td><code>web</code></td>
-<td>The web interface: uvicorn and jinja2 (fastapi is in the core)</td>
+<td>The templates of the web interface: jinja2</td>
 </tr>
 <tr>
 <td><code>full</code></td>
@@ -3060,7 +3060,7 @@ be inside the working directory. A project may not choose the editor: that
 program runs on your machine, so the choice is yours.</p>
 <h2 id="the-web-interface">The web interface</h2>
 <p>The same agent, in the browser:</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"coder-agent[web]"</span>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 coder<span class="w"> </span>web
 </code></pre></div>
 <p>The chat page is the terminal interface with a window around it, and the
