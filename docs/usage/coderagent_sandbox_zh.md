@@ -9,7 +9,8 @@ sandbox:
 
 ## 远端的沙箱
 
-那些沙箱是随 mini-swe-agent 一起搬过来的，照原样使用：
+那些沙箱是随 mini-swe-agent 一起搬过来的，照原样使用。它们现在是这个包的一部分
+（`coderagent/environments/`）：coding agent 不再依赖 mini-swe-agent。
 
 | `sandbox.type` | 它做什么 |
 |---|---|

@@ -96,7 +96,10 @@ coder --task "fix the failing test in tests/test_parser.py"
 ```
 
 The keys of the model come from the environment or from the `.env` file of the
-user (`~/.coderagent/.env`; the file that mini-swe-agent used is read too).
+user (`~/.coderagent/.env`). The file that mini-swe-agent used is read as well
+(`~/.config/mini-swe-agent/.env` on Linux,
+`~/Library/Application Support/mini-swe-agent/.env` on macOS); the file of the
+coding agent wins over it.
 The name of the model is `model.model_name` in the configuration, or
 `MSWEA_MODEL_NAME` in the environment.
 

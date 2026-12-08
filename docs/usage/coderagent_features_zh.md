@@ -966,7 +966,7 @@ Commit everything with the message: $ARGUMENTS
 
 - **默认是本机**——命令就在工作目录里跑。
 - **也可以是容器**——`docker`、`singularity`、`bubblewrap`、`contree`，
-  还有 SWE-rex 的远程沙箱。是随 mini-swe-agent 一起搬过来的那一批环境。
+  还有 SWE-rex 的远程沙箱。是随 mini-swe-agent 一起搬过来的那一批环境，现在是这个包的一部分。
 - **三档**——`sandbox.mode` 是 `full-access`（默认）、`workspace-write` 或者
   `read-only`。由**操作系统**来执行：macOS 上是 Seatbelt，Linux 上是 bubblewrap。
 - **只有 `bash` 进沙箱**——文件工具还在工作目录里。`read-only` 那一档把它们也拒了。

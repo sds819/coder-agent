@@ -112,7 +112,9 @@ export MSWEA_MODEL_NAME=anthropic/claude-sonnet-4-5
 coder -m deepseek/deepseek-flash --task "..."
 ```
 
-全局 `.env` 在 `~/.coderagent/.env`（也能放在 mini-swe-agent 以前用的那个路径里，两个都读）。
+全局 `.env` 在 `~/.coderagent/.env`。mini-swe-agent 以前用的那个文件也读
+（Linux 上是 `~/.config/mini-swe-agent/.env`，macOS 上是
+`~/Library/Application Support/mini-swe-agent/.env`）：两个都读，coding agent 的那份优先。
 
 模型的优先级是：**配置文件里的 `model.model_name` > 环境变量 `MSWEA_MODEL_NAME` > 内置默认值**。
 没配置时默认用 `anthropic/claude-sonnet-4-5`。

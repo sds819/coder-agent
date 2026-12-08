@@ -1067,7 +1067,7 @@ find them. The command of the project wins when both have the same name.
 - **Local by default** — the commands run in the working directory.
 - **Or in a container** — `docker`, `singularity`, `bubblewrap`, `contree`,
   and the remote sandboxes of SWE-rex. The environments that came with
-  mini-swe-agent.
+  mini-swe-agent, part of this package now.
 - **Three modes** — `sandbox.mode` is `full-access` (the default),
   `workspace-write` or `read-only`. The operating system enforces them:
   Seatbelt on macOS, bubblewrap on Linux.

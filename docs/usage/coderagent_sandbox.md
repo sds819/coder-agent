@@ -10,7 +10,9 @@ sandbox:
 
 ## The remote sandboxes
 
-The sandboxes are the ones of mini-swe-agent, used as they are:
+The sandboxes are the ones of mini-swe-agent, used as they are. They are part
+of this package now (`coderagent/environments/`): the coding agent does not
+depend on mini-swe-agent any more.
 
 | `sandbox.type` | What it does |
 |---|---|
