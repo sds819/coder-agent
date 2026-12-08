@@ -33,6 +33,23 @@ pip install coder-agent
 这个包已经发到 PyPI 上，现在的版本是 `0.2.5`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
+### 升级
+
+这个包不会自己更新——把它装上的那个安装器负责升级：
+
+```bash
+pip install --upgrade coder-agent       # 自己建的 venv
+uv tool upgrade coder-agent             # uv tool 装的
+pipx upgrade coder-agent                # pipx 装的
+```
+
+`coder --version` 说 path 上是哪个版本，会话里的 `/status` 也说，浏览器的面板上
+同样说。
+
+技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
+**检查更新**按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
+机制：它是在 path 上被找到的，靠名字信任。
+
 ### 0.2.5 有什么新的
 
 - **三种样子**——顶栏那个下拉框挑一种：Apple 那种玻璃、实心的白天、实心的黑夜。

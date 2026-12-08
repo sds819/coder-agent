@@ -36,6 +36,26 @@ The package is on PyPI, the current version is `0.2.5`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
+### Upgrading
+
+The package does not update itself — the installer that put it there updates
+it:
+
+```bash
+pip install --upgrade coder-agent       # a venv of your own
+uv tool upgrade coder-agent             # a uv tool
+pipx upgrade coder-agent                # a pipx tool
+```
+
+`coder --version` says which version is on the path, `/status` says it inside a
+session and the panel of the browser says it too.
+
+The skills are a thing of their own: the ones that came with the package change
+with the package, the ones that were installed from a registry are updated by
+the **Check for an update** button of the skill page, and the ones you wrote
+yourself are yours — nothing touches them. The plugins have no update of their
+own: they are found on the path and trusted by name.
+
 ### What's new in 0.2.5
 
 - **Three looks** — the box in the top bar picks one: the glass of Apple, the

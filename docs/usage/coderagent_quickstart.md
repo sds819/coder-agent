@@ -3,6 +3,7 @@
 本页用最短的路径把 `coder`（本仓库里的交互式 coding agent）跑起来，并说明日常怎么用它。
 
 - [安装](#install)
+- [升级](#upgrade)
 - [配置模型和 API key](#model)
 - [第一次会话](#first-session)
 - [也可以在浏览器里跑](#web)
@@ -100,6 +101,30 @@ coder --list
 | `coder` | 交互式 coding agent，本页的主角 |
 
 `coder` 在真终端里开界面，不在终端里就跑一轮然后回答。
+
+## 升级 {#upgrade}
+
+这个包不会自己更新——把它装上的那个安装器负责升级：
+
+```bash
+pip install --upgrade coder-agent       # 自己建的 venv
+uv tool upgrade coder-agent             # uv tool 装的
+pipx upgrade coder-agent                # pipx 装的
+```
+
+用 `pip install -e` 装在克隆里的，改的是 `git pull`。
+
+path 上是哪个版本，三处会说：`coder --version`、会话里的 `/status`、浏览器的面板。
+
+技能是另一回事：
+
+| 技能 | 怎么更新 |
+|---|---|
+| 随包来的 | 跟着包 |
+| 从注册处装来的 | 技能页上的**检查更新**按钮 |
+| 你自己写的 | 不更新——它是你的 |
+
+插件没有自己的更新机制：它是在 path 上被找到的，靠名字信任。
 
 ## 配置模型和 API key {#model}
 

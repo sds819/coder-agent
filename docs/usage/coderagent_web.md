@@ -92,7 +92,8 @@ Three columns:
   A turn that was cut off — at the ceiling of the model calls
   (`agent.max_turns`), at the budget or at the token limit — says so under the
   last answer. The agent that goes quiet has not crashed: it ran out of room.
-- **Right**: the status bar of the session (model, context size, cost, mode),
+- **Right**: the status bar of the session (model, context size, cost, mode,
+  version),
   the sub agents with the turns they may really make, the files the session
   changed with their diff, and the file you are looking at. A model that has
   no price shows `$?` instead of a cost: the money is unknown, not zero.

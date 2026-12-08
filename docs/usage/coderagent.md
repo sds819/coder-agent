@@ -87,6 +87,32 @@ coder --list
 The command is `coder`. It opens the terminal interface when the terminal is
 interactive, and takes one task and answers when it is not.
 
+### Upgrading
+
+The package does not update itself. The installer that put it there updates it:
+
+```bash
+pip install --upgrade coder-agent       # a venv of your own
+uv tool upgrade coder-agent             # a uv tool
+pipx upgrade coder-agent                # a pipx tool
+```
+
+A clone that was installed with `pip install -e` is changed with `git pull`.
+
+The version that is on the path is told in three places: `coder --version`,
+`/status` inside a session and the panel of the browser.
+
+The skills are a thing of their own:
+
+| Skill | How it is updated |
+|---|---|
+| One that came with the package | With the package |
+| One that was installed from a registry | The **Check for an update** button of the skill page |
+| One you wrote yourself | Never — it is yours |
+
+The plugins have no update of their own: they are found on the path and trusted
+by name.
+
 ## The first session
 
 ```bash
@@ -131,6 +157,7 @@ The name of the model is `model.model_name` in the configuration, or
 | `--fork <id>` | Copy the session with this id and continue in the copy |
 | `--list` | The sessions of this directory |
 | `--tui` | Start the interface, even when there is no terminal |
+| `--version` | Say the version of the agent and stop |
 
 `--print` is accepted and has no effect.
 
