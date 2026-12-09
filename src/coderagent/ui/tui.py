@@ -133,8 +133,13 @@ class CoderApp(App):
     }
     #prompt {
         /* The question of the agent has a place of its own too: the answer
-           the user gives is read there, not in the scroll of the conversation. */
+           the user gives is read there, not in the scroll of the conversation.
+           The place is bounded: a long diff scrolls in there and never pushes
+           the input off the screen. */
         height: auto;
+        max-height: 50%;
+        overflow-y: auto;
+        margin-bottom: 1;
         display: none;
     }
     #todos {
@@ -210,8 +215,8 @@ class CoderApp(App):
             with Vertical(id="column"):
                 yield StatusBar(id="status")
                 yield VerticalScroll(id="conversation")
+                yield Vertical(id="prompt")
                 with Vertical(id="bottom"):
-                    yield Vertical(id="prompt")
                     yield Input(
                         placeholder="输入消息…  (/help 查看命令)",
                         id="input",

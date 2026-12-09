@@ -35,6 +35,10 @@
 任务列表是 `dock: bottom`，横着占满整行（`x 0..100`），于是它压在文件树的左下角上：
 文件树被切掉一块，右边多出来一块空白。
 
+还有第二个被压住的东西：**agent 的问题**（要批准的那个框）。它挂在对话区的滚动里，
+对话一长就掉到屏幕外面；后来它有了自己的区域，可是那个区域没有上界——
+diff 很长的时候，问题把输入框顶出了屏幕，用户连输入的地方都没有了。
+
 ### 2.2 Web
 
 「跳到最新」那个按钮是 `position: absolute; bottom: 16px`，它的定位父级是 `.conversation`，
@@ -103,6 +107,7 @@ Horizontal #main
 └── Vertical #column           width: 1fr
     ├── StatusBar #status      height: auto
     ├── VerticalScroll #conversation   height: 1fr; min-height: 0
+    ├── Vertical #prompt       height: auto; max-height: 50%; overflow-y: auto
     └── Vertical #bottom       height: auto
         ├── Input #input
         └── TodoPanel #todos   height: auto
@@ -114,6 +119,10 @@ Horizontal #main
 - 输入框和任务列表都放进 `#bottom` 这个区域，`height: auto`：**它们多高，对话区就少多高**。
   任务列表从 4 条长到 8 条，对话区自己变矮。
 - 对话区 `height: 1fr; min-height: 0`：拿走剩下的空间，里面自己滚动。
+- agent 的问题（要批准的那个框）有自己的区域 `#prompt`，在对话区和输入框**之间**。
+  它以前挂在对话区的滚动里：对话一长，问题就掉到屏幕外面去了。
+- `#prompt` 的高度**有上界**（`max-height: 50%`）：diff 再长也是在自己的区域里滚，
+  不会把输入框顶出屏幕。问题、选项在 diff 的前面，所以滚动的起点就是用户先要看的那几行。
 - 没有 `dock`，也就没有「谁让谁」的顺序问题。
 
 ### 5.2 Web：一个 stream，下面一个 composer
@@ -167,6 +176,8 @@ Horizontal #main
    树默认是关着的（`ctrl+t` 打开），所以平时无感。
 3. **web 的「跳到最新」按钮现在贴着消息区的下沿**，而不是贴着整列的下沿。
    窗口很矮、消息区很小时，按钮离输入框比较近——但它不再压着输入框。
+4. **问题区最多占屏幕的一半。**diff 比一半屏幕还长的时候，问题在自己的区域里滚，
+   对话区被挤矮——但输入框始终在屏幕上。
 
 ---
 
@@ -178,6 +189,9 @@ Horizontal #main
   - `test_the_task_list_does_not_lie_over_the_conversation`：任务列表出现时，输入框在对话区下面、
     任务列表在输入框下面。
   - `test_the_file_tree_stands_beside_the_conversation`：文件树的右沿不超过输入框的左沿。
+  - `test_the_question_of_the_agent_is_where_the_user_can_see_it`：问题在对话区下面、输入区上面，
+    而且整个在屏幕里。
+  - `test_a_long_question_does_not_push_the_input_away`：diff 有 40 行时，输入框还在屏幕上。
 - **`tests/coderagent/web/test_static.py`**
   - `test_the_input_is_below_the_conversation`：页面里 `#messages` 在 `#composer` 之前，中间有 `.stream`。
   - `test_the_input_keeps_the_room_it_needs`：CSS 里输入框是 `flex: 0 0 auto`，

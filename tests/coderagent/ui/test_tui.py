@@ -845,13 +845,59 @@ def test_the_question_of_the_agent_is_where_the_user_can_see_it(tmp_path):
             await pilot.pause()
             await asyncio.sleep(0.2)
             await pilot.pause()
-            regions["prompt"] = app.pending_approval.region
-            regions["bottom"] = app.query_one("#bottom").region
+            regions["prompt"] = app.query_one("#prompt").region
+            regions["conversation"] = app.query_one("#conversation").region
+            regions["input"] = app.query_one("#input", Input).region
+            regions["screen"] = app.screen.region
 
     asyncio.run(go())
-    prompt, bottom = regions["prompt"], regions["bottom"]
-    assert bottom.y <= prompt.y
-    assert prompt.y + prompt.height <= bottom.y + bottom.height
+    prompt, conversation, input_box, screen = (
+        regions["prompt"],
+        regions["conversation"],
+        regions["input"],
+        regions["screen"],
+    )
+    assert conversation.y + conversation.height <= prompt.y
+    assert prompt.y + prompt.height <= input_box.y
+    assert prompt.y + prompt.height <= screen.height
+
+
+def test_a_long_question_does_not_push_the_input_away(tmp_path):
+    """A long diff scrolls in the place of the question: the input stays.
+
+    The place of the question is bounded. Without the bound the question
+    grew with the diff and the input went off the screen.
+    """
+    app = _app(tmp_path)
+    regions = {}
+
+    async def go():
+        async with app.run_test(size=(100, 24)) as pilot:
+            await pilot.pause()
+            app.bus.publish(
+                Event(
+                    type=EventType.APPROVAL_REQUEST,
+                    session_id="",
+                    timestamp=0.0,
+                    payload={
+                        "id": "1",
+                        "tool": "write",
+                        "params": {"path": "a.py", "content": "\n".join(f"+line {n}" for n in range(40))},
+                        "reason": "",
+                    },
+                )
+            )
+            await pilot.pause()
+            await asyncio.sleep(0.2)
+            await pilot.pause()
+            regions["prompt"] = app.query_one("#prompt").region
+            regions["input"] = app.query_one("#input", Input).region
+            regions["screen"] = app.screen.region
+
+    asyncio.run(go())
+    prompt, input_box, screen = regions["prompt"], regions["input"], regions["screen"]
+    assert prompt.y + prompt.height <= input_box.y
+    assert input_box.y + input_box.height <= screen.height
 
 
 def test_the_question_goes_away_after_the_answer(tmp_path):
