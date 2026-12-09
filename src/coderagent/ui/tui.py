@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from textual.app import App, ComposeResult
-from textual.containers import VerticalScroll
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Input, Tree
 
 from coderagent.config.schema import Config
@@ -105,15 +105,29 @@ class CoderApp(App):
            the row stays empty, so the interface does not slide away. */
         padding-bottom: 1;
     }
+    #main {
+        /* The file tree and the column of the conversation stand side by side.
+           Nothing floats over the input: the tree is a column of its own. */
+        height: 1fr;
+    }
+    #column {
+        width: 1fr;
+        height: 1fr;
+    }
     #conversation {
         height: 1fr;
+        min-height: 0;
         padding: 0 1;
     }
+    #bottom {
+        /* The input and the task list are a region of their own at the bottom.
+           The conversation takes the room that is left and never lies under them. */
+        height: auto;
+    }
     #todos {
-        dock: bottom;
+        height: auto;
     }
     #files {
-        dock: left;
         width: 34;
         height: 1fr;
         border: round $panel;
@@ -174,15 +188,18 @@ class CoderApp(App):
         """The last thing the agent said; the notification tells that much."""
 
     def compose(self) -> ComposeResult:
-        yield FileTree(self.cwd, self.loop.policy.roots(), id="files")
-        yield StatusBar(id="status")
-        yield VerticalScroll(id="conversation")
-        yield TodoPanel(id="todos")
-        yield Input(
-            placeholder="输入消息…  (/help 查看命令)",
-            id="input",
-            suggester=PathSuggester(self.cwd),
-        )
+        with Horizontal(id="main"):
+            yield FileTree(self.cwd, self.loop.policy.roots(), id="files")
+            with Vertical(id="column"):
+                yield StatusBar(id="status")
+                yield VerticalScroll(id="conversation")
+                with Vertical(id="bottom"):
+                    yield Input(
+                        placeholder="输入消息…  (/help 查看命令)",
+                        id="input",
+                        suggester=PathSuggester(self.cwd),
+                    )
+                    yield TodoPanel(id="todos")
 
     def on_mount(self) -> None:
         self._subscribe()

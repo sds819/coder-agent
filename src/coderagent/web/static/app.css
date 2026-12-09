@@ -201,8 +201,12 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
 .list li.active { background: var(--accent); color: var(--on-accent); }
 .list li.dir { color: var(--accent); }
 
-.conversation { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
-.messages { flex: 1; min-height: 0; overflow: auto; padding: 16px; }
+/* The conversation and the input are two regions: the messages scroll in the
+   one that is above, the input keeps the room it needs below. The input never
+   shrinks, so a short window takes the room from the messages. */
+.conversation { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.stream { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.messages { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px; }
 
 /* The button that brings the newest content back into view. */
 .to-latest {
@@ -312,6 +316,7 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
 .composer {
   display: flex;
   flex-direction: column;
+  flex: 0 0 auto;
   gap: 8px;
   padding: 12px;
   border-top: 1px solid var(--glass-line);

@@ -23,7 +23,14 @@ from textual.containers import VerticalScroll  # noqa: E402
 from textual.widgets import Input  # noqa: E402
 
 from coderagent.ui.tui import CoderApp, TUIAprover  # noqa: E402
-from coderagent.ui.widgets import FileTree, MarkdownMessage, MessageBlock, ToolCard, WorkingDots  # noqa: E402
+from coderagent.ui.widgets import (  # noqa: E402
+    FileTree,
+    MarkdownMessage,
+    MessageBlock,
+    TodoPanel,
+    ToolCard,
+    WorkingDots,
+)
 
 
 def _app(tmp_path, responses=None, mode="default", markdown=True, include_dirs=None):
@@ -748,3 +755,65 @@ def test_a_turn_that_was_cut_off_says_why_it_ended(tmp_path):
 
     asyncio.run(go())
     assert "ceiling of 1 model calls" in notices[0].content
+
+
+@pytest.mark.parametrize("height", [30, 20, 12, 8])
+def test_the_input_is_a_region_of_its_own(tmp_path, height):
+    """The input is below the conversation, and it never lies over it.
+
+    The conversation scrolls in the room that is left: the input takes its own
+    rows at the bottom, and the two never share one.
+    """
+    app = _app(tmp_path)
+    regions = {}
+
+    async def go():
+        async with app.run_test(size=(100, height)) as pilot:
+            await pilot.pause()
+            regions["conversation"] = app.query_one("#conversation", VerticalScroll).region
+            regions["input"] = app.query_one("#input", Input).region
+
+    asyncio.run(go())
+    conversation, input_box = regions["conversation"], regions["input"]
+    assert input_box.y >= conversation.y + conversation.height
+    assert input_box.y + input_box.height <= height
+
+
+def test_the_task_list_does_not_lie_over_the_conversation(tmp_path):
+    """The task list grows the region at the bottom: the conversation gives way."""
+    app = _app(tmp_path)
+    regions = {}
+
+    async def go():
+        async with app.run_test(size=(100, 20)) as pilot:
+            await pilot.pause()
+            app.query_one("#todos", TodoPanel).show_todos(
+                [{"content": "Read the file", "status": "pending"} for _ in range(4)]
+            )
+            await pilot.pause()
+            regions["conversation"] = app.query_one("#conversation", VerticalScroll).region
+            regions["input"] = app.query_one("#input", Input).region
+            regions["todos"] = app.query_one("#todos", TodoPanel).region
+
+    asyncio.run(go())
+    conversation, input_box, todos = regions["conversation"], regions["input"], regions["todos"]
+    assert input_box.y >= conversation.y + conversation.height
+    assert todos.y >= input_box.y + input_box.height
+
+
+def test_the_file_tree_stands_beside_the_conversation(tmp_path):
+    """The tree is a column of its own: it never runs under the input."""
+    app = _app(tmp_path)
+    regions = {}
+
+    async def go():
+        async with app.run_test(size=(100, 20)) as pilot:
+            await pilot.pause()
+            app.query_one("#files", FileTree).display = True
+            await pilot.pause()
+            regions["files"] = app.query_one("#files", FileTree).region
+            regions["input"] = app.query_one("#input", Input).region
+
+    asyncio.run(go())
+    files, input_box = regions["files"], regions["input"]
+    assert files.x + files.width <= input_box.x
