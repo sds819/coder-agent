@@ -26,6 +26,7 @@
 | [coderagent-vs-codex.md](coderagent-vs-codex.md) | **对照 Codex**：还差什么——P0/P1/P2 差距清单、两个真 bug、别照抄的地方、推进顺序 |
 | [coderagent-skill-hub.md](coderagent-skill-hub.md) | **技能市场与网页技能页**：从网络下载技能——三种来源、预览后安装、三层沙箱、锁文件、`/skills` 页面 |
 | [coderagent-standalone.md](coderagent-standalone.md) | **专题：去掉 mini-swe-agent 核心模块**——coderagent 到底借了什么、三个方案、利弊、风险清单、迁移路线（已完成） |
+| [coderagent-startup.md](coderagent-startup.md) | **专题：启动有多快**——界面为什么从 7.4 秒变成 0.85 秒：怎么测、根因、怎么改、已知代价 |
 | [milestones/M0-skeleton.md](milestones/M0-skeleton.md) | M0 骨架与配置：Session / EventBus / Loop / Config 的逐条任务分解 |
 | [milestones/M1-tools-permissions.md](milestones/M1-tools-permissions.md) | M1 工具系统与权限：ToolRegistry / PermissionPolicy / 内置工具规范 |
 | [milestones/M2-context-session.md](milestones/M2-context-session.md) | M2 上下文治理与会话管理：结构化压缩 / 恢复 / 检查点 |
