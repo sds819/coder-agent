@@ -20,6 +20,7 @@ from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.loop import stop_note
 from coderagent.core.sandbox import describe
 from coderagent.core.session import SessionStore
+from coderagent.core.tokens import defer_encoding, warm_up_encoding
 from coderagent.models import warm_up_litellm
 from coderagent.run import build_loop, build_store, remember_capability
 from coderagent.tools.permissions import ApprovalDecision
@@ -43,6 +44,19 @@ from coderagent.ui.widgets.session_picker import SessionPicker
 
 WRITE_TOOLS = {"write", "edit", "multi_edit", "apply_patch"}
 logger = logging.getLogger("coderagent.ui")
+
+WARM_UP_DELAY = 2.0
+"""Seconds before litellm is loaded in the background.
+
+The import takes seconds and holds the interpreter: the interface has to be
+up and idle before it starts.
+"""
+
+ENCODING_DELAY = 0.3
+"""Seconds before the vocabulary of tiktoken is read in the background.
+
+The screen has to be drawn first: the reading holds the interpreter.
+"""
 
 
 class TUIAprover:
@@ -172,11 +186,21 @@ class CoderApp(App):
 
     def on_mount(self) -> None:
         self._subscribe()
-        self._update_status()
+        defer_encoding()
+        """The count of the tokens waits for the vocabulary of tiktoken: it takes
+        a moment to read, and the screen comes first."""
+        self.call_after_refresh(self._update_status)
         self._say_pending()
         self.query_one("#input", Input).focus()
-        self.call_after_refresh(warm_up_litellm)
-        """The screen is up: litellm loads while the user reads it and writes."""
+        self.set_timer(WARM_UP_DELAY, warm_up_litellm)
+        """The screen is up: litellm loads while the user reads it and writes.
+
+        The wait is a moment, so that the import does not take the interpreter
+        away from the interface while it is still drawing itself.
+        """
+        self.set_timer(ENCODING_DELAY, lambda: warm_up_encoding(lambda: self._ui(self._update_status)))
+        """The vocabulary of tiktoken is read in the background too: the count
+        of the tokens comes from the heuristic until it is there."""
 
     def _say_pending(self) -> None:
         """Say that the project has code that is not used, so that it is no surprise."""

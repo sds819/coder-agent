@@ -2,11 +2,21 @@ import json
 
 import pytest
 
+from coderagent.core import tokens
 from coderagent.core.tokens import count_text_tokens, estimate_tokens, trim_lines, trim_text
 
 
 def _messages(text: str, count: int = 1) -> list[dict]:
     return [{"role": "user", "content": text}] * count
+
+
+def test_the_count_does_not_wait_for_the_vocabulary():
+    """The interface must not wait for the vocabulary of tiktoken to be read."""
+    tokens._pending.set()
+    try:
+        assert estimate_tokens(_messages("hello")) == int(len("hello") / 3.6) + 4
+    finally:
+        tokens._pending.clear()
 
 
 def test_the_estimate_grows_with_the_conversation():

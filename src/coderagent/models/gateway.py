@@ -34,7 +34,11 @@ class ModelGateway:
 
     @property
     def priced(self) -> bool:
-        """Whether the model has a price. A model without one spends no money."""
+        """Whether the model has a price. A model without one spends no money.
+
+        The price is looked up when it is asked for: the table of the prices is
+        read from the disk, and the money is of no use before the first call.
+        """
         return getattr(self.backend, "priced", True)
 
     def query_stream(self, messages: list[dict], tools: list[dict] | None = None, **kwargs) -> Iterator[ModelEvent]:

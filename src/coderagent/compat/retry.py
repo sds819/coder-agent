@@ -2,11 +2,13 @@
 
 import logging
 import os
+from typing import TYPE_CHECKING
 
-from tenacity import Retrying, before_sleep_log, retry_if_not_exception_type, stop_after_attempt, wait_exponential
+if TYPE_CHECKING:
+    from tenacity import Retrying
 
 
-def retry(*, logger: logging.Logger, abort_exceptions: list[type[Exception]], attempts: int = 0) -> Retrying:
+def retry(*, logger: logging.Logger, abort_exceptions: list[type[Exception]], attempts: int = 0) -> "Retrying":
     """The retries of a call to the model.
 
     Args:
@@ -18,6 +20,8 @@ def retry(*, logger: logging.Logger, abort_exceptions: list[type[Exception]], at
     Returns:
         A tenacity.Retrying object.
     """
+    from tenacity import Retrying, before_sleep_log, retry_if_not_exception_type, stop_after_attempt, wait_exponential
+
     return Retrying(
         reraise=True,
         stop=stop_after_attempt(int(os.getenv("MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT", attempts or 10))),

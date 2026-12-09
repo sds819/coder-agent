@@ -7,7 +7,7 @@ look the way they look in the README of a project.
 
 from textual.app import ComposeResult
 from textual.containers import Vertical
-from textual.widgets import Markdown, Static
+from textual.widgets import Static
 
 from coderagent.ui.widgets.markup import literal
 
@@ -35,6 +35,10 @@ class MarkdownMessage(Vertical):
         self.label = label
 
     def compose(self) -> ComposeResult:
+        # The Markdown of textual brings markdown_it with it: it is loaded when the
+        # first message is shown, not when the interface starts.
+        from textual.widgets import Markdown
+
         yield Static(f"[bold]{self.label}[/bold]")
         if self.reasoning:
             yield Static(f"[dim]{literal(self.reasoning)}[/dim]")

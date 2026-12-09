@@ -6,7 +6,7 @@ from functools import cache, cached_property
 from typing import Any
 
 from coderagent.compat import retry, set_cache_control
-from coderagent.models import litellm_module
+from coderagent.models import litellm_loaded, litellm_module, prices
 from coderagent.models.call import check_reserved
 from coderagent.models.litellm_config import resolve as resolve_alias
 from coderagent.models.provider import normalize
@@ -39,12 +39,28 @@ def _warn_about_the_price(model: str, message: str) -> None:
     logger.warning("Could not calculate cost for model %s: %s", model, message)
 
 
-@cache
 def has_price(model: str) -> bool:
     """Whether litellm knows the price of the model.
 
     A model without a price spends no money: its cost is unknown, not zero.
+
+    The table of the prices is read from the file of litellm, so that the
+    answer does not cost the seconds that the import of litellm costs.
     """
+    if prices.known(model):
+        return True
+    return _price_from_litellm(model)
+
+
+@cache
+def _price_from_litellm(model: str) -> bool:
+    """What litellm says about the price of the model.
+
+    litellm is asked only when it is loaded: the import takes seconds, and the
+    money is of no use before the first call.
+    """
+    if not litellm_loaded():
+        return False
     try:
         litellm_module().cost_calculator.cost_per_token(model=model, prompt_tokens=0, completion_tokens=0)
         return True
@@ -113,8 +129,15 @@ class LiteLLMBackend:
         self.set_cache_control = set_cache_control
         self.max_retries = max_retries
         """How many times a call is tried at most. 0 lets the retry decide."""
-        self.priced = has_price(self.model_name)
-        """False when the model has no price. The cost of such a model is unknown, not zero."""
+
+    @cached_property
+    def priced(self) -> bool:
+        """False when the model has no price. The cost of such a model is unknown, not zero.
+
+        The price is looked up when it is asked for: the table of the prices is
+        read from the disk, and the money is of no use before the first call.
+        """
+        return has_price(self.model_name)
 
     def query(self, messages: list[dict], tools: list[dict] | None = None, **kwargs) -> dict:
         return message_from_events(self.query_stream(messages, tools=tools, **kwargs))
@@ -211,6 +234,8 @@ class LiteLLMBackend:
             prompt_cost, completion_cost = litellm_module().cost_calculator.cost_per_token(
                 model=self.model_name, prompt_tokens=prompt, completion_tokens=completion
             )
+            self.priced = True
+            """The provider knows the price: the table of the prices did not have it."""
             return float(prompt_cost) + float(completion_cost)
         except Exception as e:
             self.priced = False

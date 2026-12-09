@@ -1,5 +1,6 @@
 """Model backends and the gateway that fronts them."""
 
+import sys
 import threading
 from functools import cache
 
@@ -15,6 +16,15 @@ def litellm_module():
     litellm.suppress_debug_info = True
     """litellm prints banners to stdout, which would break the machine-readable output."""
     return litellm
+
+
+def litellm_loaded() -> bool:
+    """Whether litellm is imported already.
+
+    The questions that litellm answers are cheap once it is there: they are
+    expensive before, because the import takes seconds.
+    """
+    return "litellm" in sys.modules
 
 
 def warm_up_litellm() -> None:

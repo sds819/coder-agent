@@ -3,9 +3,14 @@
 `tiktoken` gives an exact count but downloads its vocabulary on first use, so every
 call is guarded: when it is unavailable or offline the heuristic takes over. The
 estimate only drives decisions (compact or not), the API has the last word.
+
+The interface reads the vocabulary in the background: the count of the context
+comes from the heuristic until it is there.
 """
 
 import json
+import threading
+from collections.abc import Callable
 from functools import lru_cache
 
 from coderagent.core.content import image_tokens, text_of
@@ -22,20 +27,56 @@ The marker is part of the budget: what the model reads has to fit in it.
 MARKER_TOKENS = 16
 """The tokens the marker of an elision takes in a list of lines."""
 
-try:  # pragma: no cover - depends on the environment
-    import tiktoken
-except ImportError:  # pragma: no cover
-    tiktoken = None
+_pending = threading.Event()
+"""Whether the vocabulary of tiktoken is being read.
+
+The interface asks for the count of the context before the vocabulary is
+there: the heuristic takes over, and the exact count comes later.
+"""
 
 
 @lru_cache(maxsize=1)
-def _encoding():
-    if tiktoken is None:
-        return None
-    try:
+def _load_encoding():
+    """The encoding of tiktoken. It is read once and kept."""
+    try:  # pragma: no cover - depends on the environment
+        import tiktoken
+
         return tiktoken.get_encoding("cl100k_base")
-    except Exception:
+    except Exception:  # pragma: no cover
         return None
+
+
+def _encoding():
+    """The encoding of tiktoken, when it is there. None otherwise."""
+    if _pending.is_set():
+        return None
+    return _load_encoding()
+
+
+def defer_encoding() -> None:
+    """The count of the context waits for the vocabulary of tiktoken.
+
+    The heuristic takes over until the vocabulary is there. The interface
+    asks for the count before it has been read, and must not wait for it.
+    """
+    _pending.set()
+
+
+def warm_up_encoding(on_ready: Callable[[], None] | None = None) -> None:
+    """Read the vocabulary of tiktoken in the background.
+
+    It takes a moment, and the interface must not wait for it: the count of the
+    context comes from the heuristic until the vocabulary is there.
+    """
+    defer_encoding()
+
+    def load() -> None:
+        _load_encoding()
+        _pending.clear()
+        if on_ready is not None:
+            on_ready()
+
+    threading.Thread(target=load, daemon=True).start()
 
 
 def message_text(message: dict) -> str:
