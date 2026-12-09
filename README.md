@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.2.8`. To follow the
+The package is on PyPI, the current version is `0.2.9`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,16 +56,14 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.2.8
+### What's new in 0.2.9
 
-- **The interface stays where it is** — a Windows console used to scroll the
-  interface away, one line per blink of the cursor, until the screen was full
-  of stripes. The input box keeps a row of its own now.
-- **cc-switch drives the model too** — the agent reads the address and the key
-  of the relay that cc-switch has selected, and the name of the model comes
-  with them, so the model is written down once.
+- **The interface is up in under a second** — the screen used to take seven seconds to
+  come up, and most of the waiting was the import of litellm: the price of the model
+  was asked for before the screen was drawn. The price comes from the table that comes
+  with litellm now, and litellm itself loads in the background, after the screen is up.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.8) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.9) have the rest.
 
 ## What it does
 
