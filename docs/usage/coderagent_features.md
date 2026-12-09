@@ -326,7 +326,7 @@ agent reads the same two files, so the relay is configured in one place.
 | The model says | The endpoint and the key come from |
 |---|---|
 | `anthropic/…` (or `claude-…`) | the entry of Claude Code: `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` |
-| `openai/…` | the entry of Codex: `base_url` and `experimental_bearer_token` |
+| `openai/…` | the entry of Codex: `base_url` and the key of Codex (`~/.codex/auth.json` or `experimental_bearer_token`) |
 
 A name that says no provider is served by the protocol of the relay: `claude-…`
 takes the entry of Claude Code, and every other family (`MiniMax-…`,
@@ -336,12 +336,17 @@ knows stays as it is.
 
 They are the **last resort**: the shell of the user comes first, then
 `~/.coderagent/.env`, then the `model.api_base` and `model.api_key` of
-`~/.coderagent/config.yaml`, and only then cc-switch. The name of the model is
-not taken from there — which model to talk to is the business of the coding
-agent.
+`~/.coderagent/config.yaml`, and only then cc-switch.
 
-So a configuration that says nothing about the address and the key still talks
-to the relay that cc-switch has selected:
+The **name of the model** follows the entry that is selected as well: the model
+of Claude Code (`ANTHROPIC_MODEL`) comes first, and the model of Codex
+(`model`) after it. The name of the user comes before both: a
+`model.model_name` of the configuration of the user, or a `MSWEA_MODEL_NAME`
+of the shell, is the model that is used. Only a configuration that says
+nothing about the model follows cc-switch.
+
+So a configuration that names the model but says nothing about the address and
+the key still talks to the relay that cc-switch has selected:
 
 ```yaml
 # ~/.coderagent/config.yaml
