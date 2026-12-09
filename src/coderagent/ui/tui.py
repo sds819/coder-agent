@@ -86,6 +86,11 @@ class CoderApp(App):
 
     TITLE = "coder"
     CSS = """
+    Screen {
+        /* The last row of a Windows console scrolls the screen when it is written:
+           the row stays empty, so the interface does not slide away. */
+        padding-bottom: 1;
+    }
     #conversation {
         height: 1fr;
         padding: 0 1;
