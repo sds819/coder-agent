@@ -817,3 +817,106 @@ def test_the_file_tree_stands_beside_the_conversation(tmp_path):
     asyncio.run(go())
     files, input_box = regions["files"], regions["input"]
     assert files.x + files.width <= input_box.x
+
+
+def test_the_question_of_the_agent_is_where_the_user_can_see_it(tmp_path):
+    """The approval prompt has a place of its own: it is not below the fold.
+
+    In the scroll of the conversation it came after everything else, and a
+    long conversation pushed it out of the screen.
+    """
+    app = _app(tmp_path)
+    regions = {}
+
+    async def go():
+        async with app.run_test(size=(100, 24)) as pilot:
+            await pilot.pause()
+            for number in range(20):
+                app._add_message("user", f"question {number}")
+            await pilot.pause()
+            app.bus.publish(
+                Event(
+                    type=EventType.APPROVAL_REQUEST,
+                    session_id="",
+                    timestamp=0.0,
+                    payload={"id": "1", "tool": "write", "params": {"path": "a.py", "content": "x"}, "reason": ""},
+                )
+            )
+            await pilot.pause()
+            await asyncio.sleep(0.2)
+            await pilot.pause()
+            regions["prompt"] = app.pending_approval.region
+            regions["bottom"] = app.query_one("#bottom").region
+
+    asyncio.run(go())
+    prompt, bottom = regions["prompt"], regions["bottom"]
+    assert bottom.y <= prompt.y
+    assert prompt.y + prompt.height <= bottom.y + bottom.height
+
+
+def test_the_question_goes_away_after_the_answer(tmp_path):
+    """The answer is given: the prompt leaves and the input is free again."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test(size=(100, 24)) as pilot:
+            await pilot.pause()
+            app._show_approval({"id": "1", "tool": "bash", "params": {"command": "ls"}, "reason": ""})
+            await pilot.pause()
+            assert app.query_one("#prompt").display
+            app._decide("n")
+            await pilot.pause()
+            assert not app.query_one("#prompt").display
+            assert not app.query_one("#input", Input).disabled
+
+    asyncio.run(go())
+
+
+def test_ctrl_c_leaves_the_interface(tmp_path):
+    """One ctrl+c and the interface is gone."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await pilot.press("ctrl+c")
+            await pilot.pause()
+            assert not app.is_running
+
+    asyncio.run(go())
+
+
+def test_a_second_ctrl_c_leaves_while_the_agent_works(tmp_path):
+    """One ctrl+c stops the turn, a second one leaves the interface."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            app.turn_running.set()
+            app.action_interrupt()
+            assert app.is_running
+            assert app.interrupted.is_set()
+            app.action_interrupt()
+            await pilot.pause()
+            assert not app.is_running
+
+    asyncio.run(go())
+
+
+def test_the_turn_does_not_keep_the_program_alive(tmp_path):
+    """The turn is a thread of its own: the program does not wait for it.
+
+    A thread of the pool of the interface is not a daemon: the program stayed
+    alive until the call to the model was over, and the terminal was stuck.
+    """
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"hello")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: app.turn_thread is not None)
+            assert app.turn_thread.daemon
+
+    asyncio.run(go())

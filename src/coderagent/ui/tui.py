@@ -58,6 +58,13 @@ ENCODING_DELAY = 0.3
 The screen has to be drawn first: the reading holds the interpreter.
 """
 
+INTERRUPT_WINDOW = 2.0
+"""Seconds within which a second ctrl+c leaves the interface.
+
+The first ctrl+c stops the turn; a second one, soon after, means the user
+wants to go away. Holding the key down sends the second one at once.
+"""
+
 
 class TUIAprover:
     """Asks the user, through the interface, whether a tool may run."""
@@ -124,6 +131,12 @@ class CoderApp(App):
            The conversation takes the room that is left and never lies under them. */
         height: auto;
     }
+    #prompt {
+        /* The question of the agent has a place of its own too: the answer
+           the user gives is read there, not in the scroll of the conversation. */
+        height: auto;
+        display: none;
+    }
     #todos {
         height: auto;
     }
@@ -175,7 +188,11 @@ class CoderApp(App):
         self.working: WorkingDots | None = None
         """The dots that say the agent is still working."""
         self.turn_running = threading.Event()
+        self.turn_thread: threading.Thread | None = None
+        """The thread of the turn that is running, if there is one."""
         self.interrupted = threading.Event()
+        self.interrupted_at = 0.0
+        """When the last ctrl+c came: a second one soon after leaves."""
         self.alive = True
         """False when the interface is gone; the events are dropped then."""
         self.history: list[str] = []
@@ -194,6 +211,7 @@ class CoderApp(App):
                 yield StatusBar(id="status")
                 yield VerticalScroll(id="conversation")
                 with Vertical(id="bottom"):
+                    yield Vertical(id="prompt")
                     yield Input(
                         placeholder="输入消息…  (/help 查看命令)",
                         id="input",
@@ -385,7 +403,10 @@ class CoderApp(App):
         prompt = ApprovalPrompt(tool, params, payload.get("reason", ""), diff)
         self.pending_approval = prompt
         self.approval_id = payload.get("id", "")
-        self.query_one("#conversation", VerticalScroll).mount(prompt)
+        self.query_one("#prompt").mount(prompt)
+        """The question goes to the region of the input: in the scroll of the
+        conversation it would be below the fold, and the user would not see it."""
+        self.query_one("#prompt").display = True
         self.query_one("#input", Input).disabled = True
 
     def _update_status(self, state: str = "") -> None:
@@ -431,7 +452,19 @@ class CoderApp(App):
         if text.startswith("/"):
             self._run_command(text)
             return
-        self.run_worker(lambda: self._run_turn(text), thread=True, exclusive=True)
+        if self.turn_thread is not None and self.turn_thread.is_alive():
+            self._add_message("error", "The agent is working. Press ctrl+c to stop it.")
+            return
+        self._start_turn(lambda: self._run_turn(text))
+
+    def _start_turn(self, work) -> None:
+        """Run the turn in a thread that does not keep the program alive.
+
+        The turn of the agent is a call to a model: it can take a long time, and
+        the user has to be able to leave while it runs.
+        """
+        self.turn_thread = threading.Thread(target=work, daemon=True, name="turn")
+        self.turn_thread.start()
 
     def _show_history(self, key: str) -> None:
         """Walk through the messages the user sent before, the way a shell does."""
@@ -524,11 +557,11 @@ class CoderApp(App):
 
     def _submit_turn(self, text: str | list[dict], purpose: str = "") -> None:
         """Run a turn for a command that needs the model."""
-        self.run_worker(lambda: self._run_turn(text, purpose), thread=True, exclusive=True)
+        self._start_turn(lambda: self._run_turn(text, purpose))
 
     def _submit_side(self, text: str, session) -> None:
         """Run a turn in a conversation that goes aside."""
-        self.run_worker(lambda: self._run_turn(text, "", session), thread=True, exclusive=True)
+        self._start_turn(lambda: self._run_turn(text, "", session))
 
     # -- the keys ---------------------------------------------------------
 
@@ -570,18 +603,34 @@ class CoderApp(App):
         decision = {"y": ApprovalDecision.ALLOW, "n": ApprovalDecision.DENY, "a": ApprovalDecision.ALWAYS}[key]
         self.pending_approval.remove()
         self.pending_approval = None
+        self.query_one("#prompt").display = False
         self.approver.answer(self.approval_id, decision)
         input_widget = self.query_one("#input", Input)
         input_widget.disabled = False
         input_widget.focus()
 
     def action_interrupt(self) -> None:
-        """Stop the turn that is running."""
-        if self.turn_running.is_set():
-            self.interrupted.set()
-            self._add_message("error", "interrupting…")
-        else:
-            self.exit()
+        """Stop the turn that is running; a second press leaves.
+
+        The turn is a thread of its own: the program does not wait for it when
+        the user leaves, so the terminal is given back at once.
+        """
+        if not self.turn_running.is_set():
+            self.action_leave()
+            return
+        if time.monotonic() - self.interrupted_at < INTERRUPT_WINDOW:
+            """The key is held down, or pressed twice: the user wants to leave."""
+            self.action_leave()
+            return
+        self.interrupted_at = time.monotonic()
+        self.interrupted.set()
+        self._add_message("error", "interrupting…  (press ctrl+c again to leave)")
+
+    def action_leave(self) -> None:
+        """Leave now: the session is written down, the memory is not asked about."""
+        self.interrupted.set()
+        """The turn that is running stops as soon as it can."""
+        self.exit()
 
     def action_files(self) -> None:
         """Show or hide the tree of the files that are open to the agent."""
@@ -644,6 +693,10 @@ class CoderApp(App):
         """Leave, after settling the session in the memory."""
         from coderagent.run import settle
 
+        if self.turn_running.is_set():
+            """A turn is running: the session is not settled yet, and the user wants to go."""
+            self.action_leave()
+            return
         settle(self.loop, self.config, self.cwd)
         self.exit()
 
