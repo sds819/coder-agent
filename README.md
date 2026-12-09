@@ -62,6 +62,10 @@ own: they are found on the path and trusted by name.
   come up, and most of the waiting was the import of litellm: the price of the model
   was asked for before the screen was drawn. The price comes from the table that comes
   with litellm now, and litellm itself loads in the background, after the screen is up.
+- **The input keeps its own rows** — the file tree and the task list were docked over
+  the conversation, and the floating button of the web interface sat on the input box.
+  The interface has one region for the conversation and one for the input now: nothing
+  floats over anything, and the input never shrinks.
 
 [The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.9) have the rest.
 
