@@ -597,10 +597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#027" class="md-nav__link">
+  <a href="#028" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.7 有什么新的
+        0.2.8 有什么新的
       
     </span>
   </a>
@@ -1854,10 +1854,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#027" class="md-nav__link">
+  <a href="#028" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.7 有什么新的
+        0.2.8 有什么新的
       
     </span>
   </a>
@@ -1974,7 +1974,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
 <code>coder</code> 直接在 path 上。</p>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.7</code>。想跟着仓库走（那样要装 <code>git</code>）：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.8</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="_1">升级</h3>
 <p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
@@ -1987,13 +1987,14 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
 <strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。</p>
-<h3 id="027">0.2.7 有什么新的</h3>
+<h3 id="028">0.2.8 有什么新的</h3>
 <ul>
-<li><strong>网页版开箱能用</strong>——服务它的那个服务器现在跟着包一起装，所以 <code>pip install coder-agent</code>
-  装出来的 agent，<code>coder web</code> 能起来，而不是停在缺 uvicorn 上。</li>
-<li><strong>安装就一条命令</strong>——文档和设计文档又写回 <code>pip install coder-agent</code>；<code>web</code> extra 留着模板。</li>
+<li><strong>界面不会自己跑掉了</strong>——Windows 的控制台以前会把界面往上推，光标每闪一次推一行，
+  到最后整屏都是条纹。输入框现在自己留一行在最底下。</li>
+<li><strong>模型也跟着 cc-switch 走</strong>——agent 读 cc-switch 选中的中继地址和 key，模型名也跟着一起过来，
+  模型只需要写一遍。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.7">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.8">发布说明</a>里有全部内容。</p>
 <h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
