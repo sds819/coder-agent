@@ -3715,7 +3715,7 @@ agent reads the same two files, so the relay is configured in one place.</p>
 </tr>
 <tr>
 <td><code>openai/…</code></td>
-<td>the entry of Codex: <code>base_url</code> and <code>experimental_bearer_token</code></td>
+<td>the entry of Codex: <code>base_url</code> and the key of Codex (<code>~/.codex/auth.json</code> or <code>experimental_bearer_token</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -3726,11 +3726,15 @@ vendor that has a key of its own is spoken to directly, and a name nobody
 knows stays as it is.</p>
 <p>They are the <strong>last resort</strong>: the shell of the user comes first, then
 <code>~/.coderagent/.env</code>, then the <code>model.api_base</code> and <code>model.api_key</code> of
-<code>~/.coderagent/config.yaml</code>, and only then cc-switch. The name of the model is
-not taken from there — which model to talk to is the business of the coding
-agent.</p>
-<p>So a configuration that says nothing about the address and the key still talks
-to the relay that cc-switch has selected:</p>
+<code>~/.coderagent/config.yaml</code>, and only then cc-switch.</p>
+<p>The <strong>name of the model</strong> follows the entry that is selected as well: the model
+of Claude Code (<code>ANTHROPIC_MODEL</code>) comes first, and the model of Codex
+(<code>model</code>) after it. The name of the user comes before both: a
+<code>model.model_name</code> of the configuration of the user, or a <code>MSWEA_MODEL_NAME</code>
+of the shell, is the model that is used. Only a configuration that says
+nothing about the model follows cc-switch.</p>
+<p>So a configuration that names the model but says nothing about the address and
+the key still talks to the relay that cc-switch has selected:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># ~/.coderagent/config.yaml</span>
 <span class="nt">model</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai/MiniMax-M3</span>
