@@ -30,7 +30,7 @@ pip install coder-agent
 `uv tool install coder-agent` 和 `pipx install coder-agent` 一步就装好，
 `coder` 直接在 path 上。
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.7`。想跟着仓库走（那样要装 `git`）：
+这个包已经发到 PyPI 上，现在的版本是 `0.2.8`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ### 升级
@@ -50,13 +50,14 @@ pipx upgrade coder-agent                # pipx 装的
 **检查更新**按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。
 
-### 0.2.7 有什么新的
+### 0.2.8 有什么新的
 
-- **网页版开箱能用**——服务它的那个服务器现在跟着包一起装，所以 `pip install coder-agent`
-  装出来的 agent，`coder web` 能起来，而不是停在缺 uvicorn 上。
-- **安装就一条命令**——文档和设计文档又写回 `pip install coder-agent`；`web` extra 留着模板。
+- **界面不会自己跑掉了**——Windows 的控制台以前会把界面往上推，光标每闪一次推一行，
+  到最后整屏都是条纹。输入框现在自己留一行在最底下。
+- **模型也跟着 cc-switch 走**——agent 读 cc-switch 选中的中继地址和 key，模型名也跟着一起过来，
+  模型只需要写一遍。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.7)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.8)里有全部内容。
 
 ## 它能做什么
 
