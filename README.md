@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.2.9`. To follow the
+The package is on PyPI, the current version is `0.2.10`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,18 +56,15 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.2.9
+### What's new in 0.2.10
 
-- **The interface is up in under a second** — the screen used to take seven seconds to
-  come up, and most of the waiting was the import of litellm: the price of the model
-  was asked for before the screen was drawn. The price comes from the table that comes
-  with litellm now, and litellm itself loads in the background, after the screen is up.
-- **The input keeps its own rows** — the file tree and the task list were docked over
-  the conversation, and the floating button of the web interface sat on the input box.
-  The interface has one region for the conversation and one for the input now: nothing
-  floats over anything, and the input never shrinks.
+- **The question of the agent has a region of its own** — the box that asks you to approve
+  a change used to hang in the scroll of the conversation, and the input box sat on top of
+  it. The question now has rows between the conversation and the input, bounded in height:
+  a long diff scrolls inside the question and never pushes the input off the screen.
+- **Ctrl+C closes the program** — it left the screen but kept the process alive.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.9) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.10) have the rest.
 
 ## What it does
 
