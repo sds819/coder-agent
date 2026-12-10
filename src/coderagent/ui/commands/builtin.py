@@ -179,8 +179,8 @@ def _mode(context: CommandContext, argument: str) -> None:
     if mode is PermissionMode.BYPASS and "--yes" not in flags.split():
         """Bypass takes the guards off, so it is not switched on by a slip of the fingers."""
         context.say(
-            "Bypass mode asks nothing: every tool call goes through, even the ones that destroy "
-            "something. Run /mode bypass --yes to confirm."
+            "Bypass is not on: it would let every tool call go through, even the ones that destroy "
+            "something. Run /mode bypass --yes to turn it on."
         )
         return
     context.policy.mode = mode

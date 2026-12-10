@@ -113,6 +113,58 @@ def test_the_dots_say_that_the_agent_is_working(tmp_path):
     assert seen == [1, 0]
 
 
+def test_the_dots_stay_while_the_agent_waits_for_an_answer(tmp_path):
+    """The agent waits for the user: the turn is not over, so the dots stay."""
+    app = _app(tmp_path)
+    seen = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            app.bus.publish(
+                Event(
+                    type=EventType.STATE_CHANGE,
+                    session_id="",
+                    timestamp=0.0,
+                    payload={"state": "awaiting_approval"},
+                )
+            )
+            await pilot.pause()
+            seen.append(len(list(app.query(WorkingDots))))
+
+    asyncio.run(go())
+    assert seen == [1]
+
+
+def test_the_bar_says_that_the_agent_waits_for_the_user(tmp_path):
+    """The bar is the only place that says the agent waits for an answer.
+
+    A redraw that knows nothing about the state must not erase the one that is
+    there: the vocabulary of tiktoken arrives late and redraws the bar.
+    """
+    app = _app(tmp_path)
+    seen = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            app.bus.publish(
+                Event(
+                    type=EventType.STATE_CHANGE,
+                    session_id="",
+                    timestamp=0.0,
+                    payload={"state": "awaiting_approval"},
+                )
+            )
+            await pilot.pause()
+            seen.append(str(app.query_one("#status").render()))
+            app._update_status()
+            await pilot.pause()
+            seen.append(str(app.query_one("#status").render()))
+
+    asyncio.run(go())
+    assert "waiting for you" in seen[0]
+    assert "waiting for you" in seen[1]
+
+
 def test_no_dots_are_left_after_a_turn(tmp_path):
     """The dots are the sign that the agent works: a turn that is over has none."""
     app = _app(tmp_path)

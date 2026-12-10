@@ -153,6 +153,19 @@ def test_an_unknown_mode_is_refused(tmp_path):
     assert context.policy.mode == PermissionMode.DEFAULT
 
 
+def test_the_bypass_mode_says_that_it_is_not_on_yet(tmp_path):
+    """Bypass takes the guards off: it is not switched on by a slip of the fingers.
+
+    The answer must say that the mode is not on, or the user waits for a
+    question that comes anyway.
+    """
+    context, output = _context(tmp_path)
+    answer = _run(context, output, "/mode bypass")
+    assert "not on" in answer
+    assert "/mode bypass --yes" in answer
+    assert context.policy.mode == PermissionMode.DEFAULT
+
+
 def test_the_plan_command_switches_to_plan(tmp_path):
     context, output = _context(tmp_path)
     _run(context, output, "/plan")

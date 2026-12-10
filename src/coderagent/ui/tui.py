@@ -65,6 +65,22 @@ The first ctrl+c stops the turn; a second one, soon after, means the user
 wants to go away. Holding the key down sends the second one at once.
 """
 
+WORKING_STATES = {"thinking", "executing", "awaiting_approval"}
+"""The states in which the agent is still doing something.
+
+The turn is not over while the agent waits for an answer: the dots stay, so the
+screen does not look dead while it waits.
+"""
+
+STATE_WORDS = {
+    "thinking": "thinking",
+    "executing": "working",
+    "awaiting_approval": "waiting for you",
+    "done": "done",
+    "error": "error",
+}
+"""What the bar says about the state of the session, in words the user reads."""
+
 
 class TUIAprover:
     """Asks the user, through the interface, whether a tool may run."""
@@ -192,6 +208,8 @@ class CoderApp(App):
         self.approval_id = ""
         self.working: WorkingDots | None = None
         """The dots that say the agent is still working."""
+        self.state = ""
+        """What the session is doing now; the bar says it."""
         self.turn_running = threading.Event()
         self.turn_thread: threading.Thread | None = None
         """The thread of the turn that is running, if there is one."""
@@ -305,7 +323,7 @@ class CoderApp(App):
                 f"Switched from {payload.get('previous', '?')} to {payload['model']}: {payload.get('reason', '')}",
             )
         state = payload.get("state", "")
-        self._ui(self._show_working if state == "thinking" else self._hide_working)
+        self._ui(self._show_working if state in WORKING_STATES else self._hide_working)
         self._ui(self._update_status, state)
 
     def _on_error(self, event: Event) -> None:
@@ -415,6 +433,13 @@ class CoderApp(App):
         self.query_one("#input", Input).disabled = True
 
     def _update_status(self, state: str = "") -> None:
+        """Say what the session is doing.
+
+        The state is kept until another one comes: a redraw that knows nothing
+        about the state must not erase the one that is there. The bar is the
+        only place that says the agent waits for an answer.
+        """
+        self.state = state or self.state
         bar = self.query_one("#status", StatusBar)
         context = self.loop.context
         bar.update_status(
@@ -425,7 +450,7 @@ class CoderApp(App):
             priced=self.loop.model.priced,
             cwd=str(self.cwd),
             mode=self.loop.executor.policy.mode.value,
-            state=state,
+            state=STATE_WORDS.get(self.state, self.state),
             sandbox=describe(self.loop.sandbox, self.config.sandbox.type, self.config.sandbox.mode),
         )
 

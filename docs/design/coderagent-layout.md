@@ -39,6 +39,12 @@
 对话一长就掉到屏幕外面；后来它有了自己的区域，可是那个区域没有上界——
 diff 很长的时候，问题把输入框顶出了屏幕，用户连输入的地方都没有了。
 
+还有第三种「卡住」，跟压盖无关：**agent 在等用户回答**。权限层判了一个工具调用为
+「要问」，这一轮就停在 `awaiting_approval` 上，而 `approval_timeout` 默认是 0——
+等到天荒地老。屏幕上却没有一点提示：状态栏上的状态会被后台读 tiktoken 词表的那次
+重绘抹掉（`_update_status()` 不带状态，状态就没了），转圈的点也只在 `thinking` 的时候
+有。一轮卡在等用户身上，屏幕看起来却跟没事一样。
+
 ### 2.2 Web
 
 「跳到最新」那个按钮是 `position: absolute; bottom: 16px`，它的定位父级是 `.conversation`，
@@ -125,7 +131,20 @@ Horizontal #main
   不会把输入框顶出屏幕。问题、选项在 diff 的前面，所以滚动的起点就是用户先要看的那几行。
 - 没有 `dock`，也就没有「谁让谁」的顺序问题。
 
-### 5.2 Web：一个 stream，下面一个 composer
+### 5.2 等用户回答的时候，屏幕要说话
+
+一轮停在 `awaiting_approval` 上的时候，屏幕上有三样东西在说「我在等你」：
+
+- 状态栏留着会话的状态，写成人话：`waiting for you`。
+  状态是**留着**的：`_update_status()` 不带状态的时候，状态不清——不然后台读词表的那次
+  重绘会把提示抹掉。
+- 转圈的点在整个回合里都在（`thinking`、`executing`、`awaiting_approval` 都算），
+  回合没结束，点就不该消失。
+- 输入框被禁用（它已经不能打字了），问题框在 `#prompt` 里自己的位置上。
+
+所以「等用户」和「卡死」在屏幕上不是一回事。
+
+### 5.3 Web：一个 stream，下面一个 composer
 
 ```html
 <main class="conversation">
@@ -192,6 +211,13 @@ Horizontal #main
   - `test_the_question_of_the_agent_is_where_the_user_can_see_it`：问题在对话区下面、输入区上面，
     而且整个在屏幕里。
   - `test_a_long_question_does_not_push_the_input_away`：diff 有 40 行时，输入框还在屏幕上。
+  - `test_the_dots_stay_while_the_agent_waits_for_an_answer`：状态变成 `awaiting_approval`
+    之后，转圈的点还在——这一轮还没结束。
+  - `test_the_bar_says_that_the_agent_waits_for_the_user`：状态栏写着 `waiting for you`，
+    而且一次不带状态的重绘不会把它抹掉。
+- **`tests/coderagent/ui/test_builtin_commands.py`**
+  - `test_the_bypass_mode_says_that_it_is_not_on_yet`：`/mode bypass` 说清楚「还没开」，
+    模式也不变——用户等的是不会来的问题。
 - **`tests/coderagent/web/test_static.py`**
   - `test_the_input_is_below_the_conversation`：页面里 `#messages` 在 `#composer` 之前，中间有 `.stream`。
   - `test_the_input_keeps_the_room_it_needs`：CSS 里输入框是 `flex: 0 0 auto`，
