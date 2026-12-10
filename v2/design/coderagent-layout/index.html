@@ -2246,6 +2246,9 @@
 </table>
 <p>任务列表是 <code>dock: bottom</code>，横着占满整行（<code>x 0..100</code>），于是它压在文件树的左下角上：
 文件树被切掉一块，右边多出来一块空白。</p>
+<p>还有第二个被压住的东西：<strong>agent 的问题</strong>（要批准的那个框）。它挂在对话区的滚动里，
+对话一长就掉到屏幕外面；后来它有了自己的区域，可是那个区域没有上界——
+diff 很长的时候，问题把输入框顶出了屏幕，用户连输入的地方都没有了。</p>
 <h3 id="22-web">2.2 Web</h3>
 <p>「跳到最新」那个按钮是 <code>position: absolute; bottom: 16px</code>，它的定位父级是 <code>.conversation</code>，
 所以它跟着<strong>整个列</strong>走，而不是跟着消息列表走：</p>
@@ -2315,6 +2318,7 @@
 └── Vertical #column           width: 1fr
     ├── StatusBar #status      height: auto
     ├── VerticalScroll #conversation   height: 1fr; min-height: 0
+    ├── Vertical #prompt       height: auto; max-height: 50%; overflow-y: auto
     └── Vertical #bottom       height: auto
         ├── Input #input
         └── TodoPanel #todos   height: auto
@@ -2325,6 +2329,10 @@
 <li>输入框和任务列表都放进 <code>#bottom</code> 这个区域，<code>height: auto</code>：<strong>它们多高，对话区就少多高</strong>。
   任务列表从 4 条长到 8 条，对话区自己变矮。</li>
 <li>对话区 <code>height: 1fr; min-height: 0</code>：拿走剩下的空间，里面自己滚动。</li>
+<li>agent 的问题（要批准的那个框）有自己的区域 <code>#prompt</code>，在对话区和输入框<strong>之间</strong>。
+  它以前挂在对话区的滚动里：对话一长，问题就掉到屏幕外面去了。</li>
+<li><code>#prompt</code> 的高度<strong>有上界</strong>（<code>max-height: 50%</code>）：diff 再长也是在自己的区域里滚，
+  不会把输入框顶出屏幕。问题、选项在 diff 的前面，所以滚动的起点就是用户先要看的那几行。</li>
 <li>没有 <code>dock</code>，也就没有「谁让谁」的顺序问题。</li>
 </ul>
 <h3 id="52-web-stream-composer">5.2 Web：一个 stream，下面一个 composer</h3>
@@ -2392,6 +2400,8 @@
    树默认是关着的（<code>ctrl+t</code> 打开），所以平时无感。</li>
 <li><strong>web 的「跳到最新」按钮现在贴着消息区的下沿</strong>，而不是贴着整列的下沿。
    窗口很矮、消息区很小时，按钮离输入框比较近——但它不再压着输入框。</li>
+<li><strong>问题区最多占屏幕的一半。</strong>diff 比一半屏幕还长的时候，问题在自己的区域里滚，
+   对话区被挤矮——但输入框始终在屏幕上。</li>
 </ol>
 <hr>
 <h2 id="8">8. 怎么守住这条线</h2>
@@ -2402,6 +2412,9 @@
 <li><code>test_the_task_list_does_not_lie_over_the_conversation</code>：任务列表出现时，输入框在对话区下面、
     任务列表在输入框下面。</li>
 <li><code>test_the_file_tree_stands_beside_the_conversation</code>：文件树的右沿不超过输入框的左沿。</li>
+<li><code>test_the_question_of_the_agent_is_where_the_user_can_see_it</code>：问题在对话区下面、输入区上面，
+    而且整个在屏幕里。</li>
+<li><code>test_a_long_question_does_not_push_the_input_away</code>：diff 有 40 行时，输入框还在屏幕上。</li>
 <li><strong><code>tests/coderagent/web/test_static.py</code></strong></li>
 <li><code>test_the_input_is_below_the_conversation</code>：页面里 <code>#messages</code> 在 <code>#composer</code> 之前，中间有 <code>.stream</code>。</li>
 <li><code>test_the_input_keeps_the_room_it_needs</code>：CSS 里输入框是 <code>flex: 0 0 auto</code>，
