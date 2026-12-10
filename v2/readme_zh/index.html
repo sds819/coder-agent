@@ -597,10 +597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#0210" class="md-nav__link">
+  <a href="#0211" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.10 有什么新的
+        0.2.11 有什么新的
       
     </span>
   </a>
@@ -1914,10 +1914,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#0210" class="md-nav__link">
+  <a href="#0211" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.10 有什么新的
+        0.2.11 有什么新的
       
     </span>
   </a>
@@ -2034,7 +2034,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
 <code>coder</code> 直接在 path 上。</p>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.10</code>。想跟着仓库走（那样要装 <code>git</code>）：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.11</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="_1">升级</h3>
 <p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
@@ -2047,14 +2047,14 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
 <strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。</p>
-<h3 id="0210">0.2.10 有什么新的</h3>
+<h3 id="0211">0.2.11 有什么新的</h3>
 <ul>
-<li><strong>agent 的问题有自己的行</strong>——以前那个要你批准改动的框挂在对话区的滚动里，输入框压
-  在它上面。现在问题区在对话区和输入框之间，高度有上界：diff 再长也是在自己的区域里
-  滚，输入框不会被顶出屏幕。</li>
-<li><strong>ctrl+c 能关掉程序</strong>——以前屏幕退了，进程还留着。</li>
+<li><strong>屏幕会说话：agent 在等回答</strong>——状态栏留着会话的状态，写成人话（<code>waiting for you</code>），
+  转圈的点在整个回合里都在。以前一轮停在问题上，屏幕看起来跟卡死了一样。</li>
+<li><strong>agent 知道自己是什么模型</strong>——它写在提示里，问「当前模型」时一句话就答，不用满世界
+  找配置。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.10">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.11">发布说明</a>里有全部内容。</p>
 <h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
