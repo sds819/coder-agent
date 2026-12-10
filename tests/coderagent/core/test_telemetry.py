@@ -58,6 +58,19 @@ def test_the_cost_is_attributed_to_the_purpose():
     assert metrics.per_purpose_cost == {"main": 0.1, "cheap": 0.2}
 
 
+def test_the_cache_of_the_provider_is_counted():
+    """The tokens of the cache say how much of the prompt the provider kept."""
+    event = _assistant(tokens=100)
+    event.payload["message"]["extra"]["cache_read"] = 80
+    event.payload["message"]["extra"]["cache_write"] = 20
+
+    metrics = collect([event])
+
+    assert metrics.cache_read_tokens == 80
+    assert metrics.cache_written_tokens == 20
+    assert "cache: 80 read, 20 written" in metrics.report()
+
+
 def test_the_cost_is_attributed_to_the_model():
     metrics = collect([_assistant(0.1, model="a"), _assistant(0.2, model="b")])
     assert metrics.per_model_cost == {"a": 0.1, "b": 0.2}

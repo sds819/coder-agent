@@ -1,11 +1,15 @@
 """The context engine: assembles what the model sees and decides when to compact.
 
-The order is fixed: the system prompt, the project instructions and the task list,
-the summary of the compacted part, and then the history. The summary comes before
-the history because it is the older part of the conversation.
+The order is the order of the cache: the system prompt, the project
+instructions and the memory, the summary of the compacted part, the history,
+and last the part that changes with every round (the permission mode and the
+task list). The history holds everything since the last compaction. Compaction
+replaces the older part of it with a structured summary, so nothing is ever
+dropped silently.
 
-The history holds everything since the last compaction. Compaction replaces the
-older part of it with a structured summary, so nothing is ever dropped silently.
+The cache marks sit at the end of the stable part and at the end of the
+history. The part that changes with every round comes after them, so a new
+task list does not throw the cache away.
 """
 
 import json
@@ -13,6 +17,7 @@ import time
 from functools import partial
 from pathlib import Path
 
+from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.config.schema import ContextConfig, MemoryConfig
 from coderagent.core.budget import BudgetGuard, context_window_for
 from coderagent.core.events import Event, EventBus, EventType
@@ -218,27 +223,65 @@ class ContextEngine:
 
     def build_messages(self, *, tools: list[dict] | None = None) -> list[dict]:
         """The messages to send to the model."""
-        return self._prefix_messages() + repair_tool_calls(self.history.messages)
+        return self._prefix_messages() + self._history_messages() + self._tail_messages()
 
     def _prefix_messages(self) -> list[dict]:
         """The part of the context that is the same for every request.
 
-        The system prompt, the mode, the instructions, the memory and the summary.
-        The history is not in here: it is the part that grows and that is compacted.
+        The system prompt, the instructions, the memory and the summary. The
+        history is not in here: it is the part that grows and that is compacted.
+        """
+        stable = []
+        if self.system_prompt:
+            stable.append({"role": "system", "content": self.system_prompt})
+        instructions = self._instruction_text()
+        if instructions:
+            stable.append({"role": "user", "content": instructions})
+        if stable:
+            stable[-1][CACHE_BREAKPOINT] = True
+            """The mark of the stable part: it is sent again in every request."""
+        summary = self._summary_text()
+        if summary:
+            stable.append({"role": "user", "content": summary})
+        return stable
+
+    def _history_messages(self) -> list[dict]:
+        """The history, with the cache marks at the ends of the turns.
+
+        The mark at the end of the last turn does not move while the turn
+        runs, so the part of the conversation before it is read from the cache
+        in every round of the turn.
+        """
+        messages = repair_tool_calls(self.history.messages)
+        if not messages:
+            return messages
+        starts = [index for index, message in enumerate(messages) if message.get("role") == "user"]
+        points = {len(messages) - 1}
+        if starts and starts[-1] > 0:
+            points.add(starts[-1] - 1)
+        return [
+            {**message, CACHE_BREAKPOINT: True} if index in points else message
+            for index, message in enumerate(messages)
+        ]
+
+    def _tail_messages(self) -> list[dict]:
+        """The part of the context that changes with every round.
+
+        The permission mode and the task list. They come after the history:
+        the cache marks are before them, so they do not throw the cache away.
         """
         messages = []
-        if self.system_prompt:
-            messages.append({"role": "system", "content": self.system_prompt})
         mode = self._policy_text()
         if mode:
             messages.append({"role": "user", "content": mode})
-        instructions = self._instruction_text()
-        if instructions:
-            messages.append({"role": "user", "content": instructions})
-        summary = self._summary_text()
-        if summary:
-            messages.append({"role": "user", "content": summary})
+        todos = self._todo_text()
+        if todos:
+            messages.append({"role": "user", "content": todos})
         return messages
+
+    def _fixed_messages(self) -> list[dict]:
+        """The messages that are in every request, apart from the history."""
+        return self._prefix_messages() + self._tail_messages()
 
     def _policy_text(self) -> str:
         """What the model is told when the permissions take something away from it.
@@ -283,14 +326,15 @@ class ContextEngine:
             user_memory = load_user_memory(self.memory_config, self.user_home, self.config.project_doc_max_bytes)
             if user_memory and user_memory.path not in {block.path for block in blocks}:
                 blocks.append(user_memory)
+        return "\n\n".join(block.render() for block in once_per_file(blocks))
+
+    def _todo_text(self) -> str:
+        """The task list of the session. It changes with every round."""
         todos = self.session.metadata.get("todos") or []
-        parts = [block.render() for block in once_per_file(blocks)]
-        if todos:
-            lines = [
-                f"- [{'x' if todo.get('status') == 'completed' else ' '}] {todo.get('content', '')}" for todo in todos
-            ]
-            parts.append("<current_todos>\n" + "\n".join(lines) + "\n</current_todos>")
-        return "\n\n".join(parts)
+        if not todos:
+            return ""
+        lines = [f"- [{'x' if todo.get('status') == 'completed' else ' '}] {todo.get('content', '')}" for todo in todos]
+        return "<current_todos>\n" + "\n".join(lines) + "\n</current_todos>"
 
     def _summary_text(self) -> str:
         if not self.summaries:
@@ -428,7 +472,7 @@ class ContextEngine:
             return 0
         candidates = [0, *starts]
         earliest = starts[max(0, len(starts) - self.config.keep_recent_turns)]
-        target = self.guard.target() - estimate_tokens(self._prefix_messages()) - estimate_tokens([], self.tools)
+        target = self.guard.target() - estimate_tokens(self._fixed_messages()) - estimate_tokens([], self.tools)
         """The fixed part of the request and the schemas of the tools are in every
         request, so the kept window only gets what is left of the budget."""
         if force:

@@ -194,7 +194,11 @@ sessions keeps it.
 - **Aliases** — a litellm config file with a model list. The model name can
   then be an alias of that list, and the key of the endpoint stays in the file.
 - **Cache control** — `set_cache_control: default_end` for the providers that
-  support it. Any other value is refused.
+  support it. Any other value is refused. The models of Anthropic get the
+  marks on their own: the request is cut into the stable part (the system
+  prompt, the instructions, the summary), the history, and the part that
+  changes in every round (the permission mode, the task list). Only the first
+  two carry a mark, so a new task list does not throw the cache away.
 - **How much the model thinks** — `reasoning_effort`: `minimal`, `low`,
   `medium` or `high`. Empty is the default of the model. The level is written
   in the words of the provider: `reasoning_effort` for OpenAI and the others,
@@ -712,7 +716,9 @@ cat /etc/passwd              # refused
   the sessions in the memory, `history.max_bytes` deletes the oldest ones when
   the history grows over it. The running session is never one of them.
 - **The money** — tokens and cost per session, in the status bar, in `/cost`
-  and in the trace.
+  and in the trace. The tokens of the cache of the provider are in `/cost` too:
+  `cache: 12000 read, 3400 written` says how much of the prompt was read from
+  the cache of the provider instead of being sent again.
 - **A model without a price** — the money is unknown, not zero: the status bar,
   `/cost` and the list of the sessions show `$?` instead of a price. The budget
   of such a model is `agent.token_limit`.

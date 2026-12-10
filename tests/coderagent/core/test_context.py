@@ -2,11 +2,17 @@
 
 from pathlib import Path
 
+from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.config.schema import ContextConfig, MemoryConfig
 from coderagent.core.context import MISSING_RESULT, ContextEngine
 from coderagent.core.events import EventBus
 from coderagent.core.session import SessionStore
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
+
+
+def _without_marks(messages: list[dict]) -> list[dict]:
+    """The messages without the marks that say where the cache goes."""
+    return [{k: v for k, v in message.items() if k != CACHE_BREAKPOINT} for message in messages]
 
 
 class FakeModel:
@@ -47,7 +53,8 @@ def test_build_messages_order_is_system_instructions_summary_history(tmp_path):
     messages = engine.build_messages()
     assert messages[0] == {"role": "system", "content": "you are a coder"}
     assert "be careful" in messages[1]["content"]
-    assert messages[2] == {"role": "user", "content": "hello"}
+    assert messages[2]["role"] == "user"
+    assert messages[2]["content"] == "hello"
 
 
 def test_the_summary_comes_before_the_history(tmp_path):
@@ -77,15 +84,17 @@ def test_without_a_system_prompt_the_first_message_is_the_instructions(tmp_path)
     assert "be careful" in messages[0]["content"]
 
 
-def test_the_todos_are_part_of_the_instructions(tmp_path):
+def test_the_todos_are_not_part_of_the_instructions(tmp_path):
+    """The task list changes with every round, so it does not sit in the stable part."""
     engine = make_engine(tmp_path)
     engine.session.metadata["todos"] = [
         {"content": "write the parser", "status": "in_progress"},
         {"content": "write the tests", "status": "completed"},
     ]
-    text = engine._instruction_text()
+    text = engine._todo_text()
     assert "- [ ] write the parser" in text
     assert "- [x] write the tests" in text
+    assert "write the parser" not in engine._instruction_text()
 
 
 def test_the_window_cuts_on_a_turn_boundary(tmp_path):
@@ -196,7 +205,7 @@ def test_a_tool_call_without_a_result_is_repaired(tmp_path):
     engine.append({"role": "assistant", "content": "", "tool_calls": [_call("call_1")]})
     restored = ContextEngine(session, store, EventBus(), ContextConfig(), FakeModel(), cwd=tmp_path)
     restored.restore()
-    assert restored.build_messages()[-1] == {
+    assert _without_marks(restored.build_messages())[-1] == {
         "role": "tool",
         "tool_call_id": "call_1",
         "content": MISSING_RESULT,
@@ -235,7 +244,7 @@ def test_a_rewound_session_can_still_talk_to_the_model(tmp_path):
     engine.append({"role": "assistant", "content": "", "tool_calls": [_call("call_1")]})
     engine.append({"role": "tool", "tool_call_id": "call_1", "content": "the result"})
     engine.rewind_to(2)
-    assert engine.build_messages()[-1] == {
+    assert _without_marks(engine.build_messages())[-1] == {
         "role": "tool",
         "tool_call_id": "call_1",
         "content": MISSING_RESULT,
@@ -250,7 +259,11 @@ def test_a_history_that_is_complete_is_left_alone(tmp_path):
     engine.append({"role": "tool", "tool_call_id": "call_1", "content": "the result"})
     restored = ContextEngine(session, store, EventBus(), ContextConfig(), FakeModel(), cwd=tmp_path)
     restored.restore()
-    assert restored.build_messages()[-1] == {"role": "tool", "tool_call_id": "call_1", "content": "the result"}
+    assert _without_marks(restored.build_messages())[-1] == {
+        "role": "tool",
+        "tool_call_id": "call_1",
+        "content": "the result",
+    }
 
 
 def test_estimated_tokens_grows_with_the_history(tmp_path):
@@ -273,3 +286,47 @@ def test_the_note_follows_the_mode_when_it_changes(tmp_path):
     assert not any("permission_mode" in message["content"] for message in engine.build_messages())
     policy.mode = PermissionMode.PLAN
     assert any('<permission_mode mode="plan">' in message["content"] for message in engine.build_messages())
+
+
+def test_the_part_that_changes_with_every_round_comes_last(tmp_path):
+    """The mode and the task list change in every round: they come after the history.
+
+    The cache marks are before them, so a new task list does not throw the
+    cache away.
+    """
+    policy = PermissionPolicy(PermissionMode.PLAN, [], cwd=tmp_path)
+    engine = make_engine(tmp_path, policy=policy)
+    engine.append({"role": "user", "content": "hello"})
+    engine.session.metadata["todos"] = [{"content": "write it", "status": "in_progress"}]
+    messages = engine.build_messages()
+    assert [message["content"] for message in messages[:1]] == ["hello"]
+    assert "permission_mode" in messages[-2]["content"]
+    assert "write it" in messages[-1]["content"]
+    assert not messages[-1].get(CACHE_BREAKPOINT)
+    assert not messages[-2].get(CACHE_BREAKPOINT)
+
+
+def test_the_cache_marks_are_where_the_cache_can_be_read(tmp_path):
+    """The stable part and the ends of the history are the marks."""
+    (tmp_path / "AGENTS.md").write_text("be careful", encoding="utf-8")
+    engine = make_engine(tmp_path, system_prompt="sys")
+    engine.append({"role": "user", "content": "q0"})
+    engine.append({"role": "assistant", "content": "a0"})
+    engine.append({"role": "user", "content": "q1"})
+    messages = engine.build_messages()
+    marked = [index for index, message in enumerate(messages) if message.get(CACHE_BREAKPOINT)]
+    assert marked == [1, 3, 4]
+    """The instructions, the end of the last turn and the end of the history."""
+
+
+def test_the_mark_of_the_turn_does_not_move_while_the_turn_runs(tmp_path):
+    """The part before the turn is read from the cache in every round of the turn."""
+    engine = make_engine(tmp_path)
+    engine.append({"role": "user", "content": "q0"})
+    engine.append({"role": "assistant", "content": "a0"})
+    engine.append({"role": "user", "content": "q1"})
+    marked = [message["content"] for message in engine.build_messages() if message.get(CACHE_BREAKPOINT)]
+    engine.append({"role": "assistant", "content": "a1"})
+    engine.append({"role": "tool", "tool_call_id": "1", "content": "the result"})
+    grown = [message["content"] for message in engine.build_messages() if message.get(CACHE_BREAKPOINT)]
+    assert marked[0] == grown[0] == "a0"

@@ -37,6 +37,32 @@ def test_the_tokens_of_the_usage_are_kept():
     assert message["extra"]["cost"] == 0.5
 
 
+def test_the_tokens_of_the_cache_are_kept():
+    """The provider says how much of the prompt it read from its cache."""
+    message = message_from_events(
+        [
+            ModelEvent(
+                type="usage",
+                raw={
+                    "usage": {
+                        "prompt_tokens": 120,
+                        "completion_tokens": 30,
+                        "cache_read_input_tokens": 80,
+                        "cache_creation_input_tokens": 20,
+                    }
+                },
+            )
+        ]
+    )
+    assert message["extra"]["cache_read"] == 80
+    assert message["extra"]["cache_write"] == 20
+
+
+def test_a_model_without_a_cache_has_no_cache_tokens():
+    message = message_from_events([ModelEvent(type="usage", raw={"usage": {"prompt_tokens": 120}})])
+    assert "cache_read" not in message["extra"]
+
+
 def test_the_tool_calls_are_kept_when_they_exist():
     call = {"id": "c1", "type": "function", "function": {"name": "read", "arguments": "{}"}}
     message = message_from_events([ModelEvent(type="tool_call_done", tool_call=call)])
@@ -205,3 +231,37 @@ def test_the_name_the_user_wrote_is_kept():
     """The alias is what the capabilities are said about."""
     backend = LiteLLMBackend("MiniMax-M2.7", api_base="https://api.nengpa.com/v1")
     assert backend.alias == "MiniMax-M2.7"
+
+
+def test_the_models_of_anthropic_cache_their_prompts():
+    """The marks cost nothing there, and the prompt is read from the cache in the next request."""
+    assert LiteLLMBackend("claude-sonnet-4-5").set_cache_control == "default_end"
+    assert LiteLLMBackend("openai/gpt-4o").set_cache_control is None
+
+
+def test_the_user_may_ask_for_the_marks_of_another_provider():
+    assert LiteLLMBackend("openai/gpt-4o", set_cache_control="default_end").set_cache_control == "default_end"
+
+
+def test_the_marks_are_where_the_context_says(monkeypatch):
+    """The context says where the cache is broken, and the provider does not see the note."""
+    calls: list[dict] = []
+
+    def completion(**kwargs):
+        calls.append(kwargs)
+        return iter([])
+
+    monkeypatch.setattr(litellm, "completion", completion)
+    backend = LiteLLMBackend("claude-sonnet-4-5")
+    list(
+        backend.query_stream(
+            [
+                {"role": "user", "content": "stable", "cache_breakpoint": True},
+                {"role": "user", "content": "the rest"},
+            ]
+        )
+    )
+    sent = calls[0]["messages"]
+    assert sent[0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert "cache_breakpoint" not in sent[0]
+    assert "cache_control" not in sent[1]

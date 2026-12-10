@@ -88,6 +88,8 @@ def message_from_events(events) -> dict:
     cost = 0.0
     tokens_in = 0
     tokens_out = 0
+    cache_read = 0
+    cache_write = 0
     for event in events:
         if event.type == "text":
             content.append(event.content)
@@ -100,11 +102,18 @@ def message_from_events(events) -> dict:
             prompt, completion = usage_tokens(event.raw.get("usage"))
             tokens_in += prompt
             tokens_out += completion
+            read, written = cache_tokens(event.raw.get("usage"))
+            cache_read += read
+            cache_write += written
     message: dict[str, Any] = {
         "role": "assistant",
         "content": "".join(content),
         "extra": {"cost": cost, "tokens_in": tokens_in, "tokens_out": tokens_out},
     }
+    if cache_read or cache_write:
+        """The tokens of the cache are only there when the provider has a cache."""
+        message["extra"]["cache_read"] = cache_read
+        message["extra"]["cache_write"] = cache_write
     if reasoning:
         message["extra"]["reasoning"] = "".join(reasoning)
     # An empty tool_calls array is rejected by some providers, so it is left out.
@@ -120,3 +129,18 @@ def usage_tokens(usage) -> tuple[int, int]:
     if isinstance(usage, dict):
         return int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
     return int(getattr(usage, "prompt_tokens", 0) or 0), int(getattr(usage, "completion_tokens", 0) or 0)
+
+
+def cache_tokens(usage) -> tuple[int, int]:
+    """The tokens of the cache: what was read from it and what was written to it.
+
+    The providers that have a cache say how much of the prompt they kept.
+    """
+    if usage is None:
+        return 0, 0
+    if isinstance(usage, dict):
+        return int(usage.get("cache_read_input_tokens") or 0), int(usage.get("cache_creation_input_tokens") or 0)
+    return (
+        int(getattr(usage, "cache_read_input_tokens", 0) or 0),
+        int(getattr(usage, "cache_creation_input_tokens", 0) or 0),
+    )

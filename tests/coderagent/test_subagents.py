@@ -2,10 +2,11 @@
 
 from pathlib import Path
 
+from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.config.schema import Config
 from coderagent.core.events import EventBus
 from coderagent.core.session import SessionStore
-from coderagent.core.subagent import load_subagents
+from coderagent.core.subagent import _marked, load_subagents
 from coderagent.run import build_loop
 from coderagent.testing.scripted_model import ScriptedModel
 
@@ -120,3 +121,15 @@ def test_the_sub_agents_run_in_parallel_by_default(tmp_path):
     """Two at a time, so a model that fires four tasks does not flood the provider."""
     runner = _loop(tmp_path).executor.registry.get("task").runner
     assert runner.max_parallel == 2
+
+
+def test_the_conversation_of_a_sub_agent_is_worth_keeping():
+    """The system of the sub agent and its newest message end a part of the conversation."""
+    messages = [{"role": "system", "content": "sys"}, {"role": "user", "content": "the task"}]
+
+    marked = _marked(messages)
+
+    assert marked[0].get(CACHE_BREAKPOINT)
+    assert marked[-1].get(CACHE_BREAKPOINT)
+    assert not messages[-1].get(CACHE_BREAKPOINT)
+    """The conversation of the runner is not changed: the mark is for the request."""

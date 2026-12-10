@@ -6,10 +6,11 @@ from functools import cache, cached_property
 from typing import Any
 
 from coderagent.compat import retry, set_cache_control
+from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.models import litellm_loaded, litellm_module, prices
 from coderagent.models.call import check_reserved
 from coderagent.models.litellm_config import resolve as resolve_alias
-from coderagent.models.provider import normalize
+from coderagent.models.provider import normalize, provider_of
 from coderagent.models.reasoning import translate
 from coderagent.models.streaming import ModelEvent, ToolCallAccumulator, message_from_events
 
@@ -76,6 +77,18 @@ def priced_name(model_name: str, litellm_config: str = "") -> str:
     return resolve_alias(litellm_config, model_name)[0] if litellm_config else model_name
 
 
+def _cache_control_for(model_name: str, asked: str | None) -> str | None:
+    """The cache marks of a model.
+
+    The models of Anthropic keep their prompts: the marks cost nothing there
+    and the prompt is read from the cache in the next request. The other
+    providers get the marks when the user asks for them.
+    """
+    if asked:
+        return asked
+    return "default_end" if provider_of(model_name) == "anthropic" else None
+
+
 class LiteLLMBackend:
     """Calls `litellm.completion` and normalizes the response."""
 
@@ -126,7 +139,9 @@ class LiteLLMBackend:
             for key, value in translate(self.model_name, reasoning_effort).items():
                 self.model_kwargs.setdefault(key, value)
                 """What the user wrote in `model_kwargs` wins over the level."""
-        self.set_cache_control = set_cache_control
+        self.set_cache_control = _cache_control_for(self.model_name, set_cache_control)
+        """The cache marks of the request. The models of Anthropic cache their
+        prompts; the other providers get the marks when the user asks for them."""
         self.max_retries = max_retries
         """How many times a call is tried at most. 0 lets the retry decide."""
 
@@ -145,8 +160,9 @@ class LiteLLMBackend:
     def query_stream(self, messages: list[dict], tools: list[dict] | None = None, **kwargs) -> Iterator[ModelEvent]:
         """The answer as it arrives: text, reasoning and tool call fragments."""
         prepared = set_cache_control(
-            [{k: v for k, v in message.items() if k != "extra"} for message in messages],
+            [{k: v for k, v in message.items() if k not in ("extra", CACHE_BREAKPOINT)} for message in messages],
             mode=self.set_cache_control,
+            breakpoints=[index for index, message in enumerate(messages) if message.get(CACHE_BREAKPOINT)],
         )
         call_kwargs = self.model_kwargs | kwargs
         if tools:

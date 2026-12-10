@@ -8,6 +8,12 @@ import copy
 import warnings
 from typing import Literal
 
+CACHE_BREAKPOINT = "cache_breakpoint"
+"""The key of a message that says where a cache mark goes."""
+
+MAX_BREAKPOINTS = 4
+"""The most marks one request may carry."""
+
 
 def _get_content_text(entry: dict) -> str | None:
     if entry["content"] is None:
@@ -49,9 +55,21 @@ def _set_cache_control(entry: dict) -> None:
 
 
 def set_cache_control(
-    messages: list[dict], *, mode: Literal["default_end"] | None = "default_end", last_n_messages_offset: int = 0
+    messages: list[dict],
+    *,
+    mode: Literal["default_end"] | None = "default_end",
+    last_n_messages_offset: int = 0,
+    breakpoints: list[int] | None = None,
 ) -> list[dict]:
-    """Add the cache control marks to the messages."""
+    """Add the cache control marks to the messages.
+
+    A mark is a breakpoint of the cache: the part of the request that ends at
+    a mark is kept, and the next request reads it from the cache as long as
+    the part before it did not change. `breakpoints` are the indices of the
+    messages that end such a part. Without them there is no mark: a request
+    that is made once is never read again, and writing it into the cache
+    would only cost the extra price of the write.
+    """
     if mode is None:
         return messages
     if mode != "default_end":
@@ -59,11 +77,10 @@ def set_cache_control(
     if last_n_messages_offset:
         warnings.warn("last_n_messages_offset is deprecated and will be removed in the future. It has no effect.")
 
+    points = sorted({index for index in (breakpoints or []) if 0 <= index < len(messages)})
     messages = copy.deepcopy(messages)
-    new_messages = []
-    for i_entry, entry in enumerate(reversed(messages)):
+    for entry in messages:
         _clear_cache_control(entry)
-        if i_entry == 0:
-            _set_cache_control(entry)
-        new_messages.append(entry)
-    return list(reversed(new_messages))
+    for index in points[:MAX_BREAKPOINTS]:
+        _set_cache_control(messages[index])
+    return messages

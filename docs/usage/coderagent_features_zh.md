@@ -175,6 +175,9 @@ schema 的 JSON——schema 在系统提示词里——答案出来之后才查�
 - **别名**——一个带模型列表的 litellm 配置文件。模型名可以是那个列表里的
   一条别名，端点的 key 就留在那个文件里。
 - **缓存标记**——`set_cache_control: default_end`，给支持它的厂商用。别的值会被拒。
+  Anthropic 的模型自己就有标记：请求被切成三段——稳的那段（系统提示词、
+  指令、摘要）、历史，还有每一轮都会变的那段（权限模式、任务清单）。
+  只有前两段带标记，所以换了任务清单也不会把缓存作废。
 - **模型想多久**——`reasoning_effort`：`minimal`、`low`、`medium`、`high`，
   留空就是模型的默认。这个档位会翻译成厂商认识的说法：OpenAI 那些是
   `reasoning_effort`，Anthropic 是一笔 token。
@@ -633,7 +636,8 @@ cat /etc/passwd              # 拒绝
   内存里，`history.max_bytes` 在历史超过它的时候删掉最老的那些。正在跑的那个
   会话永远不在其中。
 - **花了多少钱**——每个会话的 token 和花费，在状态栏、在 `/cost`、在
-  追踪文件里。
+  追踪文件里。厂商缓存的 token 也在 `/cost` 里：`cache: 12000 read, 3400 written`
+  说的是提示词里有多少是从厂商的缓存里读的，没有重发一遍。
 - **没有价格的模型**——钱是不知道，不是零：状态栏、`/cost` 和会话列表显示的是
   `$?`。这种模型的预算是 `agent.token_limit`。
 - **追踪**——`coder export --format json|otel` 把会话导出来，给看板或者

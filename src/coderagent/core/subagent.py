@@ -25,6 +25,7 @@ from pathlib import Path
 
 import yaml
 
+from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.config.schema import PURPOSES, ContextConfig, MemoryConfig
 from coderagent.core.budget import context_window_for
 from coderagent.core.context import repair_tool_calls
@@ -224,7 +225,13 @@ class SubAgentRunner:
             on_path=self.on_path,
         )
         gateway = self._gateway(spec)
-        before = (gateway.total_cost, gateway.total_tokens_in, gateway.total_tokens_out)
+        before = (
+            gateway.total_cost,
+            gateway.total_tokens_in,
+            gateway.total_tokens_out,
+            gateway.cache_read_tokens,
+            gateway.cache_written_tokens,
+        )
         system = spec.system_prompt or spec.description
         block = "\n\n".join(
             text
@@ -256,7 +263,7 @@ class SubAgentRunner:
         while not limit or turns < limit:
             _trim(messages, schemas, budget)
             try:
-                response = gateway.query(repair_tool_calls(messages), tools=schemas)
+                response = gateway.query(_marked(repair_tool_calls(messages)), tools=schemas)
             except Exception as e:
                 if is_context_overflow(e) and _shrink(messages):
                     """The provider says the context is too big: the oldest turns go,
@@ -328,11 +335,15 @@ class SubAgentRunner:
         cost = gateway.total_cost - before[0]
         tokens_in = gateway.total_tokens_in - before[1]
         tokens_out = gateway.total_tokens_out - before[2]
+        cache_read = gateway.cache_read_tokens - before[3]
+        cache_write = gateway.cache_written_tokens - before[4]
         if gateway is not self.gateway:
             self.gateway.total_cost += cost
             self.gateway.total_tokens_in += tokens_in
             self.gateway.total_tokens_out += tokens_out
-        return {
+            self.gateway.cache_read_tokens += cache_read
+            self.gateway.cache_written_tokens += cache_write
+        result = {
             "status": status,
             "summary": summary,
             "findings": findings,
@@ -342,6 +353,27 @@ class SubAgentRunner:
             "tokens_out": tokens_out,
             "turns": turns,
         }
+        if cache_read or cache_write:
+            """The tokens of the cache are only there when the provider has a cache."""
+            result["cache_read"] = cache_read
+            result["cache_write"] = cache_write
+        return result
+
+
+def _marked(messages: list[dict]) -> list[dict]:
+    """The conversation of the sub agent with the marks that keep it.
+
+    The system of the sub agent is the same in every round, and the last
+    message is the newest part of the conversation: the round before it ended
+    at the same place, so that round is read from the cache.
+    """
+    if not messages:
+        return messages
+    marked = list(messages)
+    if marked[0].get("role") == "system":
+        marked[0] = {**marked[0], CACHE_BREAKPOINT: True}
+    marked[-1] = {**marked[-1], CACHE_BREAKPOINT: True}
+    return marked
 
 
 def _trim(messages: list[dict], schemas: list[dict], budget: int) -> None:

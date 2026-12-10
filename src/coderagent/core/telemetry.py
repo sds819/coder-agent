@@ -32,6 +32,9 @@ class Metrics:
     """False when a model of the session had no price. The money is unknown, not zero."""
     total_tokens_in: int = 0
     total_tokens_out: int = 0
+    cache_read_tokens: int = 0
+    cache_written_tokens: int = 0
+    """The tokens of the cache of the provider: what it kept and what it read."""
     model_calls: int = 0
     tool_calls: int = 0
     per_tool: dict[str, int] = field(default_factory=dict)
@@ -51,13 +54,16 @@ class Metrics:
         return "\n".join([*self.summary(), *self.attribution()])
 
     def summary(self) -> list[str]:
-        return [
+        lines = [
             f"cost: {money(self.total_cost, self.priced)}",
             f"tokens: {self.total_tokens_in} in, {self.total_tokens_out} out",
             f"model calls: {self.model_calls}",
             f"tool calls: {self.tool_calls}",
             f"duration: {self.duration_seconds:.1f}s",
         ]
+        if self.cache_read_tokens or self.cache_written_tokens:
+            lines.append(f"cache: {self.cache_read_tokens} read, {self.cache_written_tokens} written")
+        return lines
 
     def attribution(self) -> list[str]:
         """Where the money went."""
@@ -154,6 +160,8 @@ def _model_call(metrics: Metrics, payload: dict) -> None:
     metrics.total_cost += cost
     metrics.total_tokens_in += int(extra.get("tokens_in") or 0)
     metrics.total_tokens_out += int(extra.get("tokens_out") or 0)
+    metrics.cache_read_tokens += int(extra.get("cache_read") or 0)
+    metrics.cache_written_tokens += int(extra.get("cache_write") or 0)
     purpose = str(extra.get("purpose") or "main")
     metrics.per_purpose_cost[purpose] = metrics.per_purpose_cost.get(purpose, 0.0) + cost
     model = str(extra.get("model") or "")
@@ -187,6 +195,8 @@ def _sub_agent_cost(metrics: Metrics, tool: str, content: str) -> None:
     metrics.total_cost += cost
     metrics.total_tokens_in += int(result.get("tokens_in") or 0)
     metrics.total_tokens_out += int(result.get("tokens_out") or 0)
+    metrics.cache_read_tokens += int(result.get("cache_read") or 0)
+    metrics.cache_written_tokens += int(result.get("cache_write") or 0)
     metrics.per_purpose_cost[purpose] = metrics.per_purpose_cost.get(purpose, 0.0) + cost
 
 

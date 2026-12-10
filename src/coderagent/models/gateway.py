@@ -5,7 +5,7 @@ from typing import Any
 
 from coderagent.core.protocols import ModelBackend
 from coderagent.models import litellm_module
-from coderagent.models.streaming import ModelEvent, message_from_events, usage_tokens
+from coderagent.models.streaming import ModelEvent, cache_tokens, message_from_events, usage_tokens
 
 
 def is_context_overflow(error: Exception) -> bool:
@@ -25,6 +25,9 @@ class ModelGateway:
         self.total_tokens_in = 0
         self.total_tokens_out = 0
         """The tokens of every call. The budget of a model that has no price."""
+        self.cache_read_tokens = 0
+        self.cache_written_tokens = 0
+        """The tokens of the cache of the provider: what it kept and what it read."""
         self.n_calls = 0
 
     @property
@@ -50,6 +53,9 @@ class ModelGateway:
                 prompt, completion = usage_tokens(event.raw.get("usage"))
                 self.total_tokens_in += prompt
                 self.total_tokens_out += completion
+                read, written = cache_tokens(event.raw.get("usage"))
+                self.cache_read_tokens += read
+                self.cache_written_tokens += written
             yield event
 
     def query(self, messages: list[dict], tools: list[dict] | None = None, **kwargs) -> dict:

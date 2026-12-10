@@ -67,15 +67,24 @@ def test_a_file_that_is_not_there_is_an_error(tmp_path):
         get_config_from_spec(tmp_path / "nothing.yaml")
 
 
-def test_the_cache_control_marks_the_last_message():
-    """Only the last message is worth keeping in the cache."""
+def test_the_cache_control_marks_the_messages_that_are_given():
+    """Only the messages that end a part of the conversation are worth keeping."""
+    messages = [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "hi"}]
+
+    marked = set_cache_control(messages, breakpoints=[0])
+
+    assert marked[0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert "cache_control" not in marked[1]
+    assert messages[0]["content"] == "hello"
+
+
+def test_a_request_without_a_layout_is_not_written_into_the_cache():
+    """A request that is made once is never read again: writing it would cost."""
     messages = [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "hi"}]
 
     marked = set_cache_control(messages)
 
-    assert "cache_control" not in marked[0]
-    assert marked[1]["content"][0]["cache_control"] == {"type": "ephemeral"}
-    assert messages[1]["content"] == "hi"
+    assert all("cache_control" not in message for message in marked)
 
 
 def test_the_cache_control_can_be_turned_off():
@@ -89,6 +98,25 @@ def test_the_cache_control_knows_its_modes():
     """Only the mode that mini-swe-agent knows is accepted."""
     with pytest.raises(ValueError, match="Invalid mode"):
         set_cache_control([{"role": "user", "content": "hello"}], mode="ephemeral")
+
+
+def test_the_cache_marks_the_breaks_that_are_given():
+    """The marks are where the cache of the request is broken."""
+    messages = [{"role": "user", "content": "a"}, {"role": "user", "content": "b"}, {"role": "user", "content": "c"}]
+
+    marked = set_cache_control(messages, breakpoints=[0, 1])
+
+    assert marked[0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert marked[1]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert "cache_control" not in marked[2]
+
+
+def test_there_are_never_more_marks_than_the_provider_takes():
+    messages = [{"role": "user", "content": str(index)} for index in range(6)]
+
+    marked = set_cache_control(messages, breakpoints=[0, 1, 2, 3, 4, 5])
+
+    assert sum(1 for message in marked if "cache_control" in message["content"][0]) == 4
 
 
 def test_a_command_runs_on_this_machine(tmp_path):
