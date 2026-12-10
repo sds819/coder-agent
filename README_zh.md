@@ -30,7 +30,7 @@ pip install coder-agent
 `uv tool install coder-agent` 和 `pipx install coder-agent` 一步就装好，
 `coder` 直接在 path 上。
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.10`。想跟着仓库走（那样要装 `git`）：
+这个包已经发到 PyPI 上，现在的版本是 `0.2.11`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ### 升级
@@ -50,14 +50,14 @@ pipx upgrade coder-agent                # pipx 装的
 **检查更新**按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。
 
-### 0.2.10 有什么新的
+### 0.2.11 有什么新的
 
-- **agent 的问题有自己的行**——以前那个要你批准改动的框挂在对话区的滚动里，输入框压
-  在它上面。现在问题区在对话区和输入框之间，高度有上界：diff 再长也是在自己的区域里
-  滚，输入框不会被顶出屏幕。
-- **ctrl+c 能关掉程序**——以前屏幕退了，进程还留着。
+- **屏幕会说话：agent 在等回答**——状态栏留着会话的状态，写成人话（`waiting for you`），
+  转圈的点在整个回合里都在。以前一轮停在问题上，屏幕看起来跟卡死了一样。
+- **agent 知道自己是什么模型**——它写在提示里，问「当前模型」时一句话就答，不用满世界
+  找配置。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.10)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.11)里有全部内容。
 
 ## 它能做什么
 

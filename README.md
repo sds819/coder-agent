@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.2.10`. To follow the
+The package is on PyPI, the current version is `0.2.11`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,15 +56,15 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.2.10
+### What's new in 0.2.11
 
-- **The question of the agent has a region of its own** — the box that asks you to approve
-  a change used to hang in the scroll of the conversation, and the input box sat on top of
-  it. The question now has rows between the conversation and the input, bounded in height:
-  a long diff scrolls inside the question and never pushes the input off the screen.
-- **Ctrl+C closes the program** — it left the screen but kept the process alive.
+- **The screen says that the agent waits for an answer** — the status bar keeps the state of
+  the session and says it in words (`waiting for you`), and the dots stay for the whole turn.
+  Before, a turn that stopped on a question looked exactly like a turn that hung.
+- **The agent knows which model it is** — it is in the prompt, so the answer to "which model
+  are you" is one line instead of a hunt through the configuration.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.10) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.11) have the rest.
 
 ## What it does
 
