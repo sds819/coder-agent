@@ -214,6 +214,11 @@ def build_loop(
             os.environ,
         )
     system_prompt = config.agent.system_prompt
+    name = gateway.get_template_vars().get("model_name", "")
+    if name:
+        """The agent knows which model it is: the user asks it now and then,
+        and the answer is one line instead of a hunt through the configuration."""
+        system_prompt = f"{system_prompt}\n\nYou are the model {name}."
     if config.model.verbosity:
         """How much the model says. It is an instruction, not a parameter of the provider."""
         system_prompt = f"{system_prompt}\n\n{verbosity.note(config.model.verbosity)}"

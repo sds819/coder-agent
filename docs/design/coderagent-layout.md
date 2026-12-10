@@ -218,6 +218,9 @@ Horizontal #main
 - **`tests/coderagent/ui/test_builtin_commands.py`**
   - `test_the_bypass_mode_says_that_it_is_not_on_yet`：`/mode bypass` 说清楚「还没开」，
     模式也不变——用户等的是不会来的问题。
+- **`tests/coderagent/test_system_prompt.py`**
+  - `test_the_agent_knows_which_model_it_is`：提示里写着自己是哪个模型，用户问「当前模型」
+    的时候，agent 不用满世界找。
 - **`tests/coderagent/web/test_static.py`**
   - `test_the_input_is_below_the_conversation`：页面里 `#messages` 在 `#composer` 之前，中间有 `.stream`。
   - `test_the_input_keeps_the_room_it_needs`：CSS 里输入框是 `flex: 0 0 auto`，
