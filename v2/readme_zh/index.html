@@ -597,10 +597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#028" class="md-nav__link">
+  <a href="#029" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.8 有什么新的
+        0.2.9 有什么新的
       
     </span>
   </a>
@@ -1337,6 +1337,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1620,6 +1624,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../design/coderagent-startup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — How fast it starts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The input is a region of its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../design/milestones/M0-skeleton/" class="md-nav__link">
         
   
@@ -1854,10 +1914,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#028" class="md-nav__link">
+  <a href="#029" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.8 有什么新的
+        0.2.9 有什么新的
       
     </span>
   </a>
@@ -1974,7 +2034,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
 <code>coder</code> 直接在 path 上。</p>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.8</code>。想跟着仓库走（那样要装 <code>git</code>）：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.9</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="_1">升级</h3>
 <p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
@@ -1987,14 +2047,15 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
 <strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。</p>
-<h3 id="028">0.2.8 有什么新的</h3>
+<h3 id="029">0.2.9 有什么新的</h3>
 <ul>
-<li><strong>界面不会自己跑掉了</strong>——Windows 的控制台以前会把界面往上推，光标每闪一次推一行，
-  到最后整屏都是条纹。输入框现在自己留一行在最底下。</li>
-<li><strong>模型也跟着 cc-switch 走</strong>——agent 读 cc-switch 选中的中继地址和 key，模型名也跟着一起过来，
-  模型只需要写一遍。</li>
+<li><strong>界面一秒不到就起来</strong>——以前屏幕要七秒才出来，大部分时间在等 litellm 的 import：
+  屏幕画出来之前先问了模型的价格。现在价格从 litellm 自带的表里读，litellm 自己在
+  屏幕起来之后于后台加载，界面不等它。</li>
+<li><strong>输入框有自己的行</strong>——以前文件树和任务列表是浮在对话区上的，网页端那个悬浮按钮
+  压在输入框上。现在界面分成两个区域：上面对话，下面输入，谁也不压谁；输入框不再被压缩。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.8">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.9">发布说明</a>里有全部内容。</p>
 <h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
