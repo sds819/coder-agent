@@ -1711,10 +1711,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#52-web-stream-composer" class="md-nav__link">
+  <a href="#52" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.2 Web：一个 stream，下面一个 composer
+        5.2 等用户回答的时候，屏幕要说话
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-web-stream-composer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Web：一个 stream，下面一个 composer
       
     </span>
   </a>
@@ -2121,10 +2132,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#52-web-stream-composer" class="md-nav__link">
+  <a href="#52" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5.2 Web：一个 stream，下面一个 composer
+        5.2 等用户回答的时候，屏幕要说话
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-web-stream-composer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Web：一个 stream，下面一个 composer
       
     </span>
   </a>
@@ -2249,6 +2271,11 @@
 <p>还有第二个被压住的东西：<strong>agent 的问题</strong>（要批准的那个框）。它挂在对话区的滚动里，
 对话一长就掉到屏幕外面；后来它有了自己的区域，可是那个区域没有上界——
 diff 很长的时候，问题把输入框顶出了屏幕，用户连输入的地方都没有了。</p>
+<p>还有第三种「卡住」，跟压盖无关：<strong>agent 在等用户回答</strong>。权限层判了一个工具调用为
+「要问」，这一轮就停在 <code>awaiting_approval</code> 上，而 <code>approval_timeout</code> 默认是 0——
+等到天荒地老。屏幕上却没有一点提示：状态栏上的状态会被后台读 tiktoken 词表的那次
+重绘抹掉（<code>_update_status()</code> 不带状态，状态就没了），转圈的点也只在 <code>thinking</code> 的时候
+有。一轮卡在等用户身上，屏幕看起来却跟没事一样。</p>
 <h3 id="22-web">2.2 Web</h3>
 <p>「跳到最新」那个按钮是 <code>position: absolute; bottom: 16px</code>，它的定位父级是 <code>.conversation</code>，
 所以它跟着<strong>整个列</strong>走，而不是跟着消息列表走：</p>
@@ -2335,7 +2362,18 @@ diff 很长的时候，问题把输入框顶出了屏幕，用户连输入的地
   不会把输入框顶出屏幕。问题、选项在 diff 的前面，所以滚动的起点就是用户先要看的那几行。</li>
 <li>没有 <code>dock</code>，也就没有「谁让谁」的顺序问题。</li>
 </ul>
-<h3 id="52-web-stream-composer">5.2 Web：一个 stream，下面一个 composer</h3>
+<h3 id="52">5.2 等用户回答的时候，屏幕要说话</h3>
+<p>一轮停在 <code>awaiting_approval</code> 上的时候，屏幕上有三样东西在说「我在等你」：</p>
+<ul>
+<li>状态栏留着会话的状态，写成人话：<code>waiting for you</code>。
+  状态是<strong>留着</strong>的：<code>_update_status()</code> 不带状态的时候，状态不清——不然后台读词表的那次
+  重绘会把提示抹掉。</li>
+<li>转圈的点在整个回合里都在（<code>thinking</code>、<code>executing</code>、<code>awaiting_approval</code> 都算），
+  回合没结束，点就不该消失。</li>
+<li>输入框被禁用（它已经不能打字了），问题框在 <code>#prompt</code> 里自己的位置上。</li>
+</ul>
+<p>所以「等用户」和「卡死」在屏幕上不是一回事。</p>
+<h3 id="53-web-stream-composer">5.3 Web：一个 stream，下面一个 composer</h3>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">main</span> <span class="na">class</span><span class="o">=</span><span class="s">"conversation"</span><span class="p">&gt;</span>
   <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"stream"</span><span class="p">&gt;</span>
     <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"messages"</span> <span class="na">class</span><span class="o">=</span><span class="s">"messages"</span><span class="p">&gt;&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
@@ -2415,6 +2453,16 @@ diff 很长的时候，问题把输入框顶出了屏幕，用户连输入的地
 <li><code>test_the_question_of_the_agent_is_where_the_user_can_see_it</code>：问题在对话区下面、输入区上面，
     而且整个在屏幕里。</li>
 <li><code>test_a_long_question_does_not_push_the_input_away</code>：diff 有 40 行时，输入框还在屏幕上。</li>
+<li><code>test_the_dots_stay_while_the_agent_waits_for_an_answer</code>：状态变成 <code>awaiting_approval</code>
+    之后，转圈的点还在——这一轮还没结束。</li>
+<li><code>test_the_bar_says_that_the_agent_waits_for_the_user</code>：状态栏写着 <code>waiting for you</code>，
+    而且一次不带状态的重绘不会把它抹掉。</li>
+<li><strong><code>tests/coderagent/ui/test_builtin_commands.py</code></strong></li>
+<li><code>test_the_bypass_mode_says_that_it_is_not_on_yet</code>：<code>/mode bypass</code> 说清楚「还没开」，
+    模式也不变——用户等的是不会来的问题。</li>
+<li><strong><code>tests/coderagent/test_system_prompt.py</code></strong></li>
+<li><code>test_the_agent_knows_which_model_it_is</code>：提示里写着自己是哪个模型，用户问「当前模型」
+    的时候，agent 不用满世界找。</li>
 <li><strong><code>tests/coderagent/web/test_static.py</code></strong></li>
 <li><code>test_the_input_is_below_the_conversation</code>：页面里 <code>#messages</code> 在 <code>#composer</code> 之前，中间有 <code>.stream</code>。</li>
 <li><code>test_the_input_keeps_the_room_it_needs</code>：CSS 里输入框是 <code>flex: 0 0 auto</code>，
