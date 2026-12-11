@@ -382,7 +382,32 @@ trusted publisher 那张表有四个字段要**逐字**对上（大小写敏感�
 （`attestations`，默认开）。`model-access 0.2.0` 就是这么发出去的：那次日志在宕机，
 那次没有签名。
 
-### 8.4 什么守着什么
+### 8.4 那道闸门
+
+流水线分两个 job：**build** 负责构建、检查、冒烟，把轮子交出去；**publish** 只做一件事——
+把轮子交给 PyPI。上传这一步声明了 `environment: pypi`，这个 environment 上挂着闸门：
+
+| 闸门 | 挡的是什么 |
+|---|---|
+| required reviewer（`sds819`） | 上传之前要有人点一下「Approve」。PyPI 上的版本**撤不回来**，构建可以重跑 |
+| deployment branch policy（只有 `main`） | 别的分支跑不动这条流水线。发出去的东西只从主线来 |
+| 允许自己审（prevent self review 关着） | 一个人维护的仓库：自己审自己，否则永远等不到人批 |
+
+所以一次发布长这样：
+
+1. Actions → *Release the model layer to PyPI* → *Run workflow*，选 `main`，按需要改开关
+2. **build** 跑完：构建、`twine check`、装进干净环境冒烟，都绿
+3. **publish** 停在 *Waiting for approval*——点进那条 run，页面顶上有一个 *Approve* 按钮
+4. 批了才真的上传；不批就一直停着（最多停 30 天，之后自动取消）
+5. **smoke-test** 从 PyPI 装一遍，跑通才算完
+
+审批人不在、或者这次不想发：在 run 页面点 *Cancel workflow*——闸门关着的时候取消是干净的，
+什么都没发出去。
+
+闸门只认 `main`：从别的 ref 触发这条流水线，`publish` 这一步会直接被拒
+（`main` 之外的分支不满足 deployment branch policy）。
+
+### 8.5 什么守着什么
 
 | 闸门 | 守什么 |
 |---|---|

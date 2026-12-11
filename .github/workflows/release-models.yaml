@@ -29,15 +29,10 @@ on:
         type: boolean
 
 jobs:
-  build-and-publish:
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
-    # PyPI matches the publisher on the environment too: a publisher that
-    # names one only accepts a job that declares it. A publisher that names
-    # none accepts any job, so naming it here costs nothing.
-    environment: pypi
 
     steps:
     - name: Checkout code
@@ -69,7 +64,6 @@ jobs:
       run: python -m twine check dist/*
 
     - name: The wheel, before it is on PyPI
-      if: ${{ github.event.inputs.build_only == 'true' }}
       run: |
         uv pip install --python ${Python_ROOT_DIR} src/coderagent_models/dist/*.whl
         python - <<'PY'
@@ -80,28 +74,59 @@ jobs:
         print(coderagent_models.__version__)
         PY
 
+    - name: Hand the package to the publisher
+      uses: actions/upload-artifact@v4
+      with:
+        name: model-access-dist
+        path: src/coderagent_models/dist
+        if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    # PyPI matches the publisher on the environment too: a publisher that
+    # names one only accepts a job that declares it. A publisher that names
+    # none accepts any job, so naming it here costs nothing.
+    #
+    # The environment waits for a reviewer before the job starts: the upload
+    # to PyPI cannot be taken back, the build can be run again. Only `main`
+    # may deploy into it.
+    environment: pypi
+    if: ${{ github.event.inputs.build_only != 'true' }}
+
+    steps:
+    - name: Take the package
+      uses: actions/download-artifact@v4
+      with:
+        name: model-access-dist
+        path: dist
+
     - name: Upload to Test PyPI
-      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi == 'true' }}
+      if: ${{ github.event.inputs.test_pypi == 'true' }}
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
-        packages-dir: src/coderagent_models/dist
+        packages-dir: dist
         repository-url: https://test.pypi.org/legacy/
         attestations: ${{ github.event.inputs.attestations != 'false' }}
         skip-existing: true
         verbose: true
 
     - name: Upload to PyPI
-      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi != 'true' }}
+      if: ${{ github.event.inputs.test_pypi != 'true' }}
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
-        packages-dir: src/coderagent_models/dist
+        packages-dir: dist
         attestations: ${{ github.event.inputs.attestations != 'false' }}
         skip-existing: true
         verbose: true
 
   smoke-test:
     runs-on: ubuntu-latest
-    needs: build-and-publish
+    needs: publish
     # Nothing is on PyPI yet when the package is only built: that path is
     # smoked in the job that builds it.
     if: ${{ github.event.inputs.build_only != 'true' }}
@@ -117,13 +142,12 @@ jobs:
         curl -LsSf https://astral.sh/uv/install.sh | sh
 
     - name: Wait for package availability
-      if: ${{ github.event.inputs.build_only != 'true' }}
       run: |
         echo "Waiting for package to be available on PyPI..."
         sleep 60
 
     - name: The model layer from PyPI (Test PyPI)
-      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi == 'true' }}
+      if: ${{ github.event.inputs.test_pypi == 'true' }}
       run: |
         uv pip install --python ${Python_ROOT_DIR} --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ model-access
         python - <<'PY'
@@ -135,7 +159,7 @@ jobs:
         PY
 
     - name: The model layer from PyPI
-      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi != 'true' }}
+      if: ${{ github.event.inputs.test_pypi != 'true' }}
       run: |
         uv pip install --python ${Python_ROOT_DIR} model-access
         python - <<'PY'
