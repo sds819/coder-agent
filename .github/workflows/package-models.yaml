@@ -43,7 +43,8 @@ jobs:
       - name: The wheel does not pull the world in
         run: |
           /tmp/wheel/bin/python - <<'PY'
-          import sys, coderagent_models
+          import importlib.util, sys, coderagent_models
+          assert importlib.util.find_spec("coderagent") is None, "the wheel depends on the coding agent"
           assert "coderagent" not in sys.modules, "the wheel pulls the coding agent in"
           assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
           print(coderagent_models.__version__)
