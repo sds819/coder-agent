@@ -10,6 +10,7 @@ import json
 from models_access import config
 from models_access.check import report_text, test_connection
 from models_access.diagnose import effective, status, text
+from models_access.env import load_env
 from models_access.version import __version__
 
 
@@ -38,6 +39,9 @@ def main(argv: list[str] | None = None) -> int:
     page.add_argument("--host", default="127.0.0.1", help="the address to listen on")
     page.add_argument("--port", type=int, default=8766, help="the port to listen on")
     args = parser.parse_args(argv)
+
+    load_env()
+    """The keys of the models are in the environment of the user: the layer finds them."""
 
     if args.command == "web":
         from models_access.web import serve

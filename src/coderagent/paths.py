@@ -17,11 +17,11 @@ def load_global_env() -> None:
     """Load the keys of the models into the environment.
 
     The keys of the models are in the environment, and they come from the files
-    of the user: the file of the coding agent and the one of mini-swe-agent.
-    The ones that are already in the environment win, and the file of the
-    coding agent wins over the file of mini-swe-agent. Last comes cc-switch,
-    the program that switches the relay of a client: what it has selected
-    fills the gaps, and overwrites nothing.
+    of the user: the file of the coding agent, the one of the model layer and
+    the one of mini-swe-agent. The ones that are already in the environment
+    win, and the file of the coding agent wins over the file of
+    mini-swe-agent. Last comes cc-switch, the program that switches the relay
+    of a client: what it has selected fills the gaps, and overwrites nothing.
     """
     from dotenv import load_dotenv
 
@@ -29,9 +29,10 @@ def load_global_env() -> None:
         if path.is_file():
             load_dotenv(dotenv_path=path, override=False)
 
-    from models_access.switcher import apply as apply_switcher
+    from models_access.env import load_env
 
-    apply_switcher()
+    load_env()
+    """The file of the model layer and the relay of cc-switch."""
 
 
 __all__ = ["config_home", "global_env_file", "load_global_env"]

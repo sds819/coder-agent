@@ -25,6 +25,7 @@ demand: importing this package does not pay for it.
 | `provider` | which vendor a model belongs to, which key and which endpoint it uses |
 | `litellm_config` | the file of the aliases of litellm |
 | `switcher` | the relay that cc-switch has selected |
+| `env` | the keys of the models, from the files of the user and from cc-switch |
 | `settings` | the name, the address, the key and the parameters of a model |
 | `backends` | the call to the model, its retries and its cache control |
 | `streaming` | the events of an answer that arrives in pieces |
@@ -50,6 +51,19 @@ model-access web                   # the page that writes the settings
 A key is never shown: the report says whether there is one, where it comes
 from, and the last four characters of it. The exit code is not zero when the
 model cannot be called, so a script can ask.
+
+## Where the keys come from
+
+The layer runs in a process of its own, so it looks for the keys itself:
+
+```bash
+~/.model-access/.env   # the file of the layer
+~/.coderagent/.env     # the file of the coding agent
+```
+
+and last cc-switch, the program that switches the relay of a client: what it
+has selected fills the gaps. The shell of the user comes first — a key that is
+already in the environment is never overwritten.
 
 ## The settings of the layer
 
