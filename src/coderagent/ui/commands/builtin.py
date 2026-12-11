@@ -80,13 +80,14 @@ def _model(context: CommandContext, argument: str) -> None:
     from coderagent.config import writer
     from coderagent.models import check
     from models_access import settings
+    from models_access.config import settings_path
 
     argument = argument.strip()
     if not argument:
         model = context.config.model
         routing = ", ".join(f"{name} -> {target}" for name, target in model.routing.items())
         context.say(
-            settings.view_text(settings.model_view_of(model), str(writer.user_config_path()))
+            settings.view_text(settings.model_view_of(model), str(settings_path()))
             + f"\neffort: {model.reasoning_effort or 'the default of the model'}"
             + f"\nverbosity: {model.verbosity or 'the habit of the model'}"
             + (f"\nrouting: {routing}" if routing else "\n(no routing configured)")

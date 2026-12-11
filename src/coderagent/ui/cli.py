@@ -276,6 +276,7 @@ def model_command(
     """
     from coderagent.config import writer
     from coderagent.models import check, settings
+    from models_access.config import settings_path
     from models_access.settings import view_text
 
     payload = {
@@ -297,7 +298,8 @@ def model_command(
     if payload:
         typer.echo(f"Wrote {writer.write_user_model(payload)}")
         return
-    typer.echo(view_text(settings.model_view(cwd), str(writer.user_config_path())))
+    typer.echo(view_text(settings.model_view(cwd), str(settings_path())))
+    """The settings of a model live in the file of the layer."""
 
 
 @app.command()
