@@ -3,49 +3,12 @@
 {% block title %}coder — 设置{% endblock %}
 {% block content %}
 <main class="page">
-  <h1>模型</h1>
+  <h1>设置</h1>
   <p class="note">
-    设置写到用户级配置文件（<code id="config-path">~/.coderagent/config.yaml</code>），项目级的那份永远不写。
-    新会话读新的设置；跑着的会话还是它原来那个模型。
+    模型的设置不在这里写：模型层把它们放在自己的文件里
+    （<code>~/.model-access/settings.yaml</code>）。写它们的是模型层的那一页
+    —— <code>model-access web</code> —— agent 从那儿读。
   </p>
-
-  <form id="model-form">
-    <label>厂商
-      <select id="model-provider">
-        <option value="">（无）</option>
-      </select>
-      <small id="model-provider-note" class="source"></small>
-      <small class="source">模型的厂商，后台会把它拼在名字前面。不写的时候由接口地址和模型系列来定</small>
-    </label>
-    <label>模型名
-      <input id="model-name" placeholder="MiniMax-M2.7">
-      <small class="source">模型的名字，不带厂商</small>
-    </label>
-    <label>接口地址
-      <input id="api-base" placeholder="https://api.deepseek.com">
-    </label>
-    <label>API key
-      <input id="api-key" type="password" placeholder="点一下显示">
-      <small id="model-key-source" class="source"></small>
-      <small class="source">点一下显示 key，再点一下收起来</small>
-    </label>
-    <label>最多重试
-      <input id="max-retries" type="number" min="0" max="20">
-    </label>
-    <p class="note">
-      模型的其他设置（思考预算、路由、附加参数）写在配置文件里。
-    </p>
-    <div class="row">
-      <button type="submit" class="primary">保存</button>
-      <button type="button" id="model-test">测试</button>
-      <span id="config-message" class="note"></span>
-    </div>
-    <p class="note" id="model-test-result"></p>
-    <p class="note">
-      测试只是把这份表单里的设置试一遍，它什么都不写。保存是另一步，
-      暂时还不好使的设置也值得先写下来。
-    </p>
-  </form>
 
   <h2>模型层</h2>
   <p class="note">
@@ -61,7 +24,8 @@
 
   <h2>权限</h2>
   <p class="note">
-    权限写进同一个用户级配置文件。新会话读新的模式；跑着的会话还是它原来的模式。
+    权限写进用户级配置文件（<code id="config-path">~/.coderagent/config.yaml</code>）。
+    新会话读新的模式；跑着的会话还是它原来的模式。
     跑着的会话在聊天页里切。
   </p>
 

@@ -1,7 +1,9 @@
 # 网页版
 
-`coder web` 在浏览器里跑同一个 agent。聊天页是终端界面的窗口版，设置页把模型参数配成表单——
-这两件事在文本编辑器里最烦人。
+`coder web` 在浏览器里跑同一个 agent。聊天页是终端界面的窗口版，设置页把权限配成表单——
+这件事在文本编辑器里最烦人。
+
+模型参数不在设置页里写：模型层把它们放在自己的文件里，写它们的是模型层的那一页。
 
 > 英文版：[The web interface](coderagent_web.md)
 
@@ -102,54 +104,27 @@ slash 命令不能带图。
 
 ## 设置页 {#settings}
 
-打开 `/settings`，把模型配置写成表单：
+打开 `/settings`：这里有两样东西——模型层的状态，和 agent 的权限。
 
-| 字段 | 落到哪 |
-|---|---|
-| 厂商 | 模型的厂商：已知的那几个（`openai`、`anthropic`……）或者不写。后台会把它拼在名字前面 |
-| 模型名 | 光模型的名字（`MiniMax-M2.7`）。厂商和名字合起来是 `model.model_name`（`openai/MiniMax-M2.7`）。页面会显示算出来的厂商 |
-| API base | `model.api_base`——第三方模型的地址 |
-| API key | `model.api_key`。点一下显示，再点一下收起。页面会写明 key 的来源：设置里的，还是环境变量里的 |
-| Max retries | `model.max_retries` |
+**模型参数不在这里写。**它们住在模型层自己的文件里
+（`~/.model-access/settings.yaml`，或者 `$MSWEA_MODEL_HOME/settings.yaml`），
+写它们的是模型层的那一页：
 
-模型的其他设置写在配置文件里，不在页面上：思考预算（`model.reasoning_effort`）、
-啰嗦程度（`model.verbosity`）、评审模型（`model.review_model`）、路由
-（`model.routing` 和 `model.routing_rules`）、附加参数（`model.model_kwargs`）
-和别名文件（`model.litellm_config`）。**API** 这些都还收：`PUT /api/config/model`
-照单全收，不传的设置在文件里原样不动。
+```bash
+model-access web
+```
 
-**API** 也收分开的两项：`provider` 和 `model_name` 由后台拼成一个名字
-（`openai` 加 `MiniMax-M2.7` → `openai/MiniMax-M2.7`）。不写厂商的名字原样留着；
-别名也还是它自己的名字——别名文件是那样认它的。
+那一页有厂商、模型名、接口地址、API key、别名文件和重试次数。**Save** 写文件，
+**Test** 拿表单里的设置试一下，什么也不写。agent 把那个文件当成自己配置里的一层来读，
+所以那儿写了什么，下一个会话就用什么。
 
-这次调用自己的参数（`model`、`messages`、`tools`、`stream`、`stream_options`）是 agent 设的：
-页面直接拒绝，不写进一个 agent 起不来的文件。
+模型的其他设置——思考预算（`model.reasoning_effort`）、啰嗦程度（`model.verbosity`）、
+评审模型（`model.review_model`）、路由（`model.routing` 和 `model.routing_rules`）、
+附加参数（`model.model_kwargs`）——写在用户级配置文件里，终端界面（`/model --save`）
+或者命令行（`coder model`）来写。
 
-页面读的是**配置文件**；命令行上的 `-m` 和 `-c` 是给会话用的，所以
-`coder web -m deepseek/deepseek-flash` 时页面显示的还是文件里的那个模型。
-
-**测模型**。**Save** 旁边有个 **Test** 按钮：它拿表单里的设置去问一次模型，把结果报出来——
-打到哪个模型、哪个厂商、哪个地址、延迟多少、花了多少钱、模型会不会调工具（不会的话
-agent 干不了活），以及错在哪。
-
-试试**什么也不写**。写下来是另一件事：**Save** 不等试试的结果，暂时还不好使的设置
-也值得写下来，以后再修。终端里的 `coder model` 和终端界面里的 `/model --test`、
-`/model --save` 也是这两步。
-
-**API** 里也有：`POST /api/config/model/test` 拿设置发一次最便宜的调用，报七件事：
-
-| 报什么 | 说什么 |
-|---|---|
-| 模型 | 这次调用打到哪个模型，是哪个别名 |
-| 厂商 | 名字算出来是哪个厂商 |
-| 接口地址 | 这次调用打到哪个地址 |
-| API key | 有没有配 key，以及末四位 |
-| key 的来源 | key 是设置里的，还是环境变量里的 |
-| 别名文件 | 文件在不在、能不能解析、里面有哪些别名 |
-| 工具 | 模型会不会调工具——不会的话 agent 干不了活 |
-
-**模型层**。模型表单下面那一节说的是底下这一层怎么样：包的版本（PyPI 上叫
-`model-access`）、底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
+**模型层**。这一节说的是底下这一层怎么样：包的版本（PyPI 上叫 `model-access`）、
+底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
 这就是 `model-access check` 打印的那一份，里面永远没有 key：只有有没有、从哪来。
 **API** 里也有：`GET /api/config/model/status`。
 
@@ -158,17 +133,9 @@ agent 干不了活），以及错在哪。
 - **只写用户级文件** `~/.coderagent/config.yaml`（或者 `$MSWEA_CODER_HOME/config.yaml`）。
   项目级的 `.coderagent/config.yaml` **永远不写**——它会进 git。文件里页面不认识的段落原样保留。
 - **默认值不写进文件**。一个设置跟出厂默认一样时，文件里就**没有这一项**——这样以后改了默认，
-  没动过这个设置的用户也能拿到新的默认值。老版本钉在文件里的默认值，下次保存时会被去掉。
+  没动过这个设置的用户也能拿到新的默认值。
 - **对新会话生效**。跑着的服务保留启动时的配置，新会话建 loop 时重新读一遍文件。
   当前这个会话想立刻换模型，用 `/model <名字>`。
-- **环境变量里的 key 也算数**。页面先读配置文件，再读环境：`DEEPSEEK_API_KEY` 这类变量
-  里的 key 一样会显示出来，`api_key_set` 是 true，页面会写明 key 的来源是设置还是环境。
-  看哪个变量由模型的厂商决定：`openai/…` 找 `OPENAI_API_KEY`，`deepseek/…` 找 `DEEPSEEK_API_KEY`。
-- **key 那一栏**。平时只显示 `set (********1234)`，明文不露。点一下输入框，服务器
-  才把 key 发过来显示；再点一下收起来。别名文件里的 key 也算数：key 在 litellm
-  配置里，显示的就是它。输入框留空表示保留原来的 key——只有框里有东西才会写进去。
-  但**走 API 的话规则不同**：`api_key: ""` 是**删掉**存着的 key，不写这个字段（或写 `null`）
-  才是保留。
 
 ## 技能页 {#skills}
 
@@ -253,7 +220,7 @@ agent 要跑命令、写文件时会问。卡片上有三个按钮：
 页面做的每个动作都是普通 HTTP 调用，可以拿脚本驱动。交互式文档在 `/api/docs`。
 
 驱动 agent 或者把 key 交出来的接口要带一个头 `X-Coder-Client: 1`：发消息、中断、改模式、
-回审批、写配置、读 api key，还有动技能的写操作。浏览器从别的网站发这个头要先过预检，而服务端不给预检许可，
+回审批、写配置，还有动技能的写操作。浏览器从别的网站发这个头要先过预检，而服务端不给预检许可，
 所以别的网站没法驱动你的 agent。`curl` 不受影响。建会话、续接会话、fork 会话**不要**这个头
 ——它们只是开会话，不动手。
 
@@ -291,13 +258,10 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | GET | `/api/commands` | 有哪些 slash 命令 |
 | GET | `/api/agents` | 有哪些子 agent，它们真正生效的轮数是多少 |
 | GET | `/api/config` | 模型和权限的配置，跟设置页看到的一样 |
-| GET | `/api/config/model/key` | 模型的 key，明文 |
 | GET | `/api/config/model/status` | 模型层的状态：版本、key、文件 |
 | GET | `/lang/{language}` | 换个语言，记在 cookie 里 |
 | GET | `/api/i18n/{language}` | 一种语言的文案，给不想刷新页面的浏览器用 |
-| PUT | `/api/config/model` | 把模型设置写进用户级文件 |
 | PUT | `/api/config/permissions` | 把权限设置写进用户级文件 |
-| POST | `/api/config/model/test` | 拿设置试一下 |
 | GET | `/api/files?path=&depth=` | 一个目录里的条目 |
 | GET | `/api/file?path=` | 一个文件的内容 |
 | GET | `/api/diff?path=` | 工作区里这个文件的改动 |
@@ -386,10 +350,11 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 - **浏览器骗不到它**。驱动 agent 的接口要一个跨站请求发不出来的头。
 - **浏览器看不到工作目录外面**。每个路径都先 `resolve()`，再跟工作目录和
   `permissions.include_dirs` 比对；用户写的规则放宽不了这个边界。
-- **key 只在你要的时候才露面**。设置页平时只拿到 `api_key_set` 和末四位；API 交出去的每一层
-  里的密钥都被抹掉。点一下 key 那一栏，服务器才把明文发过来；这个请求要带客户端那个头，所以
-  别的站点的页面问不到它。
-- **API key 只写用户级文件**，绝不写进会进 git 的项目级文件。
+- **key 从不出服务器**。设置页只拿到 `api_key_set` 和末四位，API 交不出去别的秘密。
+  也没有哪个接口会把模型的 key 明文发出来：它由模型层的那一页写进去，
+  也只由模型层读出来。
+- **API key 只写模型层的文件**（`~/.model-access/settings.yaml`），绝不写进会进 git
+  的项目级文件。
 - **下载探不进内网**。技能页的下载只走 `https://`，指向内网的主机被拒绝。
 
 ## 和终端的差别 {#differences}
@@ -400,7 +365,7 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | 审批 | 有 | 有，同样三个答案 |
 | slash 命令 | 有 | 有，同一套 |
 | 图片 | `/image` | 「+」按钮，或者直接粘 |
-| 模型配置 | 一个文本文件 | 一个表单 |
+| 模型配置 | 一个文本文件 | 模型层的那一页（`model-access web`） |
 | 项目文件 | agent 的工具 | 左边的文件树 |
 | 花费 | `/cost` | 状态条，外加 `/cost` |
 

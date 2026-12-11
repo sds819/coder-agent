@@ -2,6 +2,7 @@
 
 import json
 
+from models_access import config
 from models_access.cli import main
 
 
@@ -35,3 +36,20 @@ def test_a_model_with_a_key_is_usable(monkeypatch):
 
 def test_a_file_of_aliases_that_is_not_there_fails_the_check(tmp_path):
     assert main(["check", "--aliases", str(tmp_path / "nope.yaml")]) == 1
+
+
+def test_the_command_reads_the_settings_that_are_written_down(capsys):
+    config.write({"model_name": "openai/gpt-4o"})
+
+    main(["check"])
+
+    assert "model: openai/gpt-4o" in capsys.readouterr().out
+
+
+def test_the_model_of_the_command_wins_over_the_one_that_is_written_down(capsys):
+    config.write({"model_name": "openai/gpt-4o"})
+
+    main(["check", "--model", "claude-3-5-sonnet"])
+
+    assert "model: anthropic/claude-3-5-sonnet" in capsys.readouterr().out
+    """The name of the flag is the one of the user: the file keeps what it keeps."""

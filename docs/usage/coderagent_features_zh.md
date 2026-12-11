@@ -15,8 +15,8 @@
   文件里只有 agent 最后那句回答，别的东西都没有。
 - **终端界面**——不给任务就是 `coder`，也可以 `coder --tui`。全屏界面，
   有状态栏、工具卡片和审批。
-- **浏览器里**——`coder web`。同一个 agent，一个聊天页，一个设置模型配置
-  的设置页。
+- **浏览器里**——`coder web`。同一个 agent，一个聊天页，一个设置权限的
+  设置页。
 - **当 API 用**——浏览器做的每个动作都是普通 HTTP 调用，脚本也能驱动它。
 - **当库用**——`coderagent.run.run_turn` 和 `build_loop` 把 agent 放进别的
   Python 程序里。
@@ -186,8 +186,8 @@ schema 的 JSON——schema 在系统提示词里——答案出来之后才查�
 - **评审用别的模型**——`model.review_model`。路由里没有 `review` 时，
   `/review` 就跑在那个模型上。
 - **重试**——`max_retries`，默认三次，终端和浏览器一样。
-- **哪儿都能配**——终端（`coder model`）、终端界面（`/model`）和浏览器（设置页）
-  写的是同一个用户级文件，三边都能试试设置好不好使。
+- **哪儿都能配**——终端（`coder model`）、终端界面（`/model`）和浏览器（模型层
+  的那一页，`model-access web`）写的是模型层同一个文件，三边都能试试设置好不好使。
 - **试试不决定写不写**——试试只说好不好使，什么也不写；写下来不等试试的结果，
   所以暂时还不好使的设置也值得写下来，以后再修。
 - **按用途路由**——`main`、`cheap`、`summarize`、`reflect`、`strong`、`review`
@@ -1161,9 +1161,10 @@ todo 面板用 `◉`（完成）、`◐`（进行中）、`○`（待办）标�
 - **文件面板能回来**——面板里的路径是绝对路径，**默认目录**那个按钮把它带回
   agent 干活的那个目录。
 - **答案是流式到的**——走 SSE，中途才打开页面的浏览器看到的是整段回答。
-- **设置页**——模型写成表单：厂商、模型名、接口地址、API key、最多重试；厂商和
-  模型名由后台拼成一个名字，其余的模型设置写在配置文件里。
-- **连通性测试**——设置页上有个 **Test** 按钮：发一次最便宜的调用，顺带告诉
+- **设置页**——权限写成表单，外加模型层的状态。模型本身在模型层的那一页
+  （`model-access web`）里配：厂商、模型名、接口地址、API key、最多重试，
+  写进模型层自己的文件。
+- **连通性测试**——模型层那一页上有个 **Test** 按钮：发一次最便宜的调用，顺带告诉
   模型会不会调工具，什么也不写。**Save** 是另一件事，不等试试的结果。
 - **权限在两个地方**——设置页管下一个会话，聊天页管当前这个会话，立刻生效。
 - **浏览器里也有审批**——同样三个答案。
@@ -1220,10 +1221,8 @@ curl -N http://127.0.0.1:8765/api/sessions/20261109-3f0a91/stream
 | `POST /api/approvals/{id}` | 回答审批 |
 | `GET /api/commands` | slash 命令 |
 | `GET /api/config` | 模型和权限 |
-| `PUT /api/config/model` | 把模型写进用户级文件 |
-| `GET /api/config/model/key` | 端点的 key |
+| `GET /api/config/model/status` | 模型层的状态 |
 | `PUT /api/config/permissions` | 把权限写进用户级文件 |
-| `POST /api/config/model/test` | 一次最便宜的调用，测模型 |
 | `GET /api/files` | 工作目录里的文件 |
 | `GET /api/file` | 一个文件 |
 | `GET /api/diff` | 一个文件的 diff |
@@ -1265,7 +1264,8 @@ The web interface listens on 0.0.0.0: everybody who can reach that address can d
   `memory`、`checkpoint`、`mcp`、`hooks`、`ui`、`sandbox`、`verify`、`telemetry`、
   `shell_environment`、`history`，还有 `profiles` 和 `profile`。
 - **路径**——`MSWEA_CODER_HOME` 可以把用户级文件挪到别处。
-- **设置页只写用户级文件**——项目级那份在仓库里，永远不写。
+- **设置页只写用户级文件**——项目级那份在仓库里，永远不写。模型的设置写进
+  模型层自己的文件 `~/.model-access/settings.yaml`。
 
 ### 用法例子
 

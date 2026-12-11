@@ -25,11 +25,13 @@ demand: importing this package does not pay for it.
 | `provider` | which vendor a model belongs to, which key and which endpoint it uses |
 | `litellm_config` | the file of the aliases of litellm |
 | `switcher` | the relay that cc-switch has selected |
+| `env` | the keys of the models, from the files of the user and from cc-switch |
 | `settings` | the name, the address, the key and the parameters of a model |
 | `backends` | the call to the model, its retries and its cache control |
 | `streaming` | the events of an answer that arrives in pieces |
 | `gateway` | the bookkeeping of the calls of one model |
 | `diagnose` | the state of the layer, for the systems that took it alone |
+| `config` | the file of the settings of the layer, and who writes it |
 
 ## Is it usable here?
 
@@ -41,7 +43,7 @@ model-access check --model gpt-4o  # and what that model resolves to
 model-access check --aliases a.yaml  # and whether the alias file is read
 model-access check --test          # and whether it answers
 model-access check --json          # the same, for a script
-model-access web                   # the same, in a browser
+model-access web                   # the page that writes the settings
 ```
 
 `python -m models_access` is the same command.
@@ -50,15 +52,68 @@ A key is never shown: the report says whether there is one, where it comes
 from, and the last four characters of it. The exit code is not zero when the
 model cannot be called, so a script can ask.
 
+## Where the keys come from
+
+The layer runs in a process of its own, so it looks for the keys itself:
+
+```bash
+~/.model-access/.env   # the file of the layer
+~/.coderagent/.env     # the file of the coding agent
+```
+
+and last cc-switch, the program that switches the relay of a client: what it
+has selected fills the gaps. The shell of the user comes first — a key that is
+already in the environment is never overwritten.
+
+## The settings of the layer
+
+The settings of a model live in a file of their own, in a home of their own:
+
+```
+~/.model-access/settings.yaml        # or $MSWEA_MODEL_HOME/settings.yaml
+```
+
+The layer owns that file: `models_access.config` reads it and writes it. The
+coding agent reads it as one more layer of its own configuration, so a model
+that is written down here is the model the agent calls.
+
+```python
+from models_access.config import read, settings, write
+
+write({"model_name": "openai/gpt-4o", "api_base": "https://api.openai.com/v1"})
+read()  # the settings that are written down
+settings()  # the same, as the access layer takes them
+```
+
+A setting that is the default is not written: the default may change, and a
+user who never touched the setting must get the new one. A key that is not
+given keeps the one that is set, an empty key takes it away.
+
+The page of the layer writes the file:
+
+```bash
+model-access web
+```
+
+It has the provider, the model, the address, the key, the file of the aliases
+and the retries. **Save** writes the file, **Test** tries the settings of the
+form out and writes nothing. The field of the key comes up empty: the page
+says whether a key is set, never what it is.
+
+The page is the settings page of the coding agent: the same glass over a soft
+background, the same fields, the same words. It holds the form and nothing
+else; the state of the layer and the check-up of the model are the business of
+`model-access check`.
+
 ## Name the vendor, find the key
 
 ```python
 from models_access import env_var, provider_of
 
-provider_of("gpt-4o")                          # "openai"
-provider_of("MiniMax-M2.7")                    # "minimax": the family of the name says it
+provider_of("gpt-4o")  # "openai"
+provider_of("MiniMax-M2.7")  # "minimax": the family of the name says it
 provider_of("gpt-4o", "https://relay.test/v1")  # "openai": the address says the protocol
-env_var("openai")                              # "OPENAI_API_KEY"
+env_var("openai")  # "OPENAI_API_KEY"
 ```
 
 The key of a model is the key of its provider in the environment
@@ -128,21 +183,22 @@ parameters.
 ```python
 from models_access import deployments, locate, resolve_alias
 
-deployments("aliases.yaml")            # the entries of the file, by their alias
+deployments("aliases.yaml")  # the entries of the file, by their alias
 resolve_alias("aliases.yaml", "mine")  # the real model and the parameters of that alias
 ```
 
-A relative path is looked for in the home of the user (`~/.coderagent`, or
-`MSWEA_CODER_HOME`) first, and in the working directory after it.
+A relative path is looked for in the home of the coder (`~/.coderagent`, or
+`MSWEA_CODER_HOME`) first, in the home of the layer (`~/.model-access`, or
+`MSWEA_MODEL_HOME`) after it, and in the working directory last.
 
 ## The relay of cc-switch
 
 ```python
 from models_access import switcher
 
-switcher.model_name()   # the model of the entry that is selected
-switcher.entries()      # the endpoint and the key, in the names of the agent
-switcher.apply()        # put them in the environment of this process
+switcher.model_name()  # the model of the entry that is selected
+switcher.entries()  # the endpoint and the key, in the names of the agent
+switcher.apply()  # put them in the environment of this process
 ```
 
 `apply()` does not overwrite what the shell of the user already has.
@@ -160,6 +216,7 @@ status()
 ```
 
 The coding agent shows the same diagnosis on its `/settings` page, read from
-the configuration that the agent really uses.
+the configuration that the agent really uses. That page does not write the
+settings of a model any more: the page of the layer does.
 
 The license is the one of the coding agent: see the LICENSE.md next to it.

@@ -28,6 +28,15 @@ models_access  # The model layer: which vendor a model is, where its key is, how
   (`models_access/diagnose.py`), so every surface tells the same story.
 - `coderagent/models` and `coderagent/core` do not import each other. A test keeps that true
   (`tests/coderagent/test_no_cycle.py`).
+- The settings of a model live in the file of the layer (`~/.model-access/settings.yaml`).
+  The layer owns that file and its page (`model-access web`) writes it; the agent reads it as
+  one more layer of its own configuration. The agent's web settings page does not configure a
+  model any more. The layer has a home of its own (`MSWEA_MODEL_HOME`); when the home of the
+  coder is named (`MSWEA_CODER_HOME`), the layer keeps its files there too.
+- The keys of the models are in the environment, and the layer looks for them itself
+  (`models_access.env`): the shell of the user first, then `~/.model-access/.env` and
+  `~/.coderagent/.env`, and last cc-switch. A layer that stands on its own has to find the
+  keys without the coding agent.
 
 - The project embraces polymorphism: Every individual class should be simple, but we offer alternatives
 - Every use case should start with the run script, that picks one model and one environment to run

@@ -693,7 +693,7 @@ async function relocalize(values = {}) {
     if (state.sessionId) await openSession(state.sessionId);
     return;
   }
-  if (!document.getElementById("model-form")) {
+  if (!document.getElementById("permissions-form")) {
     if (document.getElementById("skills-page")) {
       await startSkills();
       restoreForm(values);
@@ -1338,60 +1338,6 @@ function splitLines(text) {
     .filter(Boolean);
 }
 
-function keySource(resolved) {
-  // Where the key comes from: the settings, or a variable of the environment.
-  if (resolved.key_source === "settings") return t("key_source_settings");
-  if (resolved.key_source === "env") return t("key_source_env", { var: resolved.key_env || "" });
-  return t("not_set");
-}
-
-function reportText(report) {
-  // The report of the try-out of the model: what it resolved to, and what it did.
-  const resolved = report.resolved || {};
-  const lines = [];
-  lines.push(`${t("field_model")}: ${resolved.model_name || ""}`);
-  lines.push(t("provider_is", { provider: resolved.provider || "" }));
-  if (resolved.api_base) lines.push(`${t("field_api_base")}: ${resolved.api_base}`);
-  if (report.error) {
-    lines.push(t("error", { message: report.error }));
-    return lines.join("\n");
-  }
-  lines.push(t("test_latency", { ms: report.latency_ms || 0 }));
-  lines.push(t("test_cost", { cost: (report.cost || 0).toFixed(6) }));
-  const tools = report.tools || {};
-  lines.push(tools.ok ? t("test_tools_ok") : t("test_tools_bad", { message: tools.error || "" }));
-  return lines.join("\n");
-}
-
-function wireApiKey(input, placeholder, note) {
-  // A click shows the key of the settings, a second click hides it again.
-  let revealed = false;
-  input.onclick = async () => {
-    if (revealed) {
-      revealed = false;
-      input.value = "";
-      input.type = "password";
-      input.placeholder = placeholder();
-      return;
-    }
-    if (input.value.trim()) return;
-    // A key that is being typed is left alone.
-    try {
-      const answer = await api("/api/config/model/key");
-      if (!answer.api_key) {
-        if (note) note.textContent = t("no_key");
-        return;
-      }
-      input.value = answer.api_key;
-      input.type = "text";
-      input.select();
-      revealed = true;
-    } catch (error) {
-      if (note) note.textContent = t("error", { message: error.message });
-    }
-  };
-}
-
 async function showLayerStatus() {
   // The state of the model layer: the versions, the keys, the files.
   const layer = await api("/api/config/model/status").catch(() => null);
@@ -1417,25 +1363,8 @@ async function showLayerStatus() {
 
 async function startSettings() {
   const data = await api("/api/config");
-  const model = data.model;
   const permissions = data.permissions || {};
   document.getElementById("config-path").textContent = data.user_config_path;
-  const providerSelect = document.getElementById("model-provider");
-  while (providerSelect.options.length > 1) providerSelect.remove(1);
-  for (const name of model.providers || []) {
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
-    providerSelect.appendChild(option);
-  }
-  providerSelect.value = model.name_provider || "";
-  document.getElementById("model-name").value = model.model_part || "";
-  const providerNote = document.getElementById("model-provider-note");
-  if (providerNote) {
-    providerNote.textContent = model.provider ? t("provider_is", { provider: model.provider }) : "";
-  }
-  document.getElementById("api-base").value = model.api_base || "";
-  document.getElementById("max-retries").value = model.max_retries;
 
   document.getElementById("permission-mode").value = permissions.mode || "default";
   document.getElementById("deny-paths").value = (permissions.deny_paths || []).join("\n");
@@ -1456,59 +1385,7 @@ async function startSettings() {
       : "";
   }
 
-  const keyInput = document.getElementById("api-key");
-  keyInput.type = "password";
-  keyInput.value = "";
-  const keyPlaceholder = () =>
-    model.api_key_set ? t("key_set", { hint: model.api_key_hint }) : t("key_not_set");
-  keyInput.placeholder = keyPlaceholder();
-  const keySourceNote = document.getElementById("model-key-source");
-  if (keySourceNote) keySourceNote.textContent = keySource(model);
-
   showLayerStatus();
-
-  const message = document.getElementById("config-message");
-  const payload = () => {
-    const form = {
-      provider: providerSelect.value,
-      model_name: document.getElementById("model-name").value.trim(),
-      api_base: document.getElementById("api-base").value.trim(),
-      max_retries: Number(document.getElementById("max-retries").value || 0),
-    };
-    const key = keyInput.value.trim();
-    if (key) form.api_key = key;
-    return form;
-  };
-
-  wireApiKey(keyInput, keyPlaceholder, message);
-
-  document.getElementById("model-form").onsubmit = async (event) => {
-    event.preventDefault();
-    try {
-      const answer = await api("/api/config/model", { method: "PUT", body: payload() });
-      message.textContent = t("saved", { path: answer.path });
-      document.getElementById("api-key").value = "";
-      startSettings();
-    } catch (error) {
-      message.textContent = t("error", { message: error.message });
-    }
-  };
-
-  const testButton = document.getElementById("model-test");
-  const testResult = document.getElementById("model-test-result");
-  if (testButton && testResult) {
-    /* The test tries the settings of the form out. It writes nothing: saving is
-       a step of its own. */
-    testButton.onclick = async () => {
-      testResult.textContent = t("testing");
-      try {
-        const report = await api("/api/config/model/test", { method: "POST", body: payload() });
-        testResult.textContent = reportText(report);
-      } catch (error) {
-        testResult.textContent = t("error", { message: error.message });
-      }
-    };
-  }
 
   document.getElementById("permissions-form").onsubmit = async (event) => {
     event.preventDefault();
@@ -1552,6 +1429,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     await switchLanguage(saved).catch(() => {});
   }
   if (document.getElementById("messages")) start();
-  if (document.getElementById("model-form")) startSettings();
+  if (document.getElementById("permissions-form")) startSettings();
   if (document.getElementById("skills-page")) startSkills();
 });

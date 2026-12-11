@@ -3,6 +3,10 @@
 The project level file is never written: it is in the repository. The writing
 never calls the model: a configuration that does not work yet is worth writing
 down, to be fixed later.
+
+The settings of a model do not live here: the model layer keeps them in a
+file of its own. What is written here is what the agent does with a model —
+the routing of the purposes — and the permissions.
 """
 
 from pathlib import Path
@@ -14,10 +18,7 @@ from coderagent.config.loader import DEFAULTS_PATH
 from coderagent.config.schema import PURPOSES, ModelConfig, PermissionConfig, check_routing_rule
 from coderagent.paths import config_home
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode
-from models_access.call import check_reserved
-from models_access.reasoning import EFFORTS
-from models_access.settings import api_base_of, join_name
-from models_access.verbosity import VERBOSITIES
+from models_access import config as layer_config
 
 PERMISSION_MODES = [mode.value for mode in PermissionMode]
 """The permission modes the browser can choose from."""
@@ -25,8 +26,22 @@ PERMISSION_MODES = [mode.value for mode in PermissionMode]
 PERMISSION_FIELDS = ("mode", "deny_paths", "include_dirs", "network")
 """The permission settings that live directly under `permissions:`."""
 
-SECRET_FIELDS = ("api_base", "api_key")
-"""The settings of the model that have a field of their own, next to `model_kwargs`."""
+LAYER_FIELDS = (
+    "provider",
+    "model_name",
+    "litellm_config",
+    "api_base",
+    "api_key",
+    "max_retries",
+    "set_cache_control",
+    "reasoning_effort",
+    "verbosity",
+    "model_kwargs",
+)
+"""The settings of the model that belong to the layer: they are written to its file."""
+
+AGENT_FIELDS = ("review_model", "routing", "routing_rules")
+"""The settings of the model that belong to the agent: they stay in the file of the user."""
 
 
 def user_config_path() -> Path:
@@ -122,12 +137,28 @@ def write_user_permissions(payload: dict) -> Path:
 
 
 def write_user_model(payload: dict) -> Path:
-    """Merge the model settings into the user level configuration file.
+    """The settings of the model, written down.
+
+    The layer keeps the settings of a model in a file of its own: the name,
+    the address, the key and the parameters of the call. What the agent does
+    with a model — the routing of the purposes — is the agent's own business
+    and stays in the file of the user.
 
     The project level file is never written: it is in the repository. The
-    sections the page does not know about are kept as they are. A setting that
-    is the shipped default is not written at all, so that a later change of the
-    default reaches the user who never touched it.
+    sections of the file of the user that are not about the model are kept as
+    they are.
+    """
+    layer = {key: value for key, value in payload.items() if key in LAYER_FIELDS}
+    agent = {key: value for key, value in payload.items() if key in AGENT_FIELDS}
+    path = layer_config.write(layer) if layer else layer_config.settings_path()
+    return _write_agent_model(agent) if agent else path
+
+
+def _write_agent_model(payload: dict) -> Path:
+    """The settings of the model that belong to the agent, in the file of the user.
+
+    A setting that is the shipped default is not written at all, so that a
+    later change of the default reaches the user who never touched it.
     """
     path = user_config_path()
     data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -136,64 +167,8 @@ def write_user_model(payload: dict) -> Path:
     model = data.get("model")
     if not isinstance(model, dict):
         model = {}
-    kwargs = model.get("model_kwargs")
-    if not isinstance(kwargs, dict):
-        kwargs = {}
     defaults = _default_model()
 
-    for field in SECRET_FIELDS:
-        """The key and the address have a field of their own now: the old place is left."""
-        legacy = kwargs.pop(field, None)
-        if legacy is not None:
-            model.setdefault(field, legacy)
-
-    name = payload.get("model_name")
-    aliases = payload.get("litellm_config")
-    alias_path = (
-        aliases.strip() if isinstance(aliases, str) and aliases.strip() else str(model.get("litellm_config") or "")
-    )
-    provider = payload.get("provider")
-    if isinstance(name, str):
-        """The page has two fields: the provider and the model. The backend puts them together."""
-        _keep(
-            model,
-            "model_name",
-            join_name(provider if isinstance(provider, str) else "", name, alias_path),
-            defaults["model_name"],
-        )
-    if isinstance(aliases, str):
-        _keep(model, "litellm_config", aliases.strip(), defaults["litellm_config"])
-    base = payload.get("api_base")
-    if isinstance(base, str):
-        if base.strip():
-            model["api_base"] = api_base_of(base)
-        else:
-            model.pop("api_base", None)
-    key = payload.get("api_key")
-    if isinstance(key, str):
-        """An empty key removes it, a missing one keeps it."""
-        if key.strip():
-            model["api_key"] = key.strip()
-        else:
-            model.pop("api_key", None)
-    if payload.get("max_retries") is not None:
-        _keep(model, "max_retries", int(payload["max_retries"]), defaults["max_retries"])
-    cache = payload.get("set_cache_control")
-    if cache is not None:
-        _keep(model, "set_cache_control", cache or None, defaults["set_cache_control"])
-    effort = payload.get("reasoning_effort")
-    if isinstance(effort, str):
-        if effort.strip() and effort.strip() not in EFFORTS:
-            raise ValueError(f"unknown reasoning effort '{effort}'")
-        _keep(model, "reasoning_effort", effort.strip(), defaults["reasoning_effort"])
-    verbosity = payload.get("verbosity")
-    if isinstance(verbosity, str):
-        if verbosity.strip() and verbosity.strip() not in VERBOSITIES:
-            raise ValueError(f"unknown verbosity '{verbosity}'")
-        _keep(model, "verbosity", verbosity.strip(), defaults["verbosity"])
-    review = payload.get("review_model")
-    if isinstance(review, str):
-        _keep(model, "review_model", review.strip(), defaults["review_model"])
     routing = payload.get("routing")
     if isinstance(routing, dict):
         for purpose in routing:
@@ -206,19 +181,10 @@ def write_user_model(payload: dict) -> Path:
             if isinstance(rule, dict):
                 check_routing_rule(rule)
         _keep(model, "routing_rules", [rule for rule in rules if isinstance(rule, dict)], defaults["routing_rules"])
-    extra = payload.get("model_kwargs")
-    if isinstance(extra, dict):
-        for key, value in extra.items():
-            if key in SECRET_FIELDS:
-                continue
-            kwargs[str(key)] = value
-        check_reserved(kwargs)
-        """The page may not write a file that breaks the agent: the agent refuses it at the start."""
+    review = payload.get("review_model")
+    if isinstance(review, str):
+        _keep(model, "review_model", review.strip(), defaults["review_model"])
 
-    if kwargs:
-        model["model_kwargs"] = kwargs
-    else:
-        model.pop("model_kwargs", None)
     if model:
         data["model"] = model
     else:

@@ -7,7 +7,7 @@ from typing import Any
 
 import yaml
 
-from models_access.paths import config_home
+from models_access.paths import config_home, model_home
 
 logger = logging.getLogger("models_access.litellm_config")
 
@@ -15,32 +15,41 @@ logger = logging.getLogger("models_access.litellm_config")
 def locate(path: str | Path) -> Path:
     """The file of the aliases.
 
-    A relative path is looked for in the home of the user first and in the
+    A relative path is looked for in the homes of the user first and in the
     working directory after it: the setting lives in a file that does not move,
-    the working directory does.
+    the working directory does. The home of the coding agent comes first, so
+    that a file that is already there keeps being found.
     """
     file = Path(path).expanduser()
     if file.is_absolute():
         return file
-    for candidate in (config_home() / file, Path.cwd() / file):
+    for candidate in (config_home() / file, model_home() / file, Path.cwd() / file):
         if candidate.exists():
             return candidate
-    """The file that is not there: the home of the user is the place to look for it."""
-    return config_home() / file
+    """The file that is not there: the home of the layer is the place to look for it."""
+    return model_home() / file
 
 
 def deployments(path: str | Path) -> dict[str, dict[str, Any]]:
-    """The model list of the file, keyed by the alias of every entry."""
+    """The model list of the file, keyed by the alias of every entry.
+
+    A file that cannot be read is no file: the models keep their own names.
+    """
     if not path:
         return {}
     file = locate(path)
     if not file.is_file():
         return {}
-    data = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+    try:
+        data = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
     return {
         entry["model_name"]: entry.get("litellm_params") or {}
         for entry in data.get("model_list") or []
-        if entry.get("model_name")
+        if isinstance(entry, dict) and entry.get("model_name")
     }
 
 

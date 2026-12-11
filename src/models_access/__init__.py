@@ -10,6 +10,7 @@ What it knows:
   endpoint it is spoken to.
 - `litellm_config`: the file of the aliases of litellm.
 - `switcher`: the relay that cc-switch has selected.
+- `env`: the keys of the models, from the files of the user and from cc-switch.
 - `settings`: the name, the address, the key and the parameters of a model.
 - `diagnose`: the state of the layer, for the users that took it alone.
 - `backends`: the call to the model, its retries and its cache control.
@@ -19,12 +20,13 @@ What it knows:
 
 from models_access.backends import LiteLLMBackend, has_price, is_auth_error, priced_name
 from models_access.diagnose import status
+from models_access.env import load_env
 from models_access.exceptions import FormatError, InterruptAgentFlow
 from models_access.gateway import ModelGateway, is_context_overflow
 from models_access.litellm import litellm_loaded, litellm_module, warm_up_litellm
 from models_access.litellm_config import deployments, locate
 from models_access.litellm_config import resolve as resolve_alias
-from models_access.paths import config_home
+from models_access.paths import config_home, model_home
 from models_access.protocols import ModelBackend
 from models_access.provider import (
     BASE_VARS,
@@ -85,8 +87,10 @@ __all__ = [
     "key_text",
     "litellm_loaded",
     "litellm_module",
+    "load_env",
     "locate",
     "message_from_events",
+    "model_home",
     "model_view_of",
     "normalize",
     "priced_name",

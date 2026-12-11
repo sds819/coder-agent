@@ -12,7 +12,6 @@ from coderagent.core.loop import AgentLoop
 from coderagent.core.session import SessionStore
 from coderagent.core.subagent import SubagentSpec, load_subagents
 from coderagent.models.router import ModelRouter
-from coderagent.paths import config_home
 from coderagent.skills.install import Installed, write_lock
 from coderagent.skills.source import Source
 from coderagent.testing.factory import build_executor
@@ -20,6 +19,7 @@ from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import COMMANDS, CommandContext, find, load_builtins, run
 from coderagent.version import __version__
+from models_access.config import settings_path
 from models_access.gateway import ModelGateway
 
 
@@ -223,13 +223,14 @@ def test_a_setting_that_does_not_exist_is_refused(tmp_path):
     assert context.config.model.model_name == ""
 
 
-def test_the_model_is_written_to_the_user_file(tmp_path):
+def test_the_model_is_written_to_the_file_of_the_layer(tmp_path):
+    """The settings of a model live in the file of the layer, not in the file of the user."""
     context, output = _context(tmp_path)
     context.config.model.model_name = "other/model"
 
     _run(context, output, "/model --save")
 
-    assert "other/model" in (config_home() / "config.yaml").read_text(encoding="utf-8")
+    assert "other/model" in settings_path().read_text(encoding="utf-8")
 
 
 def test_the_model_of_the_session_is_tried_out(tmp_path):

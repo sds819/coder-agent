@@ -10,10 +10,10 @@ from typer.testing import CliRunner
 
 from coderagent.config.loader import load_config
 from coderagent.core.session import SessionStore
-from coderagent.paths import config_home
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.ui.cli import app, main_impl
 from coderagent.version import __version__
+from models_access.config import settings_path
 
 
 def _config(tmp_path, monkeypatch):
@@ -113,7 +113,8 @@ def test_the_model_command_shows_the_settings(tmp_path, monkeypatch):
     assert "model:" in result.output
     assert "provider:" in result.output
     assert "api key:" in result.output
-    assert str(config_home() / "config.yaml") in result.output
+    assert str(settings_path()) in result.output
+    """The settings of a model live in the file of the layer."""
 
 
 def test_the_model_command_writes_the_settings(tmp_path, monkeypatch):
@@ -122,7 +123,7 @@ def test_the_model_command_writes_the_settings(tmp_path, monkeypatch):
     result = _model("--name", "deepseek/deepseek-flash", tmp_path=tmp_path)
 
     assert result.exit_code == 0
-    assert "deepseek/deepseek-flash" in (config_home() / "config.yaml").read_text(encoding="utf-8")
+    assert "deepseek/deepseek-flash" in settings_path().read_text(encoding="utf-8")
 
 
 def test_the_try_out_fails_and_writes_nothing(tmp_path, monkeypatch):
@@ -133,7 +134,7 @@ def test_the_try_out_fails_and_writes_nothing(tmp_path, monkeypatch):
 
     assert result.exit_code == 1
     assert "error" in result.output
-    assert not (config_home() / "config.yaml").exists()
+    assert not settings_path().exists()
 
 
 def test_the_answer_fits_the_schema(tmp_path, monkeypatch):
