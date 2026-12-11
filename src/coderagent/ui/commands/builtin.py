@@ -78,7 +78,8 @@ MODEL_SETTINGS = ("name", "base", "key", "retries")
 
 def _model(context: CommandContext, argument: str) -> None:
     from coderagent.config import writer
-    from coderagent.models import check, settings
+    from coderagent.models import check
+    from coderagent_models import settings
 
     argument = argument.strip()
     if not argument:
@@ -122,7 +123,7 @@ def _model_payload(model) -> dict:
 
 def _set_model(context: CommandContext, argument: str) -> None:
     """Set the settings of the session: `/model name=gpt-4o base=https://… key=sk-… retries=3`."""
-    from coderagent.models.settings import api_base_of
+    from coderagent_models.settings import api_base_of
 
     values = {}
     for part in argument.split():

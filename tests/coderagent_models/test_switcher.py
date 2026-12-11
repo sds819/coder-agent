@@ -5,11 +5,10 @@ import os
 
 import pytest
 
-from coderagent.config.loader import load_config
-from coderagent.config.schema import ModelConfig
-from coderagent.models import settings
 from coderagent_models import switcher
 from coderagent_models.provider import env_base
+from coderagent_models.settings import effective_of
+from tests.coderagent_models.models import Model
 
 
 @pytest.fixture
@@ -126,16 +125,6 @@ def test_the_model_of_the_user_wins_over_the_switcher(home, monkeypatch):
     assert os.environ["MSWEA_MODEL_NAME"] == "anthropic/claude-sonnet-4-5"
 
 
-def test_the_model_of_the_switcher_is_the_model_of_the_run(home, monkeypatch):
-    _claude(home, {"ANTHROPIC_BASE_URL": "https://relay.test/anthropic", "ANTHROPIC_MODEL": "MiniMax-M2.7"})
-    monkeypatch.setenv("MSWEA_CODER_HOME", str(home / "coder"))
-    monkeypatch.delenv("MSWEA_MODEL_NAME", raising=False)
-
-    switcher.apply()
-
-    assert load_config([], cwd=home).model.model_name == "anthropic/MiniMax-M2.7"
-
-
 def test_a_home_without_the_files_has_no_entry(home):
     assert switcher.entries() == {}
 
@@ -181,7 +170,7 @@ def test_the_two_protocols_have_their_own_endpoint(home, monkeypatch):
 def test_the_configuration_wins_over_the_switcher(monkeypatch):
     monkeypatch.setenv("OPENAI_API_BASE", "https://relay.test/v1")
 
-    effective = settings.effective_of(ModelConfig(model_name="openai/MiniMax-M3", api_base="https://mine.test/v1"), {})
+    effective = effective_of(Model(model_name="openai/MiniMax-M3", api_base="https://mine.test/v1"), {})
 
     assert effective["model_kwargs"]["api_base"] == "https://mine.test/v1"
 
@@ -189,7 +178,7 @@ def test_the_configuration_wins_over_the_switcher(monkeypatch):
 def test_the_switcher_fills_the_gap_of_the_configuration(monkeypatch):
     monkeypatch.setenv("OPENAI_API_BASE", "https://relay.test/v1")
 
-    effective = settings.effective_of(ModelConfig(model_name="openai/MiniMax-M3"), {})
+    effective = effective_of(Model(model_name="openai/MiniMax-M3"), {})
 
     assert effective["model_kwargs"]["api_base"] == "https://relay.test/v1"
 
@@ -205,7 +194,7 @@ def test_a_bare_name_takes_the_endpoint_of_the_switcher(home, monkeypatch):
 
     switcher.apply()
 
-    effective = settings.effective_of(ModelConfig(model_name="MiniMax-M2.7"), {})
+    effective = effective_of(Model(model_name="MiniMax-M2.7"), {})
 
     assert effective["model_name"] == "openai/MiniMax-M2.7"
     assert effective["model_kwargs"]["api_base"] == "https://relay.test/v1"

@@ -2,7 +2,6 @@
 
 import logging
 
-from coderagent.models.backends import LiteLLMBackend
 from coderagent_models.litellm_config import deployments, locate, resolve
 
 CONFIG = """
@@ -62,21 +61,6 @@ def test_a_file_that_is_not_there_has_no_aliases(tmp_path):
 
 def test_no_file_at_all_has_no_aliases():
     assert resolve("", "nengpa/minimax-m2.7") == ("nengpa/minimax-m2.7", {})
-
-
-def test_the_backend_takes_the_model_and_the_key_from_the_alias(tmp_path):
-    backend = LiteLLMBackend("nengpa/minimax-m2.7", litellm_config=_write(tmp_path))
-    assert backend.model_name == "openai/MiniMax-M2.7"
-    assert backend.model_kwargs == {"api_base": "https://api.nengpa.com/v1", "api_key": "sk-cp-secret"}
-
-
-def test_the_settings_of_the_configuration_win_over_the_alias(tmp_path):
-    backend = LiteLLMBackend(
-        "nengpa/minimax-m2.7",
-        model_kwargs={"api_key": "sk-other"},
-        litellm_config=_write(tmp_path),
-    )
-    assert backend.model_kwargs == {"api_base": "https://api.nengpa.com/v1", "api_key": "sk-other"}
 
 
 def test_a_relative_path_is_looked_for_in_the_home_of_the_user(tmp_path, monkeypatch):

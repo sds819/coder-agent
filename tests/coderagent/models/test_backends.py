@@ -166,6 +166,33 @@ def test_a_parameter_of_the_call_may_not_be_set_by_the_user():
         LiteLLMBackend("test/model", model_kwargs={"model": "other/model"})
 
 
+def test_the_backend_takes_the_model_and_the_key_from_the_alias(tmp_path):
+    path = tmp_path / "litellm_config.yaml"
+    path.write_text(
+        "model_list:\n  - model_name: my-alias\n    litellm_params:\n"
+        "      model: openai/MiniMax-M2.7\n      api_base: https://api.nengpa.com/v1\n      api_key: sk-cp-secret\n",
+        encoding="utf-8",
+    )
+
+    backend = LiteLLMBackend("my-alias", litellm_config=str(path))
+
+    assert backend.model_name == "openai/MiniMax-M2.7"
+    assert backend.model_kwargs == {"api_base": "https://api.nengpa.com/v1", "api_key": "sk-cp-secret"}
+
+
+def test_the_settings_of_the_configuration_win_over_the_alias(tmp_path):
+    path = tmp_path / "litellm_config.yaml"
+    path.write_text(
+        "model_list:\n  - model_name: my-alias\n    litellm_params:\n"
+        "      model: openai/MiniMax-M2.7\n      api_base: https://api.nengpa.com/v1\n      api_key: sk-cp-secret\n",
+        encoding="utf-8",
+    )
+
+    backend = LiteLLMBackend("my-alias", model_kwargs={"api_key": "sk-other"}, litellm_config=str(path))
+
+    assert backend.model_kwargs == {"api_base": "https://api.nengpa.com/v1", "api_key": "sk-other"}
+
+
 def test_the_parameters_of_the_alias_file_are_checked_too(tmp_path):
     path = tmp_path / "litellm_config.yaml"
     path.write_text(

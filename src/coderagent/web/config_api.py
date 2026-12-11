@@ -1,6 +1,6 @@
 """The permission settings, as the browser sees them.
 
-The settings of the model have their own modules now: `coderagent.models.settings`
+The settings of the model have their own modules now: `coderagent_models.settings`
 holds them, `coderagent.config.writer` writes them and `coderagent.models.check`
 tries them out.
 """

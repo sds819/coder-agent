@@ -276,6 +276,7 @@ def model_command(
     """
     from coderagent.config import writer
     from coderagent.models import check, settings
+    from coderagent_models.settings import view_text
 
     payload = {
         key: value
@@ -296,7 +297,7 @@ def model_command(
     if payload:
         typer.echo(f"Wrote {writer.write_user_model(payload)}")
         return
-    typer.echo(settings.view_text(settings.model_view(cwd), str(writer.user_config_path())))
+    typer.echo(view_text(settings.model_view(cwd), str(writer.user_config_path())))
 
 
 @app.command()
