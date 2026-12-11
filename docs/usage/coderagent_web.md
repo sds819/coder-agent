@@ -169,6 +169,14 @@ form sends one cheap call to the model and reports seven things:
 | The aliases file | Whether the file exists, whether it parses, and which aliases it has |
 | The tools | Whether the model calls the tools — without that the agent cannot work |
 
+**The model layer.** Under the model form the page says how the layer under it
+is doing: the version of the package (`model-access` on PyPI), the version of
+litellm under it, the version of python, the file of the aliases, and which
+providers have a key in the environment. It is the same report that
+`model-access check` prints, and a key is never in it — only whether there is
+one and where it comes from. The **API** has it too:
+`GET /api/config/model/status`.
+
 **What is written where**: only the user level file, `~/.coderagent/config.yaml`
 (or `$MSWEA_CODER_HOME/config.yaml`). The project level file
 (`.coderagent/config.yaml`) is **never** written — it is in the repository.
@@ -394,6 +402,7 @@ do not ask for the header — they start nothing.
 | GET | `/api/agents` | The sub agents, with the turns they may really make |
 | GET | `/api/config` | The model and the permission configuration, as the settings page sees them |
 | GET | `/api/config/model/key` | The key of the model, in clear text |
+| GET | `/api/config/model/status` | The state of the model layer: the versions, the keys, the files |
 | GET | `/lang/{language}` | The language of the pages, remembered in a cookie |
 | GET | `/api/i18n/{language}` | The strings of a language, for a browser that switches without a reload |
 | PUT | `/api/config/model` | Write the model settings to the user file |

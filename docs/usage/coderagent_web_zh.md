@@ -148,6 +148,11 @@ agent 干不了活），以及错在哪。
 | 别名文件 | 文件在不在、能不能解析、里面有哪些别名 |
 | 工具 | 模型会不会调工具——不会的话 agent 干不了活 |
 
+**模型层**。模型表单下面那一节说的是底下这一层怎么样：包的版本（PyPI 上叫
+`model-access`）、底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
+这就是 `model-access check` 打印的那一份，里面永远没有 key：只有有没有、从哪来。
+**API** 里也有：`GET /api/config/model/status`。
+
 三件要记住的事：
 
 - **只写用户级文件** `~/.coderagent/config.yaml`（或者 `$MSWEA_CODER_HOME/config.yaml`）。
@@ -287,6 +292,7 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | GET | `/api/agents` | 有哪些子 agent，它们真正生效的轮数是多少 |
 | GET | `/api/config` | 模型和权限的配置，跟设置页看到的一样 |
 | GET | `/api/config/model/key` | 模型的 key，明文 |
+| GET | `/api/config/model/status` | 模型层的状态：版本、key、文件 |
 | GET | `/lang/{language}` | 换个语言，记在 cookie 里 |
 | GET | `/api/i18n/{language}` | 一种语言的文案，给不想刷新页面的浏览器用 |
 | PUT | `/api/config/model` | 把模型设置写进用户级文件 |
