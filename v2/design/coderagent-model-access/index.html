@@ -1,0 +1,3035 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../coderagent-layout/">
+      
+      
+        <link rel="next" href="../milestones/M0-skeleton/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/coder.svg">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Topic — The model layer - The coding agent</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+  
+  
+  
+  
+  <style>:root{--md-annotation-icon:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M22%2012a10%2010%200%200%201-10%2010A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010m-12%206%206-6-6-6-1.4%201.4%204.6%204.6-4.6%204.6z%22/%3E%3C/svg%3E');}</style>
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/custom.css">
+    
+      <link rel="stylesheet" href="../../assets/gif-controls.css">
+    
+      <link rel="stylesheet" href="../../assets/image_theme.css">
+    
+      <link rel="stylesheet" href="../../assets/bubbles.css">
+    
+      <link rel="stylesheet" href="../../assets/navigation_cards.css">
+    
+      <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="The coding agent" class="md-header__button md-logo" aria-label="The coding agent" data-md-component="logo">
+      
+  <img src="../../assets/coder.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The coding agent
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Topic — The model layer
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-orange" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-orange" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sds819/coder-agent" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    sds819/coder-agent
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  The coding agent
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design (WIP)
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="The coding agent" class="md-nav__button md-logo" aria-label="The coding agent" data-md-component="logo">
+      
+  <img src="../../assets/coder.svg" alt="logo">
+
+    </a>
+    The coding agent
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sds819/coder-agent" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    sds819/coder-agent
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The coding agent
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The coding agent
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The whole thing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../readme_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_features_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The web interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_web_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The web interface (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_commands_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_subagents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sub agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_subagents_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sub agents (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_skills_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_hooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_hooks_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_sandbox_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sandbox (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_eval/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/coderagent_eval_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design (WIP)
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design (WIP)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coding-agent-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-design-logic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design logic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-answers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Context &amp; compaction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-vs-codex/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Compared with Codex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-skill-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Skill hub &amp; the skills page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Standing on its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-startup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — How fast it starts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coderagent-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The input is a region of its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 一句话结论
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 现状：为什么原来用不了
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 方案
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 方案">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 包里有什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 关键的一处解耦：鸭子类型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-modelevent-modelbackend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 一个中立模块：ModelEvent 与 ModelBackend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-coderagentcompat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 coderagent.compat 变成一层门面
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 一处保留
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 路径怎么定的
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 为什么不是别的做法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 为什么不是别的做法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-git" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 为什么不是只开一个 git 分支
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 为什么调用层也搬进来了
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-re-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 为什么旧路径留了一行 re-export
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-pydantic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 为什么协议放在新包里，而不是新包依赖 pydantic
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 怎么测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 迁移表
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 迁移表">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 真断了的（旧模块不存在了）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 换了住的地方，名字还在
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知代价
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 怎么装，怎么被别的系统用
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 怎么装，怎么被别的系统用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 三条路
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 别的系统要用的三个入口
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 怎么发出去
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 什么守着什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../milestones/M0-skeleton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M0 — Skeleton &amp; config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../milestones/M1-tools-permissions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M1 — Tools &amp; permissions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../milestones/M2-context-session/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M2 — Context &amp; sessions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../milestones/M3-ui-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M3 — UI &amp; extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../milestones/M4-advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M4 — Advanced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../milestones/M5-web-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5 — Web interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../milestones/M5-web-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5 — Web modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 一句话结论
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 现状：为什么原来用不了
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 方案
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 方案">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 包里有什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 关键的一处解耦：鸭子类型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-modelevent-modelbackend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 一个中立模块：ModelEvent 与 ModelBackend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-coderagentcompat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 coderagent.compat 变成一层门面
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 一处保留
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 路径怎么定的
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 为什么不是别的做法
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 为什么不是别的做法">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-git" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 为什么不是只开一个 git 分支
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 为什么调用层也搬进来了
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-re-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 为什么旧路径留了一行 re-export
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-pydantic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 为什么协议放在新包里，而不是新包依赖 pydantic
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 怎么测
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 迁移表
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 迁移表">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 真断了的（旧模块不存在了）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 换了住的地方，名字还在
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知代价
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 怎么装，怎么被别的系统用
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. 怎么装，怎么被别的系统用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 三条路
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 别的系统要用的三个入口
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 怎么发出去
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 什么守着什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+
+                  
+
+
+  
+    <a href="https://github.com/sds819/coder-agent/edit/main/docs/design/coderagent-model-access.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+    </a>
+  
+  
+
+
+<h1 id="_1">专题：模型层</h1>
+<blockquote>
+<p>一句话：<strong>「这个模型是哪家的、key 从哪来、怎么把它叫起来」不该住在 agent 里。</strong>
+它搬到了一个自己站得住的包 <code>coderagent_models</code> 里：别的系统可以直接依赖它。</p>
+<p>相关代码：<code>src/coderagent_models/</code>。
+测试：<code>tests/coderagent_models/</code>。
+分支：<code>feature/model-access</code>。</p>
+</blockquote>
+<hr>
+<h2 id="1">1. 一句话结论</h2>
+<p>模型调用原本分成两半，现在两半都在一个包里：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>是什么</th>
+<th>住在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>接入层</strong></td>
+<td>这模型是哪家的、key 和 endpoint 从哪来、别名文件怎么解析、cc-switch 选了哪个中转</td>
+<td><code>provider.py</code> <code>litellm_config.py</code> <code>switcher.py</code> <code>settings.py</code> <code>paths.py</code></td>
+</tr>
+<tr>
+<td><strong>调用层</strong></td>
+<td>怎么把请求发出去、流式事件怎么归一化、调用怎么记账、缓存标记怎么打</td>
+<td><code>litellm.py</code> <code>backends.py</code> <code>streaming.py</code> <code>gateway.py</code> <code>protocols.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>整个包<strong>不 import 任何 <code>coderagent.*</code></strong>。这不是约定，是一条测试守着的：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># tests/coderagent_models/test_standalone.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_the_package_does_not_import_the_coding_agent</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">==</span> <span class="p">[]</span>
+</code></pre></div>
+<p>所以别的系统想用同一套厂商识别、key 优先级和调用方式，有三条路：</p>
+<ol>
+<li><code>pip install coderagent-models</code>（独立轮子，见 §8）</li>
+<li>把 <code>src/coderagent_models/</code> 整个目录 vendor 进去</li>
+<li>从主包 <code>coder-agent</code> 里拿（主包也收录它）</li>
+</ol>
+<hr>
+<h2 id="2">2. 现状：为什么原来用不了</h2>
+<p>原来这些代码都在 <code>src/coderagent/models/</code> 里，跟路由、流式、预算混在一起。别的系统要用，只有两条路：</p>
+<ul>
+<li>把那几个文件拷过去（下次上游改了不会跟着变）</li>
+<li><code>pip install coder-agent</code>——于是把 textual、fastapi、uvicorn 全拖进来</li>
+</ul>
+<p>还有一个更隐蔽的问题：<strong>改一处要动一大片</strong>。加一家新厂商要碰 <code>provider.py</code> 的两张表、<code>settings.py</code>、
+<code>switcher.py</code>、<code>backends.py</code>，全都住在 agent 里，改完得跑 UI 的测试。</p>
+<p>最后还有一个记了很久的老问题：<code>models</code> 和 <code>core</code> 在<strong>包级别</strong>互相 import。今天不炸，只因为两条边在
+模块级别不对称（<code>models.streaming</code> 不 import <code>core</code>）。这种「今天不炸」是最贵的那种不炸。</p>
+<hr>
+<h2 id="3">3. 方案</h2>
+<h3 id="31">3.1 包里有什么</h3>
+<div class="highlight"><pre><span></span><code>src/coderagent_models/
+├── provider.py        # 厂商识别：PROVIDERS / FAMILIES / split / join / normalize / env_key / env_base
+├── litellm_config.py  # 别名文件：locate / deployments / resolve
+├── switcher.py        # cc-switch 写的 Claude Code / Codex 配置
+├── settings.py        # 名字、地址、key、参数：effective_of / model_view_of / api_base_of / join_name
+├── paths.py           # config_home()：~/.coderagent
+├── litellm.py         # litellm 的延迟导入与预热
+├── backends.py        # LiteLLMBackend：发请求、重试、缓存标记
+├── streaming.py       # ModelEvent / ToolCallAccumulator / message_from_events
+├── gateway.py         # ModelGateway：记账、上下文溢出
+├── protocols.py       # ModelBackend 协议
+├── exceptions.py      # InterruptAgentFlow / FormatError
+├── cache_control.py   # Anthropic 的缓存标记
+├── retry.py           # tenacity 的重试
+├── call.py prices.py reasoning.py verbosity.py
+├── version.py
+└── pyproject.toml     # 独立可打包：name = "coderagent-models"
+</code></pre></div>
+<p>依赖方向只有一条：</p>
+<div class="highlight"><pre><span></span><code>coderagent  →  coderagent_models
+</code></pre></div>
+<p>反向永远不成立。</p>
+<h3 id="32">3.2 关键的一处解耦：鸭子类型</h3>
+<p><code>effective_of(model, overrides)</code> 和 <code>model_view_of(model)</code> 原来收的是 pydantic 的
+<code>coderagent.config.schema.ModelConfig</code>。新包不能依赖 pydantic，也不能依赖 <code>coderagent.config</code>，
+所以参数改成了协议：</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ModelSettings</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">model_kwargs</span><span class="p">:</span> <span class="nb">dict</span>
+    <span class="n">api_key</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">api_base</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">litellm_config</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">reasoning_effort</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">max_retries</span><span class="p">:</span> <span class="nb">int</span>
+</code></pre></div>
+<p>pydantic 的 <code>ModelConfig</code> 天然满足它，<strong>调用方一行不用改</strong>。别的系统只要能说出这七件事，
+就能用上同一套逻辑。</p>
+<h3 id="33-modelevent-modelbackend">3.3 一个中立模块：<code>ModelEvent</code> 与 <code>ModelBackend</code></h3>
+<p>这是解掉那个老问题的地方。</p>
+<p>原来：</p>
+<div class="highlight"><pre><span></span><code>coderagent.models.gateway ──import──▶ coderagent.core.protocols
+coderagent.core.protocols ──import──▶ coderagent.models.streaming
+</code></pre></div>
+<p>现在事件和协议都住在新包里，环的两条边都断在包外：</p>
+<div class="highlight"><pre><span></span><code>coderagent_models.gateway ──import──▶ coderagent_models.protocols
+                                          └──import──▶ coderagent_models.streaming
+coderagent.core.protocols   # 只剩 ToolExecutor，不再 import 模型层
+coderagent.models            # 只剩 check.py / router.py / settings.py
+</code></pre></div>
+<p><code>coderagent.core.protocols</code> 只剩下 <code>ToolExecutor</code>（那是 agent 的事），<code>coderagent.models</code> 只剩下
+<code>check.py</code>、<code>router.py</code>、<code>settings.py</code>。<strong>包级别的环没有了</strong>，而且由一条测试守着：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># tests/coderagent/test_no_cycle.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_the_models_do_not_import_the_core</span><span class="p">():</span> <span class="o">...</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_the_core_does_not_import_the_models</span><span class="p">():</span> <span class="o">...</span>
+</code></pre></div>
+<h3 id="34-coderagentcompat">3.4 <code>coderagent.compat</code> 变成一层门面</h3>
+<p><code>compat</code> 本来就是「mini-swe-agent 的兼容层，名字不变，用它的代码不用改」。所以它现在只是门面：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># src/coderagent/compat/__init__.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.cache_control</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_cache_control</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FormatError</span><span class="p">,</span> <span class="n">InterruptAgentFlow</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.retry</span><span class="w"> </span><span class="kn">import</span> <span class="n">retry</span>
+</code></pre></div>
+<p><code>coderagent.compat.retry</code>、<code>coderagent.compat.set_cache_control</code>、<code>coderagent.compat.FormatError</code>
+这些名字<strong>继续能用</strong>（同一份实现，两个名字）。<code>coderagent.compat.cache_control</code> 和
+<code>coderagent.compat.retry</code> 这两个<strong>模块路径</strong>没有了——实现搬走了。</p>
+<h3 id="35">3.5 一处保留</h3>
+<p><code>coderagent/models/settings.py</code> 没有被清空。它留着三个要读用户配置文件的函数：</p>
+<ul>
+<li><code>effective_model(cwd, overrides)</code></li>
+<li><code>effective_api_key(cwd)</code></li>
+<li><code>model_view(cwd)</code></li>
+</ul>
+<p>这三个要 <code>load_config</code>，那是 agent 的事。其余的（<code>effective_of</code>、<code>model_view_of</code>、<code>view_text</code>、
+<code>api_base_of</code>、<code>hint</code>……）全在新包里。</p>
+<h3 id="36">3.6 路径怎么定的</h3>
+<p><code>config_home()</code> 原来在 <code>coderagent/paths.py</code>，18 个调用点都在用。搬家之后它住在新包里，
+<code>coderagent/paths.py</code> 改成 re-export：</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">config_home</span>
+</code></pre></div>
+<p>18 个调用点一个没动。</p>
+<hr>
+<h2 id="4">4. 为什么不是别的做法</h2>
+<h3 id="41-git">4.1 为什么不是只开一个 git 分支</h3>
+<p>分支不解决复用：<code>git clone</code> 之后要自己挑文件、自己删掉 agent 的依赖。一个「能被别人拿去用」的
+东西，得是一个<strong>能被 import 的包</strong>，而且得有一个测试说明它没有拖别人下水。</p>
+<p>分支是<strong>工作流</strong>的边界（后面的模型调用改动都在 <code>feature/model-access</code> 上进行），包是<strong>代码</strong>的边界。
+两件事，分开做。</p>
+<h3 id="42">4.2 为什么调用层也搬进来了</h3>
+<p>一开始只搬了接入层，理由是「新包要零依赖，谁都能用」。搬调用层要付两笔钱：</p>
+<ul>
+<li><strong>依赖</strong>：新包从 <code>pyyaml</code> 变成 <code>pyyaml + litellm + tenacity</code>（外加 <code>tomli</code>，只在 python 3.10 上：
+  <code>tomllib</code> 是 3.11 才进标准库的，cc-switch 的 <code>.codex/config.toml</code> 要读）</li>
+<li><strong>litellm 的体积</strong>：<code>pip install coderagent-models</code> 会把 litellm 拖进来</li>
+</ul>
+<p>两笔钱都值得付，理由是：<strong>别的系统要用这个包，本来就得有 litellm</strong>。litellm 就是跟各厂商说话的
+那层协议——它不是这个项目的附属品，是这个项目跟外面说话时用的嘴。把它留在 agent 里，等于说
+「你能用我们的厂商识别和 key 优先级，但发请求得回 agent 里发」——那还是没法复用。</p>
+<p>而且这两笔钱其实是<strong>已经付过的</strong>：主包本来就依赖 litellm 和 tenacity，litellm 的体积在
+<code>pip install coder-agent</code> 时已经付过了。新包只是把同一笔钱换了个地方付。</p>
+<p>有一个性质是保住了的：<strong>litellm 仍然是延迟导入的</strong>。</p>
+<div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="s2">"litellm"</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span>
+<span class="kc">False</span>
+</code></pre></div>
+<p>只有真正要发请求的时候，那两秒才付。</p>
+<h3 id="43-re-export">4.3 为什么旧路径留了一行 re-export</h3>
+<p><code>coderagent/models/provider.py</code>、<code>litellm_config.py</code>、<code>switcher.py</code>、<code>streaming.py</code>、<code>backends.py</code>
+这些模块<strong>真的断了</strong>：旧路径不存在了。留一行 <code>from coderagent_models.provider import *</code> 看着很温柔，
+但它会让「真搬」变成「两份代码」——下次改动又会漏掉一处。</p>
+<p><code>coderagent/models/settings.py</code> 和 <code>coderagent/compat/</code> 是另一回事：它们本来就是门面，留着名字
+是它们的本职（旧路径继续 import 得到那些名字）。</p>
+<h3 id="44-pydantic">4.4 为什么协议放在新包里，而不是新包依赖 pydantic</h3>
+<p>新包一旦依赖 pydantic，别的系统就得装 pydantic。而 pydantic 的 <code>ModelConfig</code> 里还有一堆
+agent 特有的字段（routing、capabilities、verbosity……），那些不属于「怎么接一个模型」。</p>
+<hr>
+<h2 id="5">5. 怎么测</h2>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>守什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/coderagent_models/test_standalone.py</code></td>
+<td>新包不 import <code>coderagent</code>，它的测试也不 import（架构闸门）</td>
+</tr>
+<tr>
+<td><code>tests/coderagent/test_no_cycle.py</code></td>
+<td><code>models</code> 与 <code>core</code> 不再互相 import（架构闸门）</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_provider.py</code></td>
+<td>厂商识别、key/base 优先级</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_litellm_config.py</code></td>
+<td>别名文件</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_switcher.py</code></td>
+<td>cc-switch</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_settings.py</code></td>
+<td><code>effective_of</code> / <code>model_view_of</code>（用鸭子类型，不碰 agent）</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_streaming.py</code></td>
+<td>流式事件</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_backends.py</code></td>
+<td>backend、重试、缓存标记</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_lazy.py</code></td>
+<td>litellm 仍然是延迟导入</td>
+</tr>
+<tr>
+<td><code>.github/workflows/package-models.yaml</code></td>
+<td>轮子装进干净环境还能用（CI）</td>
+</tr>
+</tbody>
+</table>
+<p><code>tests/coderagent_models/test_settings.py</code> 里的 <code>Model</code> 是个 dataclass，七个字段，
+<strong>不是</strong> <code>ModelConfig</code>。这一点很重要：如果哪天新包偷偷需要了 agent 的配置，
+鸭子类型就再也满足不了，测试会红。</p>
+<p>端到端手工验：</p>
+<div class="highlight"><pre><span></span><code>coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">                                  </span><span class="c1"># 走 models/check.py，真调一次模型</span>
+<span class="nv">OPENAI_API_BASE</span><span class="o">=</span>https://relay.test/v1<span class="w"> </span>coder<span class="w"> </span>--model<span class="w"> </span>deepseek-chat<span class="w">   </span><span class="c1"># 只有 base，没有 key</span>
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import coderagent_models, sys; print('litellm' in sys.modules)"</span><span class="w">   </span><span class="c1"># False</span>
+</code></pre></div>
+<p>第二条是最容易被搬坏的规则：<code>env_base()</code> 的优先级——名字里没写厂商、厂商自己没有 key、
+但环境里有 <code>OPENAI_API_BASE</code> 时，落到了 OpenAI 协议的中转站。</p>
+<hr>
+<h2 id="6">6. 迁移表</h2>
+<h3 id="61">6.1 真断了的（旧模块不存在了）</h3>
+<table>
+<thead>
+<tr>
+<th>旧路径</th>
+<th>新路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coderagent.models.provider</code></td>
+<td><code>coderagent_models.provider</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.litellm_config</code></td>
+<td><code>coderagent_models.litellm_config</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.switcher</code></td>
+<td><code>coderagent_models.switcher</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.streaming</code></td>
+<td><code>coderagent_models.streaming</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.backends</code></td>
+<td><code>coderagent_models.backends</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.gateway</code></td>
+<td><code>coderagent_models.gateway</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.call</code></td>
+<td><code>coderagent_models.call</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.prices</code></td>
+<td><code>coderagent_models.prices</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.reasoning</code></td>
+<td><code>coderagent_models.reasoning</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models.verbosity</code></td>
+<td><code>coderagent_models.verbosity</code></td>
+</tr>
+<tr>
+<td><code>coderagent.models</code>（<code>litellm_module</code> / <code>litellm_loaded</code> / <code>warm_up_litellm</code>）</td>
+<td><code>coderagent_models.litellm</code></td>
+</tr>
+<tr>
+<td><code>coderagent.core.protocols.ModelBackend</code></td>
+<td><code>coderagent_models.protocols.ModelBackend</code></td>
+</tr>
+<tr>
+<td><code>coderagent.compat.cache_control</code>（模块）</td>
+<td><code>coderagent_models.cache_control</code></td>
+</tr>
+<tr>
+<td><code>coderagent.compat.retry</code>（模块）</td>
+<td><code>coderagent_models.retry</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="62">6.2 换了住的地方，名字还在</h3>
+<table>
+<thead>
+<tr>
+<th>旧路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coderagent.models.settings.effective_of</code> 等</td>
+<td>从新包里 import 过来，一个实现，两个名字</td>
+</tr>
+<tr>
+<td><code>coderagent.compat.retry</code> / <code>.set_cache_control</code> / <code>.FormatError</code>（名字）</td>
+<td>同上：<code>from coderagent.compat import retry</code> 照样能用</td>
+</tr>
+<tr>
+<td><code>coderagent.compat.exceptions.FormatError</code> / <code>.InterruptAgentFlow</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>coderagent.paths.config_home</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>coderagent.models.settings.effective_model</code> / <code>.effective_api_key</code> / <code>.model_view</code></td>
+<td>不变</td>
+</tr>
+<tr>
+<td><code>coderagent.models.check</code> / <code>.router</code> / <code>.settings</code></td>
+<td>不变（留在 agent）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>模块与名字的区别</strong>：<code>coderagent.compat.retry</code> 这个<strong>模块</strong>没有了（代码搬走了），
+但 <code>coderagent.compat.retry</code> 这个<strong>名字</strong>还在（<code>from coderagent.compat import retry</code>）。
+两者同名，是故意的：compat 的本职就是让旧名字继续能用。</p>
+<p><code>coderagent_models/__init__.py</code> 把常用的都导出来了，短路径也行：</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span><span class="p">,</span> <span class="n">ModelGateway</span><span class="p">,</span> <span class="n">ModelEvent</span><span class="p">,</span> <span class="n">effective_of</span><span class="p">,</span> <span class="n">provider_of</span>
+</code></pre></div>
+<hr>
+<h2 id="7">7. 已知代价</h2>
+<ol>
+<li><strong>公开路径变了</strong>。项目自称「as a library」，这是 breaking change。缓解：上面的迁移表。
+   没有 shim。</li>
+<li><strong>新包不再是「轻量」的</strong>。<code>pip install coderagent-models</code> 会拉进 litellm。只想要「认厂商、拿 key」
+   的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。</li>
+<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.11</code>，新包 <code>coderagent-models 0.2.0</code>。主包不依赖新包
+   （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
+   （<code>.github/workflows/release-models.yaml</code>），手动触发，见 §8.3。</li>
+<li><strong>闸门测试是长期维护成本</strong>。以后有人在新包里 import 一次 <code>coderagent</code>，测试就红；
+   有人让 <code>models</code> 和 <code>core</code> 互相 import，<code>test_no_cycle.py</code> 就红。
+   这是故意的——它拦的是「依赖方向倒过来」这种改起来最贵的错。</li>
+<li><strong>搬过去的代码带着原来的耦合气味</strong>。<code>settings.py</code> 里那套「key 从哪来」的优先级，
+   本质上是 coderagent 的产品决策（cc-switch 的优先级、<code>.env</code> 的顺序）。搬出去意味着别的系统
+   继承了这套优先级。这是有意的（照抄，不重写）。</li>
+<li><strong><code>coderagent_models</code> 现在带着 <code>InterruptAgentFlow</code></strong>（名字里带「agent」）。这是为了让
+   <code>FormatError</code> 保持原来的继承关系（<code>FormatError(InterruptAgentFlow)</code>），
+   而 <code>Submitted</code> 留在 compat 里继承同一个基类——<strong>一份实现，一个类对象</strong>。</li>
+<li><strong>compat 变成了一层门面</strong>：<code>coderagent.compat.retry</code> 这些名字还在，实现住在新包里。
+   这跟 <code>coderagent/models/settings.py</code> 现在的做法一样，是有意的过渡，不是两份代码。</li>
+<li><strong>主包的轮子里也有一份 <code>coderagent_models</code></strong>。根 <code>pyproject.toml</code> 的
+   <code>include = ["coderagent*", "coderagent_models*"]</code> 把它一起收进 <code>coder-agent</code>。
+   所以 <code>pip install coder-agent</code> 和 <code>pip install coderagent-models</code> 装的是同一个顶层包名——
+   <strong>两个都装会互相盖</strong>。要独立包就别装主包。</li>
+</ol>
+<hr>
+<h2 id="8">8. 怎么装，怎么被别的系统用</h2>
+<h3 id="81">8.1 三条路</h3>
+<table>
+<thead>
+<tr>
+<th>路</th>
+<th>命令</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>独立轮子</td>
+<td><code>pip install coderagent-models</code></td>
+<td>别的系统，只要模型这一层</td>
+</tr>
+<tr>
+<td>主包</td>
+<td><code>pip install coder-agent</code></td>
+<td>还要 agent 本身（主包也收录了这份代码）</td>
+</tr>
+<tr>
+<td>vendor</td>
+<td>把 <code>src/coderagent_models/</code> 拷进自己的仓库</td>
+<td>装不了包的环境</td>
+</tr>
+</tbody>
+</table>
+<p>独立轮子的构建跟主包是分开的：<code>uv build src/coderagent_models</code>。
+（子包的 <code>pyproject.toml</code> 就在它要打包的目录里面，所以要在那个目录里 build。）</p>
+<h3 id="82">8.2 别的系统要用的三个入口</h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span><span class="p">,</span> <span class="n">effective_of</span><span class="p">,</span> <span class="n">provider_of</span>
+
+<span class="n">provider_of</span><span class="p">(</span><span class="s2">"gpt-4o"</span><span class="p">)</span>     <span class="c1"># "openai"：这是哪家的</span>
+<span class="n">effective_of</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="p">{})</span>   <span class="c1"># 名字、地址、key、参数</span>
+<span class="n">LiteLLMBackend</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>       <span class="c1"># 发请求</span>
+</code></pre></div>
+<p><code>effective_of</code> 收的是七个字段的鸭子类型（§3.2），不是 pydantic 的 <code>ModelConfig</code>——
+别的系统不用装 pydantic。<code>litellm</code> 是延迟导入的：import 这个包不付那两秒。</p>
+<h3 id="83">8.3 怎么发出去</h3>
+<p>版本号在 <code>src/coderagent_models/version.py</code>，自己长，跟主包不同步（<code>.github/bump_version.py</code>
+只管主包）。改完跑 <code>.github/workflows/release-models.yaml</code>（手动触发，带一个「发到 Test PyPI
+而不是 PyPI」的开关）。</p>
+<p>流水线用 OIDC trusted publishing，<strong>不存 token</strong>。前提是 PyPI 上要有 <code>coderagent-models</code>
+这个项目，并且它信任这个仓库（trusted publisher：workflow <code>release-models.yaml</code>）。
+这一步要项目所有者在 PyPI 上点，代码里做不了。</p>
+<p>所以流水线有第三个开关：<strong>「只构建，不上传」</strong>。PyPI 那边配好之前，先用它跑一遍：构建、
+<code>twine check</code>、装进干净环境冒烟——全都做完，但不碰 PyPI。配好之后，去掉这个开关。</p>
+<h3 id="84">8.4 什么守着什么</h3>
+<table>
+<thead>
+<tr>
+<th>闸门</th>
+<th>守什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.github/workflows/package-models.yaml</code></td>
+<td>build 出轮子 → 装进一个干净环境 → 跑子包自己的测试 → 断言 <code>coderagent</code> 和 <code>litellm</code> 都不在 <code>sys.modules</code> 里</td>
+</tr>
+<tr>
+<td><code>tests/coderagent_models/test_standalone.py</code></td>
+<td>包和它的测试都不 import <code>coderagent</code>。它找的是<strong>装出来的那个包</strong>（<code>coderagent_models.__file__</code>），不是某个目录——所以对着源码树跑、对着轮子跑，守的是同一件事</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+
+
+<div class="floating-bubbles">
+<div class="floating-bubbles-title">Our projects</div>
+  <a href="https://swe-agent.com/" class="bubble" title="SWE-agent">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/sweagent_logo.svg" alt="SWE-agent">
+    <span class="bubble-tooltip">SWE-agent</span>
+  </a>
+  <a href="https://swe-rex.com/" class="bubble" title="SWE-rex">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/swerex_logo.svg" alt="SWE-rex">
+    <span class="bubble-tooltip">SWE-ReX</span>
+  </a>
+  <a href="https://swesmith.com" class="bubble" title="SWE-smith">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/swesmith_logo.png" alt="SWE-smith">
+    <span class="bubble-tooltip">SWE-smith</span>
+  </a>
+  <a href="https://swebench.com" class="bubble" title="SWE-bench">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/swebench_logo.png" alt="SWE-bench">
+    <span class="bubble-tooltip">SWE-bench</span>
+  </a>
+  <a href="https://codeclash.ai" class="bubble" title="CodeClash">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/codeclash_logo.svg" alt="CodeClash">
+    <span class="bubble-tooltip">CodeClash</span>
+  </a>
+  <a href="https://www.swebench.com/sb-cli/" class="bubble" title="sb-cli">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/sbcli_logo.svg" alt="sb-cli">
+    <span class="bubble-tooltip">sb-cli</span>
+  </a>
+</div>
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../coderagent-layout/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Topic — The input is a region of its own">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Topic — The input is a region of its own
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../milestones/M0-skeleton/" class="md-footer__link md-footer__link--next" aria-label="Next: M0 — Skeleton &amp; config">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                M0 — Skeleton &amp; config
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "navigation.top", "content.action.edit", "navigation.footer", "content.code.copy", "content.footnote.tooltips", "header.autohide", "announce.dismiss", "content.code.annotate", "navigation.tabs", "navigation.tabs.sticky"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/js/sh-annotation.js"></script>
+      
+        <script src="../../assets/js/gif-controls.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html><!-- Floating Bubbles -->

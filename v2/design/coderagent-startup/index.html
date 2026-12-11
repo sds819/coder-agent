@@ -1214,6 +1214,8 @@
       
         
       
+        
+      
     
     
     
@@ -1730,6 +1732,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../coderagent-model-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../milestones/M0-skeleton/" class="md-nav__link">
         
   
@@ -2108,9 +2138,9 @@
 <h1 id="_1">专题：启动有多快</h1>
 <blockquote>
 <p>一句话：<strong>界面不是慢，是被一个 import 挡住了。</strong>那几秒的 <code>import litellm</code> 被挪到了屏幕之后。</p>
-<p>相关代码：<code>src/coderagent/models/{__init__,prices,backends}.py</code>、<code>src/coderagent/core/tokens.py</code>、
-<code>src/coderagent/compat/retry.py</code>、<code>src/coderagent/ui/tui.py</code>、<code>src/coderagent/ui/widgets/markdown_message.py</code>。
-测试：<code>tests/coderagent/models/test_prices.py</code>、<code>tests/coderagent/core/test_tokens.py</code>。
+<p>相关代码：<code>src/coderagent_models/{litellm,prices,backends}.py</code>、<code>src/coderagent/core/tokens.py</code>、
+<code>src/coderagent_models/retry.py</code>、<code>src/coderagent/ui/tui.py</code>、<code>src/coderagent/ui/widgets/markdown_message.py</code>。
+测试：<code>tests/coderagent_models/test_prices.py</code>、<code>tests/coderagent/core/test_tokens.py</code>。
 改动：提交 <code>8b2f568a</code>（分支 <code>perf/fast-start</code>）。</p>
 </blockquote>
 <hr>
@@ -2172,7 +2202,7 @@
 <h2 id="4-importtime">4. 定位：<code>importtime</code> 说出了谁</h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-X<span class="w"> </span>importtime<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import coderagent.ui.tui"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-t<span class="s1">'|'</span><span class="w"> </span>-k2<span class="w"> </span>-rn<span class="w"> </span><span class="p">|</span><span class="w"> </span>head
 </code></pre></div>
-<p>改之前的输出里，<code>litellm</code> 挂在 <code>coderagent.models.backends</code> 下面，而且是整棵树里最大的一坨。
+<p>改之前的输出里，<code>litellm</code> 挂在 <code>coderagent_models.backends</code> 下面，而且是整棵树里最大的一坨。
 单独测它：</p>
 <div class="highlight"><pre><span></span><code>import litellm   →   8.09 s   （本机）
 </code></pre></div>
@@ -2277,7 +2307,7 @@
 <hr>
 <h2 id="8">8. 怎么守住这条线</h2>
 <ul>
-<li><strong>价格表</strong>：<code>tests/coderagent/models/test_prices.py</code> 覆盖「表里有没有」「带前缀的名字认不认」「文件不在时怎么办」。</li>
+<li><strong>价格表</strong>：<code>tests/coderagent_models/test_prices.py</code> 覆盖「表里有没有」「带前缀的名字认不认」「文件不在时怎么办」。</li>
 <li><strong>token 估算</strong>：<code>tests/coderagent/core/test_tokens.py</code> 覆盖推迟读取时的启发式与读完之后的一致性。</li>
 <li><strong>启动时间本身没有测试</strong>（不好测，也不该拿秒数当断言）。想看现状，跑一次 §3 的脚本，
   或者 <code>python -X importtime</code> 看第一行是谁。<strong>新增顶层 import 之前，先看一眼 importtime。</strong></li>
