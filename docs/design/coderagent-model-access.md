@@ -222,7 +222,7 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 
 | 测试 | 守什么 |
 |---|---|
-| `tests/coderagent_models/test_standalone.py` | 新包不 import `coderagent`（架构闸门） |
+| `tests/coderagent_models/test_standalone.py` | 新包不 import `coderagent`，它的测试也不 import（架构闸门） |
 | `tests/coderagent/test_no_cycle.py` | `models` 与 `core` 不再互相 import（架构闸门） |
 | `tests/coderagent_models/test_provider.py` | 厂商识别、key/base 优先级 |
 | `tests/coderagent_models/test_litellm_config.py` | 别名文件 |

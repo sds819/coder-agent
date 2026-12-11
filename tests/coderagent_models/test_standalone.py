@@ -10,6 +10,7 @@ import ast
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[2] / "src" / "coderagent_models"
+TESTS = Path(__file__).resolve().parent
 FORBIDDEN = "coderagent"
 """The package of the coding agent. The access layer must not need it."""
 
@@ -37,3 +38,13 @@ def test_the_package_does_not_import_the_coding_agent():
 
 def test_the_package_is_not_empty():
     assert [path.name for path in PACKAGE.rglob("*.py")] != []
+
+
+def test_the_tests_of_the_package_do_not_need_the_coding_agent():
+    """The tests of a package that stands on its own do not need the agent either."""
+    assert [
+        f"{path.name}: {name}"
+        for path in sorted(TESTS.rglob("*.py"))
+        for name in _imported(path)
+        if name.split(".")[0] == FORBIDDEN
+    ] == []
