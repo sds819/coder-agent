@@ -35,6 +35,9 @@ Repository = "https://github.com/sds819/coder-agent"
 Documentation = "https://sds819.github.io/coder-agent/latest/"
 "Bug Tracker" = "https://github.com/sds819/coder-agent/issues"
 
+[project.scripts]
+model-access = "coderagent_models.cli:main"
+
 
 [tool.setuptools]
 packages = ["coderagent_models"]

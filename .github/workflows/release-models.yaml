@@ -70,6 +70,8 @@ jobs:
         assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
         print(coderagent_models.__version__)
         PY
+        ${Python_ROOT_DIR}/bin/model-access check --json > /tmp/diagnosis.json || true
+        ${Python_ROOT_DIR}/bin/python -c "import json; assert json.load(open('/tmp/diagnosis.json'))['package']['name'] == 'model-access'"
 
     - name: Upload to Test PyPI
       if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi == 'true' }}
@@ -122,6 +124,8 @@ jobs:
         assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
         print(coderagent_models.__version__)
         PY
+        ${Python_ROOT_DIR}/bin/model-access check --json > /tmp/diagnosis.json || true
+        ${Python_ROOT_DIR}/bin/python -c "import json; assert json.load(open('/tmp/diagnosis.json'))['package']['name'] == 'model-access'"
 
     - name: The model layer from PyPI
       if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi != 'true' }}
@@ -134,3 +138,5 @@ jobs:
         assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
         print(coderagent_models.__version__)
         PY
+        ${Python_ROOT_DIR}/bin/model-access check --json > /tmp/diagnosis.json || true
+        ${Python_ROOT_DIR}/bin/python -c "import json; assert json.load(open('/tmp/diagnosis.json'))['package']['name'] == 'model-access'"

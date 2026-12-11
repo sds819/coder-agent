@@ -49,3 +49,13 @@ jobs:
           assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
           print(coderagent_models.__version__)
           PY
+      - name: The wheel brings the command of the model layer
+        run: |
+          /tmp/wheel/bin/model-access check --json > /tmp/diagnosis.json || true
+          /tmp/wheel/bin/python - <<'PY'
+          import json
+          report = json.load(open("/tmp/diagnosis.json"))
+          assert report["package"]["name"] == "model-access", "the command does not know its own name"
+          assert "litellm" not in __import__("sys").modules, "the diagnosis does not import litellm"
+          print(report["package"]["version"])
+          PY
