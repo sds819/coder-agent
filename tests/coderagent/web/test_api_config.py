@@ -83,7 +83,7 @@ def test_the_page_points_at_the_page_of_the_layer(make_client):
     page = make_client().get("/settings").text
 
     assert "model-access web" in page
-    assert "model-access.yaml" in page
+    assert "~/.model-access/settings.yaml" in page
 
 
 def test_the_endpoints_of_the_model_are_gone(make_client):

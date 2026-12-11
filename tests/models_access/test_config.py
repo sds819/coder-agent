@@ -1,21 +1,23 @@
 """The settings of the layer: the file that keeps them."""
 
+from pathlib import Path
+
 import yaml
 
 from models_access import config
-from models_access.paths import config_home
+from models_access.paths import model_home
 
 
 def _file() -> dict:
     """The file of the settings, as it is on the disk."""
-    path = config_home() / "model-access.yaml"
+    path = model_home() / "settings.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def test_the_settings_are_written_to_the_file_of_the_layer():
     path = config.write({"model_name": "openai/gpt-4o", "api_base": "https://api.openai.com/v1"})
 
-    assert path == config_home() / "model-access.yaml"
+    assert path == model_home() / "settings.yaml"
     assert _file() == {"model_name": "openai/gpt-4o", "api_base": "https://api.openai.com/v1"}
 
 
@@ -25,7 +27,7 @@ def test_a_file_that_is_not_there_is_empty():
 
 def test_only_the_settings_of_the_layer_are_read():
     """The routing of the purposes belongs to the system that takes the layer."""
-    path = config_home() / "model-access.yaml"
+    path = model_home() / "settings.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("model_name: openai/gpt-4o\nrouting:\n  main: other/model\n", encoding="utf-8")
 
@@ -33,7 +35,7 @@ def test_only_the_settings_of_the_layer_are_read():
 
 
 def test_a_number_that_is_not_a_number_is_not_a_setting():
-    path = config_home() / "model-access.yaml"
+    path = model_home() / "settings.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("max_retries: many\n", encoding="utf-8")
 
@@ -111,3 +113,24 @@ def test_the_settings_of_the_file_are_the_settings_of_the_layer():
 
 def test_a_file_that_is_not_there_gives_the_default_of_the_layer():
     assert config.settings().max_retries == 3
+
+
+def test_the_settings_live_in_the_home_of_the_layer(monkeypatch):
+    """The layer stands on its own: its files live in a home of their own."""
+    monkeypatch.delenv("MSWEA_CODER_HOME", raising=False)
+    monkeypatch.delenv("MSWEA_MODEL_HOME", raising=False)
+
+    assert config.settings_path() == Path.home() / ".model-access" / "settings.yaml"
+
+
+def test_the_home_of_the_layer_may_be_named(monkeypatch, tmp_path):
+    monkeypatch.setenv("MSWEA_MODEL_HOME", str(tmp_path / "layer"))
+
+    assert config.settings_path() == tmp_path / "layer" / "settings.yaml"
+
+
+def test_the_home_of_the_coder_wins_when_it_is_named(monkeypatch, tmp_path):
+    """One switch moves everything of the user to one place."""
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "coder"))
+
+    assert config.settings_path() == tmp_path / "coder" / "settings.yaml"

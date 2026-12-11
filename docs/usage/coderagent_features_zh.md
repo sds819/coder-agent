@@ -1265,7 +1265,7 @@ The web interface listens on 0.0.0.0: everybody who can reach that address can d
   `shell_environment`、`history`，还有 `profiles` 和 `profile`。
 - **路径**——`MSWEA_CODER_HOME` 可以把用户级文件挪到别处。
 - **设置页只写用户级文件**——项目级那份在仓库里，永远不写。模型的设置写进
-  模型层自己的文件 `~/.coderagent/model-access.yaml`。
+  模型层自己的文件 `~/.model-access/settings.yaml`。
 
 ### 用法例子
 

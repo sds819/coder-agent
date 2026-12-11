@@ -53,10 +53,10 @@ model cannot be called, so a script can ask.
 
 ## The settings of the layer
 
-The settings of a model live in a file of their own:
+The settings of a model live in a file of their own, in a home of their own:
 
 ```
-~/.coderagent/model-access.yaml      # or $MSWEA_CODER_HOME/model-access.yaml
+~/.model-access/settings.yaml        # or $MSWEA_MODEL_HOME/settings.yaml
 ```
 
 The layer owns that file: `models_access.config` reads it and writes it. The
@@ -168,8 +168,9 @@ deployments("aliases.yaml")  # the entries of the file, by their alias
 resolve_alias("aliases.yaml", "mine")  # the real model and the parameters of that alias
 ```
 
-A relative path is looked for in the home of the user (`~/.coderagent`, or
-`MSWEA_CODER_HOME`) first, and in the working directory after it.
+A relative path is looked for in the home of the coder (`~/.coderagent`, or
+`MSWEA_CODER_HOME`) first, in the home of the layer (`~/.model-access`, or
+`MSWEA_MODEL_HOME`) after it, and in the working directory last.
 
 ## The relay of cc-switch
 

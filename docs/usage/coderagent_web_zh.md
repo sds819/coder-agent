@@ -107,7 +107,7 @@ slash 命令不能带图。
 打开 `/settings`：这里有两样东西——模型层的状态，和 agent 的权限。
 
 **模型参数不在这里写。**它们住在模型层自己的文件里
-（`~/.coderagent/model-access.yaml`，或者 `$MSWEA_CODER_HOME/model-access.yaml`），
+（`~/.model-access/settings.yaml`，或者 `$MSWEA_MODEL_HOME/settings.yaml`），
 写它们的是模型层的那一页：
 
 ```bash
@@ -353,7 +353,7 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 - **key 从不出服务器**。设置页只拿到 `api_key_set` 和末四位，API 交不出去别的秘密。
   也没有哪个接口会把模型的 key 明文发出来：它由模型层的那一页写进去，
   也只由模型层读出来。
-- **API key 只写模型层的文件**（`~/.coderagent/model-access.yaml`），绝不写进会进 git
+- **API key 只写模型层的文件**（`~/.model-access/settings.yaml`），绝不写进会进 git
   的项目级文件。
 - **下载探不进内网**。技能页的下载只走 `https://`，指向内网的主机被拒绝。
 

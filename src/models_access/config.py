@@ -19,13 +19,13 @@ import yaml
 
 from models_access.call import check_reserved
 from models_access.diagnose import Settings
-from models_access.paths import config_home
+from models_access.paths import model_home
 from models_access.reasoning import EFFORTS
 from models_access.settings import api_base_of, join_name
 from models_access.verbosity import VERBOSITIES
 
-FILE_NAME = "model-access.yaml"
-"""The name of the file of the settings, in the home of the user."""
+FILE_NAME = "settings.yaml"
+"""The name of the file of the settings, in the home of the layer."""
 
 FIELDS = (
     "model_name",
@@ -50,7 +50,7 @@ new one.
 
 def settings_path() -> Path:
     """The file of the settings of the layer."""
-    return config_home() / FILE_NAME
+    return model_home() / FILE_NAME
 
 
 def read() -> dict[str, Any]:

@@ -165,17 +165,26 @@ from models_access.retry import retry
 模型的参数（名字、地址、key、别名文件、调用参数）住在**这一层自己的文件**里：
 
 ```
-~/.coderagent/model-access.yaml     # 或者 $MSWEA_CODER_HOME/model-access.yaml
+~/.model-access/settings.yaml       # 或者 $MSWEA_MODEL_HOME/settings.yaml
 ```
 
 文件归这一层管：格式在包里（`models_access/config.py`），读在包里，写也在包里。
 谁拿走这个包，谁就能读同一份设置——这是「一份设置，到处都能用」的意思。
 
+这一层的家是它自己的：`~/.model-access`（`MSWEA_MODEL_HOME` 可以改）。
+它不是 `~/.coderagent`——那个目录是 agent 的（会话、技能、配置），一个只装了
+`model-access` 的系统不该在用户的家里造一个叫 coderagent 的目录。
+不过 `MSWEA_CODER_HOME` 一旦被点名，这一层就把文件放在那儿：一个开关把用户的东西
+挪到同一个地方，测试也是这么隔开的。
+
+别名文件（`litellm_config.yaml`）两边都找：先找 agent 的家（老用户在那儿有文件），
+再找这一层的家，最后找工作目录。
+
 agent 通过包读它：`coderagent/config/loader.py` 把它当成自己配置里的一层，
 放在用户级文件之后、profile 之前：
 
 ```
-默认值 < 项目 < 用户(config.yaml) < 模型层(model-access.yaml) < profile < 命令行
+默认值 < 项目 < 用户(config.yaml) < 模型层(settings.yaml) < profile < 命令行
 ```
 
 依赖方向没有变：还是 agent → 包。这一层不知道 agent 的配置文件长什么样

@@ -119,8 +119,8 @@ what it cost.
 Two things: the state of the model layer, and the permissions of the agent.
 
 **The settings of a model are not written here.** They live in the file of the
-layer — `~/.coderagent/model-access.yaml` (or
-`$MSWEA_CODER_HOME/model-access.yaml`) — and the page that writes them is the
+layer — `~/.model-access/settings.yaml` (or
+`$MSWEA_MODEL_HOME/settings.yaml`) — and the page that writes them is the
 one of the layer:
 
 ```bash
@@ -417,7 +417,7 @@ Read this before you put it on a network.
   secret. There is no endpoint that gives the key of the model: it is written
   by the page of the layer and read from the file of the layer.
 - **The api key is written to the file of the layer only**
-  (`~/.coderagent/model-access.yaml`), never to the project file that goes
+  (`~/.model-access/settings.yaml`), never to the project file that goes
   into the repository.
 - **A download cannot reach into the network.** The downloads of the skills
   page only go to `https://`, and a host that points inside the network is

@@ -24,7 +24,7 @@ from models_access.gateway import ModelGateway, is_context_overflow
 from models_access.litellm import litellm_loaded, litellm_module, warm_up_litellm
 from models_access.litellm_config import deployments, locate
 from models_access.litellm_config import resolve as resolve_alias
-from models_access.paths import config_home
+from models_access.paths import config_home, model_home
 from models_access.protocols import ModelBackend
 from models_access.provider import (
     BASE_VARS,
@@ -87,6 +87,7 @@ __all__ = [
     "litellm_module",
     "locate",
     "message_from_events",
+    "model_home",
     "model_view_of",
     "normalize",
     "priced_name",

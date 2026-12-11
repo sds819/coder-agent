@@ -1412,7 +1412,7 @@ The web interface listens on 0.0.0.0: everybody who can reach that address can d
   else.
 - **The settings page writes the user file only** — the project file is in
   the repository and is never written. The settings of a model go to the file
-  of the layer, `~/.coderagent/model-access.yaml`.
+  of the layer, `~/.model-access/settings.yaml`.
 
 ### Example
 

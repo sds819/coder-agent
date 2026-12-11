@@ -6,6 +6,7 @@ import yaml
 from coderagent.config import writer
 from coderagent.models import check, settings
 from coderagent.paths import config_home
+from models_access.paths import model_home
 from models_access.provider import PROVIDERS
 from models_access.settings import view_text
 
@@ -26,7 +27,7 @@ def _user_file() -> dict:
 
 def _layer_file() -> dict:
     """The file of the settings of the layer, as it is on the disk."""
-    path = config_home() / "model-access.yaml"
+    path = model_home() / "settings.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
@@ -36,7 +37,7 @@ def test_the_settings_are_written_to_the_file_of_the_layer(tmp_path):
 
     path = writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
 
-    assert path == config_home() / "model-access.yaml"
+    assert path == model_home() / "settings.yaml"
     assert _layer_file()["model_name"] == "deepseek/deepseek-flash"
     assert "deepseek" not in (tmp_path / ".coderagent" / "config.yaml").read_text(encoding="utf-8")
     """The project level file is never written: it is in the repository."""
@@ -208,7 +209,7 @@ def test_the_try_out_never_writes():
     report = check.test_connection({"model_name": "not-a-real-provider/nope", "model_kwargs": {}})
 
     assert report["ok"] is False
-    assert not (config_home() / "model-access.yaml").exists()
+    assert not (model_home() / "settings.yaml").exists()
 
 
 def test_the_view_text_says_the_key_and_the_file():
@@ -223,11 +224,11 @@ def test_the_view_text_says_the_key_and_the_file():
             "key_env": "OPENAI_API_KEY",
             "max_retries": 3,
         },
-        "/home/x/.coderagent/model-access.yaml",
+        "/home/x/.model-access/settings.yaml",
     )
 
     assert "model: openai/MiniMax-M2.7" in text
     assert "provider: openai" in text
     assert "api base: https://api.nengpa.com/v1" in text
     assert "the environment (OPENAI_API_KEY)" in text
-    assert "file: /home/x/.coderagent/model-access.yaml" in text
+    assert "file: /home/x/.model-access/settings.yaml" in text
