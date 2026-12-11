@@ -1,0 +1,50 @@
+name: The model layer
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'README_zh.md'
+      - 'mkdocs.yml'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'README_zh.md'
+      - 'mkdocs.yml'
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: Build the wheel of the model layer
+        run: uv build src/coderagent_models
+      - name: A clean environment that knows nothing of the coding agent
+        run: |
+          uv venv /tmp/wheel --python 3.13
+          uv pip install --python /tmp/wheel/bin/python pytest pytest-asyncio src/coderagent_models/dist/*.whl
+      - name: The wheel stands on its own
+        run: |
+          /tmp/wheel/bin/python -m pytest tests/coderagent_models -v
+      - name: The wheel does not pull the world in
+        run: |
+          /tmp/wheel/bin/python - <<'PY'
+          import sys, coderagent_models
+          assert "coderagent" not in sys.modules, "the wheel pulls the coding agent in"
+          assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
+          print(coderagent_models.__version__)
+          PY

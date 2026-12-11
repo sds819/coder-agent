@@ -9,7 +9,10 @@ thing this package is meant to avoid.
 import ast
 from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parents[2] / "src" / "coderagent_models"
+import coderagent_models
+
+PACKAGE = Path(coderagent_models.__file__).parent
+"""The package as it was installed: the source tree, or a wheel."""
 TESTS = Path(__file__).resolve().parent
 FORBIDDEN = "coderagent"
 """The package of the coding agent. The access layer must not need it."""
