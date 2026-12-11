@@ -2496,7 +2496,7 @@
 </code></pre></div>
 <p>所以别的系统想用同一套厂商识别、key 优先级和调用方式，有三条路：</p>
 <ol>
-<li><code>pip install coderagent-models</code>（独立轮子，见 §8）</li>
+<li><code>pip install model-access</code>（独立轮子，见 §8）</li>
 <li>把 <code>src/coderagent_models/</code> 整个目录 vendor 进去</li>
 <li>从主包 <code>coder-agent</code> 里拿（主包也收录它）</li>
 </ol>
@@ -2530,7 +2530,7 @@
 ├── retry.py           # tenacity 的重试
 ├── call.py prices.py reasoning.py verbosity.py
 ├── version.py
-└── pyproject.toml     # 独立可打包：name = "coderagent-models"
+└── pyproject.toml     # 独立可打包：name = "model-access"
 </code></pre></div>
 <p>依赖方向只有一条：</p>
 <div class="highlight"><pre><span></span><code>coderagent  →  coderagent_models
@@ -2606,7 +2606,7 @@ coderagent.models            # 只剩 check.py / router.py / settings.py
 <ul>
 <li><strong>依赖</strong>：新包从 <code>pyyaml</code> 变成 <code>pyyaml + litellm + tenacity</code>（外加 <code>tomli</code>，只在 python 3.10 上：
   <code>tomllib</code> 是 3.11 才进标准库的，cc-switch 的 <code>.codex/config.toml</code> 要读）</li>
-<li><strong>litellm 的体积</strong>：<code>pip install coderagent-models</code> 会把 litellm 拖进来</li>
+<li><strong>litellm 的体积</strong>：<code>pip install model-access</code> 会把 litellm 拖进来</li>
 </ul>
 <p>两笔钱都值得付，理由是：<strong>别的系统要用这个包，本来就得有 litellm</strong>。litellm 就是跟各厂商说话的
 那层协议——它不是这个项目的附属品，是这个项目跟外面说话时用的嘴。把它留在 agent 里，等于说
@@ -2805,9 +2805,9 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <ol>
 <li><strong>公开路径变了</strong>。项目自称「as a library」，这是 breaking change。缓解：上面的迁移表。
    没有 shim。</li>
-<li><strong>新包不再是「轻量」的</strong>。<code>pip install coderagent-models</code> 会拉进 litellm。只想要「认厂商、拿 key」
+<li><strong>新包不再是「轻量」的</strong>。<code>pip install model-access</code> 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。</li>
-<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.11</code>，新包 <code>coderagent-models 0.2.0</code>。主包不依赖新包
+<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.11</code>，新包 <code>model-access 0.2.0</code>。主包不依赖新包
    （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
    （<code>.github/workflows/release-models.yaml</code>），手动触发，见 §8.3。</li>
 <li><strong>闸门测试是长期维护成本</strong>。以后有人在新包里 import 一次 <code>coderagent</code>，测试就红；
@@ -2823,7 +2823,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
    这跟 <code>coderagent/models/settings.py</code> 现在的做法一样，是有意的过渡，不是两份代码。</li>
 <li><strong>主包的轮子里也有一份 <code>coderagent_models</code></strong>。根 <code>pyproject.toml</code> 的
    <code>include = ["coderagent*", "coderagent_models*"]</code> 把它一起收进 <code>coder-agent</code>。
-   所以 <code>pip install coder-agent</code> 和 <code>pip install coderagent-models</code> 装的是同一个顶层包名——
+   所以 <code>pip install coder-agent</code> 和 <code>pip install model-access</code> 装的是同一个顶层包名——
    <strong>两个都装会互相盖</strong>。要独立包就别装主包。</li>
 </ol>
 <hr>
@@ -2840,7 +2840,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <tbody>
 <tr>
 <td>独立轮子</td>
-<td><code>pip install coderagent-models</code></td>
+<td><code>pip install model-access</code></td>
 <td>别的系统，只要模型这一层</td>
 </tr>
 <tr>
@@ -2857,6 +2857,8 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 </table>
 <p>独立轮子的构建跟主包是分开的：<code>uv build src/coderagent_models</code>。
 （子包的 <code>pyproject.toml</code> 就在它要打包的目录里面，所以要在那个目录里 build。）</p>
+<p><strong>两个名字</strong>：PyPI 上的项目叫 <code>model-access</code>，import 的名字是 <code>coderagent_models</code>。
+<code>pip install model-access</code>，然后 <code>import coderagent_models</code>——两个都对得上。</p>
 <h3 id="82">8.2 别的系统要用的三个入口</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span><span class="p">,</span> <span class="n">effective_of</span><span class="p">,</span> <span class="n">provider_of</span>
 
@@ -2870,10 +2872,10 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <p>版本号在 <code>src/coderagent_models/version.py</code>，自己长，跟主包不同步（<code>.github/bump_version.py</code>
 只管主包）。改完跑 <code>.github/workflows/release-models.yaml</code>（手动触发，带一个「发到 Test PyPI
 而不是 PyPI」的开关）。</p>
-<p>流水线用 OIDC trusted publishing，<strong>不存 token</strong>。前提是 PyPI 上要有 <code>coderagent-models</code>
+<p>流水线用 OIDC trusted publishing，<strong>不存 token</strong>。前提是 PyPI 上要有 <code>model-access</code>
 这个项目，并且它信任这个仓库（trusted publisher：workflow <code>release-models.yaml</code>）。
 这一步要项目所有者在 PyPI 上点，代码里做不了。</p>
-<p>所以流水线有第三个开关：<strong>「只构建，不上传」</strong>。PyPI 那边配好之前，先用它跑一遍：构建、
+<p>PyPI 那边还没配好时，先用「只构建，不上传」跑一遍：构建、
 <code>twine check</code>、装进干净环境冒烟——全都做完，但不碰 PyPI。配好之后，去掉这个开关。</p>
 <h3 id="84">8.4 什么守着什么</h3>
 <table>
