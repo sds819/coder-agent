@@ -1,26 +1,9 @@
 """Protocols for the pluggable parts of the coding agent."""
 
-from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, Protocol
-
-from coderagent.models.streaming import ModelEvent
+from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from coderagent.tools.permissions import PermissionPolicy
-
-
-class ModelBackend(Protocol):
-    """A language model backend."""
-
-    def query(self, messages: list[dict], tools: list[dict] | None = None, **kwargs) -> dict:
-        """Return a normalized assistant message: content, tool_calls and cost."""
-        ...
-
-    def query_stream(self, messages: list[dict], tools: list[dict] | None = None, **kwargs) -> Iterator[ModelEvent]:
-        """Yield the answer as it arrives."""
-        ...
-
-    def get_template_vars(self) -> dict[str, Any]: ...
 
 
 class ToolExecutor(Protocol):

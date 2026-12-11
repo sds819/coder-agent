@@ -4,7 +4,7 @@ import litellm
 import pytest
 
 from coderagent.models.backends import LiteLLMBackend, is_auth_error
-from coderagent.models.streaming import ModelEvent, message_from_events
+from coderagent_models.streaming import ModelEvent, message_from_events
 
 
 class _Delta:

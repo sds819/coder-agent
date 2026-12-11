@@ -349,7 +349,7 @@ def test_a_command_that_is_interrupted_ends_the_turn(tmp_path):
 
 def test_the_turn_is_stopped_while_the_model_answers(tmp_path):
     """Ctrl+C cuts the answer of the model short: the user does not wait for the rest."""
-    from coderagent.models.streaming import ModelEvent
+    from coderagent_models.streaming import ModelEvent
 
     class Chatty:
         model_name = "chatty"

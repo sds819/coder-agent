@@ -3,9 +3,9 @@
 from collections.abc import Iterator
 from typing import Any
 
-from coderagent.core.protocols import ModelBackend
 from coderagent.models import litellm_module
-from coderagent.models.streaming import ModelEvent, cache_tokens, message_from_events, usage_tokens
+from coderagent_models.protocols import ModelBackend
+from coderagent_models.streaming import ModelEvent, cache_tokens, message_from_events, usage_tokens
 
 
 def is_context_overflow(error: Exception) -> bool:

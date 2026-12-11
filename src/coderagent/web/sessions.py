@@ -18,7 +18,6 @@ from coderagent.config.schema import Config
 from coderagent.core.content import parts
 from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.loop import AgentLoop
-from coderagent.core.protocols import ModelBackend
 from coderagent.core.session import Session, SessionStore
 from coderagent.models.backends import has_price, priced_name
 from coderagent.run import build_loop, build_store, remember_capability, settle
@@ -26,6 +25,7 @@ from coderagent.tools.permissions import PermissionMode
 from coderagent.version import __version__
 from coderagent.web.approver import WebApprover
 from coderagent.web.events import TRANSIENT_KINDS, normalize
+from coderagent_models.protocols import ModelBackend
 
 BUFFER_SIZE = 1000
 """How many items a session keeps for the browsers that come late."""

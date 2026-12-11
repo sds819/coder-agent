@@ -18,7 +18,6 @@ from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.loop import AgentLoop, TurnResult
 from coderagent.core.os_sandbox import Confinement
 from coderagent.core.otel import OtlpExporter
-from coderagent.core.protocols import ModelBackend
 from coderagent.core.sandbox import build_environment
 from coderagent.core.session import SessionStore
 from coderagent.core.subagent import SubAgentRunner, load_subagents, subagent_index
@@ -55,6 +54,7 @@ from coderagent.tools.permissions import HeadlessApprover, PermissionPolicy, Rul
 from coderagent.tools.registry import estimate_tokens
 from coderagent.tools.rules import load_rules
 from coderagent.ui.commands import register as register_command
+from coderagent_models.protocols import ModelBackend
 from coderagent_models.provider import env_base
 
 logger = logging.getLogger("coderagent.run")

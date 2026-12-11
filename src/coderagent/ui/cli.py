@@ -13,13 +13,13 @@ from pydantic import ValidationError
 
 from coderagent.config.loader import load_config, problems
 from coderagent.config.schema import Config
-from coderagent.core.protocols import ModelBackend
 from coderagent.core.session import Session, SessionStore, session_priced
 from coderagent.models.backends import priced_name
 from coderagent.run import build_loop, build_store, remember_capability, run_turn
 from coderagent.ui.render import last_message, render
 from coderagent.ui.spinner import TerminalDots
 from coderagent.version import __version__
+from coderagent_models.protocols import ModelBackend
 
 app = typer.Typer(rich_markup_mode="rich", invoke_without_command=True, no_args_is_help=False)
 

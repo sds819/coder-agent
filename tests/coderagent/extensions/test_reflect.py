@@ -22,9 +22,9 @@ from coderagent.extensions.reflect import (
     user_memory_path,
 )
 from coderagent.models.gateway import ModelGateway
-from coderagent.models.streaming import ModelEvent
 from coderagent.run import run_turn, settle_session
 from coderagent.testing.scripted_model import ScriptedModel
+from coderagent_models.streaming import ModelEvent
 
 
 def _memory(tmp_path) -> MemoryConfig:
