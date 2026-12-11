@@ -94,6 +94,7 @@ Documentation = "https://sds819.github.io/coder-agent/latest/"
 
 [project.scripts]
 coder = "coderagent.ui.cli:app"
+model-access = "coderagent_models.cli:main"
 
 [tool.setuptools]
 include-package-data = true
