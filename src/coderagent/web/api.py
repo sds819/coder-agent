@@ -20,7 +20,7 @@ from coderagent.core.content import check_image
 from coderagent.core.session import session_priced
 from coderagent.core.subagent import effective_turns, load_subagents
 from coderagent.core.telemetry import collect
-from coderagent.models import check, settings
+from coderagent.models import settings
 from coderagent.tools.permissions import ApprovalDecision, PermissionMode
 from coderagent.ui.commands import COMMANDS, load_builtins
 from coderagent.ui.widgets.diff_view import make_diff
@@ -367,22 +367,6 @@ def get_config(request: Request) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail=problems(error)) from None
 
 
-@router.put("/config/model")
-def put_config(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
-    """Write the model settings to the user level configuration file."""
-    try:
-        path = writer.write_user_model(body)
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
-    return {"ok": True, "path": str(path), "model": settings.model_view(request.app.state.cwd)}
-
-
-@router.get("/config/model/key")
-def get_config_key(request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
-    """The key of the model, so that it can be read in the settings page."""
-    return {"api_key": settings.effective_api_key(request.app.state.cwd)}
-
-
 @router.get("/config/model/status")
 def get_model_status(request: Request) -> dict[str, Any]:
     """The state of the model layer: the versions, the keys, the files."""
@@ -401,12 +385,6 @@ def put_permissions(body: dict, request: Request, _: None = Depends(require_clie
         "path": str(path),
         "permissions": config_api.permissions_view(request.app.state.cwd, server_mode=_server_mode(request)),
     }
-
-
-@router.post("/config/model/test")
-def check_model(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
-    """Try the model out, to see whether the settings work."""
-    return check.test_connection(settings.effective_model(request.app.state.cwd, body))
 
 
 # -- the files -------------------------------------------------------------

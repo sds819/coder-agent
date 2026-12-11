@@ -3,51 +3,13 @@
 {% block title %}coder — settings{% endblock %}
 {% block content %}
 <main class="page">
-  <h1>Model</h1>
+  <h1>Settings</h1>
   <p class="note">
-    The settings are written to the user level configuration file
-    (<code id="config-path">~/.coderagent/config.yaml</code>). The project level file is never written.
-    A new session picks the new settings up; the running session keeps the model it has.
+    The settings of the model are not written here: the model layer keeps them
+    in a file of its own (<code>~/.coderagent/model-access.yaml</code>). The page
+    of the layer writes them — <code>model-access web</code> — and the agent
+    reads them from there.
   </p>
-
-  <form id="model-form">
-    <label>Provider
-      <select id="model-provider">
-        <option value="">(none)</option>
-      </select>
-      <small id="model-provider-note" class="source"></small>
-      <small class="source">the provider of the model; the backend puts it in front of the name. Leave it empty when the endpoint or the family of the model decides</small>
-    </label>
-    <label>Model name
-      <input id="model-name" placeholder="MiniMax-M2.7">
-      <small class="source">the name of the model on its own, without the provider</small>
-    </label>
-    <label>API base
-      <input id="api-base" placeholder="https://api.deepseek.com">
-    </label>
-    <label>API key
-      <input id="api-key" type="password" placeholder="click to show it">
-      <small id="model-key-source" class="source"></small>
-      <small class="source">a click shows the key, a second click hides it again</small>
-    </label>
-    <label>Max retries
-      <input id="max-retries" type="number" min="0" max="20">
-    </label>
-    <p class="note">
-      The rest of the model (the thinking budget, the routing, the extra
-      parameters) is written in the configuration file.
-    </p>
-    <div class="row">
-      <button type="submit" class="primary">Save</button>
-      <button type="button" id="model-test">Test</button>
-      <span id="config-message" class="note"></span>
-    </div>
-    <p class="note" id="model-test-result"></p>
-    <p class="note">
-      The test tries the settings of this form out. It writes nothing: saving is
-      a step of its own, and a setting that does not work yet is worth writing down.
-    </p>
-  </form>
 
   <h2>The model layer</h2>
   <p class="note">
@@ -64,7 +26,8 @@
 
   <h2>Permissions</h2>
   <p class="note">
-    The permissions go to the same user level configuration file. A new session
+    The permissions go to the user level configuration file
+    (<code id="config-path">~/.coderagent/config.yaml</code>). A new session
     picks the mode up; the running session keeps the mode it has. The mode of a
     running session is in the chat page.
   </p>
