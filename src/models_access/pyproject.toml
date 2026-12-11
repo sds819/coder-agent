@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 
 [project]
-name = "coderagent-models"
+name = "model-access"
 dynamic = ["version"]
 description = "The model layer of the coding agent: how a model is reached and how it is called"
 readme = "README.md"
