@@ -3131,19 +3131,19 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <p>流水线分两个 job：<strong>build</strong> 负责构建、检查、冒烟，把轮子交出去；<strong>publish</strong> 只做一件事——
 把轮子交给 PyPI。两个 job 分开，是为了让「上传之前先把东西验一遍」成为流水线自己的顺序，
 而不是靠谁记得。</p>
-<p><code>publish</code> 声明了 <code>environment: pypi</code>。这个 environment 上只挂着一条规则：<strong>只有 <code>main</code>
-能部署进去</strong>——发出去的东西只从主线来，除此之外<strong>不拦人</strong>：这条流水线本来就是手动触发的，
+<p><code>publish</code> 声明了 <code>environment: pypi</code>。这个 environment 上只挂着一条规则：<strong>部署分支策略</strong>——
+<code>main</code> 和 <code>feature/model-access</code> 能部署进去，此外<strong>不拦人</strong>：这条流水线本来就是手动触发的，
 多一次审批只是多一次等待。</p>
 <p>一次发布长这样：</p>
 <ol>
-<li>Actions → <em>Release the model layer to PyPI</em> → <em>Run workflow</em>，选 <code>main</code>，按需要改开关</li>
+<li>Actions → <em>Release the model layer to PyPI</em> → <em>Run workflow</em>，选 <code>main</code>（或 <code>feature/model-access</code>），按需要改开关</li>
 <li><strong>build</strong> 跑完：构建、<code>twine check</code>、装进干净环境冒烟，都绿</li>
 <li><strong>publish</strong> 接手轮子，传给 PyPI</li>
 <li><strong>smoke-test</strong> 从 PyPI 装一遍，跑通才算完</li>
 </ol>
 <p>想让发布再多一道人工闸门，就在 <code>pypi</code> environment 上加 required reviewer：
-<code>publish</code> 会停在 <em>Waiting for approval</em>，批了才上传。<strong>没有它的时候不要犹豫</strong>——
-PyPI 上的版本撤不回来。</p>
+<code>publish</code> 会停在 <em>Waiting for approval</em>，批了才上传。<strong>现在没有它</strong>——
+owner 定了「发布不等人」，上传 PyPI 撤不回来，所以那道剩下的是分支策略。</p>
 <h3 id="85">8.5 什么守着什么</h3>
 <table>
 <thead>
