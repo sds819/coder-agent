@@ -5,8 +5,10 @@ its key comes from, and how to call it. It stands on its own: it does not
 import the coding agent, so any other system may take it.
 
 ```bash
-pip install coderagent-models
+pip install model-access
 ```
+
+The distribution is `model-access`, the import name is `coderagent_models`.
 
 ```python
 from coderagent_models import LiteLLMBackend, effective_of, provider_of
