@@ -422,20 +422,20 @@ trusted publisher 那张表有四个字段要**逐字**对上（大小写敏感�
 把轮子交给 PyPI。两个 job 分开，是为了让「上传之前先把东西验一遍」成为流水线自己的顺序，
 而不是靠谁记得。
 
-`publish` 声明了 `environment: pypi`。这个 environment 上只挂着一条规则：**只有 `main`
-能部署进去**——发出去的东西只从主线来，除此之外**不拦人**：这条流水线本来就是手动触发的，
+`publish` 声明了 `environment: pypi`。这个 environment 上只挂着一条规则：**部署分支策略**——
+`main` 和 `feature/model-access` 能部署进去，此外**不拦人**：这条流水线本来就是手动触发的，
 多一次审批只是多一次等待。
 
 一次发布长这样：
 
-1. Actions → *Release the model layer to PyPI* → *Run workflow*，选 `main`，按需要改开关
+1. Actions → *Release the model layer to PyPI* → *Run workflow*，选 `main`（或 `feature/model-access`），按需要改开关
 2. **build** 跑完：构建、`twine check`、装进干净环境冒烟，都绿
 3. **publish** 接手轮子，传给 PyPI
 4. **smoke-test** 从 PyPI 装一遍，跑通才算完
 
 想让发布再多一道人工闸门，就在 `pypi` environment 上加 required reviewer：
-`publish` 会停在 *Waiting for approval*，批了才上传。**没有它的时候不要犹豫**——
-PyPI 上的版本撤不回来。
+`publish` 会停在 *Waiting for approval*，批了才上传。**现在没有它**——
+owner 定了「发布不等人」，上传 PyPI 撤不回来，所以那道剩下的是分支策略。
 
 ### 8.5 什么守着什么
 
