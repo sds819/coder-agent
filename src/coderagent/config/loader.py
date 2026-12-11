@@ -11,6 +11,7 @@ from coderagent.config.schema import Config
 from coderagent.core.os_sandbox import FULL_ACCESS, MODES
 from coderagent.core.trust import tightened, waiting, without_untrusted
 from coderagent.paths import config_home
+from models_access.config import read as read_layer
 
 DEFAULTS_PATH = Path(__file__).parent / "defaults.yaml"
 PROJECT_CONFIG = Path(".coderagent") / "config.yaml"
@@ -54,6 +55,8 @@ def config_layers(cwd: Path | None = None) -> list[tuple[str, dict]]:
     user = config_home() / "config.yaml"
     if user.exists():
         layers.append(("user", _read(user)))
+    layers.append(("model-access", {"model": read_layer()}))
+    """The settings of the model layer. They are the ones of the layer: it keeps them."""
     return layers
 
 

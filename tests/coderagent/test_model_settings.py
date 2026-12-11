@@ -1,4 +1,4 @@
-"""The settings of the model: the file of the user, the view and the try-out."""
+"""The settings of the model: the file of the layer, the view and the try-out."""
 
 import pytest
 import yaml
@@ -24,22 +24,48 @@ def _user_file() -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def test_the_settings_are_written_to_the_user_file(tmp_path):
+def _layer_file() -> dict:
+    """The file of the settings of the layer, as it is on the disk."""
+    path = config_home() / "model-access.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def test_the_settings_are_written_to_the_file_of_the_layer(tmp_path):
     (tmp_path / ".coderagent").mkdir()
     (tmp_path / ".coderagent" / "config.yaml").write_text("model:\n  model_name: other/model\n", encoding="utf-8")
 
     path = writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
 
-    assert path == config_home() / "config.yaml"
-    assert _user_file()["model"]["model_name"] == "deepseek/deepseek-flash"
+    assert path == config_home() / "model-access.yaml"
+    assert _layer_file()["model_name"] == "deepseek/deepseek-flash"
     assert "deepseek" not in (tmp_path / ".coderagent" / "config.yaml").read_text(encoding="utf-8")
     """The project level file is never written: it is in the repository."""
+
+
+def test_the_file_of_the_user_keeps_the_sections_that_are_not_about_the_model(tmp_path):
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("agent:\n  max_turns: 7\n", encoding="utf-8")
+
+    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
+
+    assert _user_file()["agent"]["max_turns"] == 7
+
+
+def test_the_settings_of_the_layer_win_over_the_file_of_the_user(tmp_path):
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("model:\n  model_name: other/model\n", encoding="utf-8")
+
+    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
+
+    assert settings.model_view(tmp_path)["model_name"] == "deepseek/deepseek-flash"
 
 
 def test_a_setting_that_is_the_default_is_not_written():
     writer.write_user_model({"model_name": "deepseek/deepseek-flash", "max_retries": 3, "set_cache_control": None})
 
-    assert _user_file()["model"] == {"model_name": "deepseek/deepseek-flash"}
+    assert _layer_file() == {"model_name": "deepseek/deepseek-flash"}
     """The default may change: the user who never touched it must get the new one."""
 
 
@@ -48,7 +74,7 @@ def test_an_empty_key_removes_the_key():
 
     writer.write_user_model({"api_key": ""})
 
-    assert "api_key" not in (_user_file().get("model") or {})
+    assert "api_key" not in _layer_file()
 
 
 def test_a_key_that_is_not_given_keeps_the_one_that_is_set():
@@ -56,14 +82,22 @@ def test_a_key_that_is_not_given_keeps_the_one_that_is_set():
 
     writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
 
-    assert _user_file()["model"]["api_key"] == "sk-secret-value"
+    assert _layer_file()["api_key"] == "sk-secret-value"
 
 
 def test_a_model_that_does_not_work_is_written_all_the_same():
     """The write never calls the model: a setting to fix later is worth writing down."""
     writer.write_user_model({"model_name": "not-a-real-provider/nope"})
 
-    assert _user_file()["model"]["model_name"] == "not-a-real-provider/nope"
+    assert _layer_file()["model_name"] == "not-a-real-provider/nope"
+
+
+def test_the_routing_stays_in_the_file_of_the_user():
+    """The routing of the purposes belongs to the agent, not to the layer."""
+    writer.write_user_model({"model_name": "deepseek/deepseek-flash", "routing": {"cheap": "other/model"}})
+
+    assert _user_file()["model"]["routing"] == {"cheap": "other/model"}
+    assert "routing" not in _layer_file()
 
 
 def test_what_a_model_takes_is_written_to_the_user_file():
@@ -77,8 +111,8 @@ def test_what_a_model_takes_is_added_to_the_settings_that_are_there():
     writer.write_user_capability("openai/MiniMax-M3", "image", False)
 
     model = _user_file()["model"]
-    assert model["model_name"] == "openai/MiniMax-M3"
     assert model["capabilities"] == {"openai/MiniMax-M3": {"image": False}}
+    assert _layer_file()["model_name"] == "openai/MiniMax-M3"
 
 
 def test_the_view_shows_the_settings_of_the_page(tmp_path):
@@ -123,19 +157,19 @@ def test_the_provider_and_the_model_are_put_together():
     """The page has two fields: the backend joins them."""
     writer.write_user_model({"provider": "openai", "model_name": "MiniMax-M2.7"})
 
-    assert _user_file()["model"]["model_name"] == "openai/MiniMax-M2.7"
+    assert _layer_file()["model_name"] == "openai/MiniMax-M2.7"
 
 
 def test_the_provider_that_is_chosen_wins_over_the_one_that_is_written():
     writer.write_user_model({"provider": "anthropic", "model_name": "openai/MiniMax-M2.7"})
 
-    assert _user_file()["model"]["model_name"] == "anthropic/MiniMax-M2.7"
+    assert _layer_file()["model_name"] == "anthropic/MiniMax-M2.7"
 
 
 def test_a_name_without_a_provider_is_not_given_one():
     writer.write_user_model({"provider": "", "model_name": "MiniMax-M2.7"})
 
-    assert _user_file()["model"]["model_name"] == "MiniMax-M2.7"
+    assert _layer_file()["model_name"] == "MiniMax-M2.7"
 
 
 def test_an_alias_keeps_its_own_name(tmp_path):
@@ -147,7 +181,7 @@ def test_an_alias_keeps_its_own_name(tmp_path):
     )
     writer.write_user_model({"provider": "anthropic", "model_name": "my-alias", "litellm_config": str(aliases)})
 
-    assert _user_file()["model"]["model_name"] == "my-alias"
+    assert _layer_file()["model_name"] == "my-alias"
 
 
 def test_the_try_out_uses_the_provider_that_is_chosen(tmp_path):
@@ -174,7 +208,7 @@ def test_the_try_out_never_writes():
     report = check.test_connection({"model_name": "not-a-real-provider/nope", "model_kwargs": {}})
 
     assert report["ok"] is False
-    assert not (config_home() / "config.yaml").exists()
+    assert not (config_home() / "model-access.yaml").exists()
 
 
 def test_the_view_text_says_the_key_and_the_file():
@@ -189,11 +223,11 @@ def test_the_view_text_says_the_key_and_the_file():
             "key_env": "OPENAI_API_KEY",
             "max_retries": 3,
         },
-        "/home/x/.coderagent/config.yaml",
+        "/home/x/.coderagent/model-access.yaml",
     )
 
     assert "model: openai/MiniMax-M2.7" in text
     assert "provider: openai" in text
     assert "api base: https://api.nengpa.com/v1" in text
     assert "the environment (OPENAI_API_KEY)" in text
-    assert "file: /home/x/.coderagent/config.yaml" in text
+    assert "file: /home/x/.coderagent/model-access.yaml" in text
