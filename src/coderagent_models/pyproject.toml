@@ -9,7 +9,7 @@ dynamic = ["version"]
 description = "The model layer of the coding agent: how a model is reached and how it is called"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = {file = "LICENSE.md"}
 keywords = ["llm", "models", "providers", "litellm"]
 authors = [
   {name = "sailor", email = "sds819@126.com" },
@@ -27,6 +27,12 @@ dependencies = [
     "litellm >= 1.75.5, != 1.82.7, != 1.82.8", # Security: Skip compromised 1.82.7/8; requires 1.75.5+ for GPT-5
     "tenacity",
 ]
+
+[project.urls]
+Homepage = "https://github.com/sds819/coder-agent"
+Repository = "https://github.com/sds819/coder-agent"
+Documentation = "https://sds819.github.io/coder-agent/latest/"
+"Bug Tracker" = "https://github.com/sds819/coder-agent/issues"
 
 
 [tool.setuptools]

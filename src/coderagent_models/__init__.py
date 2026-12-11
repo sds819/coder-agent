@@ -50,6 +50,7 @@ from coderagent_models.settings import (
     view_text,
 )
 from coderagent_models.streaming import ModelEvent, message_from_events
+from coderagent_models.version import __version__
 
 __all__ = [
     "BASE_VARS",
@@ -62,6 +63,7 @@ __all__ = [
     "ModelGateway",
     "ModelSettings",
     "PROVIDERS",
+    "__version__",
     "api_base_of",
     "config_home",
     "deployments",
