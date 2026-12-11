@@ -1,8 +1,8 @@
 """The permission settings, as the browser sees them.
 
 The settings of the model have their own modules now: `coderagent_models.settings`
-holds them, `coderagent.config.writer` writes them and `coderagent.models.check`
-tries them out.
+holds them, `coderagent.config.writer` writes them and `coderagent_models.check`
+tries them out. The state of that layer is `coderagent_models.diagnose`.
 """
 
 from pathlib import Path
@@ -10,6 +10,7 @@ from typing import Any
 
 from coderagent.config.loader import config_layers, load_config
 from coderagent.config.writer import NETWORK_POLICIES, PERMISSION_FIELDS, PERMISSION_MODES
+from coderagent_models.diagnose import status
 from coderagent_models.provider import PROVIDERS
 
 ENV_KEYS = PROVIDERS
@@ -28,6 +29,15 @@ def _permission_source(layers: list[tuple[str, dict]], field: str) -> str:
         if field in _permission_of(layer):
             source = name
     return source
+
+
+def model_status_view(cwd: Path) -> dict[str, Any]:
+    """The state of the model layer, as the browser sees it.
+
+    The layer knows its own version, the version of litellm under it and where
+    the key of the model comes from. The key itself is not in there.
+    """
+    return status(load_config([], cwd=cwd).model)
 
 
 def permissions_view(cwd: Path, *, server_mode: str = "") -> dict[str, Any]:

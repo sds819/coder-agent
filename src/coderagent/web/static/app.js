@@ -1392,6 +1392,29 @@ function wireApiKey(input, placeholder, note) {
   };
 }
 
+async function showLayerStatus() {
+  // The state of the model layer: the versions, the keys, the files.
+  const layer = await api("/api/config/model/status").catch(() => null);
+  if (!layer) return;
+  const set = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
+  const packageInfo = layer.package || {};
+  set("layer-package", `${packageInfo.name || ""} ${packageInfo.version || ""}`.trim());
+  const litellm = layer.litellm || {};
+  set("layer-litellm", litellm.installed ? litellm.version : t("not_installed"));
+  set("layer-python", layer.python || "");
+  const aliases = layer.aliases || {};
+  if (aliases.path) {
+    set("layer-aliases", aliases.ok ? `${aliases.path} (${(aliases.aliases || []).length})` : `${aliases.path}: ${aliases.error}`);
+  } else {
+    set("layer-aliases", t("not_set"));
+  }
+  const keys = (layer.keys || []).map((key) => `${key.provider} (${key.env})`);
+  set("layer-keys", keys.length ? keys.join(", ") : t("not_set"));
+}
+
 async function startSettings() {
   const data = await api("/api/config");
   const model = data.model;
@@ -1441,6 +1464,8 @@ async function startSettings() {
   keyInput.placeholder = keyPlaceholder();
   const keySourceNote = document.getElementById("model-key-source");
   if (keySourceNote) keySourceNote.textContent = keySource(model);
+
+  showLayerStatus();
 
   const message = document.getElementById("config-message");
   const payload = () => {

@@ -47,6 +47,18 @@
     </p>
   </form>
 
+  <h2>模型层</h2>
+  <p class="note">
+    模型层知道一个模型是哪家的、key 从哪来、怎么把它叫起来。它自己站得住：
+    PyPI 上叫 <code>model-access</code>，import 的时候叫 <code>coderagent_models</code>。
+    这里永远不显示 key：只有有没有，以及从哪来。
+  </p>
+  <p class="note">package：<span id="layer-package"></span></p>
+  <p class="note">litellm：<span id="layer-litellm"></span></p>
+  <p class="note">python：<span id="layer-python"></span></p>
+  <p class="note">别名文件：<span id="layer-aliases"></span></p>
+  <p class="note">key：<span id="layer-keys"></span></p>
+
   <h2>权限</h2>
   <p class="note">
     权限写进同一个用户级配置文件。新会话读新的模式；跑着的会话还是它原来的模式。

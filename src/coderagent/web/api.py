@@ -383,6 +383,12 @@ def get_config_key(request: Request, _: None = Depends(require_client)) -> dict[
     return {"api_key": settings.effective_api_key(request.app.state.cwd)}
 
 
+@router.get("/config/model/status")
+def get_model_status(request: Request) -> dict[str, Any]:
+    """The state of the model layer: the versions, the keys, the files."""
+    return config_api.model_status_view(request.app.state.cwd)
+
+
 @router.put("/config/permissions")
 def put_permissions(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
     """Write the permission settings to the user level configuration file."""
