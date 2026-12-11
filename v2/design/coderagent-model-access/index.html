@@ -2877,6 +2877,39 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 这一步要项目所有者在 PyPI 上点，代码里做不了。</p>
 <p>PyPI 那边还没配好时，先用「只构建，不上传」跑一遍：构建、
 <code>twine check</code>、装进干净环境冒烟——全都做完，但不碰 PyPI。配好之后，去掉这个开关。</p>
+<p>trusted publisher 那张表有四个字段要<strong>逐字</strong>对上（大小写敏感）：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyPI 项目名</td>
+<td><code>model-access</code>（跟 <code>pyproject.toml</code> 的 <code>name</code> 一致）</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td><code>sds819</code></td>
+</tr>
+<tr>
+<td>Repository name</td>
+<td><code>coder-agent</code></td>
+</tr>
+<tr>
+<td>Workflow name</td>
+<td><code>release-models.yaml</code>——<strong>只写文件名</strong>，写成 <code>.github/workflows/release-models.yaml</code> 就永远匹配不上</td>
+</tr>
+</tbody>
+</table>
+<p>外加一个可选的 Environment name：填了，发布 job 就必须声明同一个 environment
+（流水线里是 <code>environment: pypi</code>）；留空则任何 environment 都收。</p>
+<p>发布还会给包生成 <strong>PEP 740 数字签名</strong>（attestations）。签名要写进 sigstore 的公开透明日志，
+那个日志宕机的时候，上传会在包到达 PyPI 之前就死掉——所以「签名」是流水线上的一个开关
+（<code>attestations</code>，默认开）。<code>model-access 0.2.0</code> 就是这么发出去的：那次日志在宕机，
+那次没有签名。</p>
 <h3 id="84">8.4 什么守着什么</h3>
 <table>
 <thead>
