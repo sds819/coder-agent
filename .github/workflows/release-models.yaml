@@ -29,6 +29,10 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    # PyPI matches the publisher on the environment too: a publisher that
+    # names one only accepts a job that declares it. A publisher that names
+    # none accepts any job, so naming it here costs nothing.
+    environment: pypi
 
     steps:
     - name: Checkout code
