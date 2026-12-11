@@ -118,7 +118,7 @@ def test_a_model_without_a_price_is_complained_about_once(caplog):
     from coderagent_models.backends import _warn_about_the_price
 
     _warn_about_the_price.cache_clear()
-    with caplog.at_level("WARNING", logger="coderagent.backend"):
+    with caplog.at_level("WARNING", logger="coderagent_models.backend"):
         _warn_about_the_price("openai/SomeModel", "no price")
         _warn_about_the_price("openai/SomeModel", "no price")
     assert len(caplog.records) == 1

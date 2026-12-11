@@ -15,7 +15,7 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "coderagent"
 
 
 def _imports(package: str) -> list[str]:
-    """The first part of every module the package imports."""
+    """Every module the package imports, in every form of the import."""
     names = []
     for path in sorted((SRC / package).rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -24,6 +24,8 @@ def _imports(package: str) -> list[str]:
                 names.extend(alias.name for alias in node.names)
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names.append(node.module)
+                # `from coderagent import models` reaches the models as well.
+                names.extend(f"{node.module}.{alias.name}" for alias in node.names)
     return names
 
 
