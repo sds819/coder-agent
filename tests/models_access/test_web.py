@@ -8,6 +8,7 @@ from http.server import ThreadingHTTPServer
 import pytest
 
 from models_access import config
+from models_access.paths import model_home
 from models_access.web import Handler
 
 
@@ -94,10 +95,25 @@ def test_an_empty_key_keeps_the_key_that_is_set(page):
 
 
 def test_trying_out_writes_nothing(page):
-    status, _ = _post(page, {"action": "test", "model_name": "not-a-real-provider/nope"})
+    status, body = _post(page, {"action": "test", "model_name": "not-a-real-provider/nope"})
 
     assert status == 200
     assert config.read() == {}
+    assert 'id="model-test-result"' in body
+    """The result of the try-out is under the buttons, where the user looks."""
+    assert "not-a-real-provider/nope" in body
+
+
+def test_the_page_finds_the_key_of_the_user(page, monkeypatch):
+    """The page runs in a process of its own: it has to find the key itself."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    model_home().mkdir(parents=True, exist_ok=True)
+    (model_home() / ".env").write_text("ANTHROPIC_API_KEY=sk-the-key\n", encoding="utf-8")
+
+    body = _get(page)
+
+    assert "sk-the-key" not in body
+    assert "ANTHROPIC_API_KEY" in body
 
 
 def test_a_request_from_another_site_is_refused(page):

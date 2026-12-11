@@ -31,17 +31,25 @@ def locate(path: str | Path) -> Path:
 
 
 def deployments(path: str | Path) -> dict[str, dict[str, Any]]:
-    """The model list of the file, keyed by the alias of every entry."""
+    """The model list of the file, keyed by the alias of every entry.
+
+    A file that cannot be read is no file: the models keep their own names.
+    """
     if not path:
         return {}
     file = locate(path)
     if not file.is_file():
         return {}
-    data = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+    try:
+        data = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
     return {
         entry["model_name"]: entry.get("litellm_params") or {}
         for entry in data.get("model_list") or []
-        if entry.get("model_name")
+        if isinstance(entry, dict) and entry.get("model_name")
     }
 
 

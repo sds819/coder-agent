@@ -18,6 +18,7 @@ from urllib.parse import parse_qs
 from models_access.check import report_text, test_connection
 from models_access.config import settings, settings_path, write
 from models_access.diagnose import Settings, effective, status, text
+from models_access.env import load_env
 from models_access.provider import PROVIDERS
 from models_access.settings import join_name, key_text, split
 
@@ -81,6 +82,7 @@ h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: 
 .page label input, .page label select { display: block; width: 100%; margin-top: 4px; }
 .source { color: var(--muted); font-size: 12px; }
 .note { color: var(--muted); }
+#model-test-result { white-space: pre-wrap; }
 .row { display: flex; gap: 8px; align-items: center; }
 
 input, select, button {
@@ -168,6 +170,7 @@ PAGE = Template(
       <button type="submit" name="action" value="test">Test</button>
       <span id="config-message" class="note">$message</span>
     </div>
+    <p class="note" id="model-test-result">$test</p>
     <p class="note">
       The test tries the settings of this form out. It writes nothing, and the
       key it uses is the one that is set.
@@ -241,6 +244,21 @@ class Handler(BaseHTTPRequestHandler):
         if not self._same_origin():
             self._send(403, b"the page does not take requests from another site")
             return
+        try:
+            self._post(form)
+        except Exception as error:
+            """The page says what went wrong: a traceback is no help to a user."""
+            self._error(form, error)
+
+    def _error(self, form: dict[str, str], error: Exception) -> None:
+        """The page with the error on it, or the error alone when even that fails."""
+        try:
+            self._page(form, f"error: {type(error).__name__}: {error}")
+        except Exception:
+            self._send(500, f"error: {type(error).__name__}: {error}".encode())
+
+    def _post(self, form: dict[str, str]) -> None:
+        """The work of the page: write the settings down, or try them out."""
         if form.get("action") == "test":
             self._page(form, "", tested=True)
             return
@@ -268,16 +286,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def _page(self, form: dict[str, str], message: str, tested: bool = False) -> None:
         """The page: the form, filled in, and the state of the layer."""
+        load_env()
+        """The keys of the models are in the environment of the user: the page finds them."""
         current = _settings(form)
         provider, name = split(current.model_name)
         report = status(current)
         lines = [text(report)]
+        test = ""
         if tested:
-            lines += ["", report_text(test_connection(effective(current)))]
+            try:
+                test = report_text(test_connection(effective(current)))
+            except Exception as error:
+                """The try-out failed: the page says so, it does not fall over."""
+                test = f"error: {type(error).__name__}: {error}"
+            lines += ["", test]
         body = PAGE.safe_substitute(
             style=STYLE,
             path=html.escape(str(settings_path())),
             message=html.escape(message),
+            test=html.escape(test),
             providers=_providers(provider),
             model=html.escape(name),
             api_base=html.escape(current.api_base),
