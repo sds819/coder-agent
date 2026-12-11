@@ -2551,6 +2551,13 @@ form sends one cheap call to the model and reports seven things:</p>
 </tr>
 </tbody>
 </table>
+<p><strong>The model layer.</strong> Under the model form the page says how the layer under it
+is doing: the version of the package (<code>model-access</code> on PyPI), the version of
+litellm under it, the version of python, the file of the aliases, and which
+providers have a key in the environment. It is the same report that
+<code>model-access check</code> prints, and a key is never in it — only whether there is
+one and where it comes from. The <strong>API</strong> has it too:
+<code>GET /api/config/model/status</code>.</p>
 <p><strong>What is written where</strong>: only the user level file, <code>~/.coderagent/config.yaml</code>
 (or <code>$MSWEA_CODER_HOME/config.yaml</code>). The project level file
 (<code>.coderagent/config.yaml</code>) is <strong>never</strong> written — it is in the repository.
@@ -2894,6 +2901,11 @@ do not ask for the header — they start nothing.</p>
 <td>GET</td>
 <td><code>/api/config/model/key</code></td>
 <td>The key of the model, in clear text</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/config/model/status</code></td>
+<td>The state of the model layer: the versions, the keys, the files</td>
 </tr>
 <tr>
 <td>GET</td>

@@ -1828,6 +1828,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 包自己改过一次名
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1905,6 +1916,67 @@
     <span class="md-ellipsis">
       
         8.5 什么守着什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 怎么知道这一层还能用
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 怎么知道这一层还能用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 缺口在哪
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 命令行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 规矩：诊断表里没有 key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 agent 的设置页
       
     </span>
   </a>
@@ -2365,6 +2437,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 包自己改过一次名
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2453,6 +2536,67 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 怎么知道这一层还能用
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. 怎么知道这一层还能用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 缺口在哪
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 命令行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 规矩：诊断表里没有 key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 agent 的设置页
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2482,9 +2626,9 @@
 <h1 id="_1">专题：模型层</h1>
 <blockquote>
 <p>一句话：<strong>「这个模型是哪家的、key 从哪来、怎么把它叫起来」不该住在 agent 里。</strong>
-它搬到了一个自己站得住的包 <code>coderagent_models</code> 里：别的系统可以直接依赖它。</p>
-<p>相关代码：<code>src/coderagent_models/</code>。
-测试：<code>tests/coderagent_models/</code>。
+它搬到了一个自己站得住的包 <code>models_access</code> 里：别的系统可以直接依赖它。</p>
+<p>相关代码：<code>src/models_access/</code>。
+测试：<code>tests/models_access/</code>。
 分支：<code>feature/model-access</code>。</p>
 </blockquote>
 <hr>
@@ -2512,14 +2656,14 @@
 </tbody>
 </table>
 <p>整个包<strong>不 import 任何 <code>coderagent.*</code></strong>。这不是约定，是一条测试守着的：</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># tests/coderagent_models/test_standalone.py</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># tests/models_access/test_standalone.py</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">test_the_package_does_not_import_the_coding_agent</span><span class="p">():</span>
     <span class="k">assert</span> <span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">==</span> <span class="p">[]</span>
 </code></pre></div>
 <p>所以别的系统想用同一套厂商识别、key 优先级和调用方式，有三条路：</p>
 <ol>
 <li><code>pip install model-access</code>（独立轮子，见 §8）</li>
-<li>把 <code>src/coderagent_models/</code> 整个目录 vendor 进去</li>
+<li>把 <code>src/models_access/</code> 整个目录 vendor 进去</li>
 <li>从主包 <code>coder-agent</code> 里拿（主包也收录它）</li>
 </ol>
 <hr>
@@ -2536,12 +2680,16 @@
 <hr>
 <h2 id="3">3. 方案</h2>
 <h3 id="31">3.1 包里有什么</h3>
-<div class="highlight"><pre><span></span><code>src/coderagent_models/
+<div class="highlight"><pre><span></span><code>src/models_access/
 ├── provider.py        # 厂商识别：PROVIDERS / FAMILIES / split / join / normalize / env_key / env_base
 ├── litellm_config.py  # 别名文件：locate / deployments / resolve
 ├── switcher.py        # cc-switch 写的 Claude Code / Codex 配置
 ├── settings.py        # 名字、地址、key、参数：effective_of / model_view_of / api_base_of / join_name
 ├── paths.py           # config_home()：~/.coderagent
+├── diagnose.py        # 这一层的状态：版本、key 的来路、别名文件、cc-switch
+├── check.py           # 试机：真调一次模型，看它会不会叫工具
+├── cli.py             # model-access check / model-access web
+├── web.py             # 自带的诊断页（标准库）
 ├── litellm.py         # litellm 的延迟导入与预热
 ├── backends.py        # LiteLLMBackend：发请求、重试、缓存标记
 ├── streaming.py       # ModelEvent / ToolCallAccumulator / message_from_events
@@ -2555,7 +2703,7 @@
 └── pyproject.toml     # 独立可打包：name = "model-access"
 </code></pre></div>
 <p>依赖方向只有一条：</p>
-<div class="highlight"><pre><span></span><code>coderagent  →  coderagent_models
+<div class="highlight"><pre><span></span><code>coderagent  →  models_access
 </code></pre></div>
 <p>反向永远不成立。</p>
 <h3 id="32">3.2 关键的一处解耦：鸭子类型</h3>
@@ -2580,8 +2728,8 @@
 coderagent.core.protocols ──import──▶ coderagent.models.streaming
 </code></pre></div>
 <p>现在事件和协议都住在新包里，环的两条边都断在包外：</p>
-<div class="highlight"><pre><span></span><code>coderagent_models.gateway ──import──▶ coderagent_models.protocols
-                                          └──import──▶ coderagent_models.streaming
+<div class="highlight"><pre><span></span><code>models_access.gateway ──import──▶ models_access.protocols
+                                          └──import──▶ models_access.streaming
 coderagent.core.protocols   # 只剩 ToolExecutor，不再 import 模型层
 coderagent.models            # 只剩 check.py / router.py / settings.py
 </code></pre></div>
@@ -2594,9 +2742,9 @@ coderagent.models            # 只剩 check.py / router.py / settings.py
 <h3 id="34-coderagentcompat">3.4 <code>coderagent.compat</code> 变成一层门面</h3>
 <p><code>compat</code> 本来就是「mini-swe-agent 的兼容层，名字不变，用它的代码不用改」。所以它现在只是门面：</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># src/coderagent/compat/__init__.py</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.cache_control</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_cache_control</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FormatError</span><span class="p">,</span> <span class="n">InterruptAgentFlow</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.retry</span><span class="w"> </span><span class="kn">import</span> <span class="n">retry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">models_access.cache_control</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_cache_control</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">models_access.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FormatError</span><span class="p">,</span> <span class="n">InterruptAgentFlow</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">models_access.retry</span><span class="w"> </span><span class="kn">import</span> <span class="n">retry</span>
 </code></pre></div>
 <p><code>coderagent.compat.retry</code>、<code>coderagent.compat.set_cache_control</code>、<code>coderagent.compat.FormatError</code>
 这些名字<strong>继续能用</strong>（同一份实现，两个名字）。<code>coderagent.compat.cache_control</code> 和
@@ -2613,7 +2761,7 @@ coderagent.models            # 只剩 check.py / router.py / settings.py
 <h3 id="36">3.6 路径怎么定的</h3>
 <p><code>config_home()</code> 原来在 <code>coderagent/paths.py</code>，18 个调用点都在用。搬家之后它住在新包里，
 <code>coderagent/paths.py</code> 改成 re-export：</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models.paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">config_home</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">models_access.paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">config_home</span>
 </code></pre></div>
 <p>18 个调用点一个没动。</p>
 <hr>
@@ -2636,17 +2784,20 @@ coderagent.models            # 只剩 check.py / router.py / settings.py
 <p>而且这两笔钱其实是<strong>已经付过的</strong>：主包本来就依赖 litellm 和 tenacity，litellm 的体积在
 <code>pip install coder-agent</code> 时已经付过了。新包只是把同一笔钱换了个地方付。</p>
 <p>有一个性质是保住了的：<strong>litellm 仍然是延迟导入的</strong>。</p>
-<div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<div class="highlight"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span><span class="w"> </span><span class="nn">models_access</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="s2">"litellm"</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span>
 <span class="kc">False</span>
 </code></pre></div>
 <p>只有真正要发请求的时候，那两秒才付。</p>
 <h3 id="43-re-export">4.3 为什么旧路径留了一行 re-export</h3>
 <p><code>coderagent/models/provider.py</code>、<code>litellm_config.py</code>、<code>switcher.py</code>、<code>streaming.py</code>、<code>backends.py</code>
-这些模块<strong>真的断了</strong>：旧路径不存在了。留一行 <code>from coderagent_models.provider import *</code> 看着很温柔，
+这些模块<strong>真的断了</strong>：旧路径不存在了。留一行 <code>from models_access.provider import *</code> 看着很温柔，
 但它会让「真搬」变成「两份代码」——下次改动又会漏掉一处。</p>
 <p><code>coderagent/models/settings.py</code> 和 <code>coderagent/compat/</code> 是另一回事：它们本来就是门面，留着名字
 是它们的本职（旧路径继续 import 得到那些名字）。</p>
+<p><code>coderagent/models/check.py</code> 也是门面了：试机这件事搬进了包里（它本来就只 import
+<code>models_access.*</code>，一个字节都没改），旧路径继续能用。</p>
+<p><code>coderagent/models/router.py</code> 仍然是 agent 的事：路由是 agent 的概念，不是模型层的。</p>
 <h3 id="44-pydantic">4.4 为什么协议放在新包里，而不是新包依赖 pydantic</h3>
 <p>新包一旦依赖 pydantic，别的系统就得装 pydantic。而 pydantic 的 <code>ModelConfig</code> 里还有一堆
 agent 特有的字段（routing、capabilities、verbosity……），那些不属于「怎么接一个模型」。</p>
@@ -2661,7 +2812,7 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 </thead>
 <tbody>
 <tr>
-<td><code>tests/coderagent_models/test_standalone.py</code></td>
+<td><code>tests/models_access/test_standalone.py</code></td>
 <td>新包不 import <code>coderagent</code>，它的测试也不 import（架构闸门）</td>
 </tr>
 <tr>
@@ -2669,32 +2820,40 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 <td><code>models</code> 与 <code>core</code> 不再互相 import（架构闸门）</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_provider.py</code></td>
+<td><code>tests/models_access/test_provider.py</code></td>
 <td>厂商识别、key/base 优先级</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_litellm_config.py</code></td>
+<td><code>tests/models_access/test_litellm_config.py</code></td>
 <td>别名文件</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_switcher.py</code></td>
+<td><code>tests/models_access/test_switcher.py</code></td>
 <td>cc-switch</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_settings.py</code></td>
+<td><code>tests/models_access/test_settings.py</code></td>
 <td><code>effective_of</code> / <code>model_view_of</code>（用鸭子类型，不碰 agent）</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_streaming.py</code></td>
+<td><code>tests/models_access/test_streaming.py</code></td>
 <td>流式事件</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_backends.py</code></td>
+<td><code>tests/models_access/test_backends.py</code></td>
 <td>backend、重试、缓存标记</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_lazy.py</code></td>
+<td><code>tests/models_access/test_lazy.py</code></td>
 <td>litellm 仍然是延迟导入</td>
+</tr>
+<tr>
+<td><code>tests/models_access/test_diagnose.py</code></td>
+<td>诊断表：版本、厂商、别名文件；<strong>key 的值不在表里</strong></td>
+</tr>
+<tr>
+<td><code>tests/models_access/test_cli.py</code></td>
+<td>命令的输出和退出码</td>
 </tr>
 <tr>
 <td><code>.github/workflows/package-models.yaml</code></td>
@@ -2702,13 +2861,14 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 </tr>
 </tbody>
 </table>
-<p><code>tests/coderagent_models/test_settings.py</code> 里的 <code>Model</code> 是个 dataclass，七个字段，
+<p><code>tests/models_access/test_settings.py</code> 里的 <code>Model</code> 是个 dataclass，七个字段，
 <strong>不是</strong> <code>ModelConfig</code>。这一点很重要：如果哪天新包偷偷需要了 agent 的配置，
 鸭子类型就再也满足不了，测试会红。</p>
 <p>端到端手工验：</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">                                  </span><span class="c1"># 走 models/check.py，真调一次模型</span>
+model-access<span class="w"> </span>check<span class="w"> </span>--model<span class="w"> </span>gpt-4o<span class="w">                   </span><span class="c1"># 这一层在别的系统里能不能用（§9）</span>
 <span class="nv">OPENAI_API_BASE</span><span class="o">=</span>https://relay.test/v1<span class="w"> </span>coder<span class="w"> </span>--model<span class="w"> </span>deepseek-chat<span class="w">   </span><span class="c1"># 只有 base，没有 key</span>
-python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import coderagent_models, sys; print('litellm' in sys.modules)"</span><span class="w">   </span><span class="c1"># False</span>
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import models_access, sys; print('litellm' in sys.modules)"</span><span class="w">   </span><span class="c1"># False</span>
 </code></pre></div>
 <p>第二条是最容易被搬坏的规则：<code>env_base()</code> 的优先级——名字里没写厂商、厂商自己没有 key、
 但环境里有 <code>OPENAI_API_BASE</code> 时，落到了 OpenAI 协议的中转站。</p>
@@ -2725,59 +2885,59 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <tbody>
 <tr>
 <td><code>coderagent.models.provider</code></td>
-<td><code>coderagent_models.provider</code></td>
+<td><code>models_access.provider</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.litellm_config</code></td>
-<td><code>coderagent_models.litellm_config</code></td>
+<td><code>models_access.litellm_config</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.switcher</code></td>
-<td><code>coderagent_models.switcher</code></td>
+<td><code>models_access.switcher</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.streaming</code></td>
-<td><code>coderagent_models.streaming</code></td>
+<td><code>models_access.streaming</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.backends</code></td>
-<td><code>coderagent_models.backends</code></td>
+<td><code>models_access.backends</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.gateway</code></td>
-<td><code>coderagent_models.gateway</code></td>
+<td><code>models_access.gateway</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.call</code></td>
-<td><code>coderagent_models.call</code></td>
+<td><code>models_access.call</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.prices</code></td>
-<td><code>coderagent_models.prices</code></td>
+<td><code>models_access.prices</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.reasoning</code></td>
-<td><code>coderagent_models.reasoning</code></td>
+<td><code>models_access.reasoning</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models.verbosity</code></td>
-<td><code>coderagent_models.verbosity</code></td>
+<td><code>models_access.verbosity</code></td>
 </tr>
 <tr>
 <td><code>coderagent.models</code>（<code>litellm_module</code> / <code>litellm_loaded</code> / <code>warm_up_litellm</code>）</td>
-<td><code>coderagent_models.litellm</code></td>
+<td><code>models_access.litellm</code></td>
 </tr>
 <tr>
 <td><code>coderagent.core.protocols.ModelBackend</code></td>
-<td><code>coderagent_models.protocols.ModelBackend</code></td>
+<td><code>models_access.protocols.ModelBackend</code></td>
 </tr>
 <tr>
 <td><code>coderagent.compat.cache_control</code>（模块）</td>
-<td><code>coderagent_models.cache_control</code></td>
+<td><code>models_access.cache_control</code></td>
 </tr>
 <tr>
 <td><code>coderagent.compat.retry</code>（模块）</td>
-<td><code>coderagent_models.retry</code></td>
+<td><code>models_access.retry</code></td>
 </tr>
 </tbody>
 </table>
@@ -2811,17 +2971,52 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <td>不变</td>
 </tr>
 <tr>
-<td><code>coderagent.models.check</code> / <code>.router</code> / <code>.settings</code></td>
-<td>不变（留在 agent）</td>
+<td><code>coderagent.models.check</code></td>
+<td>换了住的地方，名字还在：试机搬进了包里，旧路径是一层门面</td>
+</tr>
+<tr>
+<td><code>coderagent.models.router</code></td>
+<td>不变（留在 agent：路由是 agent 的事）</td>
 </tr>
 </tbody>
 </table>
 <p><strong>模块与名字的区别</strong>：<code>coderagent.compat.retry</code> 这个<strong>模块</strong>没有了（代码搬走了），
 但 <code>coderagent.compat.retry</code> 这个<strong>名字</strong>还在（<code>from coderagent.compat import retry</code>）。
 两者同名，是故意的：compat 的本职就是让旧名字继续能用。</p>
-<p><code>coderagent_models/__init__.py</code> 把常用的都导出来了，短路径也行：</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span><span class="p">,</span> <span class="n">ModelGateway</span><span class="p">,</span> <span class="n">ModelEvent</span><span class="p">,</span> <span class="n">effective_of</span><span class="p">,</span> <span class="n">provider_of</span>
+<p><code>models_access/__init__.py</code> 把常用的都导出来了，短路径也行：</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">models_access</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span><span class="p">,</span> <span class="n">ModelGateway</span><span class="p">,</span> <span class="n">ModelEvent</span><span class="p">,</span> <span class="n">effective_of</span><span class="p">,</span> <span class="n">provider_of</span>
 </code></pre></div>
+<h3 id="63">6.3 包自己改过一次名</h3>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>PyPI 上的名字</th>
+<th>import 的名字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.2.0</td>
+<td><code>model-access</code></td>
+<td><code>coderagent_models</code></td>
+</tr>
+<tr>
+<td>0.3.0 起</td>
+<td><code>model-access</code>（不变）</td>
+<td><code>models_access</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>PyPI 上的项目名不能改</strong>——改了就是一个新项目，<code>pip install model-access</code> 会装不上。
+能改的是 import 的名字，而它带着包目录一起改了：<code>src/coderagent_models/</code> → <code>src/models_access/</code>。</p>
+<p>所以拿了 0.2.0 的系统要改一行 import：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 旧</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span>
+<span class="c1"># 新</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">models_access</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span>
+</code></pre></div>
+<p><code>coderagent_models</code> <strong>没有留门面</strong>：它是这个包自己，不是一个被别人搬走的老模块。</p>
 <hr>
 <h2 id="7">7. 已知代价</h2>
 <ol>
@@ -2829,7 +3024,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
    没有 shim。</li>
 <li><strong>新包不再是「轻量」的</strong>。<code>pip install model-access</code> 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。</li>
-<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.11</code>，新包 <code>model-access 0.2.0</code>。主包不依赖新包
+<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.12</code>，新包 <code>model-access 0.3.0</code>。主包不依赖新包
    （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
    （<code>.github/workflows/release-models.yaml</code>），手动触发，见 §8.3。</li>
 <li><strong>闸门测试是长期维护成本</strong>。以后有人在新包里 import 一次 <code>coderagent</code>，测试就红；
@@ -2838,13 +3033,13 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <li><strong>搬过去的代码带着原来的耦合气味</strong>。<code>settings.py</code> 里那套「key 从哪来」的优先级，
    本质上是 coderagent 的产品决策（cc-switch 的优先级、<code>.env</code> 的顺序）。搬出去意味着别的系统
    继承了这套优先级。这是有意的（照抄，不重写）。</li>
-<li><strong><code>coderagent_models</code> 现在带着 <code>InterruptAgentFlow</code></strong>（名字里带「agent」）。这是为了让
+<li><strong><code>models_access</code> 现在带着 <code>InterruptAgentFlow</code></strong>（名字里带「agent」）。这是为了让
    <code>FormatError</code> 保持原来的继承关系（<code>FormatError(InterruptAgentFlow)</code>），
    而 <code>Submitted</code> 留在 compat 里继承同一个基类——<strong>一份实现，一个类对象</strong>。</li>
 <li><strong>compat 变成了一层门面</strong>：<code>coderagent.compat.retry</code> 这些名字还在，实现住在新包里。
    这跟 <code>coderagent/models/settings.py</code> 现在的做法一样，是有意的过渡，不是两份代码。</li>
-<li><strong>主包的轮子里也有一份 <code>coderagent_models</code></strong>。根 <code>pyproject.toml</code> 的
-   <code>include = ["coderagent*", "coderagent_models*"]</code> 把它一起收进 <code>coder-agent</code>。
+<li><strong>主包的轮子里也有一份 <code>models_access</code></strong>。根 <code>pyproject.toml</code> 的
+   <code>include = ["coderagent*", "models_access*"]</code> 把它一起收进 <code>coder-agent</code>。
    所以 <code>pip install coder-agent</code> 和 <code>pip install model-access</code> 装的是同一个顶层包名——
    <strong>两个都装会互相盖</strong>。要独立包就别装主包。</li>
 </ol>
@@ -2872,17 +3067,17 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 </tr>
 <tr>
 <td>vendor</td>
-<td>把 <code>src/coderagent_models/</code> 拷进自己的仓库</td>
+<td>把 <code>src/models_access/</code> 拷进自己的仓库</td>
 <td>装不了包的环境</td>
 </tr>
 </tbody>
 </table>
-<p>独立轮子的构建跟主包是分开的：<code>uv build src/coderagent_models</code>。
+<p>独立轮子的构建跟主包是分开的：<code>uv build src/models_access</code>。
 （子包的 <code>pyproject.toml</code> 就在它要打包的目录里面，所以要在那个目录里 build。）</p>
-<p><strong>两个名字</strong>：PyPI 上的项目叫 <code>model-access</code>，import 的名字是 <code>coderagent_models</code>。
-<code>pip install model-access</code>，然后 <code>import coderagent_models</code>——两个都对得上。</p>
+<p><strong>两个名字</strong>：PyPI 上的项目叫 <code>model-access</code>，import 的名字是 <code>models_access</code>。
+<code>pip install model-access</code>，然后 <code>import models_access</code>——两个都对得上。</p>
 <h3 id="82">8.2 别的系统要用的三个入口</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">coderagent_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span><span class="p">,</span> <span class="n">effective_of</span><span class="p">,</span> <span class="n">provider_of</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">models_access</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiteLLMBackend</span><span class="p">,</span> <span class="n">effective_of</span><span class="p">,</span> <span class="n">provider_of</span>
 
 <span class="n">provider_of</span><span class="p">(</span><span class="s2">"gpt-4o"</span><span class="p">)</span>     <span class="c1"># "openai"：这是哪家的</span>
 <span class="n">effective_of</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="p">{})</span>   <span class="c1"># 名字、地址、key、参数</span>
@@ -2891,7 +3086,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <p><code>effective_of</code> 收的是七个字段的鸭子类型（§3.2），不是 pydantic 的 <code>ModelConfig</code>——
 别的系统不用装 pydantic。<code>litellm</code> 是延迟导入的：import 这个包不付那两秒。</p>
 <h3 id="83">8.3 怎么发出去</h3>
-<p>版本号在 <code>src/coderagent_models/version.py</code>，自己长，跟主包不同步（<code>.github/bump_version.py</code>
+<p>版本号在 <code>src/models_access/version.py</code>，自己长，跟主包不同步（<code>.github/bump_version.py</code>
 只管主包）。改完跑 <code>.github/workflows/release-models.yaml</code>（手动触发，带一个「发到 Test PyPI
 而不是 PyPI」的开关）。</p>
 <p>流水线用 OIDC trusted publishing，<strong>不存 token</strong>。前提是 PyPI 上要有 <code>model-access</code>
@@ -2963,11 +3158,83 @@ PyPI 上的版本撤不回来。</p>
 <td>build 出轮子 → 装进一个干净环境 → 跑子包自己的测试 → 断言 <code>coderagent</code> 和 <code>litellm</code> 都不在 <code>sys.modules</code> 里</td>
 </tr>
 <tr>
-<td><code>tests/coderagent_models/test_standalone.py</code></td>
-<td>包和它的测试都不 import <code>coderagent</code>。它找的是<strong>装出来的那个包</strong>（<code>coderagent_models.__file__</code>），不是某个目录——所以对着源码树跑、对着轮子跑，守的是同一件事</td>
+<td><code>tests/models_access/test_standalone.py</code></td>
+<td>包和它的测试都不 import <code>coderagent</code>。它找的是<strong>装出来的那个包</strong>（<code>models_access.__file__</code>），不是某个目录——所以对着源码树跑、对着轮子跑，守的是同一件事</td>
 </tr>
 </tbody>
 </table>
+<hr>
+<h2 id="9">9. 怎么知道这一层还能用</h2>
+<h3 id="91">9.1 缺口在哪</h3>
+<p>装了 <code>model-access</code> 的系统没有 agent：没有 <code>coder model --test</code>，没有 <code>/settings</code> 的
+Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道的事：</p>
+<ul>
+<li><strong>装的是哪一版</strong>（包自己），<strong>底下是哪一版 litellm</strong></li>
+<li><strong>key 从哪来</strong>：设置里的，还是环境变量里的（优先级是这一层的规矩）</li>
+<li><strong>别名文件在不在、读不读得懂、cc-switch 选了哪个中转</strong></li>
+</ul>
+<p>诊断的逻辑住在包里（<code>models_access/diagnose.py</code>），因为只有包知道这些。
+三个出口共用它——<strong>一份诊断，三个出口</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>出口</th>
+<th>命令</th>
+<th>给谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命令行</td>
+<td><code>model-access check</code></td>
+<td>装了包的系统、脚本、CI</td>
+</tr>
+<tr>
+<td>网页</td>
+<td><code>model-access web</code></td>
+<td>装了包的人，在浏览器里看</td>
+</tr>
+<tr>
+<td>agent 的设置页</td>
+<td><code>/settings</code> 的「模型层」一节</td>
+<td>装了 agent 的人</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92">9.2 命令行</h3>
+<div class="highlight"><pre><span></span><code>model-access<span class="w"> </span>check<span class="w">                        </span><span class="c1"># 这一层的状态</span>
+model-access<span class="w"> </span>check<span class="w"> </span>--model<span class="w"> </span>gpt-4o<span class="w">         </span><span class="c1"># 加上这个模型解成了什么</span>
+model-access<span class="w"> </span>check<span class="w"> </span>--aliases<span class="w"> </span>aliases.yaml<span class="w"> </span><span class="c1"># 加上别名文件读不读得懂</span>
+model-access<span class="w"> </span>check<span class="w"> </span>--model<span class="w"> </span>gpt-4o<span class="w"> </span>--test<span class="w">  </span><span class="c1"># 加上真调一次</span>
+model-access<span class="w"> </span>check<span class="w"> </span>--json<span class="w">                 </span><span class="c1"># 机器读的那一份</span>
+</code></pre></div>
+<p>退出码：<strong>模型叫不通就不是零</strong>（没有 key、别名文件坏了、试机失败），脚本可以直接用。</p>
+<p>命令<strong>不读 agent 的配置文件</strong>——读那个文件是 agent 的事（§3.5）。装了 agent 的用户，
+看 <code>/settings</code> 的那一节：那里读的是 agent 真正在用的那份配置。</p>
+<p>命令用 <code>argparse</code>（标准库），网页用 <code>http.server</code>（标准库）——<strong>包不多带一个依赖</strong>。
+诊断命令不值得给一个只想 import 库的人拖进 typer/click；网页也不值得拖进
+fastapi/uvicorn：那正是当初把它从 agent 里拆出来的理由。</p>
+<h3 id="93-key">9.3 规矩：诊断表里没有 key</h3>
+<p>诊断表里只有：有没有（<code>api_key_set</code>）、从哪来（<code>key_source</code>、<code>key_env</code>）、
+认得它的四个字符（<code>api_key_hint</code>，<code>********abcd</code>）。cc-switch 那边的值一个都不往外报，
+只报名字。</p>
+<p>这条规矩有测试守着：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># tests/models_access/test_diagnose.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_a_key_is_never_in_the_report</span><span class="p">(</span><span class="n">monkeypatch</span><span class="p">):</span>
+    <span class="n">monkeypatch</span><span class="o">.</span><span class="n">setenv</span><span class="p">(</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">,</span> <span class="s2">"sk-secret-value"</span><span class="p">)</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">status</span><span class="p">(</span><span class="n">Settings</span><span class="p">(</span><span class="n">model_name</span><span class="o">=</span><span class="s2">"gpt-4o"</span><span class="p">))</span>
+
+    <span class="k">assert</span> <span class="n">report</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"api_key_set"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
+    <span class="k">assert</span> <span class="s2">"sk-secret-value"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="94-agent">9.4 agent 的设置页</h3>
+<p><code>/settings</code> 上多了一节「模型层」：包的版本、litellm 的版本、python 的版本、
+别名文件、环境里有哪些 key。跟上面那个 Test 按钮<strong>不重复</strong>：</p>
+<ul>
+<li>Test 按钮问的是「<strong>表单里这个模型</strong>能不能叫通」</li>
+<li>那一节问的是「<strong>这一层本身</strong>在不在、装的对不对、key 从哪来、别名文件在不在」</li>
+</ul>
+<p>接口是 <code>GET /api/config/model/status</code>，数据来自同一个 <code>status()</code>。</p>
 
 
 

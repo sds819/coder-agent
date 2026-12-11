@@ -3033,7 +3033,7 @@ M0–M5 落地之后，几处实现与草图不同（下文逐条标出）。要
 </tr>
 <tr>
 <td><code>litellm</code> 模型封装、缓存控制、成本核算</td>
-<td><code>coderagent_models/</code></td>
+<td><code>models_access/</code></td>
 <td>工具系统（结构化 tool calling + 权限策略）</td>
 </tr>
 <tr>
@@ -3048,7 +3048,7 @@ M0–M5 落地之后，几处实现与草图不同（下文逐条标出）。要
 </tr>
 <tr>
 <td>异常分层（<code>FormatError</code> 等）</td>
-<td><code>coderagent_models/exceptions.py</code></td>
+<td><code>models_access/exceptions.py</code></td>
 <td>MCP / Hooks / Skills / Subagent 扩展层</td>
 </tr>
 </tbody>
@@ -3495,7 +3495,7 @@ Web 版尤其如此——它把每个会话的 turn 放在自己的 worker 线�
 </blockquote>
 <h3 id="45-l4">4.5 L4 模型网关</h3>
 <p>mini 是「一个 Model 实例」。Coding agent 需要<strong>网关</strong>：</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># src/coderagent_models/gateway.py</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># src/models_access/gateway.py</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ModelGateway</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""按用途路由到不同模型，统一流式、重试、成本统计。"""</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">backend</span><span class="p">:</span> <span class="n">ModelBackend</span><span class="p">):</span> <span class="o">...</span>
@@ -3557,7 +3557,7 @@ Web 版尤其如此——它把每个会话的 turn 放在自己的 worker 线�
     <span class="n">tool_call</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
 </code></pre></div>
-<p>重试沿用 mini 的 <code>retry()</code>（现在在 <code>coderagent_models/retry.py</code>），但需区分：
+<p>重试沿用 mini 的 <code>retry()</code>（现在在 <code>models_access/retry.py</code>），但需区分：
 - 可重试：429/5xx/超时
 - 不可重试：认证失败/上下文超限（→ 触发压缩后重试一次）</p>
 <p><strong>上下文超限的特殊处理</strong>：捕获 <code>ContextWindowExceededError</code> → 强制压缩 → 重发一次。这是真实使用中最高频的失败模式。</p>
@@ -4665,15 +4665,15 @@ CLI 说「配置看不懂：哪一项、应该是什么」，网页版回 400。
 </tr>
 <tr>
 <td><code>minisweagent.models.utils.retry</code></td>
-<td><code>coderagent_models/retry.py</code></td>
+<td><code>models_access/retry.py</code></td>
 </tr>
 <tr>
 <td><code>minisweagent.models.utils.cache_control</code></td>
-<td><code>coderagent_models/cache_control.py</code></td>
+<td><code>models_access/cache_control.py</code></td>
 </tr>
 <tr>
 <td><code>minisweagent.exceptions.FormatError</code></td>
-<td><code>coderagent_models/exceptions.py</code></td>
+<td><code>models_access/exceptions.py</code></td>
 </tr>
 <tr>
 <td><code>minisweagent.utils.serialize.recursive_merge</code></td>

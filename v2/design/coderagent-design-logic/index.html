@@ -2823,7 +2823,7 @@
 YAML 配置、subprocess 沙箱原语），重写它的上半部分（主循环、工具系统、上下文治理、权限层）</strong>。
 这个取舍在 <a href="../coding-agent-architecture/">coding-agent-architecture.md</a> §1 有完整表格。</p>
 <blockquote>
-<p>那「下半部分」现在住在 <code>src/coderagent_models/</code>、<code>src/coderagent/compat/</code> 与 <code>src/coderagent/environments/</code>：
+<p>那「下半部分」现在住在 <code>src/models_access/</code>、<code>src/coderagent/compat/</code> 与 <code>src/coderagent/environments/</code>：
 2026-11-26 把 <code>src/minisweagent/</code> 整个删掉了，借来的 311 行搬进了自己家
 （见 <a href="../coderagent-standalone/">coderagent-standalone.md</a>）。<strong>这个仓库不依赖 mini 的任何包。</strong></p>
 </blockquote>
@@ -3204,7 +3204,7 @@ plan/readonly 模式下写工具 deny，acceptEdits 模式下写工具 allow 而
 （<code>src/coderagent/core/loop.py:465</code>）。</p>
 <p><strong>上下文溢出的兜底</strong>：provider 报 context 超长 → <code>force_compact()</code> → 重试一次
 （<code>src/coderagent/core/loop.py:535</code> 的 <code>_query</code>）。判定靠异常类型 + 文本标记
-双保险（<code>src/coderagent_models/gateway.py:12</code>）。</p>
+双保险（<code>src/models_access/gateway.py:12</code>）。</p>
 <h3 id="l5">L5 界面层</h3>
 <p><strong>问题</strong>：三套界面，共享同一套命令和审批。</p>
 <p><strong>决策</strong>：slash 命令的核心<strong>零 textual 依赖</strong>——处理器只通过 <code>context.say(...)</code> 说话

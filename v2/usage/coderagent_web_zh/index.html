@@ -2518,6 +2518,10 @@ agent 干不了活），以及错在哪。</p>
 </tr>
 </tbody>
 </table>
+<p><strong>模型层</strong>。模型表单下面那一节说的是底下这一层怎么样：包的版本（PyPI 上叫
+<code>model-access</code>）、底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
+这就是 <code>model-access check</code> 打印的那一份，里面永远没有 key：只有有没有、从哪来。
+<strong>API</strong> 里也有：<code>GET /api/config/model/status</code>。</p>
 <p>三件要记住的事：</p>
 <ul>
 <li><strong>只写用户级文件</strong> <code>~/.coderagent/config.yaml</code>（或者 <code>$MSWEA_CODER_HOME/config.yaml</code>）。
@@ -2755,6 +2759,11 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <td>GET</td>
 <td><code>/api/config/model/key</code></td>
 <td>模型的 key，明文</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/config/model/status</code></td>
+<td>模型层的状态：版本、key、文件</td>
 </tr>
 <tr>
 <td>GET</td>
