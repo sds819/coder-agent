@@ -97,7 +97,7 @@ nav:
     - "Topic — Standing on its own": design/coderagent-standalone.md
     - "Topic — How fast it starts": design/coderagent-startup.md
     - "Topic — The input is a region of its own": design/coderagent-layout.md
-    - "Topic — The model access layer": design/coderagent-model-access.md
+    - "Topic — The model layer": design/coderagent-model-access.md
     - "M0 — Skeleton & config": design/milestones/M0-skeleton.md
     - "M1 — Tools & permissions": design/milestones/M1-tools-permissions.md
     - "M2 — Context & sessions": design/milestones/M2-context-session.md

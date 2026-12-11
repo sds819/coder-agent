@@ -28,7 +28,7 @@
 | [coderagent-standalone.md](coderagent-standalone.md) | **专题：去掉 mini-swe-agent 核心模块**——coderagent 到底借了什么、三个方案、利弊、风险清单、迁移路线（已完成） |
 | [coderagent-startup.md](coderagent-startup.md) | **专题：启动有多快**——界面为什么从 7.4 秒变成 0.85 秒：怎么测、根因、怎么改、已知代价 |
 | [coderagent-layout.md](coderagent-layout.md) | **专题：输入框不挡对话**——界面怎么分成「上面对话、下面输入」两个区域：怎么量、原来为什么压盖、怎么改、怎么守住 |
-| [coderagent-model-access.md](coderagent-model-access.md) | **专题：模型接入层**——厂商识别、key 与 endpoint 的来源怎么搬成独立子包 `coderagent_models`：包的边界、鸭子类型、迁移表、已知代价 |
+| [coderagent-model-access.md](coderagent-model-access.md) | **专题：模型层**——认厂商、拿 key、配置参数、发请求、收流式事件怎么搬成独立子包 `coderagent_models`：包的边界、鸭子类型、中立模块、迁移表、已知代价 |
 | [milestones/M0-skeleton.md](milestones/M0-skeleton.md) | M0 骨架与配置：Session / EventBus / Loop / Config 的逐条任务分解 |
 | [milestones/M1-tools-permissions.md](milestones/M1-tools-permissions.md) | M1 工具系统与权限：ToolRegistry / PermissionPolicy / 内置工具规范 |
 | [milestones/M2-context-session.md](milestones/M2-context-session.md) | M2 上下文治理与会话管理：结构化压缩 / 恢复 / 检查点 |

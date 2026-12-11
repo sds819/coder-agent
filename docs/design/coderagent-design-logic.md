@@ -52,7 +52,7 @@ mini-SWE-agent 是**基准测试用的极简单轮 agent**。它的三条假设�
 YAML 配置、subprocess 沙箱原语），重写它的上半部分（主循环、工具系统、上下文治理、权限层）**。
 这个取舍在 [coding-agent-architecture.md](coding-agent-architecture.md) §1 有完整表格。
 
-> 那「下半部分」现在住在 `src/coderagent/compat/` 与 `src/coderagent/environments/`：
+> 那「下半部分」现在住在 `src/coderagent_models/`、`src/coderagent/compat/` 与 `src/coderagent/environments/`：
 > 2026-11-26 把 `src/minisweagent/` 整个删掉了，借来的 311 行搬进了自己家
 > （见 [coderagent-standalone.md](coderagent-standalone.md)）。**这个仓库不依赖 mini 的任何包。**
 
@@ -472,7 +472,7 @@ goal / findings / decisions / files_touched / open_questions / next_steps / erro
 
 **上下文溢出的兜底**：provider 报 context 超长 → `force_compact()` → 重试一次
 （`src/coderagent/core/loop.py:535` 的 `_query`）。判定靠异常类型 + 文本标记
-双保险（`src/coderagent/models/gateway.py:12`）。
+双保险（`src/coderagent_models/gateway.py:12`）。
 
 ### L5 界面层
 
