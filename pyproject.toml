@@ -102,7 +102,7 @@ version = {attr = "coderagent.version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["coderagent*"]
+include = ["coderagent*", "coderagent_models*"]
 
 [tool.setuptools.package-data]
 coderagent = [

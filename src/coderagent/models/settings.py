@@ -15,7 +15,37 @@ from typing import Any
 from coderagent.config.loader import load_config
 from coderagent_models.litellm_config import resolve as resolve_alias
 from coderagent_models.provider import env_base
-from coderagent_models.settings import effective_of, env_api_key, model_view_of
+from coderagent_models.settings import (
+    api_base_of,
+    effective_of,
+    env_api_key,
+    hint,
+    join_name,
+    key_of,
+    key_source,
+    key_text,
+    model_view_of,
+    provider_of,
+    view_text,
+)
+
+__all__ = [
+    "api_base_of",
+    "effective_api_key",
+    "effective_model",
+    "effective_of",
+    "env_api_key",
+    "hint",
+    "join_name",
+    "key_of",
+    "key_source",
+    "key_text",
+    "model_view",
+    "model_view_of",
+    "provider_of",
+    "view_text",
+]
+"""The old path of the moved half: the names still resolve, the code lives in the new package."""
 
 
 def effective_model(cwd: Path, overrides: dict) -> dict:

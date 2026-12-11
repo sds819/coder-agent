@@ -14,7 +14,12 @@ coderagent/environments  # The sandboxes the commands run in
 coderagent/ui  # The terminal interface, the web interface
 coderagent/extensions  # Hooks, plugins, skills, MCP servers
 coderagent/run.py  # The entry point into the agent from another program
+coderagent_models  # The model access layer: which vendor a model is, where its key is
 ```
+
+- `coderagent_models` stands on its own: it does not import `coderagent`, it can be built as its own
+  wheel, and any other system may take it. A test keeps that true (`tests/coderagent_models/test_standalone.py`).
+  The dependency goes one way only: `coderagent` → `coderagent_models`.
 
 - The project embraces polymorphism: Every individual class should be simple, but we offer alternatives
 - Every use case should start with the run script, that picks one model and one environment to run
