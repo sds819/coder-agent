@@ -60,6 +60,10 @@ src/coderagent_models/
 ├── switcher.py        # cc-switch 写的 Claude Code / Codex 配置
 ├── settings.py        # 名字、地址、key、参数：effective_of / model_view_of / api_base_of / join_name
 ├── paths.py           # config_home()：~/.coderagent
+├── diagnose.py        # 这一层的状态：版本、key 的来路、别名文件、cc-switch
+├── check.py           # 试机：真调一次模型，看它会不会叫工具
+├── cli.py             # model-access check / model-access web
+├── web.py             # 自带的诊断页（标准库）
 ├── litellm.py         # litellm 的延迟导入与预热
 ├── backends.py        # LiteLLMBackend：发请求、重试、缓存标记
 ├── streaming.py       # ModelEvent / ToolCallAccumulator / message_from_events
@@ -213,6 +217,11 @@ False
 `coderagent/models/settings.py` 和 `coderagent/compat/` 是另一回事：它们本来就是门面，留着名字
 是它们的本职（旧路径继续 import 得到那些名字）。
 
+`coderagent/models/check.py` 也是门面了：试机这件事搬进了包里（它本来就只 import
+`coderagent_models.*`，一个字节都没改），旧路径继续能用。
+
+`coderagent/models/router.py` 仍然是 agent 的事：路由是 agent 的概念，不是模型层的。
+
 ### 4.4 为什么协议放在新包里，而不是新包依赖 pydantic
 
 新包一旦依赖 pydantic，别的系统就得装 pydantic。而 pydantic 的 `ModelConfig` 里还有一堆
@@ -233,6 +242,8 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 | `tests/coderagent_models/test_streaming.py` | 流式事件 |
 | `tests/coderagent_models/test_backends.py` | backend、重试、缓存标记 |
 | `tests/coderagent_models/test_lazy.py` | litellm 仍然是延迟导入 |
+| `tests/coderagent_models/test_diagnose.py` | 诊断表：版本、厂商、别名文件；**key 的值不在表里** |
+| `tests/coderagent_models/test_cli.py` | 命令的输出和退出码 |
 | `.github/workflows/package-models.yaml` | 轮子装进干净环境还能用（CI） |
 
 `tests/coderagent_models/test_settings.py` 里的 `Model` 是个 dataclass，七个字段，
@@ -243,6 +254,7 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 
 ```bash
 coder model --test                                  # 走 models/check.py，真调一次模型
+model-access check --model gpt-4o                   # 这一层在别的系统里能不能用（§9）
 OPENAI_API_BASE=https://relay.test/v1 coder --model deepseek-chat   # 只有 base，没有 key
 python -c "import coderagent_models, sys; print('litellm' in sys.modules)"   # False
 ```
@@ -282,7 +294,8 @@ python -c "import coderagent_models, sys; print('litellm' in sys.modules)"   # F
 | `coderagent.compat.exceptions.FormatError` / `.InterruptAgentFlow` | 同上 |
 | `coderagent.paths.config_home` | 同上 |
 | `coderagent.models.settings.effective_model` / `.effective_api_key` / `.model_view` | 不变 |
-| `coderagent.models.check` / `.router` / `.settings` | 不变（留在 agent） |
+| `coderagent.models.check` | 换了住的地方，名字还在：试机搬进了包里，旧路径是一层门面 |
+| `coderagent.models.router` | 不变（留在 agent：路由是 agent 的事） |
 
 **模块与名字的区别**：`coderagent.compat.retry` 这个**模块**没有了（代码搬走了），
 但 `coderagent.compat.retry` 这个**名字**还在（`from coderagent.compat import retry`）。
@@ -409,3 +422,73 @@ PyPI 上的版本撤不回来。
 |---|---|
 | `.github/workflows/package-models.yaml` | build 出轮子 → 装进一个干净环境 → 跑子包自己的测试 → 断言 `coderagent` 和 `litellm` 都不在 `sys.modules` 里 |
 | `tests/coderagent_models/test_standalone.py` | 包和它的测试都不 import `coderagent`。它找的是**装出来的那个包**（`coderagent_models.__file__`），不是某个目录——所以对着源码树跑、对着轮子跑，守的是同一件事 |
+
+---
+
+## 9. 怎么知道这一层还能用
+
+### 9.1 缺口在哪
+
+装了 `model-access` 的系统没有 agent：没有 `coder model --test`，没有 `/settings` 的
+Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道的事：
+
+- **装的是哪一版**（包自己），**底下是哪一版 litellm**
+- **key 从哪来**：设置里的，还是环境变量里的（优先级是这一层的规矩）
+- **别名文件在不在、读不读得懂、cc-switch 选了哪个中转**
+
+诊断的逻辑住在包里（`coderagent_models/diagnose.py`），因为只有包知道这些。
+三个出口共用它——**一份诊断，三个出口**：
+
+| 出口 | 命令 | 给谁 |
+|---|---|---|
+| 命令行 | `model-access check` | 装了包的系统、脚本、CI |
+| 网页 | `model-access web` | 装了包的人，在浏览器里看 |
+| agent 的设置页 | `/settings` 的「模型层」一节 | 装了 agent 的人 |
+
+### 9.2 命令行
+
+```bash
+model-access check                        # 这一层的状态
+model-access check --model gpt-4o         # 加上这个模型解成了什么
+model-access check --aliases aliases.yaml # 加上别名文件读不读得懂
+model-access check --model gpt-4o --test  # 加上真调一次
+model-access check --json                 # 机器读的那一份
+```
+
+退出码：**模型叫不通就不是零**（没有 key、别名文件坏了、试机失败），脚本可以直接用。
+
+命令**不读 agent 的配置文件**——读那个文件是 agent 的事（§3.5）。装了 agent 的用户，
+看 `/settings` 的那一节：那里读的是 agent 真正在用的那份配置。
+
+命令用 `argparse`（标准库），网页用 `http.server`（标准库）——**包不多带一个依赖**。
+诊断命令不值得给一个只想 import 库的人拖进 typer/click；网页也不值得拖进
+fastapi/uvicorn：那正是当初把它从 agent 里拆出来的理由。
+
+### 9.3 规矩：诊断表里没有 key
+
+诊断表里只有：有没有（`api_key_set`）、从哪来（`key_source`、`key_env`）、
+认得它的四个字符（`api_key_hint`，`********abcd`）。cc-switch 那边的值一个都不往外报，
+只报名字。
+
+这条规矩有测试守着：
+
+```python
+# tests/coderagent_models/test_diagnose.py
+def test_a_key_is_never_in_the_report(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-secret-value")
+    report = status(Settings(model_name="gpt-4o"))
+
+    assert report["model"]["api_key_set"] is True
+    assert "sk-secret-value" not in json.dumps(report)
+```
+
+### 9.4 agent 的设置页
+
+`/settings` 上多了一节「模型层」：包的版本、litellm 的版本、python 的版本、
+别名文件、环境里有哪些 key。跟上面那个 Test 按钮**不重复**：
+
+- Test 按钮问的是「**表单里这个模型**能不能叫通」
+- 那一节问的是「**这一层本身**在不在、装的对不对、key 从哪来、别名文件在不在」
+
+接口是 `GET /api/config/model/status`，数据来自同一个 `status()`。
+

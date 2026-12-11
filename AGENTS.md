@@ -9,7 +9,7 @@ The project is structured as
 ```bash
 coderagent/core  # The agent loop, the session, the context engine, the sandbox
 coderagent/tools  # The tools the agent has and the permission layer around them
-coderagent/models  # The routing, the settings and the check-up of a model
+coderagent/models  # The routing, the settings and the door to the check-up of a model
 coderagent/environments  # The sandboxes the commands run in
 coderagent/ui  # The terminal interface, the web interface
 coderagent/extensions  # Hooks, plugins, skills, MCP servers
@@ -23,6 +23,9 @@ coderagent_models  # The model layer: which vendor a model is, where its key is,
   It has a version of its own (`src/coderagent_models/version.py`) and its own release
   (`.github/workflows/release-models.yaml`, by hand). Its wheel is checked in CI
   (`.github/workflows/package-models.yaml`).
+  It brings a command of its own (`model-access check`, `model-access web`): the diagnosis of the
+  layer, for the systems that took it alone. The diagnosis lives in the package
+  (`coderagent_models/diagnose.py`), so every surface tells the same story.
 - `coderagent/models` and `coderagent/core` do not import each other. A test keeps that true
   (`tests/coderagent/test_no_cycle.py`).
 
