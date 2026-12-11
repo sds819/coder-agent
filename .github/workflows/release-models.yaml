@@ -94,9 +94,10 @@ jobs:
     # names one only accepts a job that declares it. A publisher that names
     # none accepts any job, so naming it here costs nothing.
     #
-    # The environment waits for a reviewer before the job starts: the upload
-    # to PyPI cannot be taken back, the build can be run again. Only `main`
-    # may deploy into it.
+    # The environment does not wait for a reviewer: a release waits for
+    # nobody. The upload to PyPI cannot be taken back, so the gate that is
+    # left is the branch policy: `main` and `feature/model-access` may
+    # deploy into it, and nothing else does.
     environment: pypi
     if: ${{ github.event.inputs.build_only != 'true' }}
 
