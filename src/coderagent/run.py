@@ -42,7 +42,6 @@ from coderagent.extensions.reflect import (
 from coderagent.models import verbosity
 from coderagent.models.backends import LiteLLMBackend
 from coderagent.models.gateway import ModelGateway
-from coderagent.models.provider import env_base
 from coderagent.models.router import ModelRouter
 from coderagent.paths import config_home
 from coderagent.skills import load_skills, skill_index
@@ -56,6 +55,7 @@ from coderagent.tools.permissions import HeadlessApprover, PermissionPolicy, Rul
 from coderagent.tools.registry import estimate_tokens
 from coderagent.tools.rules import load_rules
 from coderagent.ui.commands import register as register_command
+from coderagent_models.provider import env_base
 
 logger = logging.getLogger("coderagent.run")
 

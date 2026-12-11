@@ -11,8 +11,8 @@ from typing import Any
 import yaml
 
 from coderagent.models.litellm_config import locate
-from coderagent.models.provider import env_var
 from coderagent.models.settings import hint, key_of, key_source, key_text, provider_of
+from coderagent_models.provider import env_var
 
 
 def check_litellm_config(path: str, name: str = "") -> dict[str, Any]:

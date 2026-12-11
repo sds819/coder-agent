@@ -6,7 +6,6 @@ from pathlib import Path
 from coderagent.core.context import ContextEngine
 from coderagent.core.subagent import effective_turns
 from coderagent.models.backends import LiteLLMBackend
-from coderagent.models.provider import env_base
 from coderagent.tools.permissions import PermissionMode
 from coderagent.ui.commands import COMMANDS, Command, CommandContext, register
 from coderagent.ui.commands.compact import compact
@@ -14,6 +13,7 @@ from coderagent.ui.commands.resume import fork as fork_session
 from coderagent.ui.commands.resume import list_sessions
 from coderagent.ui.commands.resume import resume as resume_session
 from coderagent.ui.commands.rewind import list_checkpoints, rewind
+from coderagent_models.provider import env_base
 
 AGENTS_TEMPLATE = """# {name}
 

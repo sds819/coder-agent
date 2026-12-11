@@ -10,9 +10,9 @@ from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.models import litellm_loaded, litellm_module, prices
 from coderagent.models.call import check_reserved
 from coderagent.models.litellm_config import resolve as resolve_alias
-from coderagent.models.provider import normalize, provider_of
 from coderagent.models.reasoning import translate
 from coderagent.models.streaming import ModelEvent, ToolCallAccumulator, message_from_events
+from coderagent_models.provider import normalize, provider_of
 
 logger = logging.getLogger("coderagent.backend")
 

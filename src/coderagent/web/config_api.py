@@ -10,7 +10,7 @@ from typing import Any
 
 from coderagent.config.loader import config_layers, load_config
 from coderagent.config.writer import NETWORK_POLICIES, PERMISSION_FIELDS, PERMISSION_MODES
-from coderagent.models.provider import PROVIDERS
+from coderagent_models.provider import PROVIDERS
 
 ENV_KEYS = PROVIDERS
 """The environment variable of the key of a provider. The name of the model says which provider it is."""

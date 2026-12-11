@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from coderagent.config.schema import COMPARISONS, ModelConfig, parse_condition
 from coderagent.models.backends import LiteLLMBackend
-from coderagent.models.provider import env_base
+from coderagent_models.provider import env_base
 
 STRONG_PURPOSE = "strong"
 """The purpose of a model that is stronger than the main one."""

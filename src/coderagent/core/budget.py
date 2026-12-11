@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from coderagent.models.provider import split
+from coderagent_models.provider import split
 
 MODEL_CONTEXT_WINDOWS = {
     "gpt-": 128000,

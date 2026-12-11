@@ -5,8 +5,8 @@ import yaml
 
 from coderagent.config import writer
 from coderagent.models import check, settings
-from coderagent.models.provider import PROVIDERS
 from coderagent.paths import config_home
+from coderagent_models.provider import PROVIDERS
 
 
 @pytest.fixture(autouse=True)

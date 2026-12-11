@@ -1,6 +1,6 @@
 """The name of a model says the provider, or the endpoint does, or the family does."""
 
-from coderagent.models.provider import (
+from coderagent_models.provider import (
     FAMILIES,
     PROVIDERS,
     env_base,

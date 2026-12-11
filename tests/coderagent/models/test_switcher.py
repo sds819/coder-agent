@@ -8,7 +8,7 @@ import pytest
 from coderagent.config.loader import load_config
 from coderagent.config.schema import ModelConfig
 from coderagent.models import settings, switcher
-from coderagent.models.provider import env_base
+from coderagent_models.provider import env_base
 
 
 @pytest.fixture
@@ -79,21 +79,30 @@ def test_the_model_of_the_entry_of_claude_is_read(home):
 
 
 def test_the_model_of_the_entry_of_codex_is_read(home):
-    _codex(home, 'model = "gpt-5"\nmodel_provider = "custom"\n\n[model_providers.custom]\nbase_url = "https://relay.test/v1"\n')
+    _codex(
+        home,
+        'model = "gpt-5"\nmodel_provider = "custom"\n\n[model_providers.custom]\nbase_url = "https://relay.test/v1"\n',
+    )
 
     assert switcher.model_name() == "openai/gpt-5"
 
 
 def test_the_entry_of_claude_is_followed_first(home):
     _claude(home, {"ANTHROPIC_BASE_URL": "https://relay.test/anthropic", "ANTHROPIC_MODEL": "MiniMax-M2.7"})
-    _codex(home, 'model = "gpt-5"\nmodel_provider = "custom"\n\n[model_providers.custom]\nbase_url = "https://relay.test/v1"\n')
+    _codex(
+        home,
+        'model = "gpt-5"\nmodel_provider = "custom"\n\n[model_providers.custom]\nbase_url = "https://relay.test/v1"\n',
+    )
 
     assert switcher.model_name() == "anthropic/MiniMax-M2.7"
 
 
 def test_an_entry_without_a_model_is_not_followed(home):
     _claude(home, {"ANTHROPIC_BASE_URL": "https://relay.test/anthropic"})
-    _codex(home, 'model = "gpt-5"\nmodel_provider = "custom"\n\n[model_providers.custom]\nbase_url = "https://relay.test/v1"\n')
+    _codex(
+        home,
+        'model = "gpt-5"\nmodel_provider = "custom"\n\n[model_providers.custom]\nbase_url = "https://relay.test/v1"\n',
+    )
 
     assert switcher.model_name() == "openai/gpt-5"
 
