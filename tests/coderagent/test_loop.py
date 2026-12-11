@@ -6,10 +6,10 @@ import pytest
 from coderagent.core.events import EventBus, EventType
 from coderagent.core.loop import AgentLoop, stop_note
 from coderagent.core.session import SessionState, SessionStore
-from coderagent.models.gateway import ModelGateway
 from coderagent.testing.factory import AllowAllApprover, build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
+from coderagent_models.gateway import ModelGateway
 
 
 def _bash_call(command: str, call_id: str = "call_1") -> dict:

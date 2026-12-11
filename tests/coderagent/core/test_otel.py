@@ -9,9 +9,9 @@ from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.loop import AgentLoop
 from coderagent.core.otel import OtlpExporter, build_trace
 from coderagent.core.session import SessionStore
-from coderagent.models.gateway import ModelGateway
 from coderagent.testing.factory import build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
+from coderagent_models.gateway import ModelGateway
 
 
 class _Collector(BaseHTTPRequestHandler):

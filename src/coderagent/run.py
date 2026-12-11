@@ -38,7 +38,6 @@ from coderagent.extensions.reflect import (
     reflect_prompt,
     user_memory_path,
 )
-from coderagent.models.gateway import ModelGateway
 from coderagent.models.router import ModelRouter
 from coderagent.paths import config_home
 from coderagent.skills import load_skills, skill_index
@@ -54,6 +53,7 @@ from coderagent.tools.rules import load_rules
 from coderagent.ui.commands import register as register_command
 from coderagent_models import verbosity
 from coderagent_models.backends import LiteLLMBackend
+from coderagent_models.gateway import ModelGateway
 from coderagent_models.protocols import ModelBackend
 from coderagent_models.provider import env_base
 
