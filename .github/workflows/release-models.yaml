@@ -22,6 +22,11 @@ on:
         required: false
         default: false
         type: boolean
+      attestations:
+        description: 'Generate the PEP 740 attestations (they need the sigstore transparency log)'
+        required: false
+        default: true
+        type: boolean
 
 jobs:
   build-and-publish:
@@ -81,6 +86,7 @@ jobs:
       with:
         packages-dir: src/coderagent_models/dist
         repository-url: https://test.pypi.org/legacy/
+        attestations: ${{ github.event.inputs.attestations != 'false' }}
         skip-existing: true
         verbose: true
 
@@ -89,6 +95,7 @@ jobs:
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         packages-dir: src/coderagent_models/dist
+        attestations: ${{ github.event.inputs.attestations != 'false' }}
         skip-existing: true
         verbose: true
 
