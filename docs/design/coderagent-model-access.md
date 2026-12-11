@@ -28,7 +28,7 @@ def test_the_package_does_not_import_the_coding_agent():
 
 所以别的系统想用同一套厂商识别、key 优先级和调用方式，有三条路：
 
-1. `pip install coderagent-models`（独立轮子，见 §8）
+1. `pip install model-access`（独立轮子，见 §8）
 2. 把 `src/coderagent_models/` 整个目录 vendor 进去
 3. 从主包 `coder-agent` 里拿（主包也收录它）
 
@@ -70,7 +70,7 @@ src/coderagent_models/
 ├── retry.py           # tenacity 的重试
 ├── call.py prices.py reasoning.py verbosity.py
 ├── version.py
-└── pyproject.toml     # 独立可打包：name = "coderagent-models"
+└── pyproject.toml     # 独立可打包：name = "model-access"
 ```
 
 依赖方向只有一条：
@@ -185,7 +185,7 @@ from coderagent_models.paths import config_home
 
 - **依赖**：新包从 `pyyaml` 变成 `pyyaml + litellm + tenacity`（外加 `tomli`，只在 python 3.10 上：
   `tomllib` 是 3.11 才进标准库的，cc-switch 的 `.codex/config.toml` 要读）
-- **litellm 的体积**：`pip install coderagent-models` 会把 litellm 拖进来
+- **litellm 的体积**：`pip install model-access` 会把 litellm 拖进来
 
 两笔钱都值得付，理由是：**别的系统要用这个包，本来就得有 litellm**。litellm 就是跟各厂商说话的
 那层协议——它不是这个项目的附属品，是这个项目跟外面说话时用的嘴。把它留在 agent 里，等于说
@@ -300,9 +300,9 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
 
 1. **公开路径变了**。项目自称「as a library」，这是 breaking change。缓解：上面的迁移表。
    没有 shim。
-2. **新包不再是「轻量」的**。`pip install coderagent-models` 会拉进 litellm。只想要「认厂商、拿 key」
+2. **新包不再是「轻量」的**。`pip install model-access` 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。
-3. **两个版本号**。主包 `coder-agent 0.2.11`，新包 `coderagent-models 0.2.0`。主包不依赖新包
+3. **两个版本号**。主包 `coder-agent 0.2.11`，新包 `model-access 0.2.0`。主包不依赖新包
    （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
    （`.github/workflows/release-models.yaml`），手动触发，见 §8.3。
 4. **闸门测试是长期维护成本**。以后有人在新包里 import 一次 `coderagent`，测试就红；
@@ -318,7 +318,7 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
    这跟 `coderagent/models/settings.py` 现在的做法一样，是有意的过渡，不是两份代码。
 8. **主包的轮子里也有一份 `coderagent_models`**。根 `pyproject.toml` 的
    `include = ["coderagent*", "coderagent_models*"]` 把它一起收进 `coder-agent`。
-   所以 `pip install coder-agent` 和 `pip install coderagent-models` 装的是同一个顶层包名——
+   所以 `pip install coder-agent` 和 `pip install model-access` 装的是同一个顶层包名——
    **两个都装会互相盖**。要独立包就别装主包。
 
 ---
@@ -329,12 +329,15 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
 
 | 路 | 命令 | 适合 |
 |---|---|---|
-| 独立轮子 | `pip install coderagent-models` | 别的系统，只要模型这一层 |
+| 独立轮子 | `pip install model-access` | 别的系统，只要模型这一层 |
 | 主包 | `pip install coder-agent` | 还要 agent 本身（主包也收录了这份代码） |
 | vendor | 把 `src/coderagent_models/` 拷进自己的仓库 | 装不了包的环境 |
 
 独立轮子的构建跟主包是分开的：`uv build src/coderagent_models`。
 （子包的 `pyproject.toml` 就在它要打包的目录里面，所以要在那个目录里 build。）
+
+**两个名字**：PyPI 上的项目叫 `model-access`，import 的名字是 `coderagent_models`。
+`pip install model-access`，然后 `import coderagent_models`——两个都对得上。
 
 ### 8.2 别的系统要用的三个入口
 
@@ -355,11 +358,11 @@ LiteLLMBackend(...)       # 发请求
 只管主包）。改完跑 `.github/workflows/release-models.yaml`（手动触发，带一个「发到 Test PyPI
 而不是 PyPI」的开关）。
 
-流水线用 OIDC trusted publishing，**不存 token**。前提是 PyPI 上要有 `coderagent-models`
+流水线用 OIDC trusted publishing，**不存 token**。前提是 PyPI 上要有 `model-access`
 这个项目，并且它信任这个仓库（trusted publisher：workflow `release-models.yaml`）。
 这一步要项目所有者在 PyPI 上点，代码里做不了。
 
-所以流水线有第三个开关：**「只构建，不上传」**。PyPI 那边配好之前，先用它跑一遍：构建、
+PyPI 那边还没配好时，先用「只构建，不上传」跑一遍：构建、
 `twine check`、装进干净环境冒烟——全都做完，但不碰 PyPI。配好之后，去掉这个开关。
 
 ### 8.4 什么守着什么

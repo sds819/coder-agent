@@ -3,7 +3,7 @@ name: Release the model layer to PyPI
 # The model layer has a version of its own: it does not follow the version of
 # the coding agent. Bump `src/coderagent_models/version.py`, then run this.
 #
-# PyPI needs the project `coderagent-models` to exist and to trust this
+# PyPI needs the project `model-access` to exist and to trust this
 # repository (trusted publisher: workflow `release-models.yaml`).
 #
 # Until that is done, run it with "build only": the package is built, checked
@@ -114,7 +114,7 @@ jobs:
     - name: The model layer from PyPI (Test PyPI)
       if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi == 'true' }}
       run: |
-        uv pip install --python ${Python_ROOT_DIR} --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ coderagent-models
+        uv pip install --python ${Python_ROOT_DIR} --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ model-access
         python - <<'PY'
         import importlib.util, sys, coderagent_models
         assert importlib.util.find_spec("coderagent") is None, "the package depends on the coding agent"
@@ -126,7 +126,7 @@ jobs:
     - name: The model layer from PyPI
       if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi != 'true' }}
       run: |
-        uv pip install --python ${Python_ROOT_DIR} coderagent-models
+        uv pip install --python ${Python_ROOT_DIR} model-access
         python - <<'PY'
         import importlib.util, sys, coderagent_models
         assert importlib.util.find_spec("coderagent") is None, "the package depends on the coding agent"
