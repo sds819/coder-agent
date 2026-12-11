@@ -2337,8 +2337,10 @@
 
 <h1 id="the-web-interface">The web interface</h1>
 <p><code>coder web</code> runs the same agent in the browser. The chat page is the terminal
-interface with a window around it, and the settings page writes the model
-configuration for you — which is the part that is tedious in a text editor.</p>
+interface with a window around it, and the settings page writes the
+permissions for you — which is the part that is tedious in a text editor.</p>
+<p>The settings of a model are not written there: the model layer keeps them in
+a file of its own, and the page of the layer writes them.</p>
 <blockquote>
 <p>中文版：<a href="../coderagent_web_zh/">网页版</a></p>
 </blockquote>
@@ -2453,137 +2455,41 @@ whole answer as one message.</p>
 <a href="../coderagent_memory/">The memory</a>), which shows up as a thin separator with
 what it cost.</p>
 <h3 id="the-settings-page-settings">The settings page (<code>/settings</code>)</h3>
-<p>The model configuration, in a form:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Provider</td>
-<td>The provider of the model: one of the known ones (<code>openai</code>, <code>anthropic</code>, …) or nothing. The backend puts it in front of the name</td>
-</tr>
-<tr>
-<td>Model name</td>
-<td>The name of the model on its own (<code>MiniMax-M2.7</code>). The provider and the name together are <code>model.model_name</code> (<code>openai/MiniMax-M2.7</code>). The page shows the provider it worked out</td>
-</tr>
-<tr>
-<td>API base</td>
-<td><code>model.api_base</code> — the address of the provider</td>
-</tr>
-<tr>
-<td>API key</td>
-<td><code>model.api_key</code>, or the key of the provider in the environment. A click shows it, a second click hides it again. The page says where the key comes from: the settings, or which variable of the environment</td>
-</tr>
-<tr>
-<td>Retries</td>
-<td><code>model.max_retries</code></td>
-</tr>
-</tbody>
-</table>
-<p>The rest of the model is written in the configuration file, not on the page: the
-thinking budget (<code>model.reasoning_effort</code>), the verbosity (<code>model.verbosity</code>),
-the review model (<code>model.review_model</code>), the routing (<code>model.routing</code> and
-<code>model.routing_rules</code>), the extra parameters (<code>model.model_kwargs</code>) and the
-aliases file (<code>model.litellm_config</code>). The <strong>API</strong> still takes all of them:
-<code>PUT /api/config/model</code> writes what it is given, and a setting that is not
-sent stays as it is in the file.</p>
-<p>The <strong>API</strong> takes the provider and the name apart as well: <code>provider</code> and
-<code>model_name</code> are joined into one name by the backend (<code>openai</code> and
-<code>MiniMax-M2.7</code> become <code>openai/MiniMax-M2.7</code>). A name that says nothing about
-its provider is left as it is, and an alias keeps its own name: the file of
-the aliases knows it that way.</p>
-<p>The parameters of the call itself (<code>model</code>, <code>messages</code>, <code>tools</code>, <code>stream</code>,
-<code>stream_options</code>) belong to the agent: the page refuses them instead of
-writing a file that the agent would not start with.</p>
-<p>The page reads the <strong>configuration files</strong>; the <code>-m</code> and <code>-c</code> of the command
-line are for the sessions, so with <code>coder web -m deepseek/deepseek-flash</code> the
-page still shows the model of the files.</p>
-<p><strong>Testing a model.</strong> The page has a <strong>Test</strong> button next to <strong>Save</strong>: it sends
-the settings of the form to the model and reports what came back — the model
-the call went to, the provider, the address, the latency, the cost, whether the
-model calls the tools (without that the agent cannot work), and the error, if
-there is one.</p>
-<p>The test <strong>writes nothing</strong>. Saving is a step of its own: <strong>Save</strong> never waits
-for the test, and a setting that does not work yet is worth writing down, to be
-fixed later. The same two steps are in the terminal (<code>coder model</code>) and in the
-terminal interface (<code>/model --test</code> and <code>/model --save</code>).</p>
-<p>The <strong>API</strong> has it too — <code>POST /api/config/model/test</code> with the settings of the
-form sends one cheap call to the model and reports seven things:</p>
-<table>
-<thead>
-<tr>
-<th>What</th>
-<th>What it tells you</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The model</td>
-<td>The model the call goes to, and the alias it comes from</td>
-</tr>
-<tr>
-<td>The provider</td>
-<td>The provider the name worked out to</td>
-</tr>
-<tr>
-<td>The API base</td>
-<td>The address the call goes to</td>
-</tr>
-<tr>
-<td>The API key</td>
-<td>Whether a key is set, and its last four characters</td>
-</tr>
-<tr>
-<td>The key source</td>
-<td>Whether the key comes from the settings or from the environment</td>
-</tr>
-<tr>
-<td>The aliases file</td>
-<td>Whether the file exists, whether it parses, and which aliases it has</td>
-</tr>
-<tr>
-<td>The tools</td>
-<td>Whether the model calls the tools — without that the agent cannot work</td>
-</tr>
-</tbody>
-</table>
-<p><strong>The model layer.</strong> Under the model form the page says how the layer under it
-is doing: the version of the package (<code>model-access</code> on PyPI), the version of
-litellm under it, the version of python, the file of the aliases, and which
-providers have a key in the environment. It is the same report that
-<code>model-access check</code> prints, and a key is never in it — only whether there is
-one and where it comes from. The <strong>API</strong> has it too:
-<code>GET /api/config/model/status</code>.</p>
-<p><strong>What is written where</strong>: only the user level file, <code>~/.coderagent/config.yaml</code>
-(or <code>$MSWEA_CODER_HOME/config.yaml</code>). The project level file
-(<code>.coderagent/config.yaml</code>) is <strong>never</strong> written — it is in the repository.
-The sections the page does not know about are kept as they are; the comments
-in the file are lost.</p>
-<p>A setting that is the shipped default is <strong>not written at all</strong>: a field that
-holds the default is left out of the file, so that a later change of the default
-reaches a user who never touched it. A setting that was pinned in an older
-version is dropped the next time the page is saved.</p>
-<p><strong>A key in the environment is in the page.</strong> The page reads the configuration
-files first and then the environment: a provider key that comes from the
-environment (<code>DEEPSEEK_API_KEY</code> and the like) is shown like any other key, and
-<code>api_key_set</code> is true. The page says where the key comes from: the settings or
-the environment. The name of the model says which variable is looked at:
-<code>openai/…</code> means <code>OPENAI_API_KEY</code>, <code>deepseek/…</code> means <code>DEEPSEEK_API_KEY</code>.</p>
-<p><strong>The key of the field.</strong> The field of the key shows <code>set (********1234)</code> while
-the key itself stays hidden. A click on the field asks the server for the key
-and shows it; a second click hides it again. The key of the aliases file counts
-too: if the key lives in the litellm config file, that is the one that is shown.
-An empty field keeps the key that is set — the key is only sent when there is
-something in the field. The <strong>API</strong> is stricter about it: <code>api_key: ""</code> removes
-the stored key, and a missing <code>api_key</code> (or <code>null</code>) keeps it.</p>
+<p>Two things: the state of the model layer, and the permissions of the agent.</p>
+<p><strong>The settings of a model are not written here.</strong> They live in the file of the
+layer — <code>~/.model-access/settings.yaml</code> (or
+<code>$MSWEA_MODEL_HOME/settings.yaml</code>) — and the page that writes them is the
+one of the layer:</p>
+<div class="highlight"><pre><span></span><code>model-access<span class="w"> </span>web
+</code></pre></div>
+<p>That page has the provider, the model name, the address, the key, the file of
+the aliases and the retries. <strong>Save</strong> writes the file, <strong>Test</strong> tries the
+settings of the form out and writes nothing. The agent reads that file as one
+more layer of its own configuration, so what is written there is what the next
+session uses.</p>
+<p>The rest of the model — the thinking budget (<code>model.reasoning_effort</code>), the
+verbosity (<code>model.verbosity</code>), the review model (<code>model.review_model</code>), the
+routing (<code>model.routing</code> and <code>model.routing_rules</code>) and the extra parameters
+(<code>model.model_kwargs</code>) — is written in the configuration file of the user, by
+the terminal interface (<code>/model --save</code>) or by the command line (<code>coder model</code>).</p>
+<p><strong>The model layer.</strong> The page says how the layer under it is doing: the
+version of the package (<code>model-access</code> on PyPI), the version of litellm under
+it, the version of python, the file of the aliases, and which providers have a
+key in the environment. It is the same report that <code>model-access check</code>
+prints, and a key is never in it — only whether there is one and where it
+comes from. The <strong>API</strong> has it too: <code>GET /api/config/model/status</code>.</p>
+<p><strong>What is written where</strong>: the permissions go to the user level file,
+<code>~/.coderagent/config.yaml</code> (or <code>$MSWEA_CODER_HOME/config.yaml</code>). The project
+level file (<code>.coderagent/config.yaml</code>) is <strong>never</strong> written — it is in the
+repository. The sections the page does not know about are kept as they are;
+the comments in the file are lost.</p>
+<p>A permission that is the shipped default is <strong>not written at all</strong>: a field
+that holds the default is left out of the file, so that a later change of the
+default reaches a user who never touched it.</p>
 <p><strong>When it takes effect</strong>: the server keeps the configuration it started with.
-A <strong>new</strong> session reads the files again, so the new settings apply from the
-next session on. The session you are in keeps the model it has; use <code>/model
-&lt;name&gt;</code> to switch it right away.</p>
+A <strong>new</strong> session reads the files again, so the new permissions apply from the
+next session on. The session you are in keeps the mode it has; use <code>/model
+&lt;name&gt;</code> to switch the model right away.</p>
 <h3 id="the-skills-page-skills">The skills page (<code>/skills</code>)</h3>
 <p>The skills that are installed, and the way to install new ones from the network.</p>
 <ul>
@@ -2790,10 +2696,9 @@ themselves is in the templates.</p>
 <h2 id="the-api">The API</h2>
 <p>Everything the pages do is a plain HTTP call, so you can drive the agent from
 a script. The interactive documentation is at <code>/api/docs</code>.</p>
-<p>The endpoints that drive the agent or hand out the key ask for the header
-<code>X-Coder-Client: 1</code>: sending a message, interrupting, changing the mode,
-answering an approval, writing the configuration, reading the api key, and
-writing to the skills. A
+<p>The endpoints that drive the agent ask for the header <code>X-Coder-Client: 1</code>:
+sending a message, interrupting, changing the mode, answering an approval,
+writing the configuration and writing to the skills. A
 browser on another site cannot send that header without asking the server
 first, and the server does not grant it, so a page somewhere else cannot drive
 your agent. <code>curl</code> is not affected. Creating, resuming and forking a session
@@ -2899,11 +2804,6 @@ do not ask for the header — they start nothing.</p>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/api/config/model/key</code></td>
-<td>The key of the model, in clear text</td>
-</tr>
-<tr>
-<td>GET</td>
 <td><code>/api/config/model/status</code></td>
 <td>The state of the model layer: the versions, the keys, the files</td>
 </tr>
@@ -2919,18 +2819,8 @@ do not ask for the header — they start nothing.</p>
 </tr>
 <tr>
 <td>PUT</td>
-<td><code>/api/config/model</code></td>
-<td>Write the model settings to the user file</td>
-</tr>
-<tr>
-<td>PUT</td>
 <td><code>/api/config/permissions</code></td>
 <td>Write the permission settings to the user file</td>
-</tr>
-<tr>
-<td>POST</td>
-<td><code>/api/config/model/test</code></td>
-<td>Try the settings out</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -3031,13 +2921,13 @@ minutes by default). A tool that is denied never runs.</p>
 <li><strong>The browser cannot look outside the working directory.</strong> Every path is
   resolved and checked against the working directory and the directories in
   <code>permissions.include_dirs</code>. The rules of the user cannot widen that.</li>
-<li><strong>The key is only shown on request.</strong> The settings page only gets
-  <code>api_key_set</code> and the last four characters; the API hands out no other
-  secret. The key itself is sent when you click the field of the key, and that
-  request needs the header of the client, so a page somewhere else cannot ask
-  for it.</li>
-<li><strong>The api key is written to the user file only</strong>, never to the project file
-  that goes into the repository.</li>
+<li><strong>The key never leaves the server.</strong> The settings page only gets
+  <code>api_key_set</code> and the last four characters, and the API hands out no other
+  secret. There is no endpoint that gives the key of the model: it is written
+  by the page of the layer and read from the file of the layer.</li>
+<li><strong>The api key is written to the file of the layer only</strong>
+  (<code>~/.model-access/settings.yaml</code>), never to the project file that goes
+  into the repository.</li>
 <li><strong>A download cannot reach into the network.</strong> The downloads of the skills
   page only go to <code>https://</code>, and a host that points inside the network is
   refused.</li>
@@ -3075,7 +2965,7 @@ minutes by default). A tool that is denied never runs.</p>
 <tr>
 <td>The model configuration</td>
 <td>A text file</td>
-<td>A form</td>
+<td>The page of the layer (<code>model-access web</code>)</td>
 </tr>
 <tr>
 <td>The files of the project</td>

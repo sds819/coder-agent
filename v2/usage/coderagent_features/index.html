@@ -3346,7 +3346,7 @@ the end of each section.</p>
 <li><strong>The terminal interface</strong> — <code>coder</code> without a task, or <code>coder --tui</code>. A
   full screen interface with a status bar, tool cards and approvals.</li>
 <li><strong>The browser</strong> — <code>coder web</code>. The same agent in a chat page, with a
-  settings page for the model.</li>
+  settings page for the permissions.</li>
 <li><strong>As an API</strong> — every action of the browser is a plain HTTP call, so a
   script can drive the agent.</li>
 <li><strong>As a library</strong> — <code>coderagent.run.run_turn</code> and <code>build_loop</code> put the agent
@@ -3596,8 +3596,9 @@ sessions keeps it.</p>
 <li><strong>Retries</strong> — <code>max_retries</code>, three by default, the same in the terminal and in
   the browser.</li>
 <li><strong>Configured from anywhere</strong> — the terminal (<code>coder model</code>), the terminal
-  interface (<code>/model</code>) and the browser (the settings page) write the same user
-  level file, and each of them can try the settings out.</li>
+  interface (<code>/model</code>) and the browser (the page of the model layer,
+  <code>model-access web</code>) write the same file of the layer, and each of them can
+  try the settings out.</li>
 <li><strong>The test never decides the save</strong> — the try-out says whether the settings
   work and writes nothing; the writing does not wait for it, so a setting that
   does not work yet is worth writing down, to be fixed later.</li>
@@ -5052,12 +5053,13 @@ and <code>○</code> (pending).</p>
   <strong>Default</strong> button brings it back to the directory the agent works in.</li>
 <li><strong>The answer streams in</strong> — over a server sent event stream, and a browser
   that comes late reads the whole answer.</li>
-<li><strong>The settings page</strong> — the model as a form: the provider, the name, the
-  address, the key and the retries. The backend joins the provider and the name
-  into one name. The rest of the model is written in the configuration file.</li>
-<li><strong>The connectivity test</strong> — a <strong>Test</strong> button on the settings page: one cheap
-  call, it says whether the model calls the tools at all, and it writes nothing.
-  <strong>Save</strong> is a step of its own and does not wait for the test.</li>
+<li><strong>The settings page</strong> — the permissions as a form, and the state of the
+  model layer. The model itself is configured in the page of the layer
+  (<code>model-access web</code>): the provider, the name, the address, the key and the
+  retries, written to the file of the layer.</li>
+<li><strong>The connectivity test</strong> — a <strong>Test</strong> button on the page of the layer: one
+  cheap call, it says whether the model calls the tools at all, and it writes
+  nothing. <strong>Save</strong> is a step of its own and does not wait for the test.</li>
 <li><strong>The permissions in two places</strong> — the settings page for the next
   session, the chat page for the session that is running, right away.</li>
 <li><strong>The approvals in the browser</strong> — the same three answers.</li>
@@ -5167,20 +5169,12 @@ and <code>○</code> (pending).</p>
 <td>The model and the permissions</td>
 </tr>
 <tr>
-<td><code>PUT /api/config/model</code></td>
-<td>Write the model to the user level file</td>
-</tr>
-<tr>
-<td><code>GET /api/config/model/key</code></td>
-<td>The key of the endpoint</td>
+<td><code>GET /api/config/model/status</code></td>
+<td>The state of the model layer</td>
 </tr>
 <tr>
 <td><code>PUT /api/config/permissions</code></td>
 <td>Write the permissions to the user level file</td>
-</tr>
-<tr>
-<td><code>POST /api/config/model/test</code></td>
-<td>One cheap call to test the model</td>
 </tr>
 <tr>
 <td><code>GET /api/files</code></td>
@@ -5293,7 +5287,8 @@ server warns:</p>
 <li><strong>The paths</strong> — <code>MSWEA_CODER_HOME</code> moves the user level files somewhere
   else.</li>
 <li><strong>The settings page writes the user file only</strong> — the project file is in
-  the repository and is never written.</li>
+  the repository and is never written. The settings of a model go to the file
+  of the layer, <code>~/.model-access/settings.yaml</code>.</li>
 </ul>
 <h3 id="example_12">Example</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># A file.</span>

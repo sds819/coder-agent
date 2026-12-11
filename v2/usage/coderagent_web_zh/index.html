@@ -2324,8 +2324,9 @@
 
 
 <h1 id="_1">网页版</h1>
-<p><code>coder web</code> 在浏览器里跑同一个 agent。聊天页是终端界面的窗口版，设置页把模型参数配成表单——
-这两件事在文本编辑器里最烦人。</p>
+<p><code>coder web</code> 在浏览器里跑同一个 agent。聊天页是终端界面的窗口版，设置页把权限配成表单——
+这件事在文本编辑器里最烦人。</p>
+<p>模型参数不在设置页里写：模型层把它们放在自己的文件里，写它们的是模型层的那一页。</p>
 <blockquote>
 <p>英文版：<a href="../coderagent_web/">The web interface</a></p>
 </blockquote>
@@ -2430,96 +2431,21 @@ slash 命令不能带图。</p>
 <p>流式输出的碎片只推给正在看的浏览器，不留在会话的缓存里——所以长回答不会把历史挤掉。
 中途才打开页面的浏览器看到的是整段回答。</p>
 <h2 id="settings">设置页</h2>
-<p>打开 <code>/settings</code>，把模型配置写成表单：</p>
-<table>
-<thead>
-<tr>
-<th>字段</th>
-<th>落到哪</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>厂商</td>
-<td>模型的厂商：已知的那几个（<code>openai</code>、<code>anthropic</code>……）或者不写。后台会把它拼在名字前面</td>
-</tr>
-<tr>
-<td>模型名</td>
-<td>光模型的名字（<code>MiniMax-M2.7</code>）。厂商和名字合起来是 <code>model.model_name</code>（<code>openai/MiniMax-M2.7</code>）。页面会显示算出来的厂商</td>
-</tr>
-<tr>
-<td>API base</td>
-<td><code>model.api_base</code>——第三方模型的地址</td>
-</tr>
-<tr>
-<td>API key</td>
-<td><code>model.api_key</code>。点一下显示，再点一下收起。页面会写明 key 的来源：设置里的，还是环境变量里的</td>
-</tr>
-<tr>
-<td>Max retries</td>
-<td><code>model.max_retries</code></td>
-</tr>
-</tbody>
-</table>
-<p>模型的其他设置写在配置文件里，不在页面上：思考预算（<code>model.reasoning_effort</code>）、
-啰嗦程度（<code>model.verbosity</code>）、评审模型（<code>model.review_model</code>）、路由
-（<code>model.routing</code> 和 <code>model.routing_rules</code>）、附加参数（<code>model.model_kwargs</code>）
-和别名文件（<code>model.litellm_config</code>）。<strong>API</strong> 这些都还收：<code>PUT /api/config/model</code>
-照单全收，不传的设置在文件里原样不动。</p>
-<p><strong>API</strong> 也收分开的两项：<code>provider</code> 和 <code>model_name</code> 由后台拼成一个名字
-（<code>openai</code> 加 <code>MiniMax-M2.7</code> → <code>openai/MiniMax-M2.7</code>）。不写厂商的名字原样留着；
-别名也还是它自己的名字——别名文件是那样认它的。</p>
-<p>这次调用自己的参数（<code>model</code>、<code>messages</code>、<code>tools</code>、<code>stream</code>、<code>stream_options</code>）是 agent 设的：
-页面直接拒绝，不写进一个 agent 起不来的文件。</p>
-<p>页面读的是<strong>配置文件</strong>；命令行上的 <code>-m</code> 和 <code>-c</code> 是给会话用的，所以
-<code>coder web -m deepseek/deepseek-flash</code> 时页面显示的还是文件里的那个模型。</p>
-<p><strong>测模型</strong>。<strong>Save</strong> 旁边有个 <strong>Test</strong> 按钮：它拿表单里的设置去问一次模型，把结果报出来——
-打到哪个模型、哪个厂商、哪个地址、延迟多少、花了多少钱、模型会不会调工具（不会的话
-agent 干不了活），以及错在哪。</p>
-<p>试试<strong>什么也不写</strong>。写下来是另一件事：<strong>Save</strong> 不等试试的结果，暂时还不好使的设置
-也值得写下来，以后再修。终端里的 <code>coder model</code> 和终端界面里的 <code>/model --test</code>、
-<code>/model --save</code> 也是这两步。</p>
-<p><strong>API</strong> 里也有：<code>POST /api/config/model/test</code> 拿设置发一次最便宜的调用，报七件事：</p>
-<table>
-<thead>
-<tr>
-<th>报什么</th>
-<th>说什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>模型</td>
-<td>这次调用打到哪个模型，是哪个别名</td>
-</tr>
-<tr>
-<td>厂商</td>
-<td>名字算出来是哪个厂商</td>
-</tr>
-<tr>
-<td>接口地址</td>
-<td>这次调用打到哪个地址</td>
-</tr>
-<tr>
-<td>API key</td>
-<td>有没有配 key，以及末四位</td>
-</tr>
-<tr>
-<td>key 的来源</td>
-<td>key 是设置里的，还是环境变量里的</td>
-</tr>
-<tr>
-<td>别名文件</td>
-<td>文件在不在、能不能解析、里面有哪些别名</td>
-</tr>
-<tr>
-<td>工具</td>
-<td>模型会不会调工具——不会的话 agent 干不了活</td>
-</tr>
-</tbody>
-</table>
-<p><strong>模型层</strong>。模型表单下面那一节说的是底下这一层怎么样：包的版本（PyPI 上叫
-<code>model-access</code>）、底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
+<p>打开 <code>/settings</code>：这里有两样东西——模型层的状态，和 agent 的权限。</p>
+<p><strong>模型参数不在这里写。</strong>它们住在模型层自己的文件里
+（<code>~/.model-access/settings.yaml</code>，或者 <code>$MSWEA_MODEL_HOME/settings.yaml</code>），
+写它们的是模型层的那一页：</p>
+<div class="highlight"><pre><span></span><code>model-access<span class="w"> </span>web
+</code></pre></div>
+<p>那一页有厂商、模型名、接口地址、API key、别名文件和重试次数。<strong>Save</strong> 写文件，
+<strong>Test</strong> 拿表单里的设置试一下，什么也不写。agent 把那个文件当成自己配置里的一层来读，
+所以那儿写了什么，下一个会话就用什么。</p>
+<p>模型的其他设置——思考预算（<code>model.reasoning_effort</code>）、啰嗦程度（<code>model.verbosity</code>）、
+评审模型（<code>model.review_model</code>）、路由（<code>model.routing</code> 和 <code>model.routing_rules</code>）、
+附加参数（<code>model.model_kwargs</code>）——写在用户级配置文件里，终端界面（<code>/model --save</code>）
+或者命令行（<code>coder model</code>）来写。</p>
+<p><strong>模型层</strong>。这一节说的是底下这一层怎么样：包的版本（PyPI 上叫 <code>model-access</code>）、
+底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
 这就是 <code>model-access check</code> 打印的那一份，里面永远没有 key：只有有没有、从哪来。
 <strong>API</strong> 里也有：<code>GET /api/config/model/status</code>。</p>
 <p>三件要记住的事：</p>
@@ -2527,17 +2453,9 @@ agent 干不了活），以及错在哪。</p>
 <li><strong>只写用户级文件</strong> <code>~/.coderagent/config.yaml</code>（或者 <code>$MSWEA_CODER_HOME/config.yaml</code>）。
   项目级的 <code>.coderagent/config.yaml</code> <strong>永远不写</strong>——它会进 git。文件里页面不认识的段落原样保留。</li>
 <li><strong>默认值不写进文件</strong>。一个设置跟出厂默认一样时，文件里就<strong>没有这一项</strong>——这样以后改了默认，
-  没动过这个设置的用户也能拿到新的默认值。老版本钉在文件里的默认值，下次保存时会被去掉。</li>
+  没动过这个设置的用户也能拿到新的默认值。</li>
 <li><strong>对新会话生效</strong>。跑着的服务保留启动时的配置，新会话建 loop 时重新读一遍文件。
   当前这个会话想立刻换模型，用 <code>/model &lt;名字&gt;</code>。</li>
-<li><strong>环境变量里的 key 也算数</strong>。页面先读配置文件，再读环境：<code>DEEPSEEK_API_KEY</code> 这类变量
-  里的 key 一样会显示出来，<code>api_key_set</code> 是 true，页面会写明 key 的来源是设置还是环境。
-  看哪个变量由模型的厂商决定：<code>openai/…</code> 找 <code>OPENAI_API_KEY</code>，<code>deepseek/…</code> 找 <code>DEEPSEEK_API_KEY</code>。</li>
-<li><strong>key 那一栏</strong>。平时只显示 <code>set (********1234)</code>，明文不露。点一下输入框，服务器
-  才把 key 发过来显示；再点一下收起来。别名文件里的 key 也算数：key 在 litellm
-  配置里，显示的就是它。输入框留空表示保留原来的 key——只有框里有东西才会写进去。
-  但<strong>走 API 的话规则不同</strong>：<code>api_key: ""</code> 是<strong>删掉</strong>存着的 key，不写这个字段（或写 <code>null</code>）
-  才是保留。</li>
 </ul>
 <h2 id="skills">技能页</h2>
 <p>装好的技能，以及从网络装新技能的办法。</p>
@@ -2641,7 +2559,7 @@ agent 干不了活），以及错在哪。</p>
 <h2 id="api">当 API 用</h2>
 <p>页面做的每个动作都是普通 HTTP 调用，可以拿脚本驱动。交互式文档在 <code>/api/docs</code>。</p>
 <p>驱动 agent 或者把 key 交出来的接口要带一个头 <code>X-Coder-Client: 1</code>：发消息、中断、改模式、
-回审批、写配置、读 api key，还有动技能的写操作。浏览器从别的网站发这个头要先过预检，而服务端不给预检许可，
+回审批、写配置，还有动技能的写操作。浏览器从别的网站发这个头要先过预检，而服务端不给预检许可，
 所以别的网站没法驱动你的 agent。<code>curl</code> 不受影响。建会话、续接会话、fork 会话<strong>不要</strong>这个头
 ——它们只是开会话，不动手。</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># 建一个会话</span>
@@ -2757,11 +2675,6 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/api/config/model/key</code></td>
-<td>模型的 key，明文</td>
-</tr>
-<tr>
-<td>GET</td>
 <td><code>/api/config/model/status</code></td>
 <td>模型层的状态：版本、key、文件</td>
 </tr>
@@ -2777,18 +2690,8 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 </tr>
 <tr>
 <td>PUT</td>
-<td><code>/api/config/model</code></td>
-<td>把模型设置写进用户级文件</td>
-</tr>
-<tr>
-<td>PUT</td>
 <td><code>/api/config/permissions</code></td>
 <td>把权限设置写进用户级文件</td>
-</tr>
-<tr>
-<td>POST</td>
-<td><code>/api/config/model/test</code></td>
-<td>拿设置试一下</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -2945,10 +2848,11 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <li><strong>浏览器骗不到它</strong>。驱动 agent 的接口要一个跨站请求发不出来的头。</li>
 <li><strong>浏览器看不到工作目录外面</strong>。每个路径都先 <code>resolve()</code>，再跟工作目录和
   <code>permissions.include_dirs</code> 比对；用户写的规则放宽不了这个边界。</li>
-<li><strong>key 只在你要的时候才露面</strong>。设置页平时只拿到 <code>api_key_set</code> 和末四位；API 交出去的每一层
-  里的密钥都被抹掉。点一下 key 那一栏，服务器才把明文发过来；这个请求要带客户端那个头，所以
-  别的站点的页面问不到它。</li>
-<li><strong>API key 只写用户级文件</strong>，绝不写进会进 git 的项目级文件。</li>
+<li><strong>key 从不出服务器</strong>。设置页只拿到 <code>api_key_set</code> 和末四位，API 交不出去别的秘密。
+  也没有哪个接口会把模型的 key 明文发出来：它由模型层的那一页写进去，
+  也只由模型层读出来。</li>
+<li><strong>API key 只写模型层的文件</strong>（<code>~/.model-access/settings.yaml</code>），绝不写进会进 git
+  的项目级文件。</li>
 <li><strong>下载探不进内网</strong>。技能页的下载只走 <code>https://</code>，指向内网的主机被拒绝。</li>
 </ul>
 <h2 id="differences">和终端的差别</h2>
@@ -2984,7 +2888,7 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <tr>
 <td>模型配置</td>
 <td>一个文本文件</td>
-<td>一个表单</td>
+<td>模型层的那一页（<code>model-access web</code>）</td>
 </tr>
 <tr>
 <td>项目文件</td>

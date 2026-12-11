@@ -1710,7 +1710,18 @@
   <a href="#36" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.6 路径怎么定的
+        3.6 参数住在哪
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 路径怎么定的
       
     </span>
   </a>
@@ -2319,7 +2330,18 @@
   <a href="#36" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.6 路径怎么定的
+        3.6 参数住在哪
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 路径怎么定的
       
     </span>
   </a>
@@ -2758,7 +2780,36 @@ coderagent.models            # 只剩 check.py / router.py / settings.py
 </ul>
 <p>这三个要 <code>load_config</code>，那是 agent 的事。其余的（<code>effective_of</code>、<code>model_view_of</code>、<code>view_text</code>、
 <code>api_base_of</code>、<code>hint</code>……）全在新包里。</p>
-<h3 id="36">3.6 路径怎么定的</h3>
+<h3 id="36">3.6 参数住在哪</h3>
+<p>模型的参数（名字、地址、key、别名文件、调用参数）住在<strong>这一层自己的文件</strong>里：</p>
+<div class="highlight"><pre><span></span><code>~/.model-access/settings.yaml       # 或者 $MSWEA_MODEL_HOME/settings.yaml
+</code></pre></div>
+<p>文件归这一层管：格式在包里（<code>models_access/config.py</code>），读在包里，写也在包里。
+谁拿走这个包，谁就能读同一份设置——这是「一份设置，到处都能用」的意思。</p>
+<p>这一层的家是它自己的：<code>~/.model-access</code>（<code>MSWEA_MODEL_HOME</code> 可以改）。
+它不是 <code>~/.coderagent</code>——那个目录是 agent 的（会话、技能、配置），一个只装了
+<code>model-access</code> 的系统不该在用户的家里造一个叫 coderagent 的目录。
+不过 <code>MSWEA_CODER_HOME</code> 一旦被点名，这一层就把文件放在那儿：一个开关把用户的东西
+挪到同一个地方，测试也是这么隔开的。</p>
+<p>别名文件（<code>litellm_config.yaml</code>）两边都找：先找 agent 的家（老用户在那儿有文件），
+再找这一层的家，最后找工作目录。</p>
+<p>agent 通过包读它：<code>coderagent/config/loader.py</code> 把它当成自己配置里的一层，
+放在用户级文件之后、profile 之前：</p>
+<div class="highlight"><pre><span></span><code>默认值 &lt; 项目 &lt; 用户(config.yaml) &lt; 模型层(settings.yaml) &lt; profile &lt; 命令行
+</code></pre></div>
+<p>依赖方向没有变：还是 agent → 包。这一层不知道 agent 的配置文件长什么样
+（§3.5 那条保留），agent 也不需要知道这一层的文件长什么样——它问包要一个 dict。</p>
+<p><strong>旧的 <code>model:</code> 段还兜底</strong>：<code>config.yaml</code> 里老的 <code>model:</code> 段是逐字段的兜底，
+这一层没写的字段仍然用它，写了的字段以这一层为准。老用户不搬家也能用。</p>
+<p><strong>agent 自己的东西留在 agent 那边</strong>：路由（<code>routing</code> / <code>routing_rules</code>）、
+评审模型（<code>review_model</code>）、模型能接什么（<code>capabilities</code>）是 agent 的概念，
+这一层不该知道，它们继续待在 <code>~/.coderagent/config.yaml</code>。
+<code>coderagent/config/writer.py::write_user_model</code> 按这个分家：层里的字段交给包，
+agent 的字段写进自己的文件。</p>
+<p><strong>谁写</strong>：模型层的那一页（<code>model-access web</code>）和命令行（<code>coder model</code>、
+终端界面的 <code>/model --save</code>）写的是这一层的文件。agent 的网页设置页<strong>不写</strong>
+模型参数了：它只留权限表单和「模型层」的状态那一节。</p>
+<h3 id="37">3.7 路径怎么定的</h3>
 <p><code>config_home()</code> 原来在 <code>coderagent/paths.py</code>，18 个调用点都在用。搬家之后它住在新包里，
 <code>coderagent/paths.py</code> 改成 re-export：</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">models_access.paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">config_home</span>
@@ -3024,7 +3075,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
    没有 shim。</li>
 <li><strong>新包不再是「轻量」的</strong>。<code>pip install model-access</code> 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。</li>
-<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.12</code>，新包 <code>model-access 0.3.0</code>。主包不依赖新包
+<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.13</code>，新包 <code>model-access 0.4.0</code>。主包不依赖新包
    （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
    （<code>.github/workflows/release-models.yaml</code>），手动触发，见 §8.3。</li>
 <li><strong>闸门测试是长期维护成本</strong>。以后有人在新包里 import 一次 <code>coderagent</code>，测试就红；
@@ -3166,8 +3217,8 @@ owner 定了「发布不等人」，上传 PyPI 撤不回来，所以那道剩�
 <hr>
 <h2 id="9">9. 怎么知道这一层还能用</h2>
 <h3 id="91">9.1 缺口在哪</h3>
-<p>装了 <code>model-access</code> 的系统没有 agent：没有 <code>coder model --test</code>，没有 <code>/settings</code> 的
-Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道的事：</p>
+<p>装了 <code>model-access</code> 的系统没有 agent：没有 <code>coder model --test</code>，没有 TUI 的状态栏。
+而这一层知道三件别人不知道的事：</p>
 <ul>
 <li><strong>装的是哪一版</strong>（包自己），<strong>底下是哪一版 litellm</strong></li>
 <li><strong>key 从哪来</strong>：设置里的，还是环境变量里的（优先级是这一层的规矩）</li>
@@ -3192,7 +3243,7 @@ Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道�
 <tr>
 <td>网页</td>
 <td><code>model-access web</code></td>
-<td>装了包的人，在浏览器里看</td>
+<td>装了包的人，在浏览器里看、写</td>
 </tr>
 <tr>
 <td>agent 的设置页</td>
@@ -3201,6 +3252,7 @@ Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道�
 </tr>
 </tbody>
 </table>
+<p>网页那个出口如今<strong>也能写</strong>了：它写的是这一层自己的文件（§3.6），agent 从那儿读。</p>
 <h3 id="92">9.2 命令行</h3>
 <div class="highlight"><pre><span></span><code>model-access<span class="w"> </span>check<span class="w">                        </span><span class="c1"># 这一层的状态</span>
 model-access<span class="w"> </span>check<span class="w"> </span>--model<span class="w"> </span>gpt-4o<span class="w">         </span><span class="c1"># 加上这个模型解成了什么</span>
@@ -3209,8 +3261,9 @@ model-access<span class="w"> </span>check<span class="w"> </span>--model<span cl
 model-access<span class="w"> </span>check<span class="w"> </span>--json<span class="w">                 </span><span class="c1"># 机器读的那一份</span>
 </code></pre></div>
 <p>退出码：<strong>模型叫不通就不是零</strong>（没有 key、别名文件坏了、试机失败），脚本可以直接用。</p>
-<p>命令<strong>不读 agent 的配置文件</strong>——读那个文件是 agent 的事（§3.5）。装了 agent 的用户，
-看 <code>/settings</code> 的那一节：那里读的是 agent 真正在用的那份配置。</p>
+<p>命令<strong>不读 agent 的配置文件</strong>——读那个文件是 agent 的事（§3.5）。它读的是这一层自己的
+文件（§3.6）。装了 agent 的用户，看 <code>/settings</code> 的那一节：那里读的是 agent 真正在用的
+那份配置。</p>
 <p>命令用 <code>argparse</code>（标准库），网页用 <code>http.server</code>（标准库）——<strong>包不多带一个依赖</strong>。
 诊断命令不值得给一个只想 import 库的人拖进 typer/click；网页也不值得拖进
 fastapi/uvicorn：那正是当初把它从 agent 里拆出来的理由。</p>
@@ -3228,12 +3281,13 @@ fastapi/uvicorn：那正是当初把它从 agent 里拆出来的理由。</p>
     <span class="k">assert</span> <span class="s2">"sk-secret-value"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="94-agent">9.4 agent 的设置页</h3>
-<p><code>/settings</code> 上多了一节「模型层」：包的版本、litellm 的版本、python 的版本、
-别名文件、环境里有哪些 key。跟上面那个 Test 按钮<strong>不重复</strong>：</p>
+<p><code>/settings</code> 上有一节「模型层」：包的版本、litellm 的版本、python 的版本、
+别名文件、环境里有哪些 key。它跟这一层自己那一页<strong>不重复</strong>：</p>
 <ul>
-<li>Test 按钮问的是「<strong>表单里这个模型</strong>能不能叫通」</li>
-<li>那一节问的是「<strong>这一层本身</strong>在不在、装的对不对、key 从哪来、别名文件在不在」</li>
+<li>模型层那一页问的是「<strong>表单里这个模型</strong>能不能叫通」，答完还能存下来</li>
+<li>agent 这一节问的是「<strong>这一层本身</strong>在不在、装的对不对、key 从哪来、别名文件在不在」</li>
 </ul>
+<p>参数配置只有一处：模型层的那一页。agent 的设置页只留权限表单和上面这一节。</p>
 <p>接口是 <code>GET /api/config/model/status</code>，数据来自同一个 <code>status()</code>。</p>
 
 
