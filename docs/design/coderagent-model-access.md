@@ -267,19 +267,23 @@ python -c "import coderagent_models, sys; print('litellm' in sys.modules)"   # F
 | `coderagent.models.verbosity` | `coderagent_models.verbosity` |
 | `coderagent.models`（`litellm_module` / `litellm_loaded` / `warm_up_litellm`） | `coderagent_models.litellm` |
 | `coderagent.core.protocols.ModelBackend` | `coderagent_models.protocols.ModelBackend` |
-| `coderagent.compat.cache_control` | `coderagent_models.cache_control` |
-| `coderagent.compat.retry` | `coderagent_models.retry` |
+| `coderagent.compat.cache_control`（模块） | `coderagent_models.cache_control` |
+| `coderagent.compat.retry`（模块） | `coderagent_models.retry` |
 
 ### 6.2 换了住的地方，名字还在
 
 | 旧路径 | 说明 |
 |---|---|
 | `coderagent.models.settings.effective_of` 等 | 从新包里 import 过来，一个实现，两个名字 |
-| `coderagent.compat.retry` / `.set_cache_control` / `.FormatError` | 同上 |
+| `coderagent.compat.retry` / `.set_cache_control` / `.FormatError`（名字） | 同上：`from coderagent.compat import retry` 照样能用 |
 | `coderagent.compat.exceptions.FormatError` / `.InterruptAgentFlow` | 同上 |
 | `coderagent.paths.config_home` | 同上 |
 | `coderagent.models.settings.effective_model` / `.effective_api_key` / `.model_view` | 不变 |
 | `coderagent.models.check` / `.router` / `.settings` | 不变（留在 agent） |
+
+**模块与名字的区别**：`coderagent.compat.retry` 这个**模块**没有了（代码搬走了），
+但 `coderagent.compat.retry` 这个**名字**还在（`from coderagent.compat import retry`）。
+两者同名，是故意的：compat 的本职就是让旧名字继续能用。
 
 `coderagent_models/__init__.py` 把常用的都导出来了，短路径也行：
 
