@@ -357,6 +357,9 @@ LiteLLMBackend(...)       # 发请求
 这个项目，并且它信任这个仓库（trusted publisher：workflow `release-models.yaml`）。
 这一步要项目所有者在 PyPI 上点，代码里做不了。
 
+所以流水线有第三个开关：**「只构建，不上传」**。PyPI 那边配好之前，先用它跑一遍：构建、
+`twine check`、装进干净环境冒烟——全都做完，但不碰 PyPI。配好之后，去掉这个开关。
+
 ### 8.4 什么守着什么
 
 | 闸门 | 守什么 |

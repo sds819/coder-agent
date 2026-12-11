@@ -5,12 +5,20 @@ name: Release the model layer to PyPI
 #
 # PyPI needs the project `coderagent-models` to exist and to trust this
 # repository (trusted publisher: workflow `release-models.yaml`).
+#
+# Until that is done, run it with "build only": the package is built, checked
+# and smoked, but nothing is uploaded.
 
 on:
   workflow_dispatch:
     inputs:
       test_pypi:
         description: 'Upload to Test PyPI instead of PyPI'
+        required: false
+        default: false
+        type: boolean
+      build_only:
+        description: 'Build and check the package, do not upload it'
         required: false
         default: false
         type: boolean
@@ -51,8 +59,19 @@ jobs:
       working-directory: src/coderagent_models
       run: python -m twine check dist/*
 
+    - name: The wheel, before it is on PyPI
+      if: ${{ github.event.inputs.build_only == 'true' }}
+      run: |
+        uv pip install --python ${Python_ROOT_DIR} src/coderagent_models/dist/*.whl
+        python - <<'PY'
+        import sys, coderagent_models
+        assert "coderagent" not in sys.modules, "the package pulls the coding agent in"
+        assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
+        print(coderagent_models.__version__)
+        PY
+
     - name: Upload to Test PyPI
-      if: ${{ github.event.inputs.test_pypi == 'true' }}
+      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi == 'true' }}
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         repository-url: https://test.pypi.org/legacy/
@@ -60,7 +79,7 @@ jobs:
         verbose: true
 
     - name: Upload to PyPI
-      if: ${{ github.event.inputs.test_pypi != 'true' }}
+      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi != 'true' }}
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         skip-existing: true
@@ -69,6 +88,9 @@ jobs:
   smoke-test:
     runs-on: ubuntu-latest
     needs: build-and-publish
+    # Nothing is on PyPI yet when the package is only built: that path is
+    # smoked in the job that builds it.
+    if: ${{ github.event.inputs.build_only != 'true' }}
 
     steps:
     - name: Set up Python
@@ -81,12 +103,13 @@ jobs:
         curl -LsSf https://astral.sh/uv/install.sh | sh
 
     - name: Wait for package availability
+      if: ${{ github.event.inputs.build_only != 'true' }}
       run: |
         echo "Waiting for package to be available on PyPI..."
         sleep 60
 
     - name: The model layer from PyPI (Test PyPI)
-      if: ${{ github.event.inputs.test_pypi == 'true' }}
+      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi == 'true' }}
       run: |
         uv pip install --python ${Python_ROOT_DIR} --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ coderagent-models
         python - <<'PY'
@@ -97,7 +120,7 @@ jobs:
         PY
 
     - name: The model layer from PyPI
-      if: ${{ github.event.inputs.test_pypi != 'true' }}
+      if: ${{ github.event.inputs.build_only != 'true' && github.event.inputs.test_pypi != 'true' }}
       run: |
         uv pip install --python ${Python_ROOT_DIR} coderagent-models
         python - <<'PY'
