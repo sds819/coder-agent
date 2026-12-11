@@ -2934,41 +2934,21 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 那次没有签名。</p>
 <h3 id="84">8.4 那道闸门</h3>
 <p>流水线分两个 job：<strong>build</strong> 负责构建、检查、冒烟，把轮子交出去；<strong>publish</strong> 只做一件事——
-把轮子交给 PyPI。上传这一步声明了 <code>environment: pypi</code>，这个 environment 上挂着闸门：</p>
-<table>
-<thead>
-<tr>
-<th>闸门</th>
-<th>挡的是什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>required reviewer（<code>sds819</code>）</td>
-<td>上传之前要有人点一下「Approve」。PyPI 上的版本<strong>撤不回来</strong>，构建可以重跑</td>
-</tr>
-<tr>
-<td>deployment branch policy（只有 <code>main</code>）</td>
-<td>别的分支跑不动这条流水线。发出去的东西只从主线来</td>
-</tr>
-<tr>
-<td>允许自己审（prevent self review 关着）</td>
-<td>一个人维护的仓库：自己审自己，否则永远等不到人批</td>
-</tr>
-</tbody>
-</table>
-<p>所以一次发布长这样：</p>
+把轮子交给 PyPI。两个 job 分开，是为了让「上传之前先把东西验一遍」成为流水线自己的顺序，
+而不是靠谁记得。</p>
+<p><code>publish</code> 声明了 <code>environment: pypi</code>。这个 environment 上只挂着一条规则：<strong>只有 <code>main</code>
+能部署进去</strong>——发出去的东西只从主线来，除此之外<strong>不拦人</strong>：这条流水线本来就是手动触发的，
+多一次审批只是多一次等待。</p>
+<p>一次发布长这样：</p>
 <ol>
 <li>Actions → <em>Release the model layer to PyPI</em> → <em>Run workflow</em>，选 <code>main</code>，按需要改开关</li>
 <li><strong>build</strong> 跑完：构建、<code>twine check</code>、装进干净环境冒烟，都绿</li>
-<li><strong>publish</strong> 停在 <em>Waiting for approval</em>——点进那条 run，页面顶上有一个 <em>Approve</em> 按钮</li>
-<li>批了才真的上传；不批就一直停着（最多停 30 天，之后自动取消）</li>
+<li><strong>publish</strong> 接手轮子，传给 PyPI</li>
 <li><strong>smoke-test</strong> 从 PyPI 装一遍，跑通才算完</li>
 </ol>
-<p>审批人不在、或者这次不想发：在 run 页面点 <em>Cancel workflow</em>——闸门关着的时候取消是干净的，
-什么都没发出去。</p>
-<p>闸门只认 <code>main</code>：从别的 ref 触发这条流水线，<code>publish</code> 这一步会直接被拒
-（<code>main</code> 之外的分支不满足 deployment branch policy）。</p>
+<p>想让发布再多一道人工闸门，就在 <code>pypi</code> environment 上加 required reviewer：
+<code>publish</code> 会停在 <em>Waiting for approval</em>，批了才上传。<strong>没有它的时候不要犹豫</strong>——
+PyPI 上的版本撤不回来。</p>
 <h3 id="85">8.5 什么守着什么</h3>
 <table>
 <thead>
