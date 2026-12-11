@@ -2,9 +2,9 @@
 
 > 一句话：**界面不是慢，是被一个 import 挡住了。**那几秒的 `import litellm` 被挪到了屏幕之后。
 
-> 相关代码：`src/coderagent_models/{litellm,prices,backends}.py`、`src/coderagent/core/tokens.py`、
-> `src/coderagent_models/retry.py`、`src/coderagent/ui/tui.py`、`src/coderagent/ui/widgets/markdown_message.py`。
-> 测试：`tests/coderagent_models/test_prices.py`、`tests/coderagent/core/test_tokens.py`。
+> 相关代码：`src/models_access/{litellm,prices,backends}.py`、`src/coderagent/core/tokens.py`、
+> `src/models_access/retry.py`、`src/coderagent/ui/tui.py`、`src/coderagent/ui/widgets/markdown_message.py`。
+> 测试：`tests/models_access/test_prices.py`、`tests/coderagent/core/test_tokens.py`。
 > 改动：提交 `8b2f568a`（分支 `perf/fast-start`）。
 
 ---
@@ -69,7 +69,7 @@ asyncio.run(run())
 python -X importtime -c "import coderagent.ui.tui" 2>&1 | sort -t'|' -k2 -rn | head
 ```
 
-改之前的输出里，`litellm` 挂在 `coderagent_models.backends` 下面，而且是整棵树里最大的一坨。
+改之前的输出里，`litellm` 挂在 `models_access.backends` 下面，而且是整棵树里最大的一坨。
 单独测它：
 
 ```
@@ -155,7 +155,7 @@ self.set_timer(WARM_UP_DELAY, warm_up_litellm)
 
 ## 8. 怎么守住这条线
 
-- **价格表**：`tests/coderagent_models/test_prices.py` 覆盖「表里有没有」「带前缀的名字认不认」「文件不在时怎么办」。
+- **价格表**：`tests/models_access/test_prices.py` 覆盖「表里有没有」「带前缀的名字认不认」「文件不在时怎么办」。
 - **token 估算**：`tests/coderagent/core/test_tokens.py` 覆盖推迟读取时的启发式与读完之后的一致性。
 - **启动时间本身没有测试**（不好测，也不该拿秒数当断言）。想看现状，跑一次 §3 的脚本，
   或者 `python -X importtime` 看第一行是谁。**新增顶层 import 之前，先看一眼 importtime。**

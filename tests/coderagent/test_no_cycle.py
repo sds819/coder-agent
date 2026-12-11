@@ -2,7 +2,7 @@
 
 The two used to: the gateway of the models wanted the protocol of a backend,
 and the protocol wanted the event of a stream. The event lives in
-`coderagent_models` now, so neither side has to reach the other.
+`models_access` now, so neither side has to reach the other.
 
 The asymmetry that kept it from blowing up was a matter of luck. This test
 makes it a rule.

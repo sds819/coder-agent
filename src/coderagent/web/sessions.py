@@ -24,8 +24,8 @@ from coderagent.tools.permissions import PermissionMode
 from coderagent.version import __version__
 from coderagent.web.approver import WebApprover
 from coderagent.web.events import TRANSIENT_KINDS, normalize
-from coderagent_models.backends import has_price, priced_name
-from coderagent_models.protocols import ModelBackend
+from models_access.backends import has_price, priced_name
+from models_access.protocols import ModelBackend
 
 BUFFER_SIZE = 1000
 """How many items a session keeps for the browsers that come late."""

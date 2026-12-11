@@ -14,18 +14,18 @@ coderagent/environments  # The sandboxes the commands run in
 coderagent/ui  # The terminal interface, the web interface
 coderagent/extensions  # Hooks, plugins, skills, MCP servers
 coderagent/run.py  # The entry point into the agent from another program
-coderagent_models  # The model layer: which vendor a model is, where its key is, how it is called
+models_access  # The model layer: which vendor a model is, where its key is, how it is called
 ```
 
-- `coderagent_models` stands on its own: it does not import `coderagent`, it can be built as its own
-  wheel, and any other system may take it. A test keeps that true (`tests/coderagent_models/test_standalone.py`).
-  The dependency goes one way only: `coderagent` → `coderagent_models`.
-  It has a version of its own (`src/coderagent_models/version.py`) and its own release
+- `models_access` stands on its own: it does not import `coderagent`, it can be built as its own
+  wheel, and any other system may take it. A test keeps that true (`tests/models_access/test_standalone.py`).
+  The dependency goes one way only: `coderagent` → `models_access`.
+  It has a version of its own (`src/models_access/version.py`) and its own release
   (`.github/workflows/release-models.yaml`, by hand). Its wheel is checked in CI
   (`.github/workflows/package-models.yaml`).
   It brings a command of its own (`model-access check`, `model-access web`): the diagnosis of the
   layer, for the systems that took it alone. The diagnosis lives in the package
-  (`coderagent_models/diagnose.py`), so every surface tells the same story.
+  (`models_access/diagnose.py`), so every surface tells the same story.
 - `coderagent/models` and `coderagent/core` do not import each other. A test keeps that true
   (`tests/coderagent/test_no_cycle.py`).
 

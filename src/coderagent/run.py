@@ -51,11 +51,11 @@ from coderagent.tools.permissions import HeadlessApprover, PermissionPolicy, Rul
 from coderagent.tools.registry import estimate_tokens
 from coderagent.tools.rules import load_rules
 from coderagent.ui.commands import register as register_command
-from coderagent_models import verbosity
-from coderagent_models.backends import LiteLLMBackend
-from coderagent_models.gateway import ModelGateway
-from coderagent_models.protocols import ModelBackend
-from coderagent_models.provider import env_base
+from models_access import verbosity
+from models_access.backends import LiteLLMBackend
+from models_access.gateway import ModelGateway
+from models_access.protocols import ModelBackend
+from models_access.provider import env_base
 
 logger = logging.getLogger("coderagent.run")
 

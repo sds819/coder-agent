@@ -11,7 +11,7 @@ from coderagent.testing.factory import build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import CommandContext, run
-from coderagent_models.gateway import ModelGateway
+from models_access.gateway import ModelGateway
 
 
 def _context(tmp_path: Path) -> tuple[CommandContext, list[str], list]:

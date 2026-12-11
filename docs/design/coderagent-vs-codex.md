@@ -199,7 +199,7 @@ CLI → `render(loop.run_turn(...))`）。界面不能跑轮时（`submit is Non
 - 配置里写 `model.reasoning_effort: high`，取值是 `minimal` / `low` / `medium` / `high`，
   留空 = 模型的默认。**写错在加载配置时就被拒**（pydantic 的字段校验器），
   不用等到发请求才炸。
-- 翻译在**一处**做：`src/coderagent_models/reasoning.py` 的 `translate(model_name, effort)`。
+- 翻译在**一处**做：`src/models_access/reasoning.py` 的 `translate(model_name, effort)`。
   OpenAI 这一家原样传 `reasoning_effort`；Anthropic 这一家换成
   `thinking: {type: enabled, budget_tokens: N}`（N = 1024 / 2048 / 8192 / 16384，
   Anthropic 至少要 1024 个 token，所以 `minimal` 就是 1024）。
@@ -388,7 +388,7 @@ CRLF 变体和「不唯一」的报错，可读性不错。**`apply_patch` 的�
   所以旧配置文件不会报错。
 - `model.max_retries` 改成**从配置走到 backend**：
   `LiteLLMBackend` 多一个 `max_retries`，重试的时候交给它
-  （`coderagent_models/retry.py` 的 `retry()` 多一个 `attempts` 参数）。
+  （`models_access/retry.py` 的 `retry()` 多一个 `attempts` 参数）。
   主模型、`model.routing` 的子模型、`/model` 换模型、自定义命令、网页版的
   连接测试——**每一处**建 backend 的地方都带上这个数。
 - 网页版的两处「环境变量 hack」删了：服务器不再设
@@ -401,7 +401,7 @@ CRLF 变体和「不唯一」的报错，可读性不错。**`apply_patch` 的�
 
 ### 5.2 认证失败要重试十分钟 ✅ 已修
 
-`src/coderagent_models/backends.py:97-108` 的 `abort_exceptions` 里**没有**
+`src/models_access/backends.py:97-108` 的 `abort_exceptions` 里**没有**
 `litellm.exceptions.InternalServerError`。中转站在**完全没有 key** 的时候返的是 500，
 于是走满 10 次重试（约两分钟）才放弃；而 **key 写错**的时候返 `AuthenticationError`，
 在列表里，立即失败。**同一个错，两种体验。**

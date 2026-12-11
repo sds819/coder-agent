@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-from coderagent_models.paths import config_home
+from models_access.paths import config_home
 
 
 def global_env_file() -> Path:
@@ -29,7 +29,7 @@ def load_global_env() -> None:
         if path.is_file():
             load_dotenv(dotenv_path=path, override=False)
 
-    from coderagent_models.switcher import apply as apply_switcher
+    from models_access.switcher import apply as apply_switcher
 
     apply_switcher()
 

@@ -1,10 +1,10 @@
 # 专题：模型层
 
 > 一句话：**「这个模型是哪家的、key 从哪来、怎么把它叫起来」不该住在 agent 里。**
-> 它搬到了一个自己站得住的包 `coderagent_models` 里：别的系统可以直接依赖它。
+> 它搬到了一个自己站得住的包 `models_access` 里：别的系统可以直接依赖它。
 
-> 相关代码：`src/coderagent_models/`。
-> 测试：`tests/coderagent_models/`。
+> 相关代码：`src/models_access/`。
+> 测试：`tests/models_access/`。
 > 分支：`feature/model-access`。
 
 ---
@@ -21,15 +21,15 @@
 整个包**不 import 任何 `coderagent.*`**。这不是约定，是一条测试守着的：
 
 ```python
-# tests/coderagent_models/test_standalone.py
+# tests/models_access/test_standalone.py
 def test_the_package_does_not_import_the_coding_agent():
     assert [...] == []
 ```
 
 所以别的系统想用同一套厂商识别、key 优先级和调用方式，有三条路：
 
-1. `pip install coderagent-models`（独立轮子，见 §8）
-2. 把 `src/coderagent_models/` 整个目录 vendor 进去
+1. `pip install model-access`（独立轮子，见 §8）
+2. 把 `src/models_access/` 整个目录 vendor 进去
 3. 从主包 `coder-agent` 里拿（主包也收录它）
 
 ---
@@ -54,7 +54,7 @@ def test_the_package_does_not_import_the_coding_agent():
 ### 3.1 包里有什么
 
 ```
-src/coderagent_models/
+src/models_access/
 ├── provider.py        # 厂商识别：PROVIDERS / FAMILIES / split / join / normalize / env_key / env_base
 ├── litellm_config.py  # 别名文件：locate / deployments / resolve
 ├── switcher.py        # cc-switch 写的 Claude Code / Codex 配置
@@ -74,13 +74,13 @@ src/coderagent_models/
 ├── retry.py           # tenacity 的重试
 ├── call.py prices.py reasoning.py verbosity.py
 ├── version.py
-└── pyproject.toml     # 独立可打包：name = "coderagent-models"
+└── pyproject.toml     # 独立可打包：name = "model-access"
 ```
 
 依赖方向只有一条：
 
 ```
-coderagent  →  coderagent_models
+coderagent  →  models_access
 ```
 
 反向永远不成立。
@@ -119,8 +119,8 @@ coderagent.core.protocols ──import──▶ coderagent.models.streaming
 现在事件和协议都住在新包里，环的两条边都断在包外：
 
 ```
-coderagent_models.gateway ──import──▶ coderagent_models.protocols
-                                          └──import──▶ coderagent_models.streaming
+models_access.gateway ──import──▶ models_access.protocols
+                                          └──import──▶ models_access.streaming
 coderagent.core.protocols   # 只剩 ToolExecutor，不再 import 模型层
 coderagent.models            # 只剩 check.py / router.py / settings.py
 ```
@@ -140,9 +140,9 @@ def test_the_core_does_not_import_the_models(): ...
 
 ```python
 # src/coderagent/compat/__init__.py
-from coderagent_models.cache_control import set_cache_control
-from coderagent_models.exceptions import FormatError, InterruptAgentFlow
-from coderagent_models.retry import retry
+from models_access.cache_control import set_cache_control
+from models_access.exceptions import FormatError, InterruptAgentFlow
+from models_access.retry import retry
 ```
 
 `coderagent.compat.retry`、`coderagent.compat.set_cache_control`、`coderagent.compat.FormatError`
@@ -166,7 +166,7 @@ from coderagent_models.retry import retry
 `coderagent/paths.py` 改成 re-export：
 
 ```python
-from coderagent_models.paths import config_home
+from models_access.paths import config_home
 ```
 
 18 个调用点一个没动。
@@ -189,7 +189,7 @@ from coderagent_models.paths import config_home
 
 - **依赖**：新包从 `pyyaml` 变成 `pyyaml + litellm + tenacity`（外加 `tomli`，只在 python 3.10 上：
   `tomllib` 是 3.11 才进标准库的，cc-switch 的 `.codex/config.toml` 要读）
-- **litellm 的体积**：`pip install coderagent-models` 会把 litellm 拖进来
+- **litellm 的体积**：`pip install model-access` 会把 litellm 拖进来
 
 两笔钱都值得付，理由是：**别的系统要用这个包，本来就得有 litellm**。litellm 就是跟各厂商说话的
 那层协议——它不是这个项目的附属品，是这个项目跟外面说话时用的嘴。把它留在 agent 里，等于说
@@ -201,7 +201,7 @@ from coderagent_models.paths import config_home
 有一个性质是保住了的：**litellm 仍然是延迟导入的**。
 
 ```python
->>> import coderagent_models, sys
+>>> import models_access, sys
 >>> "litellm" in sys.modules
 False
 ```
@@ -211,14 +211,14 @@ False
 ### 4.3 为什么旧路径留了一行 re-export
 
 `coderagent/models/provider.py`、`litellm_config.py`、`switcher.py`、`streaming.py`、`backends.py`
-这些模块**真的断了**：旧路径不存在了。留一行 `from coderagent_models.provider import *` 看着很温柔，
+这些模块**真的断了**：旧路径不存在了。留一行 `from models_access.provider import *` 看着很温柔，
 但它会让「真搬」变成「两份代码」——下次改动又会漏掉一处。
 
 `coderagent/models/settings.py` 和 `coderagent/compat/` 是另一回事：它们本来就是门面，留着名字
 是它们的本职（旧路径继续 import 得到那些名字）。
 
 `coderagent/models/check.py` 也是门面了：试机这件事搬进了包里（它本来就只 import
-`coderagent_models.*`，一个字节都没改），旧路径继续能用。
+`models_access.*`，一个字节都没改），旧路径继续能用。
 
 `coderagent/models/router.py` 仍然是 agent 的事：路由是 agent 的概念，不是模型层的。
 
@@ -233,20 +233,20 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 
 | 测试 | 守什么 |
 |---|---|
-| `tests/coderagent_models/test_standalone.py` | 新包不 import `coderagent`，它的测试也不 import（架构闸门） |
+| `tests/models_access/test_standalone.py` | 新包不 import `coderagent`，它的测试也不 import（架构闸门） |
 | `tests/coderagent/test_no_cycle.py` | `models` 与 `core` 不再互相 import（架构闸门） |
-| `tests/coderagent_models/test_provider.py` | 厂商识别、key/base 优先级 |
-| `tests/coderagent_models/test_litellm_config.py` | 别名文件 |
-| `tests/coderagent_models/test_switcher.py` | cc-switch |
-| `tests/coderagent_models/test_settings.py` | `effective_of` / `model_view_of`（用鸭子类型，不碰 agent） |
-| `tests/coderagent_models/test_streaming.py` | 流式事件 |
-| `tests/coderagent_models/test_backends.py` | backend、重试、缓存标记 |
-| `tests/coderagent_models/test_lazy.py` | litellm 仍然是延迟导入 |
-| `tests/coderagent_models/test_diagnose.py` | 诊断表：版本、厂商、别名文件；**key 的值不在表里** |
-| `tests/coderagent_models/test_cli.py` | 命令的输出和退出码 |
+| `tests/models_access/test_provider.py` | 厂商识别、key/base 优先级 |
+| `tests/models_access/test_litellm_config.py` | 别名文件 |
+| `tests/models_access/test_switcher.py` | cc-switch |
+| `tests/models_access/test_settings.py` | `effective_of` / `model_view_of`（用鸭子类型，不碰 agent） |
+| `tests/models_access/test_streaming.py` | 流式事件 |
+| `tests/models_access/test_backends.py` | backend、重试、缓存标记 |
+| `tests/models_access/test_lazy.py` | litellm 仍然是延迟导入 |
+| `tests/models_access/test_diagnose.py` | 诊断表：版本、厂商、别名文件；**key 的值不在表里** |
+| `tests/models_access/test_cli.py` | 命令的输出和退出码 |
 | `.github/workflows/package-models.yaml` | 轮子装进干净环境还能用（CI） |
 
-`tests/coderagent_models/test_settings.py` 里的 `Model` 是个 dataclass，七个字段，
+`tests/models_access/test_settings.py` 里的 `Model` 是个 dataclass，七个字段，
 **不是** `ModelConfig`。这一点很重要：如果哪天新包偷偷需要了 agent 的配置，
 鸭子类型就再也满足不了，测试会红。
 
@@ -256,7 +256,7 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 coder model --test                                  # 走 models/check.py，真调一次模型
 model-access check --model gpt-4o                   # 这一层在别的系统里能不能用（§9）
 OPENAI_API_BASE=https://relay.test/v1 coder --model deepseek-chat   # 只有 base，没有 key
-python -c "import coderagent_models, sys; print('litellm' in sys.modules)"   # False
+python -c "import models_access, sys; print('litellm' in sys.modules)"   # False
 ```
 
 第二条是最容易被搬坏的规则：`env_base()` 的优先级——名字里没写厂商、厂商自己没有 key、
@@ -270,20 +270,20 @@ python -c "import coderagent_models, sys; print('litellm' in sys.modules)"   # F
 
 | 旧路径 | 新路径 |
 |---|---|
-| `coderagent.models.provider` | `coderagent_models.provider` |
-| `coderagent.models.litellm_config` | `coderagent_models.litellm_config` |
-| `coderagent.models.switcher` | `coderagent_models.switcher` |
-| `coderagent.models.streaming` | `coderagent_models.streaming` |
-| `coderagent.models.backends` | `coderagent_models.backends` |
-| `coderagent.models.gateway` | `coderagent_models.gateway` |
-| `coderagent.models.call` | `coderagent_models.call` |
-| `coderagent.models.prices` | `coderagent_models.prices` |
-| `coderagent.models.reasoning` | `coderagent_models.reasoning` |
-| `coderagent.models.verbosity` | `coderagent_models.verbosity` |
-| `coderagent.models`（`litellm_module` / `litellm_loaded` / `warm_up_litellm`） | `coderagent_models.litellm` |
-| `coderagent.core.protocols.ModelBackend` | `coderagent_models.protocols.ModelBackend` |
-| `coderagent.compat.cache_control`（模块） | `coderagent_models.cache_control` |
-| `coderagent.compat.retry`（模块） | `coderagent_models.retry` |
+| `coderagent.models.provider` | `models_access.provider` |
+| `coderagent.models.litellm_config` | `models_access.litellm_config` |
+| `coderagent.models.switcher` | `models_access.switcher` |
+| `coderagent.models.streaming` | `models_access.streaming` |
+| `coderagent.models.backends` | `models_access.backends` |
+| `coderagent.models.gateway` | `models_access.gateway` |
+| `coderagent.models.call` | `models_access.call` |
+| `coderagent.models.prices` | `models_access.prices` |
+| `coderagent.models.reasoning` | `models_access.reasoning` |
+| `coderagent.models.verbosity` | `models_access.verbosity` |
+| `coderagent.models`（`litellm_module` / `litellm_loaded` / `warm_up_litellm`） | `models_access.litellm` |
+| `coderagent.core.protocols.ModelBackend` | `models_access.protocols.ModelBackend` |
+| `coderagent.compat.cache_control`（模块） | `models_access.cache_control` |
+| `coderagent.compat.retry`（模块） | `models_access.retry` |
 
 ### 6.2 换了住的地方，名字还在
 
@@ -301,11 +301,32 @@ python -c "import coderagent_models, sys; print('litellm' in sys.modules)"   # F
 但 `coderagent.compat.retry` 这个**名字**还在（`from coderagent.compat import retry`）。
 两者同名，是故意的：compat 的本职就是让旧名字继续能用。
 
-`coderagent_models/__init__.py` 把常用的都导出来了，短路径也行：
+`models_access/__init__.py` 把常用的都导出来了，短路径也行：
 
 ```python
-from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effective_of, provider_of
+from models_access import LiteLLMBackend, ModelGateway, ModelEvent, effective_of, provider_of
 ```
+
+### 6.3 包自己改过一次名
+
+| 版本 | PyPI 上的名字 | import 的名字 |
+|---|---|---|
+| 0.2.0 | `model-access` | `coderagent_models` |
+| 0.3.0 起 | `model-access`（不变） | `models_access` |
+
+**PyPI 上的项目名不能改**——改了就是一个新项目，`pip install model-access` 会装不上。
+能改的是 import 的名字，而它带着包目录一起改了：`src/coderagent_models/` → `src/models_access/`。
+
+所以拿了 0.2.0 的系统要改一行 import：
+
+```python
+# 旧
+from coderagent_models import LiteLLMBackend
+# 新
+from models_access import LiteLLMBackend
+```
+
+`coderagent_models` **没有留门面**：它是这个包自己，不是一个被别人搬走的老模块。
 
 ---
 
@@ -313,9 +334,9 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
 
 1. **公开路径变了**。项目自称「as a library」，这是 breaking change。缓解：上面的迁移表。
    没有 shim。
-2. **新包不再是「轻量」的**。`pip install coderagent-models` 会拉进 litellm。只想要「认厂商、拿 key」
+2. **新包不再是「轻量」的**。`pip install model-access` 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。
-3. **两个版本号**。主包 `coder-agent 0.2.11`，新包 `coderagent-models 0.2.0`。主包不依赖新包
+3. **两个版本号**。主包 `coder-agent 0.2.12`，新包 `model-access 0.3.0`。主包不依赖新包
    （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
    （`.github/workflows/release-models.yaml`），手动触发，见 §8.3。
 4. **闸门测试是长期维护成本**。以后有人在新包里 import 一次 `coderagent`，测试就红；
@@ -324,14 +345,14 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
 5. **搬过去的代码带着原来的耦合气味**。`settings.py` 里那套「key 从哪来」的优先级，
    本质上是 coderagent 的产品决策（cc-switch 的优先级、`.env` 的顺序）。搬出去意味着别的系统
    继承了这套优先级。这是有意的（照抄，不重写）。
-6. **`coderagent_models` 现在带着 `InterruptAgentFlow`**（名字里带「agent」）。这是为了让
+6. **`models_access` 现在带着 `InterruptAgentFlow`**（名字里带「agent」）。这是为了让
    `FormatError` 保持原来的继承关系（`FormatError(InterruptAgentFlow)`），
    而 `Submitted` 留在 compat 里继承同一个基类——**一份实现，一个类对象**。
 7. **compat 变成了一层门面**：`coderagent.compat.retry` 这些名字还在，实现住在新包里。
    这跟 `coderagent/models/settings.py` 现在的做法一样，是有意的过渡，不是两份代码。
-8. **主包的轮子里也有一份 `coderagent_models`**。根 `pyproject.toml` 的
-   `include = ["coderagent*", "coderagent_models*"]` 把它一起收进 `coder-agent`。
-   所以 `pip install coder-agent` 和 `pip install coderagent-models` 装的是同一个顶层包名——
+8. **主包的轮子里也有一份 `models_access`**。根 `pyproject.toml` 的
+   `include = ["coderagent*", "models_access*"]` 把它一起收进 `coder-agent`。
+   所以 `pip install coder-agent` 和 `pip install model-access` 装的是同一个顶层包名——
    **两个都装会互相盖**。要独立包就别装主包。
 
 ---
@@ -342,17 +363,20 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
 
 | 路 | 命令 | 适合 |
 |---|---|---|
-| 独立轮子 | `pip install coderagent-models` | 别的系统，只要模型这一层 |
+| 独立轮子 | `pip install model-access` | 别的系统，只要模型这一层 |
 | 主包 | `pip install coder-agent` | 还要 agent 本身（主包也收录了这份代码） |
-| vendor | 把 `src/coderagent_models/` 拷进自己的仓库 | 装不了包的环境 |
+| vendor | 把 `src/models_access/` 拷进自己的仓库 | 装不了包的环境 |
 
-独立轮子的构建跟主包是分开的：`uv build src/coderagent_models`。
+独立轮子的构建跟主包是分开的：`uv build src/models_access`。
 （子包的 `pyproject.toml` 就在它要打包的目录里面，所以要在那个目录里 build。）
+
+**两个名字**：PyPI 上的项目叫 `model-access`，import 的名字是 `models_access`。
+`pip install model-access`，然后 `import models_access`——两个都对得上。
 
 ### 8.2 别的系统要用的三个入口
 
 ```python
-from coderagent_models import LiteLLMBackend, effective_of, provider_of
+from models_access import LiteLLMBackend, effective_of, provider_of
 
 provider_of("gpt-4o")     # "openai"：这是哪家的
 effective_of(model, {})   # 名字、地址、key、参数
@@ -364,23 +388,61 @@ LiteLLMBackend(...)       # 发请求
 
 ### 8.3 怎么发出去
 
-版本号在 `src/coderagent_models/version.py`，自己长，跟主包不同步（`.github/bump_version.py`
+版本号在 `src/models_access/version.py`，自己长，跟主包不同步（`.github/bump_version.py`
 只管主包）。改完跑 `.github/workflows/release-models.yaml`（手动触发，带一个「发到 Test PyPI
 而不是 PyPI」的开关）。
 
-流水线用 OIDC trusted publishing，**不存 token**。前提是 PyPI 上要有 `coderagent-models`
+流水线用 OIDC trusted publishing，**不存 token**。前提是 PyPI 上要有 `model-access`
 这个项目，并且它信任这个仓库（trusted publisher：workflow `release-models.yaml`）。
 这一步要项目所有者在 PyPI 上点，代码里做不了。
 
-所以流水线有第三个开关：**「只构建，不上传」**。PyPI 那边配好之前，先用它跑一遍：构建、
+PyPI 那边还没配好时，先用「只构建，不上传」跑一遍：构建、
 `twine check`、装进干净环境冒烟——全都做完，但不碰 PyPI。配好之后，去掉这个开关。
 
-### 8.4 什么守着什么
+trusted publisher 那张表有四个字段要**逐字**对上（大小写敏感）：
+
+| 字段 | 值 |
+|---|---|
+| PyPI 项目名 | `model-access`（跟 `pyproject.toml` 的 `name` 一致） |
+| Owner | `sds819` |
+| Repository name | `coder-agent` |
+| Workflow name | `release-models.yaml`——**只写文件名**，写成 `.github/workflows/release-models.yaml` 就永远匹配不上 |
+
+外加一个可选的 Environment name：填了，发布 job 就必须声明同一个 environment
+（流水线里是 `environment: pypi`）；留空则任何 environment 都收。
+
+发布还会给包生成 **PEP 740 数字签名**（attestations）。签名要写进 sigstore 的公开透明日志，
+那个日志宕机的时候，上传会在包到达 PyPI 之前就死掉——所以「签名」是流水线上的一个开关
+（`attestations`，默认开）。`model-access 0.2.0` 就是这么发出去的：那次日志在宕机，
+那次没有签名。
+
+### 8.4 那道闸门
+
+流水线分两个 job：**build** 负责构建、检查、冒烟，把轮子交出去；**publish** 只做一件事——
+把轮子交给 PyPI。两个 job 分开，是为了让「上传之前先把东西验一遍」成为流水线自己的顺序，
+而不是靠谁记得。
+
+`publish` 声明了 `environment: pypi`。这个 environment 上只挂着一条规则：**只有 `main`
+能部署进去**——发出去的东西只从主线来，除此之外**不拦人**：这条流水线本来就是手动触发的，
+多一次审批只是多一次等待。
+
+一次发布长这样：
+
+1. Actions → *Release the model layer to PyPI* → *Run workflow*，选 `main`，按需要改开关
+2. **build** 跑完：构建、`twine check`、装进干净环境冒烟，都绿
+3. **publish** 接手轮子，传给 PyPI
+4. **smoke-test** 从 PyPI 装一遍，跑通才算完
+
+想让发布再多一道人工闸门，就在 `pypi` environment 上加 required reviewer：
+`publish` 会停在 *Waiting for approval*，批了才上传。**没有它的时候不要犹豫**——
+PyPI 上的版本撤不回来。
+
+### 8.5 什么守着什么
 
 | 闸门 | 守什么 |
 |---|---|
 | `.github/workflows/package-models.yaml` | build 出轮子 → 装进一个干净环境 → 跑子包自己的测试 → 断言 `coderagent` 和 `litellm` 都不在 `sys.modules` 里 |
-| `tests/coderagent_models/test_standalone.py` | 包和它的测试都不 import `coderagent`。它找的是**装出来的那个包**（`coderagent_models.__file__`），不是某个目录——所以对着源码树跑、对着轮子跑，守的是同一件事 |
+| `tests/models_access/test_standalone.py` | 包和它的测试都不 import `coderagent`。它找的是**装出来的那个包**（`models_access.__file__`），不是某个目录——所以对着源码树跑、对着轮子跑，守的是同一件事 |
 
 ---
 
@@ -395,7 +457,7 @@ Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道�
 - **key 从哪来**：设置里的，还是环境变量里的（优先级是这一层的规矩）
 - **别名文件在不在、读不读得懂、cc-switch 选了哪个中转**
 
-诊断的逻辑住在包里（`coderagent_models/diagnose.py`），因为只有包知道这些。
+诊断的逻辑住在包里（`models_access/diagnose.py`），因为只有包知道这些。
 三个出口共用它——**一份诊断，三个出口**：
 
 | 出口 | 命令 | 给谁 |
@@ -432,7 +494,7 @@ fastapi/uvicorn：那正是当初把它从 agent 里拆出来的理由。
 这条规矩有测试守着：
 
 ```python
-# tests/coderagent_models/test_diagnose.py
+# tests/models_access/test_diagnose.py
 def test_a_key_is_never_in_the_report(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-secret-value")
     report = status(Settings(model_name="gpt-4o"))

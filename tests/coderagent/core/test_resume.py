@@ -119,7 +119,7 @@ def test_a_resumed_session_continues_the_conversation(tmp_path):
     from coderagent.core.loop import AgentLoop
     from coderagent.testing.factory import build_executor
     from coderagent.testing.scripted_model import ScriptedModel
-    from coderagent_models.gateway import ModelGateway
+    from models_access.gateway import ModelGateway
 
     store = _store(tmp_path)
     session = store.list(tmp_path)[0]

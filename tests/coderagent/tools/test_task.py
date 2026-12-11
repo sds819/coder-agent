@@ -21,7 +21,7 @@ from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.builtin import build_registry
 from coderagent.tools.builtin.task import TaskTool
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
-from coderagent_models.gateway import ModelGateway
+from models_access.gateway import ModelGateway
 
 SPEC = """---
 name: finder

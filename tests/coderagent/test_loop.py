@@ -9,7 +9,7 @@ from coderagent.core.session import SessionState, SessionStore
 from coderagent.testing.factory import AllowAllApprover, build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
-from coderagent_models.gateway import ModelGateway
+from models_access.gateway import ModelGateway
 
 
 def _bash_call(command: str, call_id: str = "call_1") -> dict:
@@ -349,7 +349,7 @@ def test_a_command_that_is_interrupted_ends_the_turn(tmp_path):
 
 def test_the_turn_is_stopped_while_the_model_answers(tmp_path):
     """Ctrl+C cuts the answer of the model short: the user does not wait for the rest."""
-    from coderagent_models.streaming import ModelEvent
+    from models_access.streaming import ModelEvent
 
     class Chatty:
         model_name = "chatty"

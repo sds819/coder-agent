@@ -6,8 +6,8 @@ from coderagent.core.events import EventBus
 from coderagent.core.loop import AgentLoop
 from coderagent.core.session import SessionStore
 from coderagent.testing.factory import build_executor
-from coderagent_models.gateway import ModelGateway, is_context_overflow
-from coderagent_models.streaming import ModelEvent
+from models_access.gateway import ModelGateway, is_context_overflow
+from models_access.streaming import ModelEvent
 
 
 class StreamableModel:

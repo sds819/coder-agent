@@ -27,7 +27,7 @@ from coderagent.ui.widgets.diff_view import make_diff
 from coderagent.web import config_api, files
 from coderagent.web.events import normalize
 from coderagent.web.sessions import SessionBusy, SessionRuntime
-from coderagent_models.backends import priced_name
+from models_access.backends import priced_name
 
 router = APIRouter(prefix="/api")
 

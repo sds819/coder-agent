@@ -4,7 +4,7 @@ import pytest
 
 from coderagent.config.schema import Config
 from coderagent.run import build_loop
-from coderagent_models.verbosity import VERBOSITIES, note
+from models_access.verbosity import VERBOSITIES, note
 
 
 def test_a_level_that_does_not_exist_is_refused():
