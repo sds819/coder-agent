@@ -5,7 +5,7 @@ things: the name of the model, the provider, the address, whether a key is
 set, where the key comes from and how many times a call is tried at most.
 
 The half that does not need the configuration of the agent lives in
-`coderagent_models.settings`: the name, the address, the key and the
+`models_access.settings`: the name, the address, the key and the
 parameters. What is left here is the reading of the file of the user.
 """
 
@@ -13,9 +13,9 @@ from pathlib import Path
 from typing import Any
 
 from coderagent.config.loader import load_config
-from coderagent_models.litellm_config import resolve as resolve_alias
-from coderagent_models.provider import env_base
-from coderagent_models.settings import (
+from models_access.litellm_config import resolve as resolve_alias
+from models_access.provider import env_base
+from models_access.settings import (
     api_base_of,
     effective_of,
     env_api_key,

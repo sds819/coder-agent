@@ -13,7 +13,7 @@ from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import CommandContext, run
 from coderagent.ui.commands.review import MAX_DIFF, prompt
-from coderagent_models.gateway import ModelGateway
+from models_access.gateway import ModelGateway
 
 
 def _context(tmp_path, cwd: Path) -> tuple[CommandContext, list[str], list[str], list[str]]:

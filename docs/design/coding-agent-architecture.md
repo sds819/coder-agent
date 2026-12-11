@@ -22,10 +22,10 @@ mini-SWE-agent 是**基准测试用的极简单轮 agent**：一个 bash 工具�
 | 复用（不改） | 现在的住处 | 重写（新增） |
 |---|---|---|
 | `Model` / `Environment` / `Agent` Protocol 风格 | `coderagent/core/protocols.py` | 多轮会话循环（Session/Run 分离） |
-| `litellm` 模型封装、缓存控制、成本核算 | `coderagent_models/` | 工具系统（结构化 tool calling + 权限策略） |
+| `litellm` 模型封装、缓存控制、成本核算 | `models_access/` | 工具系统（结构化 tool calling + 权限策略） |
 | YAML 配置体系 `get_config_from_spec` | `coderagent/compat/config_spec.py` | 上下文引擎（compaction / 分层记忆） |
 | `LocalEnvironment` 的 `subprocess.run` 沙箱原语 | `coderagent/environments/local.py` | 会话持久化与恢复（resume / fork / checkpoint） |
-| 异常分层（`FormatError` 等） | `coderagent_models/exceptions.py` | MCP / Hooks / Skills / Subagent 扩展层 |
+| 异常分层（`FormatError` 等） | `models_access/exceptions.py` | MCP / Hooks / Skills / Subagent 扩展层 |
 
 > 这一列当年是「import mini 的包」。2026-11-26 把 `src/minisweagent/` 整个拿掉了，
 > 借来的 311 行搬进 `src/coderagent/compat/`，沙箱（本地一个 + 远程六种）搬进 `src/coderagent/environments/`
@@ -399,7 +399,7 @@ class BudgetGuard:
 mini 是「一个 Model 实例」。Coding agent 需要**网关**：
 
 ```python
-# src/coderagent_models/gateway.py
+# src/models_access/gateway.py
 class ModelGateway:
     """按用途路由到不同模型，统一流式、重试、成本统计。"""
     def __init__(self, backend: ModelBackend): ...
@@ -441,7 +441,7 @@ class ModelEvent:
     cost: float = 0.0
 ```
 
-重试沿用 mini 的 `retry()`（现在在 `coderagent_models/retry.py`），但需区分：
+重试沿用 mini 的 `retry()`（现在在 `models_access/retry.py`），但需区分：
 - 可重试：429/5xx/超时
 - 不可重试：认证失败/上下文超限（→ 触发压缩后重试一次）
 
@@ -1175,9 +1175,9 @@ Web 层的测试在 `tests/coderagent/web/`：测试文件首行有 `pytest.impo
 |---|---|
 | `minisweagent.environments.*` | `coderagent/environments/`（本地一个 + 远程六种：docker / singularity / bubblewrap / contree / SWE-ReX） |
 | `minisweagent.config.get_config_from_spec` | `coderagent/compat/config_spec.py` |
-| `minisweagent.models.utils.retry` | `coderagent_models/retry.py` |
-| `minisweagent.models.utils.cache_control` | `coderagent_models/cache_control.py` |
-| `minisweagent.exceptions.FormatError` | `coderagent_models/exceptions.py` |
+| `minisweagent.models.utils.retry` | `models_access/retry.py` |
+| `minisweagent.models.utils.cache_control` | `models_access/cache_control.py` |
+| `minisweagent.exceptions.FormatError` | `models_access/exceptions.py` |
 | `minisweagent.utils.serialize.recursive_merge` | `coderagent/compat/serialize.py` |
 
 还在的两处「像 mini」的地方，都是有意留的：

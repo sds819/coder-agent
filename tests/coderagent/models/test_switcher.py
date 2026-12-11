@@ -5,7 +5,7 @@ import json
 import pytest
 
 from coderagent.config.loader import load_config
-from coderagent_models import switcher
+from models_access import switcher
 
 
 @pytest.fixture

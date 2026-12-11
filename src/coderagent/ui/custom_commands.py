@@ -143,7 +143,7 @@ def restricted_registry(registry: ToolRegistry, allowed: list[str]) -> ToolRegis
 
 def run_custom(context, command: CustomCommand, arguments: str) -> None:
     """Run a custom command: the prompt goes to the model, with the tools it may use."""
-    from coderagent_models.backends import LiteLLMBackend
+    from models_access.backends import LiteLLMBackend
 
     loop = context.loop
     original_registry = loop.executor.registry

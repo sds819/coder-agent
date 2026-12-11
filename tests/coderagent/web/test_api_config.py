@@ -189,7 +189,7 @@ def test_a_name_that_is_not_an_alias_is_reported(make_client, tmp_path):
 
 
 def test_the_endpoint_is_cut_at_the_v1():
-    from coderagent_models.settings import api_base_of
+    from models_access.settings import api_base_of
 
     assert api_base_of("https://api.nengpa.com/v1/chat/completions") == "https://api.nengpa.com/v1"
     assert api_base_of("https://api.nengpa.com/v1/completions") == "https://api.nengpa.com/v1"

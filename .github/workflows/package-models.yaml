@@ -32,22 +32,22 @@ jobs:
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
       - name: Build the wheel of the model layer
-        run: uv build src/coderagent_models
+        run: uv build src/models_access
       - name: A clean environment that knows nothing of the coding agent
         run: |
           uv venv /tmp/wheel --python 3.13
-          uv pip install --python /tmp/wheel/bin/python pytest pytest-asyncio src/coderagent_models/dist/*.whl
+          uv pip install --python /tmp/wheel/bin/python pytest pytest-asyncio src/models_access/dist/*.whl
       - name: The wheel stands on its own
         run: |
-          /tmp/wheel/bin/python -m pytest tests/coderagent_models -v
+          /tmp/wheel/bin/python -m pytest tests/models_access -v
       - name: The wheel does not pull the world in
         run: |
           /tmp/wheel/bin/python - <<'PY'
-          import importlib.util, sys, coderagent_models
+          import importlib.util, sys, models_access
           assert importlib.util.find_spec("coderagent") is None, "the wheel depends on the coding agent"
           assert "coderagent" not in sys.modules, "the wheel pulls the coding agent in"
           assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
-          print(coderagent_models.__version__)
+          print(models_access.__version__)
           PY
       - name: The wheel brings the command of the model layer
         run: |

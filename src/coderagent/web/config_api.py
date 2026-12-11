@@ -1,8 +1,8 @@
 """The permission settings, as the browser sees them.
 
-The settings of the model have their own modules now: `coderagent_models.settings`
-holds them, `coderagent.config.writer` writes them and `coderagent_models.check`
-tries them out. The state of that layer is `coderagent_models.diagnose`.
+The settings of the model have their own modules now: `models_access.settings`
+holds them, `coderagent.config.writer` writes them and `models_access.check`
+tries them out. The state of that layer is `models_access.diagnose`.
 """
 
 from pathlib import Path
@@ -10,8 +10,8 @@ from typing import Any
 
 from coderagent.config.loader import config_layers, load_config
 from coderagent.config.writer import NETWORK_POLICIES, PERMISSION_FIELDS, PERMISSION_MODES
-from coderagent_models.diagnose import status
-from coderagent_models.provider import PROVIDERS
+from models_access.diagnose import status
+from models_access.provider import PROVIDERS
 
 ENV_KEYS = PROVIDERS
 """The environment variable of the key of a provider. The name of the model says which provider it is."""

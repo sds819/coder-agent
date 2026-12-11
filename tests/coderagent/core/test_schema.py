@@ -6,7 +6,7 @@ from coderagent.core.schema import note, parse, validate
 from coderagent.core.session import SessionStore
 from coderagent.testing.factory import build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
-from coderagent_models.gateway import ModelGateway
+from models_access.gateway import ModelGateway
 
 SCHEMA = {
     "type": "object",

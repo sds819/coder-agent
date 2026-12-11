@@ -1,7 +1,7 @@
 name: Release the model layer to PyPI
 
 # The model layer has a version of its own: it does not follow the version of
-# the coding agent. Bump `src/coderagent_models/version.py`, then run this.
+# the coding agent. Bump `src/models_access/version.py`, then run this.
 #
 # PyPI needs the project `model-access` to exist and to trust this
 # repository (trusted publisher: workflow `release-models.yaml`).
@@ -45,7 +45,7 @@ jobs:
 
     - name: The version of the model layer
       run: |
-        grep -oP '^__version__\s*=\s*"\K[^"]+' src/coderagent_models/version.py
+        grep -oP '^__version__\s*=\s*"\K[^"]+' src/models_access/version.py
 
     - name: Install uv
       run: |
@@ -56,22 +56,22 @@ jobs:
 
     - name: Build package
       # The pyproject of the model layer lives in the directory it packages.
-      working-directory: src/coderagent_models
+      working-directory: src/models_access
       run: python -m build
 
     - name: Check package
-      working-directory: src/coderagent_models
+      working-directory: src/models_access
       run: python -m twine check dist/*
 
     - name: The wheel, before it is on PyPI
       run: |
-        uv pip install --python ${Python_ROOT_DIR} src/coderagent_models/dist/*.whl
+        uv pip install --python ${Python_ROOT_DIR} src/models_access/dist/*.whl
         python - <<'PY'
-        import importlib.util, sys, coderagent_models
+        import importlib.util, sys, models_access
         assert importlib.util.find_spec("coderagent") is None, "the package depends on the coding agent"
         assert "coderagent" not in sys.modules, "the package pulls the coding agent in"
         assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
-        print(coderagent_models.__version__)
+        print(models_access.__version__)
         PY
         ${Python_ROOT_DIR}/bin/model-access check --json > /tmp/diagnosis.json || true
         ${Python_ROOT_DIR}/bin/python -c "import json; assert json.load(open('/tmp/diagnosis.json'))['package']['name'] == 'model-access'"
@@ -80,7 +80,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: model-access-dist
-        path: src/coderagent_models/dist
+        path: src/models_access/dist
         if-no-files-found: error
 
   publish:
@@ -153,11 +153,11 @@ jobs:
       run: |
         uv pip install --python ${Python_ROOT_DIR} --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ model-access
         python - <<'PY'
-        import importlib.util, sys, coderagent_models
+        import importlib.util, sys, models_access
         assert importlib.util.find_spec("coderagent") is None, "the package depends on the coding agent"
         assert "coderagent" not in sys.modules, "the package pulls the coding agent in"
         assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
-        print(coderagent_models.__version__)
+        print(models_access.__version__)
         PY
         ${Python_ROOT_DIR}/bin/model-access check --json > /tmp/diagnosis.json || true
         ${Python_ROOT_DIR}/bin/python -c "import json; assert json.load(open('/tmp/diagnosis.json'))['package']['name'] == 'model-access'"
@@ -167,11 +167,11 @@ jobs:
       run: |
         uv pip install --python ${Python_ROOT_DIR} model-access
         python - <<'PY'
-        import importlib.util, sys, coderagent_models
+        import importlib.util, sys, models_access
         assert importlib.util.find_spec("coderagent") is None, "the package depends on the coding agent"
         assert "coderagent" not in sys.modules, "the package pulls the coding agent in"
         assert "litellm" not in sys.modules, "litellm comes on demand, not on import"
-        print(coderagent_models.__version__)
+        print(models_access.__version__)
         PY
         ${Python_ROOT_DIR}/bin/model-access check --json > /tmp/diagnosis.json || true
         ${Python_ROOT_DIR}/bin/python -c "import json; assert json.load(open('/tmp/diagnosis.json'))['package']['name'] == 'model-access'"

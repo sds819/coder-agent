@@ -8,7 +8,7 @@ from coderagent.core.session import SessionStore
 from coderagent.core.subagent import _marked, load_subagents
 from coderagent.run import build_loop
 from coderagent.testing.scripted_model import ScriptedModel
-from coderagent_models.cache_control import CACHE_BREAKPOINT
+from models_access.cache_control import CACHE_BREAKPOINT
 
 
 def _loop(tmp_path, config: Config | None = None):

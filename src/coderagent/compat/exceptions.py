@@ -5,7 +5,7 @@ are raised. The names stay here, so that the code that uses them does not have
 to change.
 """
 
-from coderagent_models.exceptions import FormatError, InterruptAgentFlow
+from models_access.exceptions import FormatError, InterruptAgentFlow
 
 __all__ = ["FormatError", "InterruptAgentFlow", "Submitted"]
 

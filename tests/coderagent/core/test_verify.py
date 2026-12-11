@@ -8,7 +8,7 @@ from coderagent.core.loop import AgentLoop
 from coderagent.core.session import SessionStore
 from coderagent.testing.factory import build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
-from coderagent_models.gateway import ModelGateway
+from models_access.gateway import ModelGateway
 
 
 def _assistant(content: str = "", tool_calls: list[dict] | None = None) -> dict:

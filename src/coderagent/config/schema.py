@@ -7,9 +7,9 @@ from coderagent.core.os_sandbox import MODES
 from coderagent.core.session import PERSISTENCES
 from coderagent.core.shell_env import INHERITS
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode, check_rule
-from coderagent_models.call import check_reserved
-from coderagent_models.reasoning import EFFORTS
-from coderagent_models.verbosity import VERBOSITIES
+from models_access.call import check_reserved
+from models_access.reasoning import EFFORTS
+from models_access.verbosity import VERBOSITIES
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are a coding agent working in a code repository. "

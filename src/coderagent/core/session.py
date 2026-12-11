@@ -12,7 +12,7 @@ from pathlib import Path
 from coderagent.core.events import Event, EventType
 from coderagent.core.telemetry import collect
 from coderagent.paths import config_home
-from coderagent_models.backends import has_price
+from models_access.backends import has_price
 
 logger = logging.getLogger("coderagent.core.session")
 

@@ -12,8 +12,8 @@ from coderagent.ui.commands.resume import fork as fork_session
 from coderagent.ui.commands.resume import list_sessions
 from coderagent.ui.commands.resume import resume as resume_session
 from coderagent.ui.commands.rewind import list_checkpoints, rewind
-from coderagent_models.backends import LiteLLMBackend
-from coderagent_models.provider import env_base
+from models_access.backends import LiteLLMBackend
+from models_access.provider import env_base
 
 AGENTS_TEMPLATE = """# {name}
 
@@ -79,7 +79,7 @@ MODEL_SETTINGS = ("name", "base", "key", "retries")
 def _model(context: CommandContext, argument: str) -> None:
     from coderagent.config import writer
     from coderagent.models import check
-    from coderagent_models import settings
+    from models_access import settings
 
     argument = argument.strip()
     if not argument:
@@ -123,7 +123,7 @@ def _model_payload(model) -> dict:
 
 def _set_model(context: CommandContext, argument: str) -> None:
     """Set the settings of the session: `/model name=gpt-4o base=https://… key=sk-… retries=3`."""
-    from coderagent_models.settings import api_base_of
+    from models_access.settings import api_base_of
 
     values = {}
     for part in argument.split():

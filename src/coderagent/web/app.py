@@ -17,7 +17,7 @@ from coderagent.web.i18n import COOKIE, DEFAULT_LANGUAGE, LANGUAGES, STRINGS, La
 from coderagent.web.sessions import SessionRegistry
 from coderagent.web.skills_api import router as skills_router
 from coderagent.web.theme import theme_of
-from coderagent_models.protocols import ModelBackend
+from models_access.protocols import ModelBackend
 
 TEMPLATES = Path(__file__).parent / "templates"
 

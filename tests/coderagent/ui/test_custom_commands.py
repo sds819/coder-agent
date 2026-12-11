@@ -11,7 +11,7 @@ from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import CommandContext, run
 from coderagent.ui.custom_commands import find_custom, load_custom_commands, restricted_registry
-from coderagent_models.gateway import ModelGateway
+from models_access.gateway import ModelGateway
 
 COMMAND = """---
 description: Generate a commit message

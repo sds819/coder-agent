@@ -18,8 +18,8 @@ from coderagent.run import build_loop, build_store, remember_capability, run_tur
 from coderagent.ui.render import last_message, render
 from coderagent.ui.spinner import TerminalDots
 from coderagent.version import __version__
-from coderagent_models.backends import priced_name
-from coderagent_models.protocols import ModelBackend
+from models_access.backends import priced_name
+from models_access.protocols import ModelBackend
 
 app = typer.Typer(rich_markup_mode="rich", invoke_without_command=True, no_args_is_help=False)
 
@@ -276,7 +276,7 @@ def model_command(
     """
     from coderagent.config import writer
     from coderagent.models import check, settings
-    from coderagent_models.settings import view_text
+    from models_access.settings import view_text
 
     payload = {
         key: value
