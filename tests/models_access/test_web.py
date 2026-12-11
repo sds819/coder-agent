@@ -73,8 +73,15 @@ def test_the_page_looks_like_the_settings_page_of_the_coder(page):
     assert '<main class="page">' in body
     assert 'id="model-form"' in body
     assert 'class="primary"' in body
-    assert "The model layer" in body
     assert "light-dark(" in body
+
+
+def test_the_page_holds_the_form_and_nothing_more(page):
+    """The layer has a command of its own for the check-up: the page is the settings."""
+    body = _get(page)
+
+    assert "The model layer" not in body
+    assert "The check-up" not in body
 
 
 def test_the_test_button_does_not_hold_the_page(page):
@@ -131,6 +138,7 @@ def test_the_page_finds_the_key_of_the_user(page, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     model_home().mkdir(parents=True, exist_ok=True)
     (model_home() / ".env").write_text("ANTHROPIC_API_KEY=sk-the-key\n", encoding="utf-8")
+    config.write({"model_name": "anthropic/claude-sonnet-4"})
 
     body = _get(page)
 

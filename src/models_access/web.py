@@ -17,7 +17,7 @@ from urllib.parse import parse_qs
 
 from models_access.check import report_text, test_connection
 from models_access.config import settings, settings_path, write
-from models_access.diagnose import Settings, effective, status, text
+from models_access.diagnose import Settings, effective, status
 from models_access.env import load_env
 from models_access.provider import PROVIDERS
 from models_access.settings import join_name, key_text, split
@@ -63,7 +63,6 @@ body {
 }
 
 h1 { font-size: 20px; letter-spacing: -0.01em; }
-h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 
 .page {
   flex: 1;
@@ -108,14 +107,6 @@ button.primary {
 }
 
 code { font-family: ui-monospace, Menlo, monospace; }
-pre {
-  background: var(--field);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  padding: 10px;
-  overflow: auto;
-  max-height: 320px;
-}
 """
 
 PAGE = Template(
@@ -170,22 +161,12 @@ PAGE = Template(
       <button type="button" id="model-test">Test</button>
       <span id="config-message" class="note">$message</span>
     </div>
-    <p class="note" id="model-test-result">$test</p>
+    <p class="note" id="model-test-result"></p>
     <p class="note">
       The test tries the settings of this form out. It writes nothing, and the
       key it uses is the one that is set.
     </p>
   </form>
-
-  <h2>The model layer</h2>
-  <p class="note">package: <span id="layer-package">$package</span></p>
-  <p class="note">litellm: <span id="layer-litellm">$litellm</span></p>
-  <p class="note">python: <span id="layer-python">$python</span></p>
-  <p class="note">aliases: <span id="layer-aliases">$layer_aliases</span></p>
-  <p class="note">keys: <span id="layer-keys">$keys</span></p>
-
-  <h2>The check-up</h2>
-  <pre>$report</pre>
 </main>
 <script>
 /* The try-out calls the model: it takes seconds. The page asks for it on its
@@ -284,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
     def _post(self, form: dict[str, str]) -> None:
         """The work of the page: write the settings down, or try them out."""
         if form.get("action") == "test":
-            self._page(form, "", tested=True)
+            self._try_out(form)
             return
         if not form.get("api_key", "").strip():
             """An empty field is not a value: the key that is set stays."""
@@ -321,39 +302,23 @@ class Handler(BaseHTTPRequestHandler):
         host = self.headers.get("Host") or ""
         return not origin or origin in (f"http://{host}", f"https://{host}")
 
-    def _page(self, form: dict[str, str], message: str, tested: bool = False) -> None:
-        """The page: the form, filled in, and the state of the layer."""
+    def _page(self, form: dict[str, str], message: str) -> None:
+        """The page: the form, filled in, with the key it uses."""
         load_env()
         """The keys of the models are in the environment of the user: the page finds them."""
         current = _settings(form)
         provider, name = split(current.model_name)
         report = status(current)
-        lines = [text(report)]
-        test = ""
-        if tested:
-            try:
-                test = report_text(test_connection(effective(current)))
-            except Exception as error:
-                """The try-out failed: the page says so, it does not fall over."""
-                test = f"error: {type(error).__name__}: {error}"
-            lines += ["", test]
         body = PAGE.safe_substitute(
             style=STYLE,
             path=html.escape(str(settings_path())),
             message=html.escape(message),
-            test=html.escape(test),
             providers=_providers(provider),
             model=html.escape(name),
             api_base=html.escape(current.api_base),
             key=html.escape(key_text(report["model"])),
             aliases=html.escape(current.litellm_config),
             max_retries=html.escape(str(current.max_retries)),
-            package=html.escape(f"{report['package']['name']} {report['package']['version']}"),
-            litellm=html.escape(report["litellm"].get("version") or "not installed"),
-            python=html.escape(report["python"]),
-            layer_aliases=html.escape(str(report["aliases"].get("path") or "(none)")),
-            keys=html.escape(", ".join(f"{key['provider']} ({key['env']})" for key in report["keys"]) or "(none)"),
-            report=html.escape("\n".join(lines)),
         ).encode("utf-8")
         self._send(200, body)
 
