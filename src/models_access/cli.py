@@ -7,8 +7,9 @@ works, and a place to look at it.
 import argparse
 import json
 
+from models_access import config
 from models_access.check import report_text, test_connection
-from models_access.diagnose import Settings, effective, status, text
+from models_access.diagnose import effective, status, text
 from models_access.version import __version__
 
 
@@ -44,10 +45,15 @@ def main(argv: list[str] | None = None) -> int:
         serve(args.host, args.port)
         return 0
 
-    settings = Settings(model_name=args.model, litellm_config=args.aliases)
-    report = status(settings)
+    current = config.settings()
+    """The settings of the file of the layer. The flags say something else."""
+    if args.model:
+        current.model_name = args.model
+    if args.aliases:
+        current.litellm_config = args.aliases
+    report = status(current)
     if args.test:
-        report["test"] = test_connection(effective(settings))
+        report["test"] = test_connection(effective(current))
     if args.json:
         print(json.dumps(report, indent=2))
     else:
