@@ -365,6 +365,23 @@ LiteLLMBackend(...)       # 发请求
 PyPI 那边还没配好时，先用「只构建，不上传」跑一遍：构建、
 `twine check`、装进干净环境冒烟——全都做完，但不碰 PyPI。配好之后，去掉这个开关。
 
+trusted publisher 那张表有四个字段要**逐字**对上（大小写敏感）：
+
+| 字段 | 值 |
+|---|---|
+| PyPI 项目名 | `model-access`（跟 `pyproject.toml` 的 `name` 一致） |
+| Owner | `sds819` |
+| Repository name | `coder-agent` |
+| Workflow name | `release-models.yaml`——**只写文件名**，写成 `.github/workflows/release-models.yaml` 就永远匹配不上 |
+
+外加一个可选的 Environment name：填了，发布 job 就必须声明同一个 environment
+（流水线里是 `environment: pypi`）；留空则任何 environment 都收。
+
+发布还会给包生成 **PEP 740 数字签名**（attestations）。签名要写进 sigstore 的公开透明日志，
+那个日志宕机的时候，上传会在包到达 PyPI 之前就死掉——所以「签名」是流水线上的一个开关
+（`attestations`，默认开）。`model-access 0.2.0` 就是这么发出去的：那次日志在宕机，
+那次没有签名。
+
 ### 8.4 什么守着什么
 
 | 闸门 | 守什么 |
