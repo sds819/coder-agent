@@ -18,6 +18,19 @@ from models_access import LiteLLMBackend, effective_of, provider_of
 and the key of a model, `LiteLLMBackend` calls it. `litellm` is imported on
 demand: importing this package does not pay for it.
 
+## What is in it
+
+| module | what it knows |
+|---|---|
+| `provider` | which vendor a model belongs to, which key and which endpoint it uses |
+| `litellm_config` | the file of the aliases of litellm |
+| `switcher` | the relay that cc-switch has selected |
+| `settings` | the name, the address, the key and the parameters of a model |
+| `backends` | the call to the model, its retries and its cache control |
+| `streaming` | the events of an answer that arrives in pieces |
+| `gateway` | the bookkeeping of the calls of one model |
+| `diagnose` | the state of the layer, for the systems that took it alone |
+
 ## Is it usable here?
 
 The package comes with a command that says:
@@ -25,12 +38,128 @@ The package comes with a command that says:
 ```bash
 model-access check                 # the versions, the keys, the files
 model-access check --model gpt-4o  # and what that model resolves to
+model-access check --aliases a.yaml  # and whether the alias file is read
 model-access check --test          # and whether it answers
+model-access check --json          # the same, for a script
 model-access web                   # the same, in a browser
 ```
+
+`python -m models_access` is the same command.
 
 A key is never shown: the report says whether there is one, where it comes
 from, and the last four characters of it. The exit code is not zero when the
 model cannot be called, so a script can ask.
+
+## Name the vendor, find the key
+
+```python
+from models_access import env_var, provider_of
+
+provider_of("gpt-4o")                          # "openai"
+provider_of("MiniMax-M2.7")                    # "minimax": the family of the name says it
+provider_of("gpt-4o", "https://relay.test/v1")  # "openai": the address says the protocol
+env_var("openai")                              # "OPENAI_API_KEY"
+```
+
+The key of a model is the key of its provider in the environment
+(`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, … — `PROVIDERS` has the whole list),
+unless the caller gives one. The endpoint comes from `OPENAI_API_BASE` or
+`ANTHROPIC_BASE_URL` when nothing else says where to go.
+
+## Call a model
+
+```python
+from models_access import LiteLLMBackend
+
+backend = LiteLLMBackend("gpt-4o")
+answer = backend.query([{"role": "user", "content": "hello"}])
+
+answer["content"]
+```
+
+The answer arrives in pieces when it is asked for:
+
+```python
+for event in backend.query_stream([{"role": "user", "content": "hello"}]):
+    if event.type == "text":
+        print(event.content, end="")
+```
+
+`event.type` is one of `text`, `reasoning`, `tool_call_delta`, `tool_call_done`,
+`usage`, `error`. `query()` folds the stream back into one assistant message:
+the `content`, the `tool_calls`, and the `extra` that counts the cost and the
+tokens.
+
+The parameters of the call belong to the caller of the model: `model`,
+`messages`, `tools`, `stream` and `stream_options` may not be put into
+`model_kwargs` — the package refuses them.
+
+## Feed it your own settings
+
+`effective_of` takes a model that says seven things. It does not have to be the
+configuration of the coding agent:
+
+```python
+from dataclasses import dataclass, field
+
+from models_access import effective_of
+
+
+@dataclass
+class MyModel:
+    model_name: str = "gpt-4o"
+    model_kwargs: dict = field(default_factory=dict)
+    api_key: str = ""
+    api_base: str = ""
+    litellm_config: str = ""
+    reasoning_effort: str = ""
+    max_retries: int = 0
+
+
+effective_of(MyModel(), {})
+```
+
+What comes back is the model to talk to and the kwargs to talk with: the name
+the alias file resolved to, the provider, the endpoint, the key and the
+parameters.
+
+## The aliases of a file
+
+```python
+from models_access import deployments, locate, resolve_alias
+
+deployments("aliases.yaml")            # the entries of the file, by their alias
+resolve_alias("aliases.yaml", "mine")  # the real model and the parameters of that alias
+```
+
+A relative path is looked for in the home of the user (`~/.coderagent`, or
+`MSWEA_CODER_HOME`) first, and in the working directory after it.
+
+## The relay of cc-switch
+
+```python
+from models_access import switcher
+
+switcher.model_name()   # the model of the entry that is selected
+switcher.entries()      # the endpoint and the key, in the names of the agent
+switcher.apply()        # put them in the environment of this process
+```
+
+`apply()` does not overwrite what the shell of the user already has.
+
+## The state of the layer
+
+`status()` is the diagnosis that the command and the page show: the versions,
+the vendors, the keys that are set, the alias file, the relay. It never holds
+the value of a key.
+
+```python
+from models_access import status
+
+status()
+```
+
+The coding agent shows the same diagnosis on its `/settings` page, read from
+the configuration that the agent really uses.
 
 The license is the one of the coding agent: see the LICENSE.md next to it.
