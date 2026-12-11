@@ -13,13 +13,13 @@ from pydantic import ValidationError
 
 from coderagent.config.loader import load_config, problems
 from coderagent.config.schema import Config
-from coderagent.core.protocols import ModelBackend
 from coderagent.core.session import Session, SessionStore, session_priced
-from coderagent.models.backends import priced_name
 from coderagent.run import build_loop, build_store, remember_capability, run_turn
 from coderagent.ui.render import last_message, render
 from coderagent.ui.spinner import TerminalDots
 from coderagent.version import __version__
+from coderagent_models.backends import priced_name
+from coderagent_models.protocols import ModelBackend
 
 app = typer.Typer(rich_markup_mode="rich", invoke_without_command=True, no_args_is_help=False)
 
@@ -276,6 +276,7 @@ def model_command(
     """
     from coderagent.config import writer
     from coderagent.models import check, settings
+    from coderagent_models.settings import view_text
 
     payload = {
         key: value
@@ -296,7 +297,7 @@ def model_command(
     if payload:
         typer.echo(f"Wrote {writer.write_user_model(payload)}")
         return
-    typer.echo(settings.view_text(settings.model_view(cwd), str(writer.user_config_path())))
+    typer.echo(view_text(settings.model_view(cwd), str(writer.user_config_path())))
 
 
 @app.command()

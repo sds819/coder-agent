@@ -13,7 +13,7 @@ from collections.abc import Callable
 from functools import cache
 
 from coderagent.core.content import parts
-from coderagent.models import litellm_module
+from coderagent_models.litellm import litellm_module
 
 MODALITIES = {
     "image": "supports_vision",

@@ -3,7 +3,7 @@
 import subprocess
 import sys
 
-from coderagent.models import prices
+from coderagent_models import prices
 
 
 def test_the_table_answers_for_the_model():
@@ -16,7 +16,7 @@ def test_the_table_answers_for_the_model():
 def test_the_price_is_known_without_importing_litellm():
     """The import of litellm takes seconds: the money is not worth it."""
     script = (
-        "from coderagent.models.backends import has_price;"
+        "from coderagent_models.backends import has_price;"
         "assert has_price('gpt-4o');"
         "assert not has_price('there-is-no-such-model');"
         "import sys;"

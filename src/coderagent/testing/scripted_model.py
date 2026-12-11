@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Any
 
-from coderagent.models.streaming import ModelEvent
+from coderagent_models.streaming import ModelEvent
 
 
 class ScriptedModel:

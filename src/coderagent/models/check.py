@@ -10,9 +10,9 @@ from typing import Any
 
 import yaml
 
-from coderagent.models.litellm_config import locate
-from coderagent.models.provider import env_var
-from coderagent.models.settings import hint, key_of, key_source, key_text, provider_of
+from coderagent_models.litellm_config import locate
+from coderagent_models.provider import env_var
+from coderagent_models.settings import hint, key_of, key_source, key_text, provider_of
 
 
 def check_litellm_config(path: str, name: str = "") -> dict[str, Any]:
@@ -67,7 +67,7 @@ def check_tools(backend) -> dict[str, Any]:
 
 def test_connection(effective: dict) -> dict[str, Any]:
     """See whether the settings work: the file, the call and the tools."""
-    from coderagent.models.backends import LiteLLMBackend
+    from coderagent_models.backends import LiteLLMBackend
 
     name = effective["model_name"]
     kwargs = effective["model_kwargs"]

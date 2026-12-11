@@ -14,7 +14,7 @@ import json
 import os
 from pathlib import Path
 
-from coderagent.models.provider import join
+from coderagent_models.provider import join
 
 CLAUDE_SETTINGS = Path("~/.claude/settings.json")
 CODEX_CONFIG = Path("~/.codex/config.toml")

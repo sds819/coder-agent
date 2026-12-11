@@ -5,8 +5,6 @@ from pathlib import Path
 
 from coderagent.core.context import ContextEngine
 from coderagent.core.subagent import effective_turns
-from coderagent.models.backends import LiteLLMBackend
-from coderagent.models.provider import env_base
 from coderagent.tools.permissions import PermissionMode
 from coderagent.ui.commands import COMMANDS, Command, CommandContext, register
 from coderagent.ui.commands.compact import compact
@@ -14,6 +12,8 @@ from coderagent.ui.commands.resume import fork as fork_session
 from coderagent.ui.commands.resume import list_sessions
 from coderagent.ui.commands.resume import resume as resume_session
 from coderagent.ui.commands.rewind import list_checkpoints, rewind
+from coderagent_models.backends import LiteLLMBackend
+from coderagent_models.provider import env_base
 
 AGENTS_TEMPLATE = """# {name}
 
@@ -78,7 +78,8 @@ MODEL_SETTINGS = ("name", "base", "key", "retries")
 
 def _model(context: CommandContext, argument: str) -> None:
     from coderagent.config import writer
-    from coderagent.models import check, settings
+    from coderagent.models import check
+    from coderagent_models import settings
 
     argument = argument.strip()
     if not argument:
@@ -122,7 +123,7 @@ def _model_payload(model) -> dict:
 
 def _set_model(context: CommandContext, argument: str) -> None:
     """Set the settings of the session: `/model name=gpt-4o base=https://… key=sk-… retries=3`."""
-    from coderagent.models.settings import api_base_of
+    from coderagent_models.settings import api_base_of
 
     values = {}
     for part in argument.split():

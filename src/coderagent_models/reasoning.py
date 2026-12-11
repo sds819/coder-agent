@@ -7,7 +7,7 @@ a number of tokens to think with. The translation happens here, once.
 
 from typing import Any
 
-from coderagent.models.provider import provider_of
+from coderagent_models.provider import provider_of
 
 EFFORTS = ("minimal", "low", "medium", "high")
 """The levels the user may ask for. Empty means: the default of the model."""

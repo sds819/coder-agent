@@ -12,12 +12,12 @@ import yaml
 
 from coderagent.config.loader import DEFAULTS_PATH
 from coderagent.config.schema import PURPOSES, ModelConfig, PermissionConfig, check_routing_rule
-from coderagent.models.call import check_reserved
-from coderagent.models.reasoning import EFFORTS
-from coderagent.models.settings import api_base_of, join_name
-from coderagent.models.verbosity import VERBOSITIES
 from coderagent.paths import config_home
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode
+from coderagent_models.call import check_reserved
+from coderagent_models.reasoning import EFFORTS
+from coderagent_models.settings import api_base_of, join_name
+from coderagent_models.verbosity import VERBOSITIES
 
 PERMISSION_MODES = [mode.value for mode in PermissionMode]
 """The permission modes the browser can choose from."""

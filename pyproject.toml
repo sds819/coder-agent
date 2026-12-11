@@ -36,6 +36,7 @@ dependencies = [
     "pydantic >= 2.0",  # v2 required for safe mutable default arguments
     "litellm >= 1.75.5, != 1.82.7, != 1.82.8", # Security: Skip compromised 1.82.7/8; requires 1.75.5+ for GPT-5
     "tenacity",
+    "tomli >= 2.0; python_version < '3.11'", # tomllib is in the standard library from 3.11
     "rich",
     "python-dotenv",
     "typer",
@@ -102,7 +103,7 @@ version = {attr = "coderagent.version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["coderagent*"]
+include = ["coderagent*", "coderagent_models*"]
 
 [tool.setuptools.package-data]
 coderagent = [

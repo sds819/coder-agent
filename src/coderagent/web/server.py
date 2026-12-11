@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 from coderagent.config.loader import load_config
-from coderagent.core.protocols import ModelBackend
-from coderagent.models import warm_up_litellm
+from coderagent_models.litellm import warm_up_litellm
+from coderagent_models.protocols import ModelBackend
 
 logger = logging.getLogger("coderagent.web")
 

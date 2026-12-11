@@ -5,8 +5,9 @@ import yaml
 
 from coderagent.config import writer
 from coderagent.models import check, settings
-from coderagent.models.provider import PROVIDERS
 from coderagent.paths import config_home
+from coderagent_models.provider import PROVIDERS
+from coderagent_models.settings import view_text
 
 
 @pytest.fixture(autouse=True)
@@ -177,7 +178,7 @@ def test_the_try_out_never_writes():
 
 
 def test_the_view_text_says_the_key_and_the_file():
-    text = settings.view_text(
+    text = view_text(
         {
             "model_name": "openai/MiniMax-M2.7",
             "provider": "openai",

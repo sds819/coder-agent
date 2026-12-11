@@ -10,7 +10,6 @@ from fastapi.templating import Jinja2Templates
 
 from coderagent.config.loader import load_config
 from coderagent.config.schema import Config
-from coderagent.core.protocols import ModelBackend
 from coderagent.core.session import SessionStore
 from coderagent.ui.spinner import FRAMES
 from coderagent.web.api import router
@@ -18,6 +17,7 @@ from coderagent.web.i18n import COOKIE, DEFAULT_LANGUAGE, LANGUAGES, STRINGS, La
 from coderagent.web.sessions import SessionRegistry
 from coderagent.web.skills_api import router as skills_router
 from coderagent.web.theme import theme_of
+from coderagent_models.protocols import ModelBackend
 
 TEMPLATES = Path(__file__).parent / "templates"
 

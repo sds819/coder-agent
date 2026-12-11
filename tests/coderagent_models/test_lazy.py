@@ -8,7 +8,7 @@ def test_the_warm_up_loads_litellm_in_the_background():
     """A program that waits for the user has time to spare."""
     code = (
         "import sys, time\n"
-        "from coderagent.models import warm_up_litellm\n"
+        "from coderagent_models.litellm import warm_up_litellm\n"
         "warm_up_litellm()\n"
         "deadline = time.time() + 60\n"
         "while time.time() < deadline and 'litellm' not in sys.modules:\n"

@@ -4,9 +4,9 @@ from coderagent.core.events import EventBus
 from coderagent.core.loop import AgentLoop
 from coderagent.core.schema import note, parse, validate
 from coderagent.core.session import SessionStore
-from coderagent.models.gateway import ModelGateway
 from coderagent.testing.factory import build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
+from coderagent_models.gateway import ModelGateway
 
 SCHEMA = {
     "type": "object",

@@ -11,7 +11,6 @@ from coderagent.core.events import EventBus
 from coderagent.core.loop import AgentLoop
 from coderagent.core.session import SessionStore
 from coderagent.core.subagent import SubagentSpec, load_subagents
-from coderagent.models.gateway import ModelGateway
 from coderagent.models.router import ModelRouter
 from coderagent.paths import config_home
 from coderagent.skills.install import Installed, write_lock
@@ -21,6 +20,7 @@ from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import COMMANDS, CommandContext, find, load_builtins, run
 from coderagent.version import __version__
+from coderagent_models.gateway import ModelGateway
 
 
 def _context(tmp_path, responses=None) -> tuple[CommandContext, list[str]]:

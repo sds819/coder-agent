@@ -17,7 +17,6 @@ import time
 from functools import partial
 from pathlib import Path
 
-from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.config.schema import ContextConfig, MemoryConfig
 from coderagent.core.budget import BudgetGuard, context_window_for
 from coderagent.core.events import Event, EventBus, EventType
@@ -40,6 +39,7 @@ from coderagent.core.summarize import (
 )
 from coderagent.core.tokens import estimate_tokens
 from coderagent.tools.permissions import PermissionPolicy, mode_block, network_block
+from coderagent_models.cache_control import CACHE_BREAKPOINT
 
 SUMMARY_OVERHEAD = 2000
 """The tokens the prompt template and the answer of a summary take."""

@@ -25,7 +25,6 @@ from pathlib import Path
 
 import yaml
 
-from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.config.schema import PURPOSES, ContextConfig, MemoryConfig
 from coderagent.core.budget import context_window_for
 from coderagent.core.context import repair_tool_calls
@@ -33,11 +32,12 @@ from coderagent.core.events import EventBus
 from coderagent.core.memory import project_text
 from coderagent.core.os_sandbox import sandbox_block
 from coderagent.core.tokens import estimate_tokens
-from coderagent.models.gateway import is_context_overflow
 from coderagent.paths import config_home
 from coderagent.tools.executor import ToolExecutor
 from coderagent.tools.permissions import mode_block, network_block
 from coderagent.tools.registry import ToolRegistry
+from coderagent_models.cache_control import CACHE_BREAKPOINT
+from coderagent_models.gateway import is_context_overflow
 
 AGENTS_DIR = "agents"
 """The directory of the sub agents. In the project it is under `.coderagent`."""

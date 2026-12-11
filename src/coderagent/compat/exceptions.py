@@ -1,20 +1,14 @@
-"""The environment that runs the commands of the agent on this machine."""
+"""The exceptions of the agent flow.
 
+`FormatError` and `InterruptAgentFlow` live in the model layer now, where they
+are raised. The names stay here, so that the code that uses them does not have
+to change.
+"""
 
-class InterruptAgentFlow(Exception):
-    """Raised to interrupt the agent flow and add messages."""
+from coderagent_models.exceptions import FormatError, InterruptAgentFlow
 
-    def __init__(self, *messages: dict):
-        self.messages = messages
-        super().__init__()
+__all__ = ["FormatError", "InterruptAgentFlow", "Submitted"]
 
 
 class Submitted(InterruptAgentFlow):
     """Raised when the agent has completed its task."""
-
-
-class FormatError(InterruptAgentFlow):
-    """Raised when the LM's output is not in the expected format.
-
-    The details are in `messages`, not in the text of the exception.
-    """

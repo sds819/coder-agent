@@ -1,19 +1,10 @@
-"""How much the model says."""
+"""How much the model says, in the prompt of the agent."""
 
 import pytest
 
 from coderagent.config.schema import Config
-from coderagent.models.verbosity import VERBOSITIES, note
 from coderagent.run import build_loop
-
-
-def test_every_level_has_a_note():
-    assert all(note(level) for level in VERBOSITIES)
-
-
-def test_no_level_means_no_note():
-    """The habit of the model is the habit of the model."""
-    assert note("") == ""
+from coderagent_models.verbosity import VERBOSITIES, note
 
 
 def test_a_level_that_does_not_exist_is_refused():

@@ -3,11 +3,7 @@
 import os
 from pathlib import Path
 
-
-def config_home() -> Path:
-    """Root of the coder agent's user-level data. Overridable via `MSWEA_CODER_HOME`."""
-    home = os.getenv("MSWEA_CODER_HOME")
-    return Path(home) if home else Path.home() / ".coderagent"
+from coderagent_models.paths import config_home
 
 
 def global_env_file() -> Path:
@@ -20,11 +16,12 @@ def global_env_file() -> Path:
 def load_global_env() -> None:
     """Load the keys of the models into the environment.
 
-    Two files are read: the one of the coding agent and the one that
-    mini-swe-agent used. The keys that are already in the environment win, and
-    the file of the coding agent wins over the one of mini-swe-agent. Last
-    comes cc-switch, the program that switches the relay of a client: what it
-    has selected fills the gaps, and overwrites nothing.
+    The keys of the models are in the environment, and they come from the files
+    of the user: the file of the coding agent and the one of mini-swe-agent.
+    The ones that are already in the environment win, and the file of the
+    coding agent wins over the file of mini-swe-agent. Last comes cc-switch,
+    the program that switches the relay of a client: what it has selected
+    fills the gaps, and overwrites nothing.
     """
     from dotenv import load_dotenv
 
@@ -32,6 +29,9 @@ def load_global_env() -> None:
         if path.is_file():
             load_dotenv(dotenv_path=path, override=False)
 
-    from coderagent.models.switcher import apply as apply_switcher
+    from coderagent_models.switcher import apply as apply_switcher
 
     apply_switcher()
+
+
+__all__ = ["config_home", "global_env_file", "load_global_env"]

@@ -8,10 +8,10 @@ from coderagent.core.capabilities import probe, support
 from coderagent.core.events import EventBus, EventType
 from coderagent.core.loop import AgentLoop
 from coderagent.core.session import SessionStore
-from coderagent.models.gateway import ModelGateway
 from coderagent.testing.factory import AllowAllApprover, build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
+from coderagent_models.gateway import ModelGateway
 
 PICTURE = [
     {"type": "text", "text": "what is this"},
