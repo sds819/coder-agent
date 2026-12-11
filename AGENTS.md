@@ -20,6 +20,9 @@ coderagent_models  # The model layer: which vendor a model is, where its key is,
 - `coderagent_models` stands on its own: it does not import `coderagent`, it can be built as its own
   wheel, and any other system may take it. A test keeps that true (`tests/coderagent_models/test_standalone.py`).
   The dependency goes one way only: `coderagent` → `coderagent_models`.
+  It has a version of its own (`src/coderagent_models/version.py`) and its own release
+  (`.github/workflows/release-models.yaml`, by hand). Its wheel is checked in CI
+  (`.github/workflows/package-models.yaml`).
 - `coderagent/models` and `coderagent/core` do not import each other. A test keeps that true
   (`tests/coderagent/test_no_cycle.py`).
 

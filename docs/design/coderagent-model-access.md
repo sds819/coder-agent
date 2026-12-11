@@ -28,7 +28,7 @@ def test_the_package_does_not_import_the_coding_agent():
 
 所以别的系统想用同一套厂商识别、key 优先级和调用方式，有三条路：
 
-1. `pip install coderagent-models`（独立轮子）
+1. `pip install coderagent-models`（独立轮子，见 §8）
 2. 把 `src/coderagent_models/` 整个目录 vendor 进去
 3. 从主包 `coder-agent` 里拿（主包也收录它）
 
@@ -231,6 +231,7 @@ agent 特有的字段（routing、capabilities、verbosity……），那些不�
 | `tests/coderagent_models/test_streaming.py` | 流式事件 |
 | `tests/coderagent_models/test_backends.py` | backend、重试、缓存标记 |
 | `tests/coderagent_models/test_lazy.py` | litellm 仍然是延迟导入 |
+| `.github/workflows/package-models.yaml` | 轮子装进干净环境还能用（CI） |
 
 `tests/coderagent_models/test_settings.py` 里的 `Model` 是个 dataclass，七个字段，
 **不是** `ModelConfig`。这一点很重要：如果哪天新包偷偷需要了 agent 的配置，
@@ -300,7 +301,8 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
 2. **新包不再是「轻量」的**。`pip install coderagent-models` 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。
 3. **两个版本号**。主包 `coder-agent 0.2.11`，新包 `coderagent-models 0.2.0`。主包不依赖新包
-   （它就在同一个源码树里），所以 release 流水线不用动。新包单独发布要另加一条流水线——**本次不做**。
+   （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
+   （`.github/workflows/release-models.yaml`），手动触发，见 §8.3。
 4. **闸门测试是长期维护成本**。以后有人在新包里 import 一次 `coderagent`，测试就红；
    有人让 `models` 和 `core` 互相 import，`test_no_cycle.py` 就红。
    这是故意的——它拦的是「依赖方向倒过来」这种改起来最贵的错。
@@ -312,3 +314,52 @@ from coderagent_models import LiteLLMBackend, ModelGateway, ModelEvent, effectiv
    而 `Submitted` 留在 compat 里继承同一个基类——**一份实现，一个类对象**。
 7. **compat 变成了一层门面**：`coderagent.compat.retry` 这些名字还在，实现住在新包里。
    这跟 `coderagent/models/settings.py` 现在的做法一样，是有意的过渡，不是两份代码。
+8. **主包的轮子里也有一份 `coderagent_models`**。根 `pyproject.toml` 的
+   `include = ["coderagent*", "coderagent_models*"]` 把它一起收进 `coder-agent`。
+   所以 `pip install coder-agent` 和 `pip install coderagent-models` 装的是同一个顶层包名——
+   **两个都装会互相盖**。要独立包就别装主包。
+
+---
+
+## 8. 怎么装，怎么被别的系统用
+
+### 8.1 三条路
+
+| 路 | 命令 | 适合 |
+|---|---|---|
+| 独立轮子 | `pip install coderagent-models` | 别的系统，只要模型这一层 |
+| 主包 | `pip install coder-agent` | 还要 agent 本身（主包也收录了这份代码） |
+| vendor | 把 `src/coderagent_models/` 拷进自己的仓库 | 装不了包的环境 |
+
+独立轮子的构建跟主包是分开的：`uv build src/coderagent_models`。
+（子包的 `pyproject.toml` 就在它要打包的目录里面，所以要在那个目录里 build。）
+
+### 8.2 别的系统要用的三个入口
+
+```python
+from coderagent_models import LiteLLMBackend, effective_of, provider_of
+
+provider_of("gpt-4o")     # "openai"：这是哪家的
+effective_of(model, {})   # 名字、地址、key、参数
+LiteLLMBackend(...)       # 发请求
+```
+
+`effective_of` 收的是七个字段的鸭子类型（§3.2），不是 pydantic 的 `ModelConfig`——
+别的系统不用装 pydantic。`litellm` 是延迟导入的：import 这个包不付那两秒。
+
+### 8.3 怎么发出去
+
+版本号在 `src/coderagent_models/version.py`，自己长，跟主包不同步（`.github/bump_version.py`
+只管主包）。改完跑 `.github/workflows/release-models.yaml`（手动触发，带一个「发到 Test PyPI
+而不是 PyPI」的开关）。
+
+流水线用 OIDC trusted publishing，**不存 token**。前提是 PyPI 上要有 `coderagent-models`
+这个项目，并且它信任这个仓库（trusted publisher：workflow `release-models.yaml`）。
+这一步要项目所有者在 PyPI 上点，代码里做不了。
+
+### 8.4 什么守着什么
+
+| 闸门 | 守什么 |
+|---|---|
+| `.github/workflows/package-models.yaml` | build 出轮子 → 装进一个干净环境 → 跑子包自己的测试 → 断言 `coderagent` 和 `litellm` 都不在 `sys.modules` 里 |
+| `tests/coderagent_models/test_standalone.py` | 包和它的测试都不 import `coderagent`。它找的是**装出来的那个包**（`coderagent_models.__file__`），不是某个目录——所以对着源码树跑、对着轮子跑，守的是同一件事 |
