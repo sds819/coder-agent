@@ -18,7 +18,7 @@ the end of each section.
 - **The terminal interface** — `coder` without a task, or `coder --tui`. A
   full screen interface with a status bar, tool cards and approvals.
 - **The browser** — `coder web`. The same agent in a chat page, with a
-  settings page for the model.
+  settings page for the permissions.
 - **As an API** — every action of the browser is a plain HTTP call, so a
   script can drive the agent.
 - **As a library** — `coderagent.run.run_turn` and `build_loop` put the agent
@@ -211,8 +211,9 @@ sessions keeps it.
 - **Retries** — `max_retries`, three by default, the same in the terminal and in
   the browser.
 - **Configured from anywhere** — the terminal (`coder model`), the terminal
-  interface (`/model`) and the browser (the settings page) write the same user
-  level file, and each of them can try the settings out.
+  interface (`/model`) and the browser (the page of the model layer,
+  `model-access web`) write the same file of the layer, and each of them can
+  try the settings out.
 - **The test never decides the save** — the try-out says whether the settings
   work and writes nothing; the writing does not wait for it, so a setting that
   does not work yet is worth writing down, to be fixed later.
@@ -1296,12 +1297,13 @@ and `○` (pending).
   **Default** button brings it back to the directory the agent works in.
 - **The answer streams in** — over a server sent event stream, and a browser
   that comes late reads the whole answer.
-- **The settings page** — the model as a form: the provider, the name, the
-  address, the key and the retries. The backend joins the provider and the name
-  into one name. The rest of the model is written in the configuration file.
-- **The connectivity test** — a **Test** button on the settings page: one cheap
-  call, it says whether the model calls the tools at all, and it writes nothing.
-  **Save** is a step of its own and does not wait for the test.
+- **The settings page** — the permissions as a form, and the state of the
+  model layer. The model itself is configured in the page of the layer
+  (`model-access web`): the provider, the name, the address, the key and the
+  retries, written to the file of the layer.
+- **The connectivity test** — a **Test** button on the page of the layer: one
+  cheap call, it says whether the model calls the tools at all, and it writes
+  nothing. **Save** is a step of its own and does not wait for the test.
 - **The permissions in two places** — the settings page for the next
   session, the chat page for the session that is running, right away.
 - **The approvals in the browser** — the same three answers.
@@ -1362,10 +1364,8 @@ The endpoints of the API:
 | `POST /api/approvals/{id}` | Answer an approval |
 | `GET /api/commands` | The slash commands |
 | `GET /api/config` | The model and the permissions |
-| `PUT /api/config/model` | Write the model to the user level file |
-| `GET /api/config/model/key` | The key of the endpoint |
+| `GET /api/config/model/status` | The state of the model layer |
 | `PUT /api/config/permissions` | Write the permissions to the user level file |
-| `POST /api/config/model/test` | One cheap call to test the model |
 | `GET /api/files` | The files of the working directory |
 | `GET /api/file` | One file |
 | `GET /api/diff` | The diff of one file |
@@ -1411,7 +1411,8 @@ The web interface listens on 0.0.0.0: everybody who can reach that address can d
 - **The paths** — `MSWEA_CODER_HOME` moves the user level files somewhere
   else.
 - **The settings page writes the user file only** — the project file is in
-  the repository and is never written.
+  the repository and is never written. The settings of a model go to the file
+  of the layer, `~/.coderagent/model-access.yaml`.
 
 ### Example
 

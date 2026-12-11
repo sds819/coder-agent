@@ -160,7 +160,41 @@ from models_access.retry import retry
 这三个要 `load_config`，那是 agent 的事。其余的（`effective_of`、`model_view_of`、`view_text`、
 `api_base_of`、`hint`……）全在新包里。
 
-### 3.6 路径怎么定的
+### 3.6 参数住在哪
+
+模型的参数（名字、地址、key、别名文件、调用参数）住在**这一层自己的文件**里：
+
+```
+~/.coderagent/model-access.yaml     # 或者 $MSWEA_CODER_HOME/model-access.yaml
+```
+
+文件归这一层管：格式在包里（`models_access/config.py`），读在包里，写也在包里。
+谁拿走这个包，谁就能读同一份设置——这是「一份设置，到处都能用」的意思。
+
+agent 通过包读它：`coderagent/config/loader.py` 把它当成自己配置里的一层，
+放在用户级文件之后、profile 之前：
+
+```
+默认值 < 项目 < 用户(config.yaml) < 模型层(model-access.yaml) < profile < 命令行
+```
+
+依赖方向没有变：还是 agent → 包。这一层不知道 agent 的配置文件长什么样
+（§3.5 那条保留），agent 也不需要知道这一层的文件长什么样——它问包要一个 dict。
+
+**旧的 `model:` 段还兜底**：`config.yaml` 里老的 `model:` 段是逐字段的兜底，
+这一层没写的字段仍然用它，写了的字段以这一层为准。老用户不搬家也能用。
+
+**agent 自己的东西留在 agent 那边**：路由（`routing` / `routing_rules`）、
+评审模型（`review_model`）、模型能接什么（`capabilities`）是 agent 的概念，
+这一层不该知道，它们继续待在 `~/.coderagent/config.yaml`。
+`coderagent/config/writer.py::write_user_model` 按这个分家：层里的字段交给包，
+agent 的字段写进自己的文件。
+
+**谁写**：模型层的那一页（`model-access web`）和命令行（`coder model`、
+终端界面的 `/model --save`）写的是这一层的文件。agent 的网页设置页**不写**
+模型参数了：它只留权限表单和「模型层」的状态那一节。
+
+### 3.7 路径怎么定的
 
 `config_home()` 原来在 `coderagent/paths.py`，18 个调用点都在用。搬家之后它住在新包里，
 `coderagent/paths.py` 改成 re-export：
@@ -336,7 +370,7 @@ from models_access import LiteLLMBackend
    没有 shim。
 2. **新包不再是「轻量」的**。`pip install model-access` 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。
-3. **两个版本号**。主包 `coder-agent 0.2.12`，新包 `model-access 0.3.0`。主包不依赖新包
+3. **两个版本号**。主包 `coder-agent 0.2.13`，新包 `model-access 0.4.0`。主包不依赖新包
    （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
    （`.github/workflows/release-models.yaml`），手动触发，见 §8.3。
 4. **闸门测试是长期维护成本**。以后有人在新包里 import 一次 `coderagent`，测试就红；
@@ -450,8 +484,8 @@ owner 定了「发布不等人」，上传 PyPI 撤不回来，所以那道剩�
 
 ### 9.1 缺口在哪
 
-装了 `model-access` 的系统没有 agent：没有 `coder model --test`，没有 `/settings` 的
-Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道的事：
+装了 `model-access` 的系统没有 agent：没有 `coder model --test`，没有 TUI 的状态栏。
+而这一层知道三件别人不知道的事：
 
 - **装的是哪一版**（包自己），**底下是哪一版 litellm**
 - **key 从哪来**：设置里的，还是环境变量里的（优先级是这一层的规矩）
@@ -463,8 +497,10 @@ Test 按钮，没有 TUI 的状态栏。而这一层知道三件别人不知道�
 | 出口 | 命令 | 给谁 |
 |---|---|---|
 | 命令行 | `model-access check` | 装了包的系统、脚本、CI |
-| 网页 | `model-access web` | 装了包的人，在浏览器里看 |
+| 网页 | `model-access web` | 装了包的人，在浏览器里看、写 |
 | agent 的设置页 | `/settings` 的「模型层」一节 | 装了 agent 的人 |
+
+网页那个出口如今**也能写**了：它写的是这一层自己的文件（§3.6），agent 从那儿读。
 
 ### 9.2 命令行
 
@@ -478,8 +514,9 @@ model-access check --json                 # 机器读的那一份
 
 退出码：**模型叫不通就不是零**（没有 key、别名文件坏了、试机失败），脚本可以直接用。
 
-命令**不读 agent 的配置文件**——读那个文件是 agent 的事（§3.5）。装了 agent 的用户，
-看 `/settings` 的那一节：那里读的是 agent 真正在用的那份配置。
+命令**不读 agent 的配置文件**——读那个文件是 agent 的事（§3.5）。它读的是这一层自己的
+文件（§3.6）。装了 agent 的用户，看 `/settings` 的那一节：那里读的是 agent 真正在用的
+那份配置。
 
 命令用 `argparse`（标准库），网页用 `http.server`（标准库）——**包不多带一个依赖**。
 诊断命令不值得给一个只想 import 库的人拖进 typer/click；网页也不值得拖进
@@ -505,11 +542,13 @@ def test_a_key_is_never_in_the_report(monkeypatch):
 
 ### 9.4 agent 的设置页
 
-`/settings` 上多了一节「模型层」：包的版本、litellm 的版本、python 的版本、
-别名文件、环境里有哪些 key。跟上面那个 Test 按钮**不重复**：
+`/settings` 上有一节「模型层」：包的版本、litellm 的版本、python 的版本、
+别名文件、环境里有哪些 key。它跟这一层自己那一页**不重复**：
 
-- Test 按钮问的是「**表单里这个模型**能不能叫通」
-- 那一节问的是「**这一层本身**在不在、装的对不对、key 从哪来、别名文件在不在」
+- 模型层那一页问的是「**表单里这个模型**能不能叫通」，答完还能存下来
+- agent 这一节问的是「**这一层本身**在不在、装的对不对、key 从哪来、别名文件在不在」
+
+参数配置只有一处：模型层的那一页。agent 的设置页只留权限表单和上面这一节。
 
 接口是 `GET /api/config/model/status`，数据来自同一个 `status()`。
 

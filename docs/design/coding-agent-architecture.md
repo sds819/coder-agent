@@ -605,8 +605,8 @@ uvicorn（fastapi 和 uvicorn 都已进核心依赖，但都不在模块层 impo
 | **流式输出** | SSE 推送，边生成边显示；断线重连带 `since` 接着看，不会从头再来 |
 | **工具卡** | 一次调用一张卡（标题用与 TUI 同一份 `summarize()`），按 `tool_call_id` 更新同一张卡，带输出、报错与 diff |
 | **审批卡** | Allow / Deny / Always 三个按钮；**没人回答就是拒绝**（超时自动 DENY） |
-| **设置页** | 模型参数写成表单：厂商、模型名、接口地址、API key、最多重试；厂商和模型名由后台拼成一个名字，其余的模型设置写在配置文件里 |
-| **连通性测试** | 页面上一个 **Test** 按钮（`POST /api/config/model/test`）：一次最便宜的调用 + 一次工具调用测试；它什么都不写，保存是另一步 |
+| **设置页** | 权限写成表单；模型参数**不在这里写**——它们住在模型层自己的文件里，由模型层的那一页（`model-access web`）写；这一节只报模型层的状态 |
+| **连通性测试** | 在模型层的那一页上：一个 **Test** 按钮：一次最便宜的调用 + 一次工具调用测试；它什么都不写，保存是另一步 |
 | **权限两个入口** | 设置页写用户级配置（对**下一个**会话生效），聊天页的模式下拉框改**当前**会话（**立刻**生效） |
 | **会话管理** | 列表 / 续接 / fork / 回放；回放能看到历史消息与工具的 diff |
 | **文件浏览** | 目录树、读文件、工作区 diff；越界一律 **403** |
@@ -621,7 +621,7 @@ uvicorn（fastapi 和 uvicorn 都已进核心依赖，但都不在模块层 impo
 |---|---|
 | 会话 | `GET/POST /api/sessions`、`GET /api/sessions/{id}`、`/events`、`/items?since=`、`/stream?since=`、`/status`、`/metrics`、`/changes`、`POST /resume`、`/fork`、`/messages`、`/interrupt`、`/mode` |
 | 审批 | `POST /api/approvals/{id}`（allow / deny / always） |
-| 配置 | `GET /api/config`、`GET /api/config/model/key`、`PUT /api/config/model`、`PUT /api/config/permissions`、`POST /api/config/model/test` |
+| 配置 | `GET /api/config`、`GET /api/config/model/status`、`PUT /api/config/permissions` |
 | 文件 | `GET /api/files?path=&depth=`、`GET /api/file?path=`、`GET /api/diff?path=` |
 | 其它 | `GET /api/commands`、`GET /api/i18n/{language}`、`GET /lang/{language}` |
 
