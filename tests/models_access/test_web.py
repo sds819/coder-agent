@@ -34,7 +34,7 @@ def _post(url: str, fields: dict[str, str], origin: str = "") -> tuple[int, str]
     if origin:
         request.add_header("Origin", origin)
     try:
-        with urllib.request.urlopen(request, timeout=10) as answer:
+        with urllib.request.urlopen(request, timeout=60) as answer:
             return answer.status, answer.read().decode("utf-8")
     except urllib.error.HTTPError as error:
         return error.code, error.read().decode("utf-8")
@@ -77,6 +77,14 @@ def test_the_page_looks_like_the_settings_page_of_the_coder(page):
     assert "light-dark(" in body
 
 
+def test_the_test_button_does_not_hold_the_page(page):
+    """The try-out takes seconds: the button asks for it on its own."""
+    body = _get(page)
+
+    assert 'id="model-test"' in body
+    assert 'fetch("test"' in body
+
+
 def test_saving_writes_the_settings_down(page):
     status, body = _post(page, {"action": "save", "provider": "openai", "model_name": "gpt-4o", "max_retries": "5"})
 
@@ -95,13 +103,27 @@ def test_an_empty_key_keeps_the_key_that_is_set(page):
 
 
 def test_trying_out_writes_nothing(page):
-    status, body = _post(page, {"action": "test", "model_name": "not-a-real-provider/nope"})
+    status, _ = _post(page, {"action": "test", "model_name": "not-a-real-provider/nope"})
 
     assert status == 200
     assert config.read() == {}
-    assert 'id="model-test-result"' in body
-    """The result of the try-out is under the buttons, where the user looks."""
-    assert "not-a-real-provider/nope" in body
+
+
+def test_the_try_out_answers_on_its_own(page):
+    """The call takes seconds: the page asks for it without waiting for a whole page."""
+    status, body = _post(f"{page}/test", {"model_name": "not-a-real-provider/nope"})
+
+    assert status == 200
+    assert "model: not-a-real-provider/nope" in body
+    assert config.read() == {}
+
+
+def test_the_try_out_says_what_went_wrong(page):
+    """A model that cannot be called is no reason for the page to fall over."""
+    status, body = _post(f"{page}/test", {"model_name": "not-a-real-provider/nope"})
+
+    assert status == 200
+    assert "error" in body.lower()
 
 
 def test_the_page_finds_the_key_of_the_user(page, monkeypatch):

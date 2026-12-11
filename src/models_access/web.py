@@ -167,7 +167,7 @@ PAGE = Template(
     </p>
     <div class="row">
       <button type="submit" class="primary" name="action" value="save">Save</button>
-      <button type="submit" name="action" value="test">Test</button>
+      <button type="button" id="model-test">Test</button>
       <span id="config-message" class="note">$message</span>
     </div>
     <p class="note" id="model-test-result">$test</p>
@@ -187,6 +187,21 @@ PAGE = Template(
   <h2>The check-up</h2>
   <pre>$report</pre>
 </main>
+<script>
+/* The try-out calls the model: it takes seconds. The page asks for it on its
+   own, so the browser waits for the answer and not for a whole page. */
+document.getElementById("model-test").addEventListener("click", async () => {
+  const result = document.getElementById("model-test-result");
+  const form = document.getElementById("model-form");
+  result.textContent = "testing...";
+  try {
+    const answer = await fetch("test", {method: "POST", body: new URLSearchParams(new FormData(form))});
+    result.textContent = await answer.text();
+  } catch (error) {
+    result.textContent = "error: " + error;
+  }
+});
+</script>
 </body>
 </html>
 """
@@ -244,16 +259,25 @@ class Handler(BaseHTTPRequestHandler):
         if not self._same_origin():
             self._send(403, b"the page does not take requests from another site")
             return
+        if self._route() == "/test":
+            self._try_out(form)
+            return
         try:
             self._post(form)
         except Exception as error:
             """The page says what went wrong: a traceback is no help to a user."""
             self._error(form, error)
 
+    def _route(self) -> str:
+        """The path of the request, without the query."""
+        return self.path.split("?")[0].rstrip("/") or "/"
+
     def _error(self, form: dict[str, str], error: Exception) -> None:
         """The page with the error on it, or the error alone when even that fails."""
         try:
             self._page(form, f"error: {type(error).__name__}: {error}")
+        except (BrokenPipeError, ConnectionAbortedError):
+            """The browser is gone: there is nobody left to tell."""
         except Exception:
             self._send(500, f"error: {type(error).__name__}: {error}".encode())
 
@@ -267,6 +291,19 @@ class Handler(BaseHTTPRequestHandler):
             form.pop("api_key", None)
         path = write(form)
         self._page({}, f"saved: {path}")
+
+    def _try_out(self, form: dict[str, str]) -> None:
+        """The try-out of the model, on its own: the report of it, as text.
+
+        The call takes seconds. The page asks for it without waiting for the
+        whole page, so the browser does not give up on it.
+        """
+        load_env()
+        try:
+            answer = report_text(test_connection(effective(_settings(form))))
+        except Exception as error:
+            answer = f"error: {type(error).__name__}: {error}"
+        self._send(200, answer.encode(), "text/plain; charset=utf-8")
 
     def _form(self) -> dict[str, str]:
         """The fields of the form, as they are sent."""
@@ -320,12 +357,15 @@ class Handler(BaseHTTPRequestHandler):
         ).encode("utf-8")
         self._send(200, body)
 
-    def _send(self, code: int, body: bytes) -> None:
-        self.send_response(code)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+    def _send(self, code: int, body: bytes, content_type: str = "text/html; charset=utf-8") -> None:
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionAbortedError):
+            """The browser is gone: there is nobody left to answer."""
 
     def log_message(self, format: str, *args) -> None:
         """The page is quiet: the settings are what the visitor came for."""
