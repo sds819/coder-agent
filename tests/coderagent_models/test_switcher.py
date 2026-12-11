@@ -7,7 +7,8 @@ import pytest
 
 from coderagent.config.loader import load_config
 from coderagent.config.schema import ModelConfig
-from coderagent.models import settings, switcher
+from coderagent.models import settings
+from coderagent_models import switcher
 from coderagent_models.provider import env_base
 
 

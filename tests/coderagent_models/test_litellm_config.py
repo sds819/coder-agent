@@ -3,7 +3,7 @@
 import logging
 
 from coderagent.models.backends import LiteLLMBackend
-from coderagent.models.litellm_config import deployments, locate, resolve
+from coderagent_models.litellm_config import deployments, locate, resolve
 
 CONFIG = """
 model_list:
@@ -34,7 +34,7 @@ def test_a_name_that_is_not_an_alias_stays_as_it_is(tmp_path):
 
 def test_a_name_that_is_not_an_alias_is_told_that_the_file_is_of_no_use(tmp_path, caplog):
     """The file is silently of no use otherwise: the user does not know why."""
-    with caplog.at_level(logging.WARNING, logger="coderagent.models.litellm_config"):
+    with caplog.at_level(logging.WARNING, logger="coderagent_models.litellm_config"):
         resolve(_write(tmp_path), "openai/gpt-4o")
     assert [record.getMessage() for record in caplog.records] == [
         f"The model 'openai/gpt-4o' is not one of the aliases of {_write(tmp_path)} "
@@ -43,14 +43,14 @@ def test_a_name_that_is_not_an_alias_is_told_that_the_file_is_of_no_use(tmp_path
 
 
 def test_a_name_that_is_an_alias_is_not_complained_about(tmp_path, caplog):
-    with caplog.at_level(logging.WARNING, logger="coderagent.models.litellm_config"):
+    with caplog.at_level(logging.WARNING, logger="coderagent_models.litellm_config"):
         resolve(_write(tmp_path), "nengpa/minimax-m2.7")
     assert caplog.records == []
 
 
 def test_a_file_that_is_not_there_is_not_complained_about(tmp_path, caplog):
     """There is no file: there is nothing to be of no use."""
-    with caplog.at_level(logging.WARNING, logger="coderagent.models.litellm_config"):
+    with caplog.at_level(logging.WARNING, logger="coderagent_models.litellm_config"):
         resolve(str(tmp_path / "nope.yaml"), "openai/gpt-4o")
     assert caplog.records == []
 

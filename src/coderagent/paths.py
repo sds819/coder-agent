@@ -29,7 +29,7 @@ def load_global_env() -> None:
         if path.is_file():
             load_dotenv(dotenv_path=path, override=False)
 
-    from coderagent.models.switcher import apply as apply_switcher
+    from coderagent_models.switcher import apply as apply_switcher
 
     apply_switcher()
 

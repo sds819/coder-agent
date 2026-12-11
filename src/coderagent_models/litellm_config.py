@@ -7,9 +7,9 @@ from typing import Any
 
 import yaml
 
-from coderagent.paths import config_home
+from coderagent_models.paths import config_home
 
-logger = logging.getLogger("coderagent.models.litellm_config")
+logger = logging.getLogger("coderagent_models.litellm_config")
 
 
 def locate(path: str | Path) -> Path:

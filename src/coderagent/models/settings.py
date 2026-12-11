@@ -11,8 +11,8 @@ from typing import Any
 
 from coderagent.config.loader import load_config
 from coderagent.config.schema import ModelConfig
-from coderagent.models.litellm_config import deployments
-from coderagent.models.litellm_config import resolve as resolve_alias
+from coderagent_models.litellm_config import deployments
+from coderagent_models.litellm_config import resolve as resolve_alias
 from coderagent_models.provider import PROVIDERS, env_base, env_key, env_var, join, normalize, split
 from coderagent_models.provider import provider_of as provider_of_model
 
