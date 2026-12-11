@@ -11,12 +11,14 @@ What it knows:
 - `litellm_config`: the file of the aliases of litellm.
 - `switcher`: the relay that cc-switch has selected.
 - `settings`: the name, the address, the key and the parameters of a model.
+- `diagnose`: the state of the layer, for the users that took it alone.
 - `backends`: the call to the model, its retries and its cache control.
 - `streaming`: the events of an answer that arrives in pieces.
 - `gateway`: the bookkeeping of the calls of one model.
 """
 
 from coderagent_models.backends import LiteLLMBackend, has_price, is_auth_error, priced_name
+from coderagent_models.diagnose import status
 from coderagent_models.exceptions import FormatError, InterruptAgentFlow
 from coderagent_models.gateway import ModelGateway, is_context_overflow
 from coderagent_models.litellm import litellm_loaded, litellm_module, warm_up_litellm
@@ -91,6 +93,7 @@ __all__ = [
     "provider_of",
     "resolve_alias",
     "split",
+    "status",
     "view_text",
     "warm_up_litellm",
 ]

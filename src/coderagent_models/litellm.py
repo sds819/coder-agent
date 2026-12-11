@@ -1,5 +1,6 @@
 """The litellm module, imported on demand."""
 
+import importlib.metadata
 import os
 import sys
 import threading
@@ -33,6 +34,19 @@ def litellm_loaded() -> bool:
     expensive before, because the import takes seconds.
     """
     return "litellm" in sys.modules
+
+
+def litellm_version() -> dict:
+    """The version of litellm, read from the metadata of the wheel.
+
+    The metadata says which version is installed without importing it: the
+    import is the expensive part, and the version is a cheap question.
+    """
+    try:
+        return {"installed": True, "version": importlib.metadata.version("litellm")}
+    except importlib.metadata.PackageNotFoundError:
+        """A litellm that was vendored in has no metadata: it is there, but nobody knows how old it is."""
+        return {"installed": False, "version": ""}
 
 
 def warm_up_litellm() -> None:
