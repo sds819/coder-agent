@@ -1,8 +1,16 @@
 """The litellm module, imported on demand."""
 
+import os
 import sys
 import threading
 from functools import cache
+
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "true")
+"""litellm fetches the price table from GitHub while it is imported: seconds of waiting,
+and a failure behind a firewall. The copy it ships with is good enough.
+
+The guard belongs here, where litellm is imported: a system that takes this
+package alone must not pay for the fetch either."""
 
 
 @cache
