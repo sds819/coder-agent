@@ -657,3 +657,34 @@ def test_the_test_panel_says_where_the_key_comes_from(make_client, monkeypatch):
 
     assert answer["resolved"]["key_source"] == "env"
     assert answer["resolved"]["key_env"] == "OPENAI_API_KEY"
+
+
+def test_the_state_of_the_model_layer_is_reported(make_client):
+    """The layer says what it is: the versions, the keys, the files."""
+    client = make_client()
+
+    answer = client.get("/api/config/model/status").json()
+
+    assert answer["package"]["name"] == "model-access"
+    assert answer["package"]["version"]
+    assert answer["python"]
+    assert answer["model"]["api_key_set"] is False
+
+
+def test_the_key_of_the_model_never_leaves_the_server_in_the_state(make_client):
+    client = make_client()
+    client.put("/api/config/model", json={"model_name": "deepseek/deepseek-flash", "api_key": "sk-secret-value"})
+
+    answer = client.get("/api/config/model/status")
+
+    assert answer.status_code == 200
+    assert "sk-secret-value" not in answer.text
+    assert answer.json()["model"]["api_key_set"] is True
+
+
+def test_the_page_shows_the_state_of_the_model_layer(make_client):
+    """The page tells the user whether the layer under it works."""
+    page = make_client().get("/settings").text
+
+    for field in ("layer-package", "layer-litellm", "layer-python", "layer-aliases", "layer-keys"):
+        assert f'id="{field}"' in page
