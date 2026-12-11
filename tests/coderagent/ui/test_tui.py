@@ -287,7 +287,7 @@ def test_the_status_bar_shows_the_session(tmp_path):
 
 def test_the_app_loads_litellm_while_it_waits_for_the_user(tmp_path):
     """The screen is up and litellm loads behind it: the first prompt does not wait."""
-    from coderagent.models import litellm_module
+    from coderagent_models.litellm import litellm_module
 
     litellm_module.cache_clear()
     app = _app(tmp_path)

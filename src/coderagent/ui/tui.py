@@ -21,7 +21,6 @@ from coderagent.core.loop import stop_note
 from coderagent.core.sandbox import describe
 from coderagent.core.session import SessionStore
 from coderagent.core.tokens import defer_encoding, warm_up_encoding
-from coderagent.models import warm_up_litellm
 from coderagent.run import build_loop, build_store, remember_capability
 from coderagent.tools.permissions import ApprovalDecision
 from coderagent.ui.commands import CommandContext
@@ -41,6 +40,7 @@ from coderagent.ui.widgets import (
 from coderagent.ui.widgets.diff_view import prospective_diff
 from coderagent.ui.widgets.path_suggester import PathSuggester
 from coderagent.ui.widgets.session_picker import SessionPicker
+from coderagent_models.litellm import warm_up_litellm
 
 WRITE_TOOLS = {"write", "edit", "multi_edit", "apply_patch"}
 logger = logging.getLogger("coderagent.ui")

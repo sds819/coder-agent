@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from typing import Any
 
-from coderagent.models import litellm_module
+from coderagent_models.litellm import litellm_module
 from coderagent_models.protocols import ModelBackend
 from coderagent_models.streaming import ModelEvent, cache_tokens, message_from_events, usage_tokens
 

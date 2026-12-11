@@ -14,7 +14,7 @@ They are parsed, not evaluated, so a configuration file cannot run code.
 from dataclasses import dataclass
 
 from coderagent.config.schema import COMPARISONS, ModelConfig, parse_condition
-from coderagent.models.backends import LiteLLMBackend
+from coderagent_models.backends import LiteLLMBackend
 from coderagent_models.provider import env_base
 
 STRONG_PURPOSE = "strong"

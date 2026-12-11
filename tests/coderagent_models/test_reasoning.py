@@ -2,8 +2,8 @@
 
 import pytest
 
-from coderagent.models.backends import LiteLLMBackend
-from coderagent.models.reasoning import BUDGETS, translate
+from coderagent_models.backends import LiteLLMBackend
+from coderagent_models.reasoning import BUDGETS, translate
 
 
 def test_an_openai_model_wants_a_level():

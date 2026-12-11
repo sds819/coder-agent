@@ -3,8 +3,8 @@
 import pytest
 
 from coderagent.config.schema import Config
-from coderagent.models.verbosity import VERBOSITIES, note
 from coderagent.run import build_loop
+from coderagent_models.verbosity import VERBOSITIES, note
 
 
 def test_every_level_has_a_note():

@@ -5,16 +5,17 @@ from collections.abc import Iterator
 from functools import cache, cached_property
 from typing import Any
 
-from coderagent.compat import retry, set_cache_control
-from coderagent.compat.cache_control import CACHE_BREAKPOINT
-from coderagent.models import litellm_loaded, litellm_module, prices
-from coderagent.models.call import check_reserved
-from coderagent.models.reasoning import translate
+from coderagent_models.cache_control import CACHE_BREAKPOINT, set_cache_control
+from coderagent_models.call import check_reserved
+from coderagent_models.litellm import litellm_loaded, litellm_module
 from coderagent_models.litellm_config import resolve as resolve_alias
+from coderagent_models.prices import known as price_known
 from coderagent_models.provider import normalize, provider_of
+from coderagent_models.reasoning import translate
+from coderagent_models.retry import retry
 from coderagent_models.streaming import ModelEvent, ToolCallAccumulator, message_from_events
 
-logger = logging.getLogger("coderagent.backend")
+logger = logging.getLogger("coderagent_models.backend")
 
 AUTH_HINTS = ("api key", "apikey", "invalid token", "unauthorized", "authentication", "no api key")
 """What a provider says when the key is the problem and not the server."""
@@ -48,7 +49,7 @@ def has_price(model: str) -> bool:
     The table of the prices is read from the file of litellm, so that the
     answer does not cost the seconds that the import of litellm costs.
     """
-    if prices.known(model):
+    if price_known(model):
         return True
     return _price_from_litellm(model)
 

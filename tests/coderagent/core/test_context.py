@@ -2,12 +2,12 @@
 
 from pathlib import Path
 
-from coderagent.compat.cache_control import CACHE_BREAKPOINT
 from coderagent.config.schema import ContextConfig, MemoryConfig
 from coderagent.core.context import MISSING_RESULT, ContextEngine
 from coderagent.core.events import EventBus
 from coderagent.core.session import SessionStore
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
+from coderagent_models.cache_control import CACHE_BREAKPOINT
 
 
 def _without_marks(messages: list[dict]) -> list[dict]:

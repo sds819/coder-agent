@@ -67,7 +67,7 @@ def check_tools(backend) -> dict[str, Any]:
 
 def test_connection(effective: dict) -> dict[str, Any]:
     """See whether the settings work: the file, the call and the tools."""
-    from coderagent.models.backends import LiteLLMBackend
+    from coderagent_models.backends import LiteLLMBackend
 
     name = effective["model_name"]
     kwargs = effective["model_kwargs"]

@@ -21,13 +21,13 @@ from coderagent.core.session import session_priced
 from coderagent.core.subagent import effective_turns, load_subagents
 from coderagent.core.telemetry import collect
 from coderagent.models import check, settings
-from coderagent.models.backends import priced_name
 from coderagent.tools.permissions import ApprovalDecision, PermissionMode
 from coderagent.ui.commands import COMMANDS, load_builtins
 from coderagent.ui.widgets.diff_view import make_diff
 from coderagent.web import config_api, files
 from coderagent.web.events import normalize
 from coderagent.web.sessions import SessionBusy, SessionRuntime
+from coderagent_models.backends import priced_name
 
 router = APIRouter(prefix="/api")
 

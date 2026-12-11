@@ -3,7 +3,7 @@
 import litellm
 import pytest
 
-from coderagent.models.backends import LiteLLMBackend, is_auth_error
+from coderagent_models.backends import LiteLLMBackend, is_auth_error
 from coderagent_models.streaming import ModelEvent, message_from_events
 
 
@@ -115,7 +115,7 @@ def test_the_text_of_a_stream_becomes_one_message():
 
 def test_a_model_without_a_price_is_complained_about_once(caplog):
     """The warning would come with every call, and it is the same every time."""
-    from coderagent.models.backends import _warn_about_the_price
+    from coderagent_models.backends import _warn_about_the_price
 
     _warn_about_the_price.cache_clear()
     with caplog.at_level("WARNING", logger="coderagent.backend"):

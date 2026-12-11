@@ -7,13 +7,17 @@ to change.
 
 The environments are not here: they have a home of their own now,
 `coderagent.environments`.
+
+The pieces that belong to the model live in `coderagent_models` now. Their
+names stay here, so that the code that uses them does not have to change.
 """
 
-from coderagent.compat.cache_control import set_cache_control
 from coderagent.compat.config_spec import get_config_from_spec, get_config_path
-from coderagent.compat.exceptions import FormatError, InterruptAgentFlow, Submitted
-from coderagent.compat.retry import retry
+from coderagent.compat.exceptions import Submitted
 from coderagent.compat.serialize import recursive_merge
+from coderagent_models.cache_control import set_cache_control
+from coderagent_models.exceptions import FormatError, InterruptAgentFlow
+from coderagent_models.retry import retry
 
 __all__ = [
     "FormatError",
