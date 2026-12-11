@@ -112,12 +112,13 @@ coderagent.models.gateway ──import──▶ coderagent.core.protocols
 coderagent.core.protocols ──import──▶ coderagent.models.streaming
 ```
 
-现在事件和协议都住在新包里，两条边都指向它：
+现在事件和协议都住在新包里，环的两条边都断在包外：
 
 ```
-coderagent.models.gateway ──import──▶ coderagent_models.protocols
-                                         └──import──▶ coderagent_models.streaming
-coderagent.core.protocols ──import──▶ coderagent_models.protocols
+coderagent_models.gateway ──import──▶ coderagent_models.protocols
+                                          └──import──▶ coderagent_models.streaming
+coderagent.core.protocols   # 只剩 ToolExecutor，不再 import 模型层
+coderagent.models            # 只剩 check.py / router.py / settings.py
 ```
 
 `coderagent.core.protocols` 只剩下 `ToolExecutor`（那是 agent 的事），`coderagent.models` 只剩下
@@ -182,7 +183,8 @@ from coderagent_models.paths import config_home
 
 一开始只搬了接入层，理由是「新包要零依赖，谁都能用」。搬调用层要付两笔钱：
 
-- **依赖**：新包从 `pyyaml` 变成 `pyyaml + litellm + tenacity`
+- **依赖**：新包从 `pyyaml` 变成 `pyyaml + litellm + tenacity`（外加 `tomli`，只在 python 3.10 上：
+  `tomllib` 是 3.11 才进标准库的，cc-switch 的 `.codex/config.toml` 要读）
 - **litellm 的体积**：`pip install coderagent-models` 会把 litellm 拖进来
 
 两笔钱都值得付，理由是：**别的系统要用这个包，本来就得有 litellm**。litellm 就是跟各厂商说话的

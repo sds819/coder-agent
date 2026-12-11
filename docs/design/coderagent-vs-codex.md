@@ -401,7 +401,7 @@ CRLF 变体和「不唯一」的报错，可读性不错。**`apply_patch` 的�
 
 ### 5.2 认证失败要重试十分钟 ✅ 已修
 
-`src/coderagent_models/backends.py:31-39` 的 `abort_exceptions` 里**没有**
+`src/coderagent_models/backends.py:97-108` 的 `abort_exceptions` 里**没有**
 `litellm.exceptions.InternalServerError`。中转站在**完全没有 key** 的时候返的是 500，
 于是走满 10 次重试（约两分钟）才放弃；而 **key 写错**的时候返 `AuthenticationError`，
 在列表里，立即失败。**同一个错，两种体验。**
