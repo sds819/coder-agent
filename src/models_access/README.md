@@ -86,6 +86,11 @@ and the retries. **Save** writes the file, **Test** tries the settings of the
 form out and writes nothing. The field of the key comes up empty: the page
 says whether a key is set, never what it is.
 
+The page is the settings page of the coding agent: the same glass over a soft
+background, the same fields, the same words. Under the form it says the state
+of the layer — the versions, the files, the keys — and the check-up of the
+model.
+
 ## Name the vendor, find the key
 
 ```python

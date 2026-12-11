@@ -62,7 +62,18 @@ def test_the_key_never_leaves_the_server(page):
     body = _get(page)
 
     assert "sk-secret-value" not in body
-    assert "a key is set" in body
+    assert "from the settings" in body
+
+
+def test_the_page_looks_like_the_settings_page_of_the_coder(page):
+    """The page of the layer is the same page as the one it took the place of."""
+    body = _get(page)
+
+    assert '<main class="page">' in body
+    assert 'id="model-form"' in body
+    assert 'class="primary"' in body
+    assert "The model layer" in body
+    assert "light-dark(" in body
 
 
 def test_saving_writes_the_settings_down(page):

@@ -5,6 +5,9 @@ library, on the machine of the user. It writes the settings of the model and
 it says whether the layer works. A key is never shown: the field of it is a
 password, and the report only says whether there is one and where it comes
 from.
+
+The page looks like the settings page of the coding agent: the same glass over
+a soft background, the same fields, the same words.
 """
 
 import html
@@ -16,57 +19,171 @@ from models_access.check import report_text, test_connection
 from models_access.config import settings, settings_path, write
 from models_access.diagnose import Settings, effective, status, text
 from models_access.provider import PROVIDERS
-from models_access.settings import join_name, split
+from models_access.settings import join_name, key_text, split
+
+STYLE = """
+:root {
+  color-scheme: light dark;
+  --accent: light-dark(#0071e3, #4c9bff);
+  --accent-soft: light-dark(rgba(0, 113, 227, 0.12), rgba(76, 155, 255, 0.18));
+  --text: light-dark(#1d1d1f, #f2f2f7);
+  --muted: light-dark(#6e6e73, #a1a1aa);
+  --on-accent: light-dark(#ffffff, #06121f);
+  --base: light-dark(#eef1f6, #0d1017);
+  --mesh-1: light-dark(rgba(122, 184, 255, 0.55), rgba(58, 116, 255, 0.32));
+  --mesh-2: light-dark(rgba(213, 168, 255, 0.5), rgba(150, 84, 255, 0.28));
+  --mesh-3: light-dark(rgba(255, 177, 200, 0.5), rgba(255, 88, 140, 0.26));
+  --glass: light-dark(rgba(255, 255, 255, 0.55), rgba(28, 32, 42, 0.55));
+  --glass-line: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.12));
+  --edge: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  --field: light-dark(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.08));
+  --shadow: 0 10px 30px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.45));
+  --radius: 12px;
+  --radius-lg: 18px;
+  --blur: blur(28px) saturate(180%);
+  --backdrop:
+    radial-gradient(1100px 620px at 8% -12%, var(--mesh-1), transparent 60%),
+    radial-gradient(900px 520px at 102% -4%, var(--mesh-2), transparent 60%),
+    radial-gradient(900px 640px at 48% 116%, var(--mesh-3), transparent 60%),
+    var(--base);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  font: 14px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  background: var(--backdrop);
+  background-attachment: fixed;
+}
+
+h1 { font-size: 20px; letter-spacing: -0.01em; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 780px;
+  margin: 24px auto;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+}
+.page label { display: block; margin: 12px 0; }
+.page label input, .page label select { display: block; width: 100%; margin-top: 4px; }
+.source { color: var(--muted); font-size: 12px; }
+.note { color: var(--muted); }
+.row { display: flex; gap: 8px; align-items: center; }
+
+input, select, button {
+  font: inherit;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+}
+input:focus, select:focus, button:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+button { cursor: pointer; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+button:hover { border-color: var(--accent); }
+button.primary {
+  color: var(--on-accent);
+  background: linear-gradient(135deg, #0a84ff, #0060df);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.3);
+}
+
+code { font-family: ui-monospace, Menlo, monospace; }
+pre {
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 10px;
+  overflow: auto;
+  max-height: 320px;
+}
+"""
 
 PAGE = Template(
     """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>model-access</title>
-<style>
-body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; }
-label { display: block; margin: .6rem 0; }
-input[type=text], input[type=password], input[type=number], select { padding: .3rem; width: 22rem; }
-small { display: block; color: #555; }
-.row { margin: 1rem 0; }
-pre { background: #f5f5f5; padding: 1rem; overflow-x: auto; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>model-access — settings</title>
+<style>$style</style>
 </head>
 <body>
-<h1>model-access</h1>
-<p>The settings of the model on this machine. They are written to
-<code>$path</code>. A key is never shown: only whether there is one, and where
-it comes from.</p>
-$message
-<form method="post">
-<label>provider
-<select name="provider">$providers</select>
-<small>the provider of the model; the backend puts it in front of the name</small>
-</label>
-<label>model
-<input type="text" name="model_name" value="$model" placeholder="gpt-4o">
-<small>the name of the model on its own, without the provider</small>
-</label>
-<label>api base
-<input type="text" name="api_base" value="$api_base" placeholder="https://api.deepseek.com">
-</label>
-<label>api key
-<input type="password" name="api_key" value="" placeholder="$key">
-<small>an empty field keeps the key that is set</small>
-</label>
-<label>aliases
-<input type="text" name="litellm_config" value="$aliases" placeholder="the file of the aliases">
-</label>
-<label>max retries
-<input type="number" name="max_retries" min="0" max="20" value="$max_retries">
-</label>
-<div class="row">
-<button type="submit" name="action" value="save">save</button>
-<button type="submit" name="action" value="test">test</button>
-</div>
-</form>
-<pre>$report</pre>
+<main class="page">
+  <h1>Model</h1>
+  <p class="note">
+    The settings are written to the configuration file of the layer
+    (<code id="config-path">$path</code>). The coding agent reads them from
+    there. A key is never shown: only whether there is one, and where it comes
+    from.
+  </p>
+
+  <form id="model-form" method="post">
+    <label>Provider
+      <select id="model-provider" name="provider">$providers</select>
+      <small class="source">the provider of the model; the backend puts it in front of the name</small>
+    </label>
+    <label>Model name
+      <input id="model-name" name="model_name" value="$model" placeholder="gpt-4o">
+      <small class="source">the name of the model on its own, without the provider</small>
+    </label>
+    <label>API base
+      <input id="api-base" name="api_base" value="$api_base" placeholder="https://api.deepseek.com">
+    </label>
+    <label>API key
+      <input id="api-key" name="api_key" type="password" value="" placeholder="the key that is set">
+      <small id="model-key-source" class="source">$key</small>
+      <small class="source">an empty field keeps the key that is set</small>
+    </label>
+    <label>Max retries
+      <input id="max-retries" name="max_retries" type="number" min="0" max="20" value="$max_retries">
+    </label>
+    <label>Aliases
+      <input id="aliases" name="litellm_config" value="$aliases" placeholder="the file of the aliases">
+      <small class="source">the file of the aliases of the models</small>
+    </label>
+    <p class="note">
+      The rest of the model — the reasoning, the verbosity, the cache control —
+      is written in the configuration file.
+    </p>
+    <div class="row">
+      <button type="submit" class="primary" name="action" value="save">Save</button>
+      <button type="submit" name="action" value="test">Test</button>
+      <span id="config-message" class="note">$message</span>
+    </div>
+    <p class="note">
+      The test tries the settings of this form out. It writes nothing, and the
+      key it uses is the one that is set.
+    </p>
+  </form>
+
+  <h2>The model layer</h2>
+  <p class="note">package: <span id="layer-package">$package</span></p>
+  <p class="note">litellm: <span id="layer-litellm">$litellm</span></p>
+  <p class="note">python: <span id="layer-python">$python</span></p>
+  <p class="note">aliases: <span id="layer-aliases">$layer_aliases</span></p>
+  <p class="note">keys: <span id="layer-keys">$keys</span></p>
+
+  <h2>The check-up</h2>
+  <pre>$report</pre>
+</main>
 </body>
 </html>
 """
@@ -153,19 +270,26 @@ class Handler(BaseHTTPRequestHandler):
         """The page: the form, filled in, and the state of the layer."""
         current = _settings(form)
         provider, name = split(current.model_name)
-        report = [text(status(current))]
+        report = status(current)
+        lines = [text(report)]
         if tested:
-            report += ["", report_text(test_connection(effective(current)))]
+            lines += ["", report_text(test_connection(effective(current)))]
         body = PAGE.safe_substitute(
+            style=STYLE,
             path=html.escape(str(settings_path())),
-            message=f"<p>{html.escape(message)}</p>" if message else "",
+            message=html.escape(message),
             providers=_providers(provider),
             model=html.escape(name),
             api_base=html.escape(current.api_base),
-            key=html.escape("a key is set" if current.api_key else "no key"),
+            key=html.escape(key_text(report["model"])),
             aliases=html.escape(current.litellm_config),
             max_retries=html.escape(str(current.max_retries)),
-            report=html.escape("\n".join(report)),
+            package=html.escape(f"{report['package']['name']} {report['package']['version']}"),
+            litellm=html.escape(report["litellm"].get("version") or "not installed"),
+            python=html.escape(report["python"]),
+            layer_aliases=html.escape(str(report["aliases"].get("path") or "(none)")),
+            keys=html.escape(", ".join(f"{key['provider']} ({key['env']})" for key in report["keys"]) or "(none)"),
+            report=html.escape("\n".join(lines)),
         ).encode("utf-8")
         self._send(200, body)
 
