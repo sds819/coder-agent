@@ -2145,7 +2145,7 @@
 <p>搬到自己的仓库 <code>sds819/model-access</code>、让 coder-agent 变成它的一个消费者，
 这是「独立成一个项目」的最后一里路。<strong>代价是跨仓库的改动要排队</strong>：层先发版，agent 再升依赖。</p>
 <p><strong>现在（2026-12-12）</strong>：层住在 <code>sds819/model-access</code>，agent 依赖 PyPI 上的
-<code>model-access&gt;=0.5,&lt;0.6</code>。本文 §2 说的是搬家之前的样子——留着是为了看懂代价从哪来。</p>
+<code>model-access&gt;=0.5</code>。本文 §2 说的是搬家之前的样子——留着是为了看懂代价从哪来。</p>
 <h2 id="2">2. 今天的样子</h2>
 <h3 id="21">2.1 层已经是独立的包</h3>
 <table>
@@ -2197,7 +2197,7 @@
 <li><strong>层的版本跟 agent 解耦</strong>：层改坏了不用动 agent 的版本号，反过来也一样。</li>
 <li><strong>边界从纪律变成结构</strong>：物理分仓之后，<code>test_standalone.py</code> 那道闸门不再是「记得别 import」，
    而是「想 import 也 import 不到」。</li>
-<li><strong>依赖关系一眼看得见</strong>：agent 的 pyproject 写 <code>model-access&gt;=0.5,&lt;0.6</code>，
+<li><strong>依赖关系一眼看得见</strong>：agent 的 pyproject 写 <code>model-access&gt;=0.5</code>，
    而不是把 3000 行源码塞进自己的轮子里。</li>
 </ol>
 <h2 id="3">3. 搬什么，怎么搬</h2>
@@ -2292,11 +2292,12 @@ git<span class="w"> </span>subtree<span class="w"> </span>split<span class="w"> 
 <h3 id="41">4.1 依赖怎么写</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># coder-agent/pyproject.toml</span>
 <span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="s2">"model-access&gt;=0.5,&lt;0.6"</span><span class="p">,</span><span class="w">   </span><span class="c1"># 模型层：独立的包，独立的版本</span>
+<span class="w">    </span><span class="s2">"model-access&gt;=0.5"</span><span class="p">,</span><span class="w">   </span><span class="c1"># 模型层：独立的包，独立的版本</span>
 <span class="w">    </span><span class="err">...</span>
 <span class="err">]</span>
 </code></pre></div>
-<p>区间而不是 <code>==</code>：层还在 0.x，小版本之间允许有新的能力，但不允许悄悄换接口。</p>
+<p>下界而不是 <code>==</code>：层有了自己的仓库和自己的版本号，它的版本自己说了算——
+接口变了是它自己的事（它得按 semver 来）。agent 这边不替它设上限。</p>
 <h3 id="42">4.2 轮子不再打包它</h3>
 <div class="highlight"><pre><span></span><code><span class="k">[tool.setuptools.packages.find]</span>
 <span class="n">where</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span>
