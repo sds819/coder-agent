@@ -17,6 +17,7 @@ from models_access.check import check_litellm_config
 from models_access.litellm import litellm_version
 from models_access.provider import PROVIDERS, env_var
 from models_access.settings import ModelSettings, effective_for, effective_of, hint, key_of, key_source, key_text
+from models_access.state import state_of, states
 from models_access.switcher import entries as switched_entries
 from models_access.switcher import model_name as switched_model
 from models_access.version import __version__
@@ -94,6 +95,9 @@ def models_view(settings: ModelSettings, default: dict) -> list[dict[str, Any]]:
             continue
         resolved = effective_for(entry_name, settings, registry.get(entry_name) or {})
         views.append(view(entry_name, resolved, "registry"))
+    known = states()
+    for entry in views:
+        entry["state"] = state_of(str(entry.get("name") or ""), known)
     return views
 
 
@@ -130,9 +134,15 @@ def models_text(models: list[dict[str, Any]]) -> str:
     """Every model of the layer, one line each: where it goes and whether it has a key."""
     return "\n".join(
         f"  {entry.get('name', '')}: {entry.get('model_name', '')}"
-        f" ({entry.get('api_base') or 'no address'}, {key_text(entry)})"
+        f" ({entry.get('api_base') or 'no address'}, {key_text(entry)}{_state_text(entry)})"
         for entry in models
     )
+
+
+def _state_text(entry: dict[str, Any]) -> str:
+    """The state of a model, as the terminal says it: "ok", "fail", or nothing at all."""
+    state = str(entry.get("state") or "")
+    return f", {state}" if state else ""
 
 
 def text(report: dict) -> str:

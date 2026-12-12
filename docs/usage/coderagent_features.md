@@ -1312,6 +1312,10 @@ and `○` (pending).
   nothing. The answer comes in a window of its own, so that the table does not
   grow under the reader. **Save** is a step of its own and does not wait for
   the test.
+- **The state of a model** — a column of the table: green ✔ when the model
+  answered the last time it was tried out, red × when it did not, gray - when
+  nobody tried it out. The states are kept in a file of the layer of their
+  own, so the page of tomorrow still knows.
 - **The permissions in two places** — the settings page for the next
   session, the chat page for the session that is running, right away.
 - **The approvals in the browser** — the same three answers.

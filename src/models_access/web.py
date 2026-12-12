@@ -15,6 +15,7 @@ a soft background, the same fields, the same words.
 """
 
 import html
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from string import Template
 from urllib.parse import parse_qs
@@ -25,6 +26,7 @@ from models_access.diagnose import Settings, effective, status, view
 from models_access.env import load_env
 from models_access.provider import PROVIDERS
 from models_access.settings import effective_for, join_name, key_text, split
+from models_access.state import set_state, states
 
 STYLE = """
 :root {
@@ -42,6 +44,8 @@ STYLE = """
   --glass-line: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.12));
   --edge: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
   --field: light-dark(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.08));
+  --ok: light-dark(#1d8a3e, #4ade80);
+  --err: light-dark(#c8362b, #ff7a70);
   --shadow: 0 10px 30px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.45));
   --radius: 12px;
   --radius-lg: 18px;
@@ -142,6 +146,10 @@ table.models td.actions { white-space: nowrap; }
 table.models td.actions button { margin-right: 6px; }
 table.models td.address { overflow-wrap: anywhere; }
 table.models th button { font-size: 12px; padding: 3px 8px; }
+table.models td.state { text-align: center; width: 56px; font-size: 15px; }
+table.models td.state.ok { color: var(--ok); }
+table.models td.state.bad { color: var(--err); }
+table.models td.state.none { color: var(--muted); }
 """
 
 PAGE = Template(
@@ -160,12 +168,13 @@ PAGE = Template(
     The settings are written to the configuration file of the layer
     (<code id="config-path">$path</code>). The coding agent reads them from
     there. A key is never shown: only whether there is one, and where it comes
-    from.
+    from. The state of a model is the answer of the last try-out: green when it
+    answered, red when it did not, gray when nobody tried it out.
   </p>
 
   <table class="models">
     <thead>
-      <tr><th>Name</th><th>Model</th><th>Address</th><th>Key</th>
+      <tr><th>Name</th><th>Model</th><th>Address</th><th>Key</th><th>State</th>
         <th><button type="button" id="model-add" title="add a model to the registry">Add</button></th></tr>
     </thead>
     <tbody>$rows</tbody>
@@ -232,6 +241,24 @@ function showResult(text) {
   document.getElementById("model-dialog").showModal();
 }
 
+/* The state of a model: green when it answered, red when it did not, gray
+   when nobody tried it out. The layer keeps the states; the page paints them. */
+async function refreshStates() {
+  const answer = await fetch("states");
+  const known = await answer.json();
+  for (const row of document.querySelectorAll("tbody tr")) {
+    const cell = row.querySelector(".state");
+    const ok = known[row.dataset.state];
+    if (ok === undefined) {
+      cell.textContent = "-";
+      cell.className = "state none";
+    } else {
+      cell.textContent = ok ? "✔" : "×";
+      cell.className = "state " + (ok ? "ok" : "bad");
+    }
+  }
+}
+
 document.getElementById("model-dialog-close").addEventListener("click", () => {
   document.getElementById("model-dialog").close();
 });
@@ -247,6 +274,7 @@ document.getElementById("model-test").addEventListener("click", async () => {
   } catch (error) {
     showResult("error: " + error);
   }
+  refreshStates();
 });
 
 /* A new model: the form is emptied, so that a name can be written in it. */
@@ -286,6 +314,7 @@ async function testRow(row) {
   } catch (error) {
     showResult("error: " + error);
   }
+  refreshStates();
 }
 
 async function removeModel(row) {
@@ -321,6 +350,13 @@ def _number(value: str) -> int | None:
         return None
 
 
+def _state(value: bool | None) -> str:
+    """The state of a model: green when it answered, red when it did not, gray when nobody tried."""
+    if value is None:
+        return '<td class="state none">-</td>'
+    return f'<td class="state {"ok" if value else "bad"}">{"✔" if value else "×"}</td>'
+
+
 def _row(fields: dict) -> str:
     """One row of the table: a model, its address, its key, and what one can do with it."""
     delete = (
@@ -329,11 +365,13 @@ def _row(fields: dict) -> str:
     return (
         f'<tr data-name="{html.escape(fields["name"])}" data-model="{html.escape(fields["model"])}"'
         f' data-provider="{html.escape(fields["provider"])}" data-base="{html.escape(fields["base"])}"'
-        f' data-aliases="{html.escape(fields["aliases"])}" data-retries="{html.escape(fields["retries"])}">'
+        f' data-aliases="{html.escape(fields["aliases"])}" data-retries="{html.escape(fields["retries"])}"'
+        f' data-state="{html.escape(fields["state_key"])}">'
         f"<td><code>{html.escape(fields['label'])}</code></td>"
         f"<td>{html.escape(fields['shown'])}</td>"
         f'<td class="address">{html.escape(fields["address"]) or "(none)"}</td>'
         f'<td title="{html.escape(fields["key"])}">{html.escape(fields["key"].split(" from ")[0])}</td>'
+        f"{_state(fields['state'])}"
         '<td class="actions">'
         '<button type="button" onclick="fillForm(this.closest(\'tr\'))">Edit</button>'
         '<button type="button" onclick="testRow(this.closest(\'tr\'))">Test</button>'
@@ -351,6 +389,7 @@ def _rows(current: Settings) -> str:
     """
     provider, name = split(current.model_name)
     session = view(current.model_name, effective(current), "session")
+    known = states()
     rows = [
         _row(
             {
@@ -364,6 +403,8 @@ def _rows(current: Settings) -> str:
                 "aliases": current.litellm_config,
                 "retries": str(current.max_retries),
                 "key": key_text(session),
+                "state": known.get(current.model_name),
+                "state_key": current.model_name,
             }
         )
     ]
@@ -384,6 +425,8 @@ def _rows(current: Settings) -> str:
                     "aliases": str(entry.get("litellm_config") or ""),
                     "retries": str(entry.get("max_retries") or ""),
                     "key": key_text(found),
+                    "state": known.get(entry_name),
+                    "state_key": entry_name,
                 }
             )
         )
@@ -439,6 +482,9 @@ class Handler(BaseHTTPRequestHandler):
     """The page: the settings of the model, and the state of the layer."""
 
     def do_GET(self) -> None:
+        if self._route() == "/states":
+            self._send(200, json.dumps(states()).encode(), "application/json")
+            return
         self._page({}, "")
 
     def do_POST(self) -> None:
@@ -498,15 +544,21 @@ class Handler(BaseHTTPRequestHandler):
         """The try-out of the model, on its own: the report of it, as text.
 
         The call takes seconds. The page asks for it without waiting for the
-        whole page, so the browser does not give up on it.
+        whole page, so the browser does not give up on it. The state of the
+        model is written down, so that the table says whether it answered.
         """
         load_env()
         saved = settings()
         name = form.get("name", "").strip()
+        current = _settings(form)
+        key = name or current.model_name
         try:
-            resolved = effective_for(name, saved, _entry(form, saved)) if name else effective(_settings(form))
-            answer = report_text(test_connection(resolved))
+            resolved = effective_for(name, saved, _entry(form, saved)) if name else effective(current)
+            report = test_connection(resolved)
+            set_state(key, bool(report.get("ok")))
+            answer = report_text(report)
         except Exception as error:
+            set_state(key, False)
             answer = f"error: {type(error).__name__}: {error}"
         self._send(200, answer.encode(), "text/plain; charset=utf-8")
 
@@ -516,10 +568,14 @@ class Handler(BaseHTTPRequestHandler):
         saved = settings()
         name = form.get("name", "").strip()
         entry = (saved.models or {}).get(name) or {}
+        key = name or saved.model_name
         try:
             resolved = effective_for(name, saved, entry) if name else effective(saved)
-            answer = report_text(test_connection(resolved))
+            report = test_connection(resolved)
+            set_state(key, bool(report.get("ok")))
+            answer = report_text(report)
         except Exception as error:
+            set_state(key, False)
             answer = f"error: {type(error).__name__}: {error}"
         self._send(200, answer.encode(), "text/plain; charset=utf-8")
 

@@ -74,6 +74,7 @@ The settings of a model live in a file of their own, in a home of their own:
 
 ```
 ~/.model-access/settings.yaml        # or $MSWEA_MODEL_HOME/settings.yaml
+~/.model-access/states.yaml          # the answer of the last try-out of every model
 ```
 
 The layer owns that file: `models_access.config` reads it and writes it. The
@@ -148,6 +149,19 @@ of its own, so that the table does not grow under the reader. The table has an
 **Add** of its own: it empties the form, so that a new model can be written in
 it. Every row has an **Edit** that fills the form with that model. The field of
 the key comes up empty: the page says whether a key is set, never what it is.
+
+The table has a **State** column: the answer of the last try-out of that
+model. Green when it answered, red when it did not, gray when nobody tried it
+out. The states live in `states.yaml`, so that the page of tomorrow still
+knows how the model answered today.
+
+```python
+from models_access.state import set_state, state_of, states
+
+set_state("cheap", True)  # the model answered
+state_of("cheap")  # "ok"
+states()  # every model that was tried out
+```
 
 The page is the settings page of the coding agent: the same glass over a soft
 background, the same fields, the same words. The state of the layer and the
@@ -267,5 +281,10 @@ status()
 The coding agent shows the same diagnosis on its `/settings` page, read from
 the configuration that the agent really uses. That page does not write the
 settings of a model any more: the page of the layer does.
+
+The diagnosis says the state of every model as well: whether it answered the
+last time it was tried out. The state is not a setting and does not live in the
+file of the settings: it is the answer of the last call, and it changes on its
+own.
 
 The license is the one of the coding agent: see the LICENSE.md next to it.

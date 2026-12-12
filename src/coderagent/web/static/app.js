@@ -1369,6 +1369,13 @@ function layerKeyText(model) {
   return `${t("key_set", { hint: model.api_key_hint || "" })} ${source}`;
 }
 
+function layerStateText(model) {
+  // The state is the answer of the last try-out of the model: green, red, or gray.
+  if (model.state === "ok") return ["✔", "ok"];
+  if (model.state === "fail") return ["×", "bad"];
+  return ["-", "none"];
+}
+
 function showLayerModels(models) {
   const body = document.getElementById("layer-models");
   if (!body) return;
@@ -1378,6 +1385,10 @@ function showLayerModels(models) {
     for (const value of [model.name || "", model.model_name || "", model.api_base || "", layerKeyText(model)]) {
       row.insertCell().textContent = value;
     }
+    const [mark, kind] = layerStateText(model);
+    const cell = row.insertCell();
+    cell.className = `state ${kind}`;
+    cell.textContent = mark;
   }
 }
 

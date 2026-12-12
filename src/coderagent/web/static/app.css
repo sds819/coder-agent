@@ -384,6 +384,11 @@ button.primary:hover { filter: brightness(1.06); border-color: transparent; }
    width of the page. The fields of the forms do not. */
 #settings-page { width: 80%; max-width: none; }
 #settings-page form { max-width: 560px; }
+/* The state of a model: the answer of the last try-out of it. */
+td.state { text-align: center; width: 56px; font-size: 15px; }
+td.state.ok { color: var(--ok); }
+td.state.bad { color: var(--err); }
+td.state.none { color: var(--muted); }
 .source { color: var(--muted); font-size: 12px; }
 .note { color: var(--muted); }
 

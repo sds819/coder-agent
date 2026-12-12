@@ -9,6 +9,7 @@ from coderagent.config import writer  # noqa: E402
 from coderagent.paths import config_home  # noqa: E402
 from coderagent.web.config_api import ENV_KEYS  # noqa: E402
 from models_access import config as layer_config  # noqa: E402
+from models_access.state import set_state  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -162,6 +163,26 @@ def test_the_state_of_the_layer_names_every_model(make_client):
 
     assert [model["name"] for model in answer["models"]] == ["deepseek/deepseek-flash", "cheap"]
     assert answer["models"][1]["model_name"] == "deepseek/deepseek-chat"
+
+
+def test_the_state_of_a_model_reaches_the_browser(make_client):
+    """The page says whether the model answered the last time it was tried out."""
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    set_state("cheap", True)
+    client = make_client()
+
+    answer = client.get("/api/config/model/status").json()
+
+    assert answer["models"][1]["state"] == "ok"
+
+
+def test_a_model_that_was_never_tried_out_has_no_state(make_client):
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    client = make_client()
+
+    answer = client.get("/api/config/model/status").json()
+
+    assert answer["models"][1]["state"] == ""
 
 
 def test_the_model_of_the_response_comes_from_the_file_of_the_layer(make_client):

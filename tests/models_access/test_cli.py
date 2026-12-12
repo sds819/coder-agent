@@ -4,6 +4,7 @@ import json
 
 from models_access import config
 from models_access.cli import main
+from models_access.state import set_state
 
 
 def test_the_command_says_the_state_of_the_layer(capsys):
@@ -65,6 +66,19 @@ def test_the_models_of_the_layer_are_listed(capsys):
 
     assert "cheap: deepseek/deepseek-chat" in printed
     assert "openai/gpt-4o" in printed
+
+
+def test_the_list_of_the_models_says_the_state_of_each(capsys):
+    """The state of a model is the answer of the last try-out of it."""
+    config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    set_state("cheap", True)
+
+    main(["model"])
+
+    printed = capsys.readouterr().out
+
+    assert "cheap: deepseek/deepseek-chat" in printed
+    assert "ok" in printed.splitlines()[-1]
 
 
 def test_a_model_of_the_registry_is_written_down(capsys):

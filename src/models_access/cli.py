@@ -13,6 +13,7 @@ from models_access.check import report_text, test_connection
 from models_access.diagnose import Settings, effective, models_text, status, text, view
 from models_access.env import load_env
 from models_access.settings import effective_for
+from models_access.state import state_of
 from models_access.version import __version__
 
 
@@ -82,7 +83,9 @@ def _model_command(args: argparse.Namespace, current: Settings) -> int:
 def _one(current: Settings, name: str) -> dict:
     """The line of one model of the registry."""
     entry = (current.models or {}).get(name) or {}
-    return view(name, effective_for(name, current, entry), "registry")
+    found = view(name, effective_for(name, current, entry), "registry")
+    found["state"] = state_of(name)
+    return found
 
 
 def main(argv: list[str] | None = None) -> int:

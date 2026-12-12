@@ -135,7 +135,10 @@ file, **Test** tries the settings of the form out and writes nothing,
 **Add** empties the form for a new model, and every row of the table has an
 **Edit**, a **Test** and a **Delete** of its own. The answer of a test comes
 in a window of its own, so that the table does not grow under the reader. The
-agent
+table has a **State** column: the answer of the last try-out of that model —
+green when it answered, red when it did not, gray when nobody tried it out.
+
+The agent
 reads that file as one more layer of its own configuration, so what is written
 there is what the next session uses.
 
@@ -151,6 +154,12 @@ it, the version of python, the file of the aliases, and which providers have a
 key in the environment. It is the same report that `model-access check`
 prints, and a key is never in it — only whether there is one and where it
 comes from. The **API** has it too: `GET /api/config/model/status`.
+
+Below that the page has the table of the models the layer knows: the model of
+the session first, then the models of the registry, with their address, their
+key and their **State** — the answer of the last try-out of that model, green
+when it answered, red when it did not, gray when nobody tried it out. The page
+only reads it: the try-outs happen in the page of the layer.
 
 **What is written where**: the permissions go to the user level file,
 `~/.coderagent/config.yaml` (or `$MSWEA_CODER_HOME/config.yaml`). The project

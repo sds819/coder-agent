@@ -9,6 +9,7 @@ import pytest
 
 from models_access import config
 from models_access.paths import model_home
+from models_access.state import set_state, states
 from models_access.web import Handler
 
 
@@ -257,3 +258,43 @@ def test_the_answer_of_the_test_has_a_window_of_its_own(page):
     assert 'id="model-dialog"' in body
     assert "showResult" in body
     assert 'class="result"' not in body
+
+
+def test_the_state_of_a_model_is_shown_in_the_table(page):
+    """A model that answered is green, one that did not is red, one nobody tried is gray."""
+    config.write({"model_name": "openai/gpt-4o"})
+    config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    set_state("cheap", True)
+    set_state("openai/gpt-4o", False)
+
+    body = _get(page)
+
+    assert '<td class="state ok">✔</td>' in body
+    assert '<td class="state bad">×</td>' in body
+
+
+def test_a_model_that_was_never_tried_out_has_no_state(page):
+    config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    body = _get(page)
+
+    assert '<td class="state none">-</td>' in body
+    assert '<td class="state ok">✔</td>' not in body
+
+
+def test_the_try_out_writes_the_state_of_the_model_down(page):
+    """The model did not answer: the table says so, and it says so tomorrow too."""
+    config.write_model("cheap", {"model_name": "not-a-real-provider/nope"})
+
+    _post(f"{page}/test-row", {"name": "cheap"})
+
+    assert states() == {"cheap": False}
+
+
+def test_the_states_of_the_models_are_given_to_the_browser(page):
+    config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    set_state("cheap", True)
+
+    body = _get(f"{page}/states")
+
+    assert body == '{"cheap": true}'
