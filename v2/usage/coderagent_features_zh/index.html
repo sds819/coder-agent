@@ -1989,6 +1989,8 @@
       
         
       
+        
+      
     
     
     
@@ -2336,6 +2338,34 @@
     
   
     Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/coderagent-model-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The registry of the models
   
 
     
@@ -3577,6 +3607,8 @@ schema 的 JSON——schema 在系统提示词里——答案出来之后才查�
   所以暂时还不好使的设置也值得写下来，以后再修。</li>
 <li><strong>按用途路由</strong>——<code>main</code>、<code>cheap</code>、<code>summarize</code>、<code>reflect</code>、<code>strong</code>、<code>review</code>
   可以各配一个模型。</li>
+<li><strong>模型可以有自己的地址和 key</strong>——注册表：注册表里的模型是一个名字加上它自己的
+  地址和 key，所以另一个厂商的模型不会再带着会话的 key 送到会话的中转站上。</li>
 <li><strong>按会话状态路由</strong>——像 <code>tokens &gt; 50000</code> 这样的规则会换模型，理由写在
   事件日志里。</li>
 <li><strong>摘要用别的模型</strong>——<code>context.summarize_model</code>，留空就是 agent 自己那个。</li>
@@ -4920,10 +4952,17 @@ $ python -m pytest -q
   agent 干活的那个目录。</li>
 <li><strong>答案是流式到的</strong>——走 SSE，中途才打开页面的浏览器看到的是整段回答。</li>
 <li><strong>设置页</strong>——权限写成表单，外加模型层的状态。模型本身在模型层的那一页
-  （<code>model-access web</code>）里配：厂商、模型名、接口地址、API key、最多重试，
-  写进模型层自己的文件。</li>
+  （<code>model-access web</code>）里配：一张这一层认识的模型的表，加上表单里的厂商、模型名、
+  接口地址、API key、最多重试，写进模型层自己的文件。<strong>Add</strong> 开始写一个新的模型，
+  <strong>Edit</strong> 把一个模型放进表单，<strong>Delete</strong> 把它拿走。</li>
 <li><strong>连通性测试</strong>——模型层那一页上有个 <strong>Test</strong> 按钮：发一次最便宜的调用，顺带告诉
-  模型会不会调工具，什么也不写。<strong>Save</strong> 是另一件事，不等试试的结果。</li>
+  模型会不会调工具，什么也不写。结果在自己的窗口里，表格不会在读者眼前长出来。
+  <strong>Save</strong> 是另一件事，不等试试的结果。</li>
+<li><strong>模型的状态</strong>——表里的一栏：上一次试试的时候模型答了没答——答了是绿的 ✔，
+  没答应是红的 ×，没人试过是灰的 -。状态住在模型层自己的另一个文件里，
+  明天的页面还知道今天怎么样。</li>
+<li><strong>试试是真的说话</strong>——测试跟模型说一声「你好」，把模型答的话摆出来，
+  连说出口的那句、这一次调用的快慢和花费一起。模型什么也没答，就是红的。</li>
 <li><strong>权限在两个地方</strong>——设置页管下一个会话，聊天页管当前这个会话，立刻生效。</li>
 <li><strong>浏览器里也有审批</strong>——同样三个答案。</li>
 <li><strong>浏览器里也能发图</strong>——输入框旁边的「+」按钮，或者直接粘进去。图跟消息

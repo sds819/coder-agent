@@ -1989,6 +1989,8 @@
       
         
       
+        
+      
     
     
     
@@ -2336,6 +2338,34 @@
     
   
     Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/coderagent-model-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The registry of the models
   
 
     
@@ -3604,6 +3634,10 @@ sessions keeps it.</p>
   does not work yet is worth writing down, to be fixed later.</li>
 <li><strong>Routing by purpose</strong> — a different model for <code>main</code>, <code>cheap</code>, <code>summarize</code>,
   <code>reflect</code>, <code>strong</code> and <code>review</code>.</li>
+<li><strong>A model with its own address and key</strong> — the registry: a model of the
+  registry is a name with an address and a key of its own, so a model of
+  another vendor is not sent to the relay of the session with the key of the
+  session.</li>
 <li><strong>Routing by the state of the session</strong> — a rule like <code>tokens &gt; 50000</code>
   switches to another model, and the reason is in the event log.</li>
 <li><strong>A separate model for the summary</strong> — <code>context.summarize_model</code>, empty
@@ -5055,11 +5089,22 @@ and <code>○</code> (pending).</p>
   that comes late reads the whole answer.</li>
 <li><strong>The settings page</strong> — the permissions as a form, and the state of the
   model layer. The model itself is configured in the page of the layer
-  (<code>model-access web</code>): the provider, the name, the address, the key and the
-  retries, written to the file of the layer.</li>
+  (<code>model-access web</code>): a table of the models the layer knows, and a form
+  with the provider, the name, the address, the key and the retries, written
+  to the file of the layer. <strong>Add</strong> starts a new model, <strong>Edit</strong> puts one into
+  the form, <strong>Delete</strong> takes it away.</li>
 <li><strong>The connectivity test</strong> — a <strong>Test</strong> button on the page of the layer: one
   cheap call, it says whether the model calls the tools at all, and it writes
-  nothing. <strong>Save</strong> is a step of its own and does not wait for the test.</li>
+  nothing. The answer comes in a window of its own, so that the table does not
+  grow under the reader. <strong>Save</strong> is a step of its own and does not wait for
+  the test.</li>
+<li><strong>The state of a model</strong> — a column of the table: green ✔ when the model
+  answered the last time it was tried out, red × when it did not, gray - when
+  nobody tried it out. The states are kept in a file of the layer of their
+  own, so the page of tomorrow still knows.</li>
+<li><strong>A try-out that talks</strong> — the test says 你好 to the model and shows what
+  the model answered, with the word that was said, the latency and the cost of
+  the call. A model that answers nothing is red.</li>
 <li><strong>The permissions in two places</strong> — the settings page for the next
   session, the chat page for the session that is running, right away.</li>
 <li><strong>The approvals in the browser</strong> — the same three answers.</li>

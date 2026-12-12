@@ -1493,6 +1493,8 @@
       
         
       
+        
+      
     
     
     
@@ -1840,6 +1842,34 @@
     
   
     Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/coderagent-model-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The registry of the models
   
 
     
@@ -2462,11 +2492,22 @@ layer — <code>~/.model-access/settings.yaml</code> (or
 one of the layer:</p>
 <div class="highlight"><pre><span></span><code>model-access<span class="w"> </span>web
 </code></pre></div>
-<p>That page has the provider, the model name, the address, the key, the file of
-the aliases and the retries. <strong>Save</strong> writes the file, <strong>Test</strong> tries the
-settings of the form out and writes nothing. The agent reads that file as one
-more layer of its own configuration, so what is written there is what the next
-session uses.</p>
+<p>That page holds a table of the models the layer knows — the model of the
+session first, then the models of the registry — and a form below it. The form
+has the name of the model in the registry, the provider, the model name, the
+address, the key, the file of the aliases and the retries. <strong>Save</strong> writes the
+file, <strong>Test</strong> tries the settings of the form out and writes nothing,
+<strong>Add</strong> empties the form for a new model, and every row of the table has an
+<strong>Edit</strong>, a <strong>Test</strong> and a <strong>Delete</strong> of its own. The answer of a test comes
+in a window of its own, so that the table does not grow under the reader. The
+try-out is a real talk: the layer says <strong>你好</strong> to the model, and the window
+shows what the model answered and the word that was said. A model that answers
+nothing is red: it did not answer. The table has a <strong>State</strong> column: the
+answer of the last try-out of that model — green when it answered, red when it
+did not, gray when nobody tried it out.</p>
+<p>The agent
+reads that file as one more layer of its own configuration, so what is written
+there is what the next session uses.</p>
 <p>The rest of the model — the thinking budget (<code>model.reasoning_effort</code>), the
 verbosity (<code>model.verbosity</code>), the review model (<code>model.review_model</code>), the
 routing (<code>model.routing</code> and <code>model.routing_rules</code>) and the extra parameters
@@ -2478,6 +2519,11 @@ it, the version of python, the file of the aliases, and which providers have a
 key in the environment. It is the same report that <code>model-access check</code>
 prints, and a key is never in it — only whether there is one and where it
 comes from. The <strong>API</strong> has it too: <code>GET /api/config/model/status</code>.</p>
+<p>Below that the page has the table of the models the layer knows: the model of
+the session first, then the models of the registry, with their address, their
+key and their <strong>State</strong> — the answer of the last try-out of that model, green
+when it answered, red when it did not, gray when nobody tried it out. The page
+only reads it: the try-outs happen in the page of the layer.</p>
 <p><strong>What is written where</strong>: the permissions go to the user level file,
 <code>~/.coderagent/config.yaml</code> (or <code>$MSWEA_CODER_HOME/config.yaml</code>). The project
 level file (<code>.coderagent/config.yaml</code>) is <strong>never</strong> written — it is in the

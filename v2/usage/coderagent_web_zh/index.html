@@ -1487,6 +1487,8 @@
       
         
       
+        
+      
     
     
     
@@ -1834,6 +1836,34 @@
     
   
     Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/coderagent-model-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The registry of the models
   
 
     
@@ -2437,8 +2467,16 @@ slash 命令不能带图。</p>
 写它们的是模型层的那一页：</p>
 <div class="highlight"><pre><span></span><code>model-access<span class="w"> </span>web
 </code></pre></div>
-<p>那一页有厂商、模型名、接口地址、API key、别名文件和重试次数。<strong>Save</strong> 写文件，
-<strong>Test</strong> 拿表单里的设置试一下，什么也不写。agent 把那个文件当成自己配置里的一层来读，
+<p>那一页上半是这一层认识的模型的表——先是会话的那一个，然后是注册表里的那些——
+下面是表单。表单里有模型在注册表里的名字、厂商、模型名、接口地址、API key、
+别名文件和重试次数。<strong>Save</strong> 写文件，<strong>Test</strong> 拿表单里的设置试一下，什么也不写；
+<strong>Add</strong> 把表单清空，好往里写一个新的模型；表里每一行还有自己的 <strong>Edit</strong>、
+<strong>Test</strong> 和 <strong>Delete</strong>。试试的结果在自己的一个窗口里，表格不会在读者眼前长出来。
+试试是真的说一回话：这一层跟模型说一声<strong>你好</strong>，窗口里摆出模型答了什么，
+连说出口的那句话一起摆出来。模型什么也没答，就是红的——它没答应。
+表里还有一栏<strong>状态</strong>：这个模型上一次试试的时候答没答应——答了是绿的，没答应是红的，
+没人试过是灰的。
+agent 把那个文件当成自己配置里的一层来读，
 所以那儿写了什么，下一个会话就用什么。</p>
 <p>模型的其他设置——思考预算（<code>model.reasoning_effort</code>）、啰嗦程度（<code>model.verbosity</code>）、
 评审模型（<code>model.review_model</code>）、路由（<code>model.routing</code> 和 <code>model.routing_rules</code>）、
@@ -2448,6 +2486,9 @@ slash 命令不能带图。</p>
 底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
 这就是 <code>model-access check</code> 打印的那一份，里面永远没有 key：只有有没有、从哪来。
 <strong>API</strong> 里也有：<code>GET /api/config/model/status</code>。</p>
+<p>这一节下面是这一层认识的模型的表：先是会话的那一个，然后是注册表里的那些，
+带着各自的地址、key 和<strong>状态</strong>——上一次试试的时候答没答应，答了是绿的，
+没答应是红的，没人试过是灰的。这一页只读它：试试是在模型层的那一页里做的。</p>
 <p>三件要记住的事：</p>
 <ul>
 <li><strong>只写用户级文件</strong> <code>~/.coderagent/config.yaml</code>（或者 <code>$MSWEA_CODER_HOME/config.yaml</code>）。

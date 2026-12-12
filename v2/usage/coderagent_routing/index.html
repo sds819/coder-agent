@@ -961,6 +961,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-models-of-the-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The models of the registry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-rules-of-the-main-loop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1294,6 +1305,8 @@
       
         
           
+        
+      
         
       
         
@@ -1699,6 +1712,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../design/coderagent-model-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The registry of the models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../design/milestones/M0-skeleton/" class="md-nav__link">
         
   
@@ -1933,6 +1974,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-models-of-the-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The models of the registry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-rules-of-the-main-loop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2070,6 +2122,37 @@ no job would answer with the model of the session, without saying so.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">context</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">summarize_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
 </code></pre></div>
+<h2 id="the-models-of-the-registry">The models of the registry</h2>
+<p>The routing names models. A model of the registry is a name with settings of
+its own — its own address, its own key:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ~/.model-access/settings.yaml</span>
+<span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">anthropic/claude-sonnet-4-5</span>
+<span class="nt">api_base</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://relay.test/anthropic</span>
+<span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sk-relay</span>
+
+<span class="nt">models</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">cheap</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-chat</span>
+<span class="w">    </span><span class="nt">api_base</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://api.deepseek.com</span>
+<span class="w">    </span><span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sk-deepseek</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1"># ~/.coderagent/config.yaml</span>
+<span class="nt">model</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">routing</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">cheap</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cheap</span>
+</code></pre></div>
+<p>The routing does not change: a purpose leads to a name, and a name may be a
+model of the registry. What changes is the call: the model <code>cheap</code> goes to
+DeepSeek, with the key of DeepSeek, and not to the relay of the session.</p>
+<p>A field that the entry does not write is the one of the session, so a model
+that stays on the same relay needs nothing but its name. The entry wins over
+the session, the session wins over the file of the aliases, and the
+environment fills the last gap. A model that is not in the registry is not
+touched at all.</p>
+<p>The registry lives in the file of the layer and in the file of the user; the
+layer of the model-access wins over the file of the user, like every other
+layer of the configuration. The page of the layer (<code>model-access web</code>) and its
+command (<code>model-access model</code>) write it.</p>
 <h2 id="the-rules-of-the-main-loop">The rules of the main loop</h2>
 <p>Without any rule the routing follows a policy of its own:</p>
 <table>
