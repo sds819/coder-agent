@@ -2446,14 +2446,16 @@ CI 里的 <code>uv sync --locked</code> 因此装的是<strong>已发布的层</
       （层的历史 27 个提交、测试的历史 22 个提交，都跟过去了。）</li>
 <li>[x] <strong>S4</strong> 新仓库建 <code>pypi</code> 环境 + 部署分支策略（API）。<strong>验</strong>：<code>GET .../environments/pypi</code> 有它。✅</li>
 <li>[ ] <strong>S5</strong> <strong>owner 动手</strong>：PyPI 后台把 trusted publisher 的 Repository name 改成 <code>model-access</code>。
-      <strong>验</strong>：新仓库发一次 0.6.0 成功（<code>build_only</code> 先试）。⏳ 等 owner</li>
+      <strong>验</strong>：新仓库发一次 0.6.0 成功（<code>build_only</code> 先试）。⏳ 等 owner
+      （<code>build_only</code> 已经绿：轮子构建、<code>twine check</code>、装进干净环境冒烟，都过了。）</li>
 <li>[x] <strong>S6</strong> agent 侧改造：pyproject 加依赖、setuptools 的 include 去掉 <code>models_access*</code>、
       <code>uv lock</code>、删掉 <code>src/models_access/</code> 与 <code>tests/models_access/</code>、删掉搬走的两条流水线、
       改 <code>AGENTS.md</code> 与文档里的路径。<strong>验</strong>：<code>uv sync --locked</code> 后 <code>pytest</code> 的失败集合与今天的
       已知旧失败相同（63 条，Windows 上那些老的）。✅</li>
 <li>[ ] <strong>S7</strong> 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。
       ✅ 两边的 CI 都绿；agent 发了 0.2.14（2026-12-12）。
-      ⏳ 层的 0.6.0 等 S5：PyPI 的 trusted publisher 认的是仓库名，改完才能从新仓库发。</li>
+      ⏳ 层的 0.6.0 等 S5：PyPI 的 trusted publisher 认的是仓库名，改完才能从新仓库发。
+      （0.6.0 的版本号已经在层自己的仓库里升好并推上去了，<code>build_only</code> 绿；只差真发。）</li>
 </ul>
 <h2 id="9">9. 回滚</h2>
 <p>每一步都能单独退：</p>
