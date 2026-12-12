@@ -30,6 +30,7 @@
 | [coderagent-layout.md](coderagent-layout.md) | **专题：输入框不挡对话**——界面怎么分成「上面对话、下面输入」两个区域：怎么量、原来为什么压盖、怎么改、怎么守住 |
 | [coderagent-model-access.md](coderagent-model-access.md) | **专题：模型层**——认厂商、拿 key、配置参数、发请求、收流式事件怎么搬成独立子包 `models_access`：包的边界、鸭子类型、中立模块、迁移表、怎么装、怎么发布、已知代价 |
 | [coderagent-model-registry.md](coderagent-model-registry.md) | **专题：多模型注册表**——这一层只认一个模型，怎么变成认得多个：注册表住在哪、谁赢、全局 key 那个泄漏怎么修、命令和网页怎么变 |
+| [model-access-standalone.md](model-access-standalone.md) | **专题：模型层独立成仓库**——层已经是独立的包，怎么把它搬进自己的仓库、让 coder-agent 变成消费者：搬什么、依赖怎么写、发布怎么交接口、已知代价、步骤清单 |
 | [milestones/M0-skeleton.md](milestones/M0-skeleton.md) | M0 骨架与配置：Session / EventBus / Loop / Config 的逐条任务分解 |
 | [milestones/M1-tools-permissions.md](milestones/M1-tools-permissions.md) | M1 工具系统与权限：ToolRegistry / PermissionPolicy / 内置工具规范 |
 | [milestones/M2-context-session.md](milestones/M2-context-session.md) | M2 上下文治理与会话管理：结构化压缩 / 恢复 / 检查点 |
