@@ -223,7 +223,9 @@ GET/POST /repos/sds819/model-access/environments/pypi/deployment-branch-policies
       `uv lock`、删掉 `src/models_access/` 与 `tests/models_access/`、删掉搬走的两条流水线、
       改 `AGENTS.md` 与文档里的路径。**验**：`uv sync --locked` 后 `pytest` 的失败集合与今天的
       已知旧失败相同（63 条，Windows 上那些老的）。✅
-- [ ] **S7** 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。⏳
+- [ ] **S7** 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。
+      ✅ 两边的 CI 都绿；agent 发了 0.2.14（2026-12-12）。
+      ⏳ 层的 0.6.0 等 S5：PyPI 的 trusted publisher 认的是仓库名，改完才能从新仓库发。
 
 ## 9. 回滚
 
