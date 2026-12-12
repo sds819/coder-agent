@@ -2991,7 +2991,7 @@ wheels = [
 
 [[package]]
 name = "model-access"
-version = "0.5.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "litellm" },
@@ -2999,9 +2999,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d0/6b/a1a569d862920d89bb83d0b82a04f2f907c07d4032f8b3712d54292424a7/model_access-0.5.0.tar.gz", hash = "sha256:1a5056f4fd0359de6e0c88225591a02e6c04a5151e02616316ec6220534c8fde", size = 44600, upload-time = "2026-12-12T09:25:39.134Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/12/23c4cd0f050f35dafe789d77ee48af5b2df175297e28b2f40791a4f54558/model_access-0.6.0.tar.gz", hash = "sha256:4b568bbb819342b9781cc5ce5007127be8311f532960232501cbe64cd49dd296", size = 44590, upload-time = "2026-12-12T11:21:02.293Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2d/36/f8507c86d2dae14f9f865c4baa89dc1577059a4daf17280927d1b0af8e89/model_access-0.5.0-py3-none-any.whl", hash = "sha256:44b5edeb03356fd50767daaaa09c06a19d0695ffbf1c153b3026849d48530067", size = 49277, upload-time = "2026-12-12T09:25:37.983Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/e9/b0d268329c6886985b07c036f803a6dee34c9b9116bb8cbeb7c451ac81d6/model_access-0.6.0-py3-none-any.whl", hash = "sha256:c3f69d48120e7e61d835ebfd502f0f54abdb4efc8485da26e3d244dd8715786e", size = 49279, upload-time = "2026-12-12T11:21:01.125Z" },
 ]
 
 [[package]]

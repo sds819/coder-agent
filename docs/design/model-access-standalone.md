@@ -4,7 +4,8 @@
 > 它的测试：`sds819/model-access` 的 `tests/models_access/`（搬走了）、`tests/coderagent/`（留下）
 > 上游专题：[coderagent-model-access.md](coderagent-model-access.md)（层的边界与发布）、
 > [coderagent-model-registry.md](coderagent-model-registry.md)（注册表）
-> 状态：搬完了（2026-12-12）。只剩 owner 在 PyPI 后台改一个字段（S5）。
+> 状态：搬完了（2026-12-12）。S0–S7 全部完成：层住在 `sds819/model-access`，
+> 0.6.0 从自己的仓库发上了 PyPI，agent 依赖它。
 
 ## 1. 一句话结论
 
@@ -16,7 +17,8 @@
 这是「独立成一个项目」的最后一里路。**代价是跨仓库的改动要排队**：层先发版，agent 再升依赖。
 
 **现在（2026-12-12）**：层住在 `sds819/model-access`，agent 依赖 PyPI 上的
-`model-access>=0.5`。本文 §2 说的是搬家之前的样子——留着是为了看懂代价从哪来。
+`model-access>=0.5`（锁文件里是 0.6.0）。本文 §2 说的是搬家之前的样子——
+留着是为了看懂代价从哪来。
 
 ## 2. 今天的样子
 
@@ -218,17 +220,17 @@ GET/POST /repos/sds819/model-access/environments/pypi/deployment-branch-policies
       **验**：新仓库的 `package-models.yaml` 绿；新仓库的 `pytest tests/models_access` 绿。✅
       （层的历史 27 个提交、测试的历史 22 个提交，都跟过去了。）
 - [x] **S4** 新仓库建 `pypi` 环境 + 部署分支策略（API）。**验**：`GET .../environments/pypi` 有它。✅
-- [ ] **S5** **owner 动手**：PyPI 后台把 trusted publisher 的 Repository name 改成 `model-access`。
-      **验**：新仓库发一次 0.6.0 成功（`build_only` 先试）。⏳ 等 owner
-      （`build_only` 已经绿：轮子构建、`twine check`、装进干净环境冒烟，都过了。）
+- [x] **S5** **owner 动手**：PyPI 后台把 trusted publisher 的 Repository name 改成 `model-access`。
+      **验**：新仓库发一次 0.6.0 成功（`build_only` 先试）。✅ 2026-12-12
+      （owner 改完字段后，第一次 dispatch 仍报 `invalid-publisher`；重试一次即成功。
+      `build_only` 早就绿：轮子构建、`twine check`、装进干净环境冒烟，都过了。）
 - [x] **S6** agent 侧改造：pyproject 加依赖、setuptools 的 include 去掉 `models_access*`、
       `uv lock`、删掉 `src/models_access/` 与 `tests/models_access/`、删掉搬走的两条流水线、
       改 `AGENTS.md` 与文档里的路径。**验**：`uv sync --locked` 后 `pytest` 的失败集合与今天的
       已知旧失败相同（63 条，Windows 上那些老的）。✅
-- [ ] **S7** 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。
-      ✅ 两边的 CI 都绿；agent 发了 0.2.14（2026-12-12）。
-      ⏳ 层的 0.6.0 等 S5：PyPI 的 trusted publisher 认的是仓库名，改完才能从新仓库发。
-      （0.6.0 的版本号已经在层自己的仓库里升好并推上去了，`build_only` 绿；只差真发。）
+- [x] **S7** 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。✅ 2026-12-12
+      （两边的 CI 都绿；层从自己的仓库发了 0.6.0——build / publish / smoke-test 全绿；
+      agent 发了 0.2.14 与 0.2.15；锁文件随后升到层 0.6.0，测试的失败集合与旧的 63 条一致。）
 
 ## 9. 回滚
 
