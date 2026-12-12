@@ -192,6 +192,41 @@ def test_the_router_resolves_an_alias(tmp_path):
     assert ModelRouter(config).backend_for("alias/model").model_name == "real/model"
 
 
+def test_a_model_of_the_registry_has_the_address_and_the_key_of_its_own():
+    """The model of another vendor must not be sent to the relay of the session."""
+    config = _config(
+        api_base="https://relay.test/anthropic",
+        api_key="sk-session",
+        models={"cheap/model": {"api_base": "https://api.deepseek.com", "api_key": "sk-cheap"}},
+    )
+
+    backend = ModelRouter(config).backend_for("cheap/model")
+
+    assert backend.model_kwargs["api_base"] == "https://api.deepseek.com"
+    assert backend.model_kwargs["api_key"] == "sk-cheap"
+
+
+def test_a_model_that_is_not_in_the_registry_keeps_the_address_of_the_session():
+    config = _config(api_base="https://relay.test/anthropic", api_key="sk-session")
+
+    backend = ModelRouter(config).backend_for("cheap/model")
+
+    assert backend.model_kwargs["api_base"] == "https://relay.test/anthropic"
+    assert backend.model_kwargs["api_key"] == "sk-session"
+
+
+def test_an_entry_may_name_the_model_it_stands_for():
+    config = _config(models={"cheap": {"model_name": "deepseek/deepseek-chat"}})
+
+    assert ModelRouter(config).backend_for("cheap").model_name == "deepseek/deepseek-chat"
+
+
+def test_the_thinking_budget_of_an_entry_is_the_own_of_the_model():
+    config = _config(reasoning_effort="low", models={"cheap": {"reasoning_effort": "high"}})
+
+    assert ModelRouter(config).backend_for("cheap").model_kwargs["reasoning_effort"] == "high"
+
+
 def test_the_loop_keeps_the_model_when_the_alias_is_the_same_one(tmp_path):
     """The alias of the model that is already in use is not a change."""
     config = _config(model_name="alias/scripted", litellm_config=_alias_file(tmp_path, "alias/scripted", "scripted"))

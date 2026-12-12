@@ -5,6 +5,7 @@ from pathlib import Path
 
 from coderagent.core.context import ContextEngine
 from coderagent.core.subagent import effective_turns
+from coderagent.models.settings import backend_of
 from coderagent.tools.permissions import PermissionMode
 from coderagent.ui.commands import COMMANDS, Command, CommandContext, register
 from coderagent.ui.commands.compact import compact
@@ -12,8 +13,6 @@ from coderagent.ui.commands.resume import fork as fork_session
 from coderagent.ui.commands.resume import list_sessions
 from coderagent.ui.commands.resume import resume as resume_session
 from coderagent.ui.commands.rewind import list_checkpoints, rewind
-from models_access.backends import LiteLLMBackend
-from models_access.provider import env_base
 
 AGENTS_TEMPLATE = """# {name}
 
@@ -153,17 +152,7 @@ def _set_model(context: CommandContext, argument: str) -> None:
 def _rebuild_model(context: CommandContext) -> None:
     """Build the backend of the session again: the name, the address or the key changed."""
     model = context.config.model
-    # the configuration does not say where to go: the environment may
-    backend = LiteLLMBackend(
-        model.model_name,
-        model_kwargs=model.model_kwargs,
-        litellm_config=model.litellm_config,
-        reasoning_effort=model.reasoning_effort,
-        max_retries=model.max_retries,
-        api_key=model.api_key,
-        api_base=model.api_base or env_base(model.model_name),
-    )
-    context.loop.model.backend = backend
+    context.loop.model.backend = backend_of(model, model.model_name)
     if context.loop.router is not None:
         context.loop.router.override = model.model_name
 

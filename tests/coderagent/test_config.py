@@ -302,6 +302,21 @@ def test_the_key_of_the_model_reaches_the_backend(tmp_path, monkeypatch):
     assert backend.model_kwargs["api_key"] == "sk-secret"
 
 
+def test_the_key_of_the_model_of_the_registry_reaches_the_backend(tmp_path, monkeypatch):
+    from coderagent.run import build_model
+
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(home))
+    (home / "config.yaml").write_text(
+        "model:\n  api_key: sk-secret\n  models:\n    cheap/model:\n      api_key: sk-cheap\n",
+        encoding="utf-8",
+    )
+    config = load_config([], cwd=tmp_path)
+    assert build_model(config, "cheap/model").model_kwargs["api_key"] == "sk-cheap"
+    assert build_model(config).model_kwargs["api_key"] == "sk-secret"
+
+
 def test_a_rule_with_an_unknown_decision_is_refused(tmp_path, monkeypatch):
     """A decision the policy does not know would let the call through."""
     _user_config(tmp_path, monkeypatch, "permissions:\n  rules:\n    - tool: write\n      decision: Deny\n")

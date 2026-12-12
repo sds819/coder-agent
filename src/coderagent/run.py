@@ -39,6 +39,7 @@ from coderagent.extensions.reflect import (
     user_memory_path,
 )
 from coderagent.models.router import ModelRouter
+from coderagent.models.settings import backend_of
 from coderagent.paths import config_home
 from coderagent.skills import load_skills, skill_index
 from coderagent.tools.base import ToolContext
@@ -52,10 +53,8 @@ from coderagent.tools.registry import estimate_tokens
 from coderagent.tools.rules import load_rules
 from coderagent.ui.commands import register as register_command
 from models_access import verbosity
-from models_access.backends import LiteLLMBackend
 from models_access.gateway import ModelGateway
 from models_access.protocols import ModelBackend
-from models_access.provider import env_base
 
 logger = logging.getLogger("coderagent.run")
 
@@ -74,18 +73,7 @@ def remember_capability(model: str, modality: str, supported: bool) -> None:
 
 
 def build_model(config: Config, model_name: str = "") -> ModelBackend:
-    name = model_name or config.model.model_name
-    # the configuration does not say where to go: the environment may
-    return LiteLLMBackend(
-        name,
-        model_kwargs=config.model.model_kwargs,
-        set_cache_control=config.model.set_cache_control,
-        litellm_config=config.model.litellm_config,
-        reasoning_effort=config.model.reasoning_effort,
-        max_retries=config.model.max_retries,
-        api_key=config.model.api_key,
-        api_base=config.model.api_base or env_base(name),
-    )
+    return backend_of(config.model, model_name or config.model.model_name)
 
 
 def build_policy(config: Config, cwd: Path, permission_mode: str | None = None) -> PermissionPolicy:

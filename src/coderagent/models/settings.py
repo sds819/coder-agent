@@ -13,10 +13,13 @@ from pathlib import Path
 from typing import Any
 
 from coderagent.config.loader import load_config
+from coderagent.config.schema import ModelConfig
+from models_access.backends import LiteLLMBackend
 from models_access.litellm_config import resolve as resolve_alias
 from models_access.provider import env_base
 from models_access.settings import (
     api_base_of,
+    effective_for,
     effective_of,
     env_api_key,
     hint,
@@ -31,6 +34,7 @@ from models_access.settings import (
 
 __all__ = [
     "api_base_of",
+    "backend_of",
     "effective_api_key",
     "effective_model",
     "effective_of",
@@ -46,6 +50,20 @@ __all__ = [
     "view_text",
 ]
 """The old path of the moved half: the names still resolve, the code lives in the new package."""
+
+
+def backend_of(config: ModelConfig, name: str) -> LiteLLMBackend:
+    """The backend of a model: its own settings in the registry, or the ones of the session."""
+    entry = config.models.get(name) or {}
+    resolved = effective_for(name, config, entry)
+    return LiteLLMBackend(
+        resolved["model_name"],
+        model_kwargs=resolved["model_kwargs"],
+        litellm_config=resolved["litellm_config"],
+        reasoning_effort=resolved["reasoning_effort"],
+        max_retries=resolved["max_retries"],
+        set_cache_control=entry["set_cache_control"] if "set_cache_control" in entry else config.set_cache_control,
+    )
 
 
 def effective_model(cwd: Path, overrides: dict) -> dict:
