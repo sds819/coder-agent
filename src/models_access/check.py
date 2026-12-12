@@ -14,6 +14,9 @@ from models_access.litellm_config import locate
 from models_access.provider import env_var
 from models_access.settings import hint, key_of, key_source, key_text, provider_of
 
+GREETING = "你好"
+"""The word the layer says to the model: a real talk, not a ping in the dark."""
+
 
 def check_litellm_config(path: str, name: str = "") -> dict[str, Any]:
     """The file of the aliases: does it exist, does it parse, what is in it."""
@@ -65,6 +68,11 @@ def check_tools(backend) -> dict[str, Any]:
     }
 
 
+def greet(backend) -> dict[str, Any]:
+    """Say hello to the model and take its answer: a real talk, not a ping."""
+    return backend.query([{"role": "user", "content": GREETING}], max_tokens=64)
+
+
 def test_connection(effective: dict) -> dict[str, Any]:
     """See whether the settings work: the file, the call and the tools."""
     from models_access.backends import LiteLLMBackend
@@ -98,7 +106,7 @@ def test_connection(effective: dict) -> dict[str, Any]:
             reasoning_effort=effective.get("reasoning_effort", ""),
             max_retries=1,
         )
-        message = backend.query([{"role": "user", "content": "ping"}], max_tokens=1)
+        message = greet(backend)
     except Exception as error:
         report["error"] = f"{type(error).__name__}: {error}"
         return report
@@ -127,6 +135,9 @@ def report_text(report: dict) -> str:
     if report.get("error"):
         lines.append(f"error: {report['error']}")
         return "\n".join(lines)
+    answer = str(report.get("content") or "").strip()
+    if answer:
+        lines.append(f"answer: {answer}")
     lines.append(f"latency: {report.get('latency_ms', 0)} ms")
     lines.append(f"cost: {report.get('cost', 0.0):.6f}")
     tools = report.get("tools") or {}
