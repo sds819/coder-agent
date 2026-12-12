@@ -1,5 +1,8 @@
 """Configuration schema. See `docs/design/coding-agent-architecture.md` section 7."""
 
+from models_access.call import check_reserved
+from models_access.reasoning import EFFORTS
+from models_access.verbosity import VERBOSITIES
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from coderagent.core.capabilities import MODALITIES
@@ -7,9 +10,6 @@ from coderagent.core.os_sandbox import MODES
 from coderagent.core.session import PERSISTENCES
 from coderagent.core.shell_env import INHERITS
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode, check_rule
-from models_access.call import check_reserved
-from models_access.reasoning import EFFORTS
-from models_access.verbosity import VERBOSITIES
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are a coding agent working in a code repository. "

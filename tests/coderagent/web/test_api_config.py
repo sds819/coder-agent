@@ -5,11 +5,12 @@ import yaml
 
 pytest.importorskip("fastapi")
 
+from models_access.state import set_state  # noqa: E402
+
 from coderagent.config import writer  # noqa: E402
 from coderagent.paths import config_home  # noqa: E402
 from coderagent.web.config_api import ENV_KEYS  # noqa: E402
 from models_access import config as layer_config  # noqa: E402
-from models_access.state import set_state  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

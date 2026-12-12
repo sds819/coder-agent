@@ -76,10 +76,11 @@ MODEL_SETTINGS = ("name", "base", "key", "retries")
 
 
 def _model(context: CommandContext, argument: str) -> None:
+    from models_access.config import settings_path
+
     from coderagent.config import writer
     from coderagent.models import check
     from models_access import settings
-    from models_access.config import settings_path
 
     argument = argument.strip()
     if not argument:

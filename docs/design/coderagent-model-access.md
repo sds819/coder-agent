@@ -6,6 +6,11 @@
 > 相关代码：`src/models_access/`。
 > 测试：`tests/models_access/`。
 > 分支：`feature/model-access`。
+>
+> **2026-12-12 起，层搬进了自己的仓库** `sds819/model-access`：本文里的
+> `src/models_access/...` 与 `tests/models_access/...` 都指那个仓库里的路径。
+> agent 仓库从那时起只依赖 PyPI 上的 `model-access`。
+> 见 [model-access-standalone.md](model-access-standalone.md)。
 
 ---
 
