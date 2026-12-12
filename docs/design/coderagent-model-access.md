@@ -379,7 +379,7 @@ from models_access import LiteLLMBackend
    没有 shim。
 2. **新包不再是「轻量」的**。`pip install model-access` 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。
-3. **两个版本号**。主包 `coder-agent 0.2.13`，新包 `model-access 0.4.0`。主包不依赖新包
+3. **两个版本号**。主包 `coder-agent 0.2.13`，新包 `model-access 0.5.0`。主包不依赖新包
    （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
    （`.github/workflows/release-models.yaml`），手动触发，见 §8.3。
 4. **闸门测试是长期维护成本**。以后有人在新包里 import 一次 `coderagent`，测试就红；
