@@ -2853,7 +2853,8 @@
 YAML 配置、subprocess 沙箱原语），重写它的上半部分（主循环、工具系统、上下文治理、权限层）</strong>。
 这个取舍在 <a href="../coding-agent-architecture/">coding-agent-architecture.md</a> §1 有完整表格。</p>
 <blockquote>
-<p>那「下半部分」现在住在 <code>src/models_access/</code>、<code>src/coderagent/compat/</code> 与 <code>src/coderagent/environments/</code>：
+<p>那「下半部分」现在住在 <code>src/coderagent/compat/</code> 与 <code>src/coderagent/environments/</code>，
+还有模型层——它住在自己的仓库 <code>sds819/model-access</code> 里，这个仓库只依赖它。
 2026-11-26 把 <code>src/minisweagent/</code> 整个删掉了，借来的 311 行搬进了自己家
 （见 <a href="../coderagent-standalone/">coderagent-standalone.md</a>）。<strong>这个仓库不依赖 mini 的任何包。</strong></p>
 </blockquote>
