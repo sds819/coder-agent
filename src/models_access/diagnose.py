@@ -60,7 +60,7 @@ def _keys() -> list[dict[str, Any]]:
     ]
 
 
-def _view(name: str, resolved: dict, source: str) -> dict[str, Any]:
+def view(name: str, resolved: dict, source: str) -> dict[str, Any]:
     """One model of the table: what it is, where it goes, whether it has a key."""
     kwargs = resolved.get("model_kwargs") or {}
     provider = str(resolved.get("provider") or "")
@@ -86,14 +86,14 @@ def models_view(settings: ModelSettings, default: dict) -> list[dict[str, Any]]:
     it comes from, and the last four characters of it.
     """
     name = str(default.get("requested") or default.get("model_name") or "")
-    views = [_view(name, default, "session")]
+    views = [view(name, default, "session")]
     registry = getattr(settings, "models", {}) or {}
     for entry_name in sorted(registry):
         if entry_name == name:
             """The model of the session is already in the table."""
             continue
         resolved = effective_for(entry_name, settings, registry.get(entry_name) or {})
-        views.append(_view(entry_name, resolved, "registry"))
+        views.append(view(entry_name, resolved, "registry"))
     return views
 
 
@@ -126,6 +126,15 @@ def status(model: ModelSettings | None = None) -> dict[str, Any]:
     }
 
 
+def models_text(models: list[dict[str, Any]]) -> str:
+    """Every model of the layer, one line each: where it goes and whether it has a key."""
+    return "\n".join(
+        f"  {entry.get('name', '')}: {entry.get('model_name', '')}"
+        f" ({entry.get('api_base') or 'no address'}, {key_text(entry)})"
+        for entry in models
+    )
+
+
 def text(report: dict) -> str:
     """The state of the layer, as the terminal shows it."""
     package = report.get("package") or {}
@@ -148,11 +157,7 @@ def text(report: dict) -> str:
     models = report.get("models") or []
     if models:
         lines.append("models:")
-        for entry in models:
-            lines.append(
-                f"  {entry.get('name', '')}: {entry.get('model_name', '')}"
-                f" ({entry.get('api_base') or 'no address'}, {key_text(entry)})"
-            )
+        lines.extend(models_text(models).splitlines())
     if aliases.get("path"):
         lines.append(f"aliases: {aliases['path']} ({len(aliases.get('aliases') or [])} aliases)")
     if not aliases.get("ok", True):

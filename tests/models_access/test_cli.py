@@ -53,3 +53,54 @@ def test_the_model_of_the_command_wins_over_the_one_that_is_written_down(capsys)
 
     assert "model: anthropic/claude-3-5-sonnet" in capsys.readouterr().out
     """The name of the flag is the one of the user: the file keeps what it keeps."""
+
+
+def test_the_models_of_the_layer_are_listed(capsys):
+    config.write({"model_name": "openai/gpt-4o"})
+    config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    main(["model"])
+
+    printed = capsys.readouterr().out
+
+    assert "cheap: deepseek/deepseek-chat" in printed
+    assert "openai/gpt-4o" in printed
+
+
+def test_a_model_of_the_registry_is_written_down(capsys):
+    main(["model", "cheap", "--api-base", "https://api.deepseek.com", "--api-key", "sk-cheap"])
+
+    assert config.models()["cheap"] == {"api_base": "https://api.deepseek.com", "api_key": "sk-cheap"}
+    assert "the model cheap is written down" in capsys.readouterr().out
+
+
+def test_a_model_of_the_registry_is_taken_away():
+    config.write_model("cheap", {"api_key": "sk-cheap"})
+
+    main(["model", "cheap", "--delete"])
+
+    assert "cheap" not in config.models()
+
+
+def test_a_model_of_the_registry_keeps_the_fields_that_are_not_given():
+    config.write_model("cheap", {"api_base": "https://api.deepseek.com", "api_key": "sk-cheap"})
+
+    main(["model", "cheap", "--api-key", "sk-new"])
+
+    assert config.models()["cheap"] == {"api_base": "https://api.deepseek.com", "api_key": "sk-new"}
+
+
+def test_the_check_of_a_model_of_the_registry_uses_its_own_address(capsys):
+    config.write({"model_name": "openai/gpt-4o", "api_base": "https://relay.test/openai"})
+    config.write_model(
+        "cheap",
+        {"model_name": "deepseek/deepseek-chat", "api_base": "https://api.deepseek.com", "api_key": "sk-cheap"},
+    )
+
+    main(["check", "--model", "cheap"])
+
+    printed = capsys.readouterr().out
+
+    assert "model: deepseek/deepseek-chat" in printed
+    assert "api base: https://api.deepseek.com" in printed
+    """The model of another vendor does not go to the relay of the session."""
