@@ -2,15 +2,15 @@
 
 import pytest
 import yaml
+from models_access.paths import model_home
+from models_access.provider import PROVIDERS
+from models_access.settings import view_text
 
 from coderagent.config import writer
 from coderagent.config.loader import load_config
 from coderagent.models import check, settings
 from coderagent.paths import config_home
 from models_access import config as layer_config
-from models_access.paths import model_home
-from models_access.provider import PROVIDERS
-from models_access.settings import view_text
 
 
 @pytest.fixture(autouse=True)

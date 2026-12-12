@@ -847,6 +847,7 @@ dependencies = [
     { name = "fastapi", version = "0.165.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "jinja2" },
     { name = "litellm" },
+    { name = "model-access" },
     { name = "platformdirs", version = "4.12.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "platformdirs", version = "4.14.8", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pydantic" },
@@ -949,6 +950,7 @@ requires-dist = [
     { name = "mkdocs-redirects", marker = "extra == 'dev'" },
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'dev'", specifier = ">=0.18" },
     { name = "modal", marker = "extra == 'sandbox'" },
+    { name = "model-access", specifier = ">=0.5,<0.6" },
     { name = "platformdirs" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "pydantic", specifier = ">=2.0" },
@@ -2985,6 +2987,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/9d/e3/d2204428fcbce9e017cb9a3daac5eb55f3bed9253adadd802ffe27f4d45c/modal-1.6.4.tar.gz", hash = "sha256:3c94bbe27444dbb1ce3631f7be5b16ef6e21a7b126a485a6feb3fcd62343abe6", size = 1057595, upload-time = "2026-11-12T04:15:34.357Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e2/83/4ba3719b4367ecd2bd295e993767f9db45722e35a08f6fc7350c9bcc4d2b/modal-1.6.4-py3-none-any.whl", hash = "sha256:1bb631edeb7c4eae86be330430924784bf54b646cd16dc996a229c1ef81f6c9d", size = 1190877, upload-time = "2026-11-12T04:15:31.029Z" },
+]
+
+[[package]]
+name = "model-access"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "litellm" },
+    { name = "pyyaml" },
+    { name = "tenacity" },
+    { name = "tomli", marker = "python_full_version < '3.11'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d0/6b/a1a569d862920d89bb83d0b82a04f2f907c07d4032f8b3712d54292424a7/model_access-0.5.0.tar.gz", hash = "sha256:1a5056f4fd0359de6e0c88225591a02e6c04a5151e02616316ec6220534c8fde", size = 44600, upload-time = "2026-12-12T09:25:39.134Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2d/36/f8507c86d2dae14f9f865c4baa89dc1577059a4daf17280927d1b0af8e89/model_access-0.5.0-py3-none-any.whl", hash = "sha256:44b5edeb03356fd50767daaaa09c06a19d0695ffbf1c153b3026849d48530067", size = 49277, upload-time = "2026-12-12T09:25:37.983Z" },
 ]
 
 [[package]]

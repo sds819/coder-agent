@@ -44,6 +44,9 @@ dependencies = [
     "textual",
     "fastapi>=0.115",  # the web interface of the coding agent
     "uvicorn>=0.30",  # the server of the web interface
+    # The model layer: a package of its own, with a version of its own.
+    # It lives in its own repository (sds819/model-access).
+    "model-access>=0.5,<0.6",
 ]
 
 [project.optional-dependencies]
@@ -94,7 +97,6 @@ Documentation = "https://sds819.github.io/coder-agent/latest/"
 
 [project.scripts]
 coder = "coderagent.ui.cli:app"
-model-access = "models_access.cli:main"
 
 [tool.setuptools]
 include-package-data = true
@@ -104,7 +106,7 @@ version = {attr = "coderagent.version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["coderagent*", "models_access*"]
+include = ["coderagent*"]
 
 [tool.setuptools.package-data]
 coderagent = [
@@ -246,12 +248,6 @@ unfixable = []
 
 # Allow unused variables when underscore-prefixed.
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
-
-[tool.ruff.lint.per-file-ignores]
-"src/models_access/check.py" = ["PT028"]
-# The try-out of the model is not a test, though its name says so. It takes
-# the backend as an argument, so that the test of the layer can hand it a
-# model that answers nothing.
 
 [tool.ruff.format]
 # Like Black, use double quotes for strings.

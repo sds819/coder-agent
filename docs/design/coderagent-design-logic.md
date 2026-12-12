@@ -52,7 +52,8 @@ mini-SWE-agent 是**基准测试用的极简单轮 agent**。它的三条假设�
 YAML 配置、subprocess 沙箱原语），重写它的上半部分（主循环、工具系统、上下文治理、权限层）**。
 这个取舍在 [coding-agent-architecture.md](coding-agent-architecture.md) §1 有完整表格。
 
-> 那「下半部分」现在住在 `src/models_access/`、`src/coderagent/compat/` 与 `src/coderagent/environments/`：
+> 那「下半部分」现在住在 `src/coderagent/compat/` 与 `src/coderagent/environments/`，
+> 还有模型层——它住在自己的仓库 `sds819/model-access` 里，这个仓库只依赖它。
 > 2026-11-26 把 `src/minisweagent/` 整个删掉了，借来的 311 行搬进了自己家
 > （见 [coderagent-standalone.md](coderagent-standalone.md)）。**这个仓库不依赖 mini 的任何包。**
 

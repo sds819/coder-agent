@@ -1,6 +1,7 @@
 """The model router: which model answers which purpose."""
 
 import pytest
+from models_access.gateway import ModelGateway
 from pydantic import ValidationError
 
 from coderagent.config.schema import ModelConfig, RoutingRuleConfig
@@ -10,7 +11,6 @@ from coderagent.core.session import SessionStore
 from coderagent.models.router import ModelRouter
 from coderagent.testing.factory import build_executor
 from coderagent.testing.scripted_model import ScriptedModel
-from models_access.gateway import ModelGateway
 
 
 def _config(**kwargs) -> ModelConfig:

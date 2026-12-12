@@ -7,6 +7,9 @@
 > 测试：`tests/models_access/`、`tests/coderagent/models/`。
 > 上游专题：[coderagent-model-access.md](coderagent-model-access.md)（层的边界，§3.6 说了参数住在哪）。
 > 分支：`feature/model-registry`。
+>
+> **2026-12-12 起，层搬进了自己的仓库** `sds819/model-access`：本文里的
+> `src/models_access/...` 与 `tests/models_access/...` 都指那个仓库里的路径。
 
 ---
 

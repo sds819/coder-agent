@@ -12,8 +12,6 @@ parameters. What is left here is the reading of the file of the user.
 from pathlib import Path
 from typing import Any
 
-from coderagent.config.loader import load_config
-from coderagent.config.schema import ModelConfig
 from models_access.backends import LiteLLMBackend
 from models_access.litellm_config import resolve as resolve_alias
 from models_access.provider import env_base
@@ -31,6 +29,9 @@ from models_access.settings import (
     provider_of,
     view_text,
 )
+
+from coderagent.config.loader import load_config
+from coderagent.config.schema import ModelConfig
 
 __all__ = [
     "api_base_of",

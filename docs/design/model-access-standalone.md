@@ -1,10 +1,10 @@
 # 专题：模型层独立成仓库
 
-> 相关代码：`src/models_access/`（要搬走的）、`src/coderagent/models/`（留下的调用点）
-> 它的测试：`tests/models_access/`（要搬走的）、`tests/coderagent/`（留下的）
+> 相关代码：`sds819/model-access`（搬走的那一层）、`src/coderagent/models/`（留下的调用点）
+> 它的测试：`sds819/model-access` 的 `tests/models_access/`（搬走了）、`tests/coderagent/`（留下）
 > 上游专题：[coderagent-model-access.md](coderagent-model-access.md)（层的边界与发布）、
 > [coderagent-model-registry.md](coderagent-model-registry.md)（注册表）
-> 状态：计划中（2026-12-12 写）
+> 状态：搬完了（2026-12-12）。只剩 owner 在 PyPI 后台改一个字段（S5）。
 
 ## 1. 一句话结论
 
@@ -14,6 +14,9 @@
 
 搬到自己的仓库 `sds819/model-access`、让 coder-agent 变成它的一个消费者，
 这是「独立成一个项目」的最后一里路。**代价是跨仓库的改动要排队**：层先发版，agent 再升依赖。
+
+**现在（2026-12-12）**：层住在 `sds819/model-access`，agent 依赖 PyPI 上的
+`model-access>=0.5,<0.6`。本文 §2 说的是搬家之前的样子——留着是为了看懂代价从哪来。
 
 ## 2. 今天的样子
 
@@ -204,21 +207,23 @@ GET/POST /repos/sds819/model-access/environments/pypi/deployment-branch-policies
 
 每一步做完都验一次；每一步都能单独回滚。
 
-- [ ] **S0** 发 `model-access 0.5.0` 到 PyPI（从 `coder-agent` 仓库 dispatch `release-models.yaml`，
-      先 `build_only` 再真发）。**验**：PyPI 的 JSON API 里出现 0.5.0。
-- [ ] **S1** 本设计文档 + `docs/design/README.md` 索引（留在 agent 仓库，它讲的是两个仓库的关系）。
-- [ ] **S2** 建新仓库 `sds819/model-access`（public，MIT，default branch `main`）。
-      **验**：仓库在，AGENTS.md 在。
-- [ ] **S3** `git subtree split` ×2 → 推到新仓库 → 把包和测试放进 `src/models_access/` 与
+- [x] **S0** 发 `model-access 0.5.0` 到 PyPI（从 `coder-agent` 仓库 dispatch `release-models.yaml`，
+      先 `build_only` 再真发）。**验**：PyPI 的 JSON API 里出现 0.5.0。✅ 2026-12-12
+- [x] **S1** 本设计文档 + `docs/design/README.md` 索引（留在 agent 仓库，它讲的是两个仓库的关系）。✅
+- [x] **S2** 建新仓库 `sds819/model-access`（public，MIT，default branch `main`）。
+      **验**：仓库在，AGENTS.md 在。✅
+- [x] **S3** `git subtree split` ×2 → 推到新仓库 → 把包和测试放进 `src/models_access/` 与
       `tests/models_access/` → 补仓库级的 `README.md`、`AGENTS.md`、`pyproject.toml`（ruff 配置）。
-      **验**：新仓库的 `package-models.yaml` 绿；新仓库的 `pytest tests/models_access` 绿。
-- [ ] **S4** 新仓库建 `pypi` 环境 + 部署分支策略（API）。**验**：`GET .../environments/pypi` 有它。
+      **验**：新仓库的 `package-models.yaml` 绿；新仓库的 `pytest tests/models_access` 绿。✅
+      （层的历史 27 个提交、测试的历史 22 个提交，都跟过去了。）
+- [x] **S4** 新仓库建 `pypi` 环境 + 部署分支策略（API）。**验**：`GET .../environments/pypi` 有它。✅
 - [ ] **S5** **owner 动手**：PyPI 后台把 trusted publisher 的 Repository name 改成 `model-access`。
-      **验**：新仓库发一次 0.6.0 成功（`build_only` 先试）。
-- [ ] **S6** agent 侧改造：pyproject 加依赖、setuptools 的 include 去掉 `models_access*`、
+      **验**：新仓库发一次 0.6.0 成功（`build_only` 先试）。⏳ 等 owner
+- [x] **S6** agent 侧改造：pyproject 加依赖、setuptools 的 include 去掉 `models_access*`、
       `uv lock`、删掉 `src/models_access/` 与 `tests/models_access/`、删掉搬走的两条流水线、
-      改 `AGENTS.md` 与文档里的路径。**验**：`uv sync --locked` 后 `pytest` 全绿（失败集合与今天的已知旧失败相同）。
-- [ ] **S7** 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。
+      改 `AGENTS.md` 与文档里的路径。**验**：`uv sync --locked` 后 `pytest` 的失败集合与今天的
+      已知旧失败相同（63 条，Windows 上那些老的）。✅
+- [ ] **S7** 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。⏳
 
 ## 9. 回滚
 

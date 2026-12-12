@@ -8,6 +8,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from models_access.gateway import ModelGateway
+from models_access.protocols import ModelBackend
+
 from coderagent.config.schema import Config, ContextConfig
 from coderagent.config.writer import write_user_capability
 from coderagent.core import os_sandbox, shell_env
@@ -53,8 +56,6 @@ from coderagent.tools.registry import estimate_tokens
 from coderagent.tools.rules import load_rules
 from coderagent.ui.commands import register as register_command
 from models_access import verbosity
-from models_access.gateway import ModelGateway
-from models_access.protocols import ModelBackend
 
 logger = logging.getLogger("coderagent.run")
 
