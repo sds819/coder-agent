@@ -61,3 +61,46 @@ def test_the_text_of_the_report_says_the_versions():
     assert lines[1].startswith("python: ")
     assert lines[2].startswith("litellm: ")
     assert "model: openai/gpt-4o" in lines
+
+
+def test_the_models_of_the_registry_are_reported():
+    report = status(Settings(model_name="gpt-4o", models={"cheap": {"model_name": "deepseek/deepseek-chat"}}))
+
+    models = report["models"]
+
+    assert models[0]["name"] == "gpt-4o"
+    assert models[0]["source"] == "session"
+    assert models[1]["name"] == "cheap"
+    assert models[1]["model_name"] == "deepseek/deepseek-chat"
+    assert models[1]["source"] == "registry"
+
+
+def test_the_address_of_a_model_of_the_registry_is_the_one_it_has():
+    report = status(
+        Settings(
+            model_name="gpt-4o",
+            api_base="https://relay.test/openai",
+            api_key="sk-session",
+            models={"cheap": {"api_base": "https://api.deepseek.com", "api_key": "sk-cheap"}},
+        )
+    )
+
+    cheap = report["models"][1]
+
+    assert cheap["api_base"] == "https://api.deepseek.com"
+    assert cheap["api_key_set"] is True
+    assert cheap["key_source"] == "settings"
+
+
+def test_a_key_of_a_model_is_never_in_the_report():
+    report = status(Settings(model_name="gpt-4o", models={"cheap": {"api_key": "sk-cheap-secret"}}))
+
+    assert report["models"][1]["api_key_set"] is True
+    assert "sk-cheap-secret" not in json.dumps(report)
+
+
+def test_the_text_of_the_report_says_every_model():
+    lines = text(status(Settings(model_name="gpt-4o", models={"cheap": {"model_name": "deepseek/chat"}}))).splitlines()
+
+    assert "models:" in lines
+    assert any(line.startswith("  cheap: deepseek/chat") for line in lines)

@@ -16,7 +16,7 @@ from typing import Any
 from models_access.check import check_litellm_config
 from models_access.litellm import litellm_version
 from models_access.provider import PROVIDERS, env_var
-from models_access.settings import ModelSettings, effective_of, hint, key_of, key_source, key_text
+from models_access.settings import ModelSettings, effective_for, effective_of, hint, key_of, key_source, key_text
 from models_access.switcher import entries as switched_entries
 from models_access.switcher import model_name as switched_model
 from models_access.version import __version__
@@ -36,6 +36,8 @@ class Settings:
     litellm_config: str = ""
     reasoning_effort: str = ""
     max_retries: int = 0
+    models: dict = field(default_factory=dict)
+    """The registry of the models: every model by name, with the fields it knows."""
 
 
 def effective(model: ModelSettings | None = None) -> dict:
@@ -56,6 +58,43 @@ def _keys() -> list[dict[str, Any]]:
         for provider in sorted(PROVIDERS)
         if os.getenv(env_var(provider), "")
     ]
+
+
+def _view(name: str, resolved: dict, source: str) -> dict[str, Any]:
+    """One model of the table: what it is, where it goes, whether it has a key."""
+    kwargs = resolved.get("model_kwargs") or {}
+    provider = str(resolved.get("provider") or "")
+    own_key = str(kwargs.get("api_key") or "")
+    key = own_key or key_of(resolved)
+    return {
+        "name": name,
+        "model_name": str(resolved.get("model_name") or ""),
+        "provider": provider,
+        "api_base": str(kwargs.get("api_base") or ""),
+        "api_key_set": bool(key),
+        "api_key_hint": hint(key),
+        "key_source": key_source(own_key, provider),
+        "key_env": env_var(provider),
+        "source": source,
+    }
+
+
+def models_view(settings: ModelSettings, default: dict) -> list[dict[str, Any]]:
+    """Every model the layer knows: the one of the session, and the ones of the registry.
+
+    The table never holds the value of a key: only whether there is one, where
+    it comes from, and the last four characters of it.
+    """
+    name = str(default.get("requested") or default.get("model_name") or "")
+    views = [_view(name, default, "session")]
+    registry = getattr(settings, "models", {}) or {}
+    for entry_name in sorted(registry):
+        if entry_name == name:
+            """The model of the session is already in the table."""
+            continue
+        resolved = effective_for(entry_name, settings, registry.get(entry_name) or {})
+        views.append(_view(entry_name, resolved, "registry"))
+    return views
 
 
 def status(model: ModelSettings | None = None) -> dict[str, Any]:
@@ -81,6 +120,7 @@ def status(model: ModelSettings | None = None) -> dict[str, Any]:
             "key_source": key_source(own_key, provider),
             "key_env": env_var(provider),
         },
+        "models": models_view(settings, resolved),
         "aliases": check_litellm_config(str(settings.litellm_config or "")),
         "switcher": {"model": switched_model(), "entries": sorted(switched_entries())},
     }
@@ -105,6 +145,14 @@ def text(report: dict) -> str:
             f"api base: {model.get('api_base') or '(none)'}",
             f"api key: {key_text(model)}",
         ]
+    models = report.get("models") or []
+    if models:
+        lines.append("models:")
+        for entry in models:
+            lines.append(
+                f"  {entry.get('name', '')}: {entry.get('model_name', '')}"
+                f" ({entry.get('api_base') or 'no address'}, {key_text(entry)})"
+            )
     if aliases.get("path"):
         lines.append(f"aliases: {aliases['path']} ({len(aliases.get('aliases') or [])} aliases)")
     if not aliases.get("ok", True):

@@ -269,4 +269,5 @@ def settings() -> Settings:
         litellm_config=str(data.get("litellm_config") or ""),
         reasoning_effort=str(data.get("reasoning_effort") or ""),
         max_retries=int(data.get("max_retries") or DEFAULTS["max_retries"]),
+        models=dict(data.get("models") or {}),
     )
