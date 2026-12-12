@@ -43,6 +43,7 @@ from models_access.provider import (
 from models_access.settings import (
     ModelSettings,
     api_base_of,
+    effective_for,
     effective_of,
     env_api_key,
     hint,
@@ -71,6 +72,7 @@ __all__ = [
     "api_base_of",
     "config_home",
     "deployments",
+    "effective_for",
     "effective_of",
     "env_api_key",
     "env_base",

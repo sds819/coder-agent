@@ -112,6 +112,17 @@ def effective_of(model: ModelSettings, overrides: dict) -> dict:
     extra = overrides.get("model_kwargs")
     if isinstance(extra, dict):
         kwargs.update({key: value for key, value in extra.items() if key not in ("api_key", "api_base")})
+    effort = model.reasoning_effort
+    given = overrides.get("reasoning_effort")
+    if isinstance(given, str) and given.strip():
+        effort = given.strip()
+    retries = model.max_retries
+    count = overrides.get("max_retries")
+    if count is not None and str(count).strip():
+        try:
+            retries = int(count)
+        except (TypeError, ValueError):
+            pass
     resolved, params = resolve_alias(aliases, name)
     merged = params | kwargs
     base = str(merged.get("api_base") or "")
@@ -127,8 +138,17 @@ def effective_of(model: ModelSettings, overrides: dict) -> dict:
         "provider": provider_of(resolved, base),
         "litellm_config": aliases,
         "model_kwargs": merged,
-        "reasoning_effort": model.reasoning_effort,
+        "reasoning_effort": effort,
+        "max_retries": retries,
     }
+
+
+def effective_for(name: str, model: ModelSettings, entry: dict | None = None) -> dict:
+    """The settings of the model called `name`: its own entry, or the ones of the session.
+
+    An entry is the model itself: what it does not say, the session says.
+    """
+    return effective_of(model, {"model_name": name, **(entry or {})})
 
 
 def model_view_of(model: ModelSettings) -> dict[str, Any]:

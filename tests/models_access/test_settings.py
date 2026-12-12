@@ -6,7 +6,15 @@ from a file of the agent. These tests say that a plain description is enough.
 
 import pytest
 
-from models_access.settings import api_base_of, effective_of, hint, key_source, model_view_of, view_text
+from models_access.settings import (
+    api_base_of,
+    effective_for,
+    effective_of,
+    hint,
+    key_source,
+    model_view_of,
+    view_text,
+)
 from tests.models_access.models import Model
 
 
@@ -139,3 +147,91 @@ def test_the_text_of_the_view_says_that_no_key_is_set():
     text = view_text({"model_name": "openai/MiniMax-M2.7", "provider": "openai"})
 
     assert "api key: not set" in text
+
+
+def test_a_model_of_the_registry_keeps_the_settings_of_the_session():
+    """What the entry does not say, the session says."""
+    effective = effective_for(
+        "cheap",
+        Model(model_name="openai/MiniMax-M3", api_base="https://relay.test/v1", api_key="sk-session"),
+        {"api_key": "sk-cheap"},
+    )
+
+    assert effective["model_kwargs"]["api_key"] == "sk-cheap"
+    assert effective["model_kwargs"]["api_base"] == "https://relay.test/v1"
+
+
+def test_a_model_of_the_registry_has_the_address_and_the_key_of_its_own():
+    """The model of another vendor must not be sent to the relay of the session."""
+    effective = effective_for(
+        "deepseek/deepseek-chat",
+        Model(model_name="anthropic/MiniMax-M2.7", api_base="https://relay.test/anthropic", api_key="sk-session"),
+        {"api_base": "https://api.deepseek.com", "api_key": "sk-deepseek"},
+    )
+
+    assert effective["model_name"] == "deepseek/deepseek-chat"
+    assert effective["model_kwargs"]["api_base"] == "https://api.deepseek.com"
+    assert effective["model_kwargs"]["api_key"] == "sk-deepseek"
+
+
+def test_a_model_that_is_not_in_the_registry_keeps_the_settings_of_the_session():
+    effective = effective_for(
+        "openai/MiniMax-M3",
+        Model(model_name="anthropic/MiniMax-M2.7", api_base="https://relay.test/anthropic", api_key="sk-session"),
+    )
+
+    assert effective["model_kwargs"]["api_base"] == "https://relay.test/anthropic"
+    assert effective["model_kwargs"]["api_key"] == "sk-session"
+
+
+def test_an_entry_may_name_the_model_it_stands_for():
+    effective = effective_for(
+        "cheap", Model(model_name="openai/MiniMax-M3"), {"model_name": "deepseek/deepseek-chat"}
+    )
+
+    assert effective["model_name"] == "deepseek/deepseek-chat"
+    assert effective["requested"] == "deepseek/deepseek-chat"
+
+
+def test_the_effort_and_the_retries_of_an_entry_are_the_own_of_the_model():
+    effective = effective_for(
+        "cheap",
+        Model(model_name="openai/MiniMax-M3", reasoning_effort="low", max_retries=3),
+        {"reasoning_effort": "high", "max_retries": 7},
+    )
+
+    assert effective["reasoning_effort"] == "high"
+    assert effective["max_retries"] == 7
+
+
+def test_the_parameters_of_an_entry_are_the_own_of_the_model():
+    effective = effective_for(
+        "cheap",
+        Model(model_name="openai/MiniMax-M3", model_kwargs={"temperature": 0.1, "max_tokens": 100}),
+        {"model_kwargs": {"temperature": 0.9}},
+    )
+
+    assert effective["model_kwargs"]["temperature"] == 0.9
+    assert effective["model_kwargs"]["max_tokens"] == 100
+
+
+def test_an_entry_may_name_its_own_aliases(tmp_path):
+    aliases = tmp_path / "aliases.yaml"
+    aliases.write_text(
+        "model_list:\n  - model_name: cheap\n    litellm_params:\n"
+        "      model: deepseek/deepseek-chat\n      api_base: https://api.deepseek.com\n",
+        encoding="utf-8",
+    )
+
+    effective = effective_for("cheap", Model(model_name="openai/MiniMax-M3"), {"litellm_config": str(aliases)})
+
+    assert effective["model_name"] == "deepseek/deepseek-chat"
+    assert effective["model_kwargs"]["api_base"] == "https://api.deepseek.com"
+
+
+def test_an_empty_address_in_an_entry_takes_the_address_of_the_session_away():
+    effective = effective_for(
+        "cheap", Model(model_name="openai/MiniMax-M3", api_base="https://relay.test/v1"), {"api_base": ""}
+    )
+
+    assert "api_base" not in effective["model_kwargs"]
