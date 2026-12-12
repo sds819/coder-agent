@@ -219,6 +219,10 @@ sessions keeps it.
   does not work yet is worth writing down, to be fixed later.
 - **Routing by purpose** — a different model for `main`, `cheap`, `summarize`,
   `reflect`, `strong` and `review`.
+- **A model with its own address and key** — the registry: a model of the
+  registry is a name with an address and a key of its own, so a model of
+  another vendor is not sent to the relay of the session with the key of the
+  session.
 - **Routing by the state of the session** — a rule like `tokens > 50000`
   switches to another model, and the reason is in the event log.
 - **A separate model for the summary** — `context.summarize_model`, empty
@@ -1299,8 +1303,9 @@ and `○` (pending).
   that comes late reads the whole answer.
 - **The settings page** — the permissions as a form, and the state of the
   model layer. The model itself is configured in the page of the layer
-  (`model-access web`): the provider, the name, the address, the key and the
-  retries, written to the file of the layer.
+  (`model-access web`): a table of the models the layer knows, and a form
+  with the provider, the name, the address, the key and the retries, written
+  to the file of the layer.
 - **The connectivity test** — a **Test** button on the page of the layer: one
   cheap call, it says whether the model calls the tools at all, and it writes
   nothing. **Save** is a step of its own and does not wait for the test.

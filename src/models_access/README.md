@@ -43,6 +43,9 @@ model-access check --model gpt-4o  # and what that model resolves to
 model-access check --aliases a.yaml  # and whether the alias file is read
 model-access check --test          # and whether it answers
 model-access check --json          # the same, for a script
+model-access model                 # the models the layer knows
+model-access model cheap --api-base https://api.deepseek.com --api-key sk-xxx
+model-access model cheap --delete
 model-access web                   # the page that writes the settings
 ```
 
@@ -89,21 +92,63 @@ A setting that is the default is not written: the default may change, and a
 user who never touched the setting must get the new one. A key that is not
 given keeps the one that is set, an empty key takes it away.
 
+## The registry of the models
+
+The layer knows more than one model. A model of the registry is a model with
+its own address and its own key, and it is written in the same file:
+
+```yaml
+# ~/.model-access/settings.yaml
+model_name: anthropic/MiniMax-M2.7
+api_base: https://api.nengpa.com/anthropic
+api_key: sk-xxx
+
+models:
+  openai/gpt-4o-mini:
+    api_base: https://api.openai.com/v1
+    api_key: sk-yyy
+  cheap:
+    model_name: deepseek/deepseek-chat
+    api_key: sk-zzz
+```
+
+The key of an entry is the name the routing uses. An entry that names a
+`model_name` stands for that model; an entry that does not is the model of its
+own key. A field that is not written is the one of the session, so a model
+that does not need an address of its own keeps the one of the session.
+
+**An entry wins over the model of the session, the session wins over the file
+of the aliases, and the environment fills the last gap.** A model that is not
+in the registry is not touched at all: it keeps the address and the key of the
+session, as it always did.
+
+```python
+from models_access.config import delete_model, models, write_model
+
+write_model("cheap", {"api_base": "https://api.deepseek.com", "api_key": "sk-zzz"})
+models()  # the registry, as it is written down
+delete_model("cheap")
+```
+
+The coding agent has a second home for the registry: `model.models` in
+`~/.coderagent/config.yaml`. Both count, and the one of the layer wins, like
+every other layer of the configuration of the agent.
+
 The page of the layer writes the file:
 
 ```bash
 model-access web
 ```
 
-It has the provider, the model, the address, the key, the file of the aliases
-and the retries. **Save** writes the file, **Test** tries the settings of the
-form out and writes nothing. The field of the key comes up empty: the page
-says whether a key is set, never what it is.
+It shows a table of the models the layer knows — the model of the session
+first — and a form below it. The form has a name: the name of the model in the
+registry. **Save** writes it down, **Test** tries the model out and writes
+nothing, **Delete** takes a model away. The field of the key comes up empty:
+the page says whether a key is set, never what it is.
 
 The page is the settings page of the coding agent: the same glass over a soft
-background, the same fields, the same words. It holds the form and nothing
-else; the state of the layer and the check-up of the model are the business of
-`model-access check`.
+background, the same fields, the same words. The state of the layer and the
+check-up of the model are the business of `model-access check`.
 
 ## Name the vendor, find the key
 
@@ -206,8 +251,9 @@ switcher.apply()  # put them in the environment of this process
 ## The state of the layer
 
 `status()` is the diagnosis that the command and the page show: the versions,
-the vendors, the keys that are set, the alias file, the relay. It never holds
-the value of a key.
+the vendors, the keys that are set, the alias file, the relay, and the models
+the layer knows — the model of the session first, then the ones of the
+registry. It never holds the value of a key.
 
 ```python
 from models_access import status

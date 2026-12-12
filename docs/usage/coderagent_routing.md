@@ -40,6 +40,46 @@ context:
   summarize_model: deepseek/deepseek-flash
 ```
 
+## The models of the registry
+
+The routing names models. A model of the registry is a name with settings of
+its own — its own address, its own key:
+
+```yaml
+# ~/.model-access/settings.yaml
+model_name: anthropic/claude-sonnet-4-5
+api_base: https://relay.test/anthropic
+api_key: sk-relay
+
+models:
+  cheap:
+    model_name: deepseek/deepseek-chat
+    api_base: https://api.deepseek.com
+    api_key: sk-deepseek
+```
+
+```yaml
+# ~/.coderagent/config.yaml
+model:
+  routing:
+    cheap: cheap
+```
+
+The routing does not change: a purpose leads to a name, and a name may be a
+model of the registry. What changes is the call: the model `cheap` goes to
+DeepSeek, with the key of DeepSeek, and not to the relay of the session.
+
+A field that the entry does not write is the one of the session, so a model
+that stays on the same relay needs nothing but its name. The entry wins over
+the session, the session wins over the file of the aliases, and the
+environment fills the last gap. A model that is not in the registry is not
+touched at all.
+
+The registry lives in the file of the layer and in the file of the user; the
+layer of the model-access wins over the file of the user, like every other
+layer of the configuration. The page of the layer (`model-access web`) and its
+command (`model-access model`) write it.
+
 ## The rules of the main loop
 
 Without any rule the routing follows a policy of its own:
