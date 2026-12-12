@@ -4,8 +4,10 @@ import pytest
 import yaml
 
 from coderagent.config import writer
+from coderagent.config.loader import load_config
 from coderagent.models import check, settings
 from coderagent.paths import config_home
+from models_access import config as layer_config
 from models_access.paths import model_home
 from models_access.provider import PROVIDERS
 from models_access.settings import view_text
@@ -210,6 +212,21 @@ def test_the_try_out_never_writes():
 
     assert report["ok"] is False
     assert not (model_home() / "settings.yaml").exists()
+
+
+def test_the_registry_of_the_layer_reaches_the_settings_of_the_agent(tmp_path):
+    layer_config.write_model("cheap", {"api_key": "sk-cheap"})
+
+    assert load_config([], cwd=tmp_path).model.models == {"cheap": {"api_key": "sk-cheap"}}
+
+
+def test_the_registry_of_the_layer_wins_over_the_file_of_the_user(tmp_path):
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("model:\n  models:\n    cheap:\n      api_key: sk-user\n", encoding="utf-8")
+    layer_config.write_model("cheap", {"api_key": "sk-layer"})
+
+    assert load_config([], cwd=tmp_path).model.models == {"cheap": {"api_key": "sk-layer"}}
 
 
 def test_the_view_text_says_the_key_and_the_file():

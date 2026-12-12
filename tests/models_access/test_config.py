@@ -134,3 +134,73 @@ def test_the_home_of_the_coder_wins_when_it_is_named(monkeypatch, tmp_path):
     monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "coder"))
 
     assert config.settings_path() == tmp_path / "coder" / "settings.yaml"
+
+
+def test_a_model_of_the_registry_is_written_down():
+    config.write_model("cheap", {"api_key": "sk-cheap", "api_base": "https://api.deepseek.com"})
+
+    assert config.models() == {"cheap": {"api_key": "sk-cheap", "api_base": "https://api.deepseek.com"}}
+
+
+def test_a_model_that_is_not_given_keeps_what_it_has():
+    config.write_model("cheap", {"api_key": "sk-cheap"})
+
+    config.write_model("cheap", {"max_retries": 5})
+
+    assert config.models()["cheap"] == {"api_key": "sk-cheap", "max_retries": 5}
+
+
+def test_an_empty_field_takes_the_field_away():
+    """The model has no address of its own: it does not take the one of the session."""
+    config.write_model("cheap", {"api_key": "sk-cheap", "api_base": "https://api.deepseek.com"})
+
+    config.write_model("cheap", {"api_base": ""})
+
+    assert config.models()["cheap"] == {"api_key": "sk-cheap", "api_base": ""}
+
+
+def test_a_model_is_taken_away():
+    config.write_model("cheap", {"api_key": "sk-cheap"})
+
+    config.delete_model("cheap")
+
+    assert config.models() == {}
+    assert "models" not in _file()
+
+
+def test_writing_the_model_of_the_session_keeps_the_registry():
+    """The file of the layer is its own: the registry is not lost when the model changes."""
+    config.write_model("cheap", {"api_key": "sk-cheap"})
+
+    config.write({"model_name": "openai/gpt-4o"})
+
+    assert config.models() == {"cheap": {"api_key": "sk-cheap"}}
+    assert _file()["model_name"] == "openai/gpt-4o"
+
+
+def test_a_field_that_is_not_one_of_the_model_is_not_read():
+    path = model_home() / "settings.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("models:\n  cheap:\n    api_key: sk-cheap\n    routing: main\n", encoding="utf-8")
+
+    assert config.models() == {"cheap": {"api_key": "sk-cheap"}}
+
+
+def test_a_model_that_is_not_a_mapping_is_not_a_model():
+    path = model_home() / "settings.yaml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("models:\n  cheap: sk-cheap\n", encoding="utf-8")
+
+    assert config.models() == {}
+
+
+def test_the_address_of_a_model_is_cut_at_the_v1():
+    config.write_model("cheap", {"api_base": "https://api.deepseek.com/v1/chat/completions"})
+
+    assert config.models()["cheap"]["api_base"] == "https://api.deepseek.com/v1"
+
+
+def test_a_number_that_is_not_a_number_is_not_a_setting():
+    config.write_model("cheap", {"max_retries": "many"})
+
+    assert config.models() == {}

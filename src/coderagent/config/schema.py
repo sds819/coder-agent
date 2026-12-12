@@ -149,6 +149,12 @@ class ModelConfig(BaseModel):
     max_retries: int = Field(default=3, ge=0)
     litellm_config: str = ""
     """A litellm config file with the model list. Its aliases name the models."""
+    models: dict[str, dict] = Field(default_factory=dict)
+    """The models by name: each with its own address and key.
+
+    The layer keeps them in its own file. The agent may add more of its own:
+    the layer of the model-access wins over the file of the user.
+    """
     routing: dict[str, str] = Field(default_factory=dict)
     """The model of a purpose: `main`, `cheap`, `summarize`, `reflect`, `strong`."""
     routing_rules: list[RoutingRuleConfig] = Field(default_factory=list)
