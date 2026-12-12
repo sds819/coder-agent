@@ -45,8 +45,9 @@ dependencies = [
     "fastapi>=0.115",  # the web interface of the coding agent
     "uvicorn>=0.30",  # the server of the web interface
     # The model layer: a package of its own, with a version of its own.
-    # It lives in its own repository (sds819/model-access).
-    "model-access>=0.5,<0.6",
+    # It lives in its own repository (sds819/model-access). Its own
+    # version says what may change; this one does not cap it.
+    "model-access>=0.5",
 ]
 
 [project.optional-dependencies]

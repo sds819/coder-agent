@@ -16,7 +16,7 @@
 这是「独立成一个项目」的最后一里路。**代价是跨仓库的改动要排队**：层先发版，agent 再升依赖。
 
 **现在（2026-12-12）**：层住在 `sds819/model-access`，agent 依赖 PyPI 上的
-`model-access>=0.5,<0.6`。本文 §2 说的是搬家之前的样子——留着是为了看懂代价从哪来。
+`model-access>=0.5`。本文 §2 说的是搬家之前的样子——留着是为了看懂代价从哪来。
 
 ## 2. 今天的样子
 
@@ -50,7 +50,7 @@ coder-agent/
 2. **层的版本跟 agent 解耦**：层改坏了不用动 agent 的版本号，反过来也一样。
 3. **边界从纪律变成结构**：物理分仓之后，`test_standalone.py` 那道闸门不再是「记得别 import」，
    而是「想 import 也 import 不到」。
-4. **依赖关系一眼看得见**：agent 的 pyproject 写 `model-access>=0.5,<0.6`，
+4. **依赖关系一眼看得见**：agent 的 pyproject 写 `model-access>=0.5`，
    而不是把 3000 行源码塞进自己的轮子里。
 
 ## 3. 搬什么，怎么搬
@@ -106,12 +106,13 @@ git subtree split --prefix=tests/models_access -b layer-tests-split
 ```toml
 # coder-agent/pyproject.toml
 dependencies = [
-    "model-access>=0.5,<0.6",   # 模型层：独立的包，独立的版本
+    "model-access>=0.5",   # 模型层：独立的包，独立的版本
     ...
 ]
 ```
 
-区间而不是 `==`：层还在 0.x，小版本之间允许有新的能力，但不允许悄悄换接口。
+下界而不是 `==`：层有了自己的仓库和自己的版本号，它的版本自己说了算——
+接口变了是它自己的事（它得按 semver 来）。agent 这边不替它设上限。
 
 ### 4.2 轮子不再打包它
 

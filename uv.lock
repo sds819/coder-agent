@@ -950,7 +950,7 @@ requires-dist = [
     { name = "mkdocs-redirects", marker = "extra == 'dev'" },
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'dev'", specifier = ">=0.18" },
     { name = "modal", marker = "extra == 'sandbox'" },
-    { name = "model-access", specifier = ">=0.5,<0.6" },
+    { name = "model-access", specifier = ">=0.5" },
     { name = "platformdirs" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "pydantic", specifier = ">=2.0" },

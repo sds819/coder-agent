@@ -18,7 +18,7 @@ coderagent/run.py  # The entry point into the agent from another program
 
 - The model layer (`model-access`, imported as `models_access`) is a package of its own: which
   vendor a model is, where its key is, how it is called. It lives in its own repository
-  (`sds819/model-access`), and this repository depends on it (`model-access>=0.5,<0.6`).
+  (`sds819/model-access`), and this repository depends on it (`model-access>=0.5`).
   The dependency goes one way only: `coderagent` → `models_access`.
   The layer does not import `coderagent`, it can be built as its own wheel, and any other
   system may take it. A test keeps that true (`tests/models_access/test_standalone.py`, in
