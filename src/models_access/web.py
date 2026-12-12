@@ -86,8 +86,25 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
 .page label input, .page label select { display: block; width: 100%; margin-top: 4px; }
 .source { color: var(--muted); font-size: 12px; }
 .note { color: var(--muted); }
-#model-test-result { white-space: pre-wrap; }
 .row { display: flex; gap: 8px; align-items: center; }
+
+/* The answer of a try-out goes to a window of its own: the page does not move
+   under the reader while the model is called. */
+dialog {
+  color: var(--text);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  width: 80%;
+  max-width: 640px;
+  padding: 18px;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); }
+dialog .row { justify-content: space-between; margin-bottom: 10px; }
+dialog pre { white-space: pre-wrap; margin: 0; font: inherit; }
 
 input, select, button {
   font: inherit;
@@ -123,7 +140,6 @@ table.models th, table.models td {
 table.models th { color: var(--muted); font-weight: 500; font-size: 12px; }
 table.models td.actions { white-space: nowrap; }
 table.models td.actions button { margin-right: 6px; }
-table.models td.result { white-space: pre-wrap; color: var(--muted); }
 table.models td.address { overflow-wrap: anywhere; }
 table.models th button { font-size: 12px; padding: 3px 8px; }
 """
@@ -193,25 +209,43 @@ PAGE = Template(
       <button type="button" id="model-test">Test</button>
       <span id="config-message" class="note">$message</span>
     </div>
-    <p class="note" id="model-test-result"></p>
     <p class="note">
       The test tries the settings of this form out. It writes nothing, and the
       key it uses is the one that is set.
     </p>
   </form>
 </main>
+
+<dialog id="model-dialog">
+  <div class="row">
+    <strong>Test</strong>
+    <button type="button" id="model-dialog-close">Close</button>
+  </div>
+  <pre id="model-dialog-text"></pre>
+</dialog>
+
 <script>
+/* The answer of a try-out has a window of its own: the table does not grow
+   under it, and the page does not move while the model is called. */
+function showResult(text) {
+  document.getElementById("model-dialog-text").textContent = text;
+  document.getElementById("model-dialog").showModal();
+}
+
+document.getElementById("model-dialog-close").addEventListener("click", () => {
+  document.getElementById("model-dialog").close();
+});
+
 /* The try-out calls the model: it takes seconds. The page asks for it on its
    own, so the browser waits for the answer and not for a whole page. */
 document.getElementById("model-test").addEventListener("click", async () => {
-  const result = document.getElementById("model-test-result");
   const form = document.getElementById("model-form");
-  result.textContent = "testing...";
+  showResult("testing...");
   try {
     const answer = await fetch("test", {method: "POST", body: new URLSearchParams(new FormData(form))});
-    result.textContent = await answer.text();
+    showResult(await answer.text());
   } catch (error) {
-    result.textContent = "error: " + error;
+    showResult("error: " + error);
   }
 });
 
@@ -225,7 +259,6 @@ document.getElementById("model-add").addEventListener("click", () => {
   field("model-provider", "");
   field("api-key", "");
   document.getElementById("config-message").textContent = "a new model: give it a name and save it";
-  document.getElementById("model-test-result").textContent = "";
   document.getElementById("model-entry").focus();
   form.scrollIntoView({behavior: "smooth", block: "nearest"});
 });
@@ -243,16 +276,15 @@ function fillForm(row) {
 }
 
 async function testRow(row) {
-  const result = row.querySelector(".result");
-  result.textContent = "testing...";
+  showResult("testing...");
   try {
     const answer = await fetch("test-row", {
       method: "POST",
       body: new URLSearchParams({name: row.dataset.name}),
     });
-    result.textContent = await answer.text();
+    showResult(await answer.text());
   } catch (error) {
-    result.textContent = "error: " + error;
+    showResult("error: " + error);
   }
 }
 
@@ -306,7 +338,6 @@ def _row(fields: dict) -> str:
         '<button type="button" onclick="fillForm(this.closest(\'tr\'))">Edit</button>'
         '<button type="button" onclick="testRow(this.closest(\'tr\'))">Test</button>'
         f"{delete}"
-        '<div class="result"></div>'
         "</td></tr>"
     )
 

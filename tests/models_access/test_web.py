@@ -248,3 +248,12 @@ def test_the_page_is_wide_enough_for_the_list(page):
     body = _get(page)
 
     assert "width: 80%" in body
+
+
+def test_the_answer_of_the_test_has_a_window_of_its_own(page):
+    """The answer of a try-out must not make the table grow under the reader."""
+    body = _get(page)
+
+    assert 'id="model-dialog"' in body
+    assert "showResult" in body
+    assert 'class="result"' not in body

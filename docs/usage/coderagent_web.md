@@ -133,7 +133,9 @@ has the name of the model in the registry, the provider, the model name, the
 address, the key, the file of the aliases and the retries. **Save** writes the
 file, **Test** tries the settings of the form out and writes nothing,
 **Add** empties the form for a new model, and every row of the table has an
-**Edit**, a **Test** and a **Delete** of its own. The agent
+**Edit**, a **Test** and a **Delete** of its own. The answer of a test comes
+in a window of its own, so that the table does not grow under the reader. The
+agent
 reads that file as one more layer of its own configuration, so what is written
 there is what the next session uses.
 

@@ -143,10 +143,11 @@ model-access web
 It shows a table of the models the layer knows — the model of the session
 first — and a form below it. The form has a name: the name of the model in the
 registry. **Save** writes it down, **Test** tries the model out and writes
-nothing, **Delete** takes a model away. The table has an **Add** of its own:
-it empties the form, so that a new model can be written in it. Every row has
-an **Edit** that fills the form with that model. The field of the key comes up
-empty: the page says whether a key is set, never what it is.
+nothing, **Delete** takes a model away. The answer of a test comes in a window
+of its own, so that the table does not grow under the reader. The table has an
+**Add** of its own: it empties the form, so that a new model can be written in
+it. Every row has an **Edit** that fills the form with that model. The field of
+the key comes up empty: the page says whether a key is set, never what it is.
 
 The page is the settings page of the coding agent: the same glass over a soft
 background, the same fields, the same words. The state of the layer and the

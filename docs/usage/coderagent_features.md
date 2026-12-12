@@ -1309,7 +1309,9 @@ and `○` (pending).
   the form, **Delete** takes it away.
 - **The connectivity test** — a **Test** button on the page of the layer: one
   cheap call, it says whether the model calls the tools at all, and it writes
-  nothing. **Save** is a step of its own and does not wait for the test.
+  nothing. The answer comes in a window of its own, so that the table does not
+  grow under the reader. **Save** is a step of its own and does not wait for
+  the test.
 - **The permissions in two places** — the settings page for the next
   session, the chat page for the session that is running, right away.
 - **The approvals in the browser** — the same three answers.
