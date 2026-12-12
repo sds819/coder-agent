@@ -219,6 +219,7 @@ GET/POST /repos/sds819/model-access/environments/pypi/deployment-branch-policies
 - [x] **S4** 新仓库建 `pypi` 环境 + 部署分支策略（API）。**验**：`GET .../environments/pypi` 有它。✅
 - [ ] **S5** **owner 动手**：PyPI 后台把 trusted publisher 的 Repository name 改成 `model-access`。
       **验**：新仓库发一次 0.6.0 成功（`build_only` 先试）。⏳ 等 owner
+      （`build_only` 已经绿：轮子构建、`twine check`、装进干净环境冒烟，都过了。）
 - [x] **S6** agent 侧改造：pyproject 加依赖、setuptools 的 include 去掉 `models_access*`、
       `uv lock`、删掉 `src/models_access/` 与 `tests/models_access/`、删掉搬走的两条流水线、
       改 `AGENTS.md` 与文档里的路径。**验**：`uv sync --locked` 后 `pytest` 的失败集合与今天的
@@ -226,6 +227,7 @@ GET/POST /repos/sds819/model-access/environments/pypi/deployment-branch-policies
 - [ ] **S7** 收尾：两边的 CI 各跑一轮；层发 0.6.0；agent 发一个新版本。
       ✅ 两边的 CI 都绿；agent 发了 0.2.14（2026-12-12）。
       ⏳ 层的 0.6.0 等 S5：PyPI 的 trusted publisher 认的是仓库名，改完才能从新仓库发。
+      （0.6.0 的版本号已经在层自己的仓库里升好并推上去了，`build_only` 绿；只差真发。）
 
 ## 9. 回滚
 
