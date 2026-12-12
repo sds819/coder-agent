@@ -380,6 +380,10 @@ button.primary:hover { filter: brightness(1.06); border-color: transparent; }
 }
 .page label { display: block; margin: 12px 0; }
 .page label input, .page label textarea, .page label select { display: block; width: 100%; margin-top: 4px; }
+/* The settings page holds a table of the models of the layer: it wants the
+   width of the page. The fields of the forms do not. */
+#settings-page { width: 80%; max-width: none; }
+#settings-page form { max-width: 560px; }
 .source { color: var(--muted); font-size: 12px; }
 .note { color: var(--muted); }
 
