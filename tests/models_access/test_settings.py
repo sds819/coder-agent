@@ -185,9 +185,7 @@ def test_a_model_that_is_not_in_the_registry_keeps_the_settings_of_the_session()
 
 
 def test_an_entry_may_name_the_model_it_stands_for():
-    effective = effective_for(
-        "cheap", Model(model_name="openai/MiniMax-M3"), {"model_name": "deepseek/deepseek-chat"}
-    )
+    effective = effective_for("cheap", Model(model_name="openai/MiniMax-M3"), {"model_name": "deepseek/deepseek-chat"})
 
     assert effective["model_name"] == "deepseek/deepseek-chat"
     assert effective["requested"] == "deepseek/deepseek-chat"
