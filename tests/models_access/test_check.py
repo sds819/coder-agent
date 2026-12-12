@@ -5,6 +5,9 @@ may not import the agent.
 """
 
 from models_access.check import check_litellm_config, greet, report_text
+from models_access.check import test_connection as try_out
+
+"""The name is an alias: pytest would take the name of the test for a test."""
 
 
 def test_the_layer_says_hello_to_the_model():
@@ -27,8 +30,21 @@ def test_the_layer_says_hello_to_the_model():
 def test_the_report_says_the_answer_of_the_model():
     text = report_text({"resolved": {"model_name": "x/y"}, "content": "你好！有什么可以帮你的吗？"})
 
+    assert "query: 你好" in text
     assert "answer: 你好！有什么可以帮你的吗？" in text
-    """What the model said is what the user wants to see."""
+    """What was said and what came back: both are what the user wants to see."""
+
+
+def test_a_model_that_answers_nothing_is_not_usable():
+    class Silent:
+        def query(self, messages, tools=None, **kwargs):
+            return {"role": "assistant", "content": "", "extra": {}}
+
+    report = try_out({"model_name": "x/y", "model_kwargs": {}}, backend=Silent())
+
+    assert report["ok"] is False
+    """No answer means no answer: the state of the model is a red one."""
+    assert "the model did not answer" in report_text(report)
 
 
 def test_the_report_says_the_error():

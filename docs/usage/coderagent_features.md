@@ -1317,7 +1317,8 @@ and `○` (pending).
   nobody tried it out. The states are kept in a file of the layer of their
   own, so the page of tomorrow still knows.
 - **A try-out that talks** — the test says 你好 to the model and shows what
-  the model answered, with the latency and the cost of the call.
+  the model answered, with the word that was said, the latency and the cost of
+  the call. A model that answers nothing is red.
 - **The permissions in two places** — the settings page for the next
   session, the chat page for the session that is running, right away.
 - **The approvals in the browser** — the same three answers.

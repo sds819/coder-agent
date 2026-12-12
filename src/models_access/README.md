@@ -156,7 +156,9 @@ out. The states live in `states.yaml`, so that the page of tomorrow still
 knows how the model answered today.
 
 The try-out is a real talk: the layer says **你好** to the model and the window
-shows what the model answered, with the latency and the cost of the call.
+shows what the model answered, with the latency and the cost of the call. The
+word that was said is in the window too. A model that answers nothing is a red
+one: it did not answer.
 
 ```python
 from models_access.state import set_state, state_of, states

@@ -136,9 +136,10 @@ file, **Test** tries the settings of the form out and writes nothing,
 **Edit**, a **Test** and a **Delete** of its own. The answer of a test comes
 in a window of its own, so that the table does not grow under the reader. The
 try-out is a real talk: the layer says **你好** to the model, and the window
-shows what the model answered. The table has a **State** column: the answer of
-the last try-out of that model — green when it answered, red when it did not,
-gray when nobody tried it out.
+shows what the model answered and the word that was said. A model that answers
+nothing is red: it did not answer. The table has a **State** column: the
+answer of the last try-out of that model — green when it answered, red when it
+did not, gray when nobody tried it out.
 
 The agent
 reads that file as one more layer of its own configuration, so what is written

@@ -73,7 +73,7 @@ def greet(backend) -> dict[str, Any]:
     return backend.query([{"role": "user", "content": GREETING}], max_tokens=64)
 
 
-def test_connection(effective: dict) -> dict[str, Any]:
+def test_connection(effective: dict, backend=None) -> dict[str, Any]:
     """See whether the settings work: the file, the call and the tools."""
     from models_access.backends import LiteLLMBackend
 
@@ -85,6 +85,7 @@ def test_connection(effective: dict) -> dict[str, Any]:
     """The key of the environment counts too: the call below uses it."""
     report: dict[str, Any] = {
         "ok": False,
+        "query": GREETING,
         "resolved": {
             "model_name": name,
             "provider": provider,
@@ -100,7 +101,7 @@ def test_connection(effective: dict) -> dict[str, Any]:
     """A wrong key should fail right away, not after ten tries."""
     started = time.time()
     try:
-        backend = LiteLLMBackend(
+        backend = backend or LiteLLMBackend(
             name,
             model_kwargs=kwargs,
             reasoning_effort=effective.get("reasoning_effort", ""),
@@ -111,10 +112,12 @@ def test_connection(effective: dict) -> dict[str, Any]:
         report["error"] = f"{type(error).__name__}: {error}"
         return report
     extra = message.get("extra") or {}
+    content = str(message.get("content", "")).strip()
+    """A model that says nothing did not answer: the state of it is a red one."""
     report.update(
         {
-            "ok": True,
-            "content": str(message.get("content", ""))[:200],
+            "ok": bool(content),
+            "content": content[:200],
             "cost": float(extra.get("cost") or 0.0),
             "latency_ms": int((time.time() - started) * 1000),
             "tools": check_tools(backend),
@@ -131,13 +134,13 @@ def report_text(report: dict) -> str:
         f"provider: {resolved.get('provider', '') or '(none)'}",
         f"api base: {resolved.get('api_base', '') or '(none)'}",
         f"api key: {key_text(resolved)}",
+        f"query: {report.get('query') or GREETING}",
     ]
     if report.get("error"):
         lines.append(f"error: {report['error']}")
         return "\n".join(lines)
     answer = str(report.get("content") or "").strip()
-    if answer:
-        lines.append(f"answer: {answer}")
+    lines.append(f"answer: {answer or '(the model did not answer)'}")
     lines.append(f"latency: {report.get('latency_ms', 0)} ms")
     lines.append(f"cost: {report.get('cost', 0.0):.6f}")
     tools = report.get("tools") or {}
