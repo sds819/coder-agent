@@ -22,6 +22,18 @@
   <p class="note">别名文件：<span id="layer-aliases"></span></p>
   <p class="note">key：<span id="layer-keys"></span></p>
 
+  <h3>这一层认识的模型</h3>
+  <p class="note">
+    这一层知道的模型：先是会话的那一个，然后是注册表里的那些。
+    这里同样不显示 key。
+  </p>
+  <table class="models">
+    <thead>
+      <tr><th>名字</th><th>模型</th><th>地址</th><th>key</th></tr>
+    </thead>
+    <tbody id="layer-models"></tbody>
+  </table>
+
   <h2>权限</h2>
   <p class="note">
     权限写进用户级配置文件（<code id="config-path">~/.coderagent/config.yaml</code>）。

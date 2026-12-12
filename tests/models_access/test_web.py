@@ -151,3 +151,83 @@ def test_a_request_from_another_site_is_refused(page):
 
     assert status == 403
     assert config.read() == {}
+
+
+def test_the_page_offers_the_name_of_a_model_of_the_registry(page):
+    body = _get(page)
+
+    assert 'name="name"' in body
+
+
+def test_the_table_shows_every_model_of_the_layer(page):
+    config.write({"model_name": "openai/gpt-4o"})
+    config.write_model("cheap", {"model_name": "deepseek/deepseek-chat", "api_base": "https://api.deepseek.com"})
+
+    body = _get(page)
+
+    assert '<table class="models">' in body
+    assert "openai/gpt-4o" in body
+    assert "cheap" in body
+    assert "https://api.deepseek.com" in body
+
+
+def test_a_model_of_the_registry_is_written_down(page):
+    status, body = _post(
+        page,
+        {
+            "action": "save",
+            "name": "cheap",
+            "provider": "deepseek",
+            "model_name": "deepseek-chat",
+            "api_base": "https://api.deepseek.com",
+        },
+    )
+
+    assert status == 200
+    assert "saved" in body
+    assert config.models()["cheap"] == {
+        "model_name": "deepseek/deepseek-chat",
+        "api_base": "https://api.deepseek.com",
+    }
+
+
+def test_a_model_of_the_registry_keeps_the_key_that_is_set(page):
+    config.write_model("cheap", {"api_key": "sk-cheap-secret"})
+
+    _post(page, {"action": "save", "name": "cheap", "model_name": "deepseek-chat"})
+
+    assert config.models()["cheap"]["api_key"] == "sk-cheap-secret"
+
+
+def test_a_model_of_the_registry_is_taken_away(page):
+    config.write_model("cheap", {"api_key": "sk-cheap-secret"})
+
+    status, _ = _post(page, {"action": "delete", "name": "cheap"})
+
+    assert status == 200
+    assert config.models() == {}
+
+
+def test_the_key_of_a_model_of_the_registry_never_leaves_the_server(page):
+    config.write_model("cheap", {"api_key": "sk-cheap-secret"})
+
+    body = _get(page)
+
+    assert "sk-cheap-secret" not in body
+
+
+def test_the_try_out_of_a_row_uses_the_model_that_is_written_down(page):
+    config.write_model("cheap", {"model_name": "not-a-real-provider/nope"})
+
+    status, body = _post(f"{page}/test-row", {"name": "cheap"})
+
+    assert status == 200
+    assert "model: not-a-real-provider/nope" in body
+
+
+def test_the_try_out_of_a_row_writes_nothing(page):
+    config.write_model("cheap", {"model_name": "not-a-real-provider/nope"})
+
+    _post(f"{page}/test-row", {"name": "cheap"})
+
+    assert config.models()["cheap"] == {"model_name": "not-a-real-provider/nope"}

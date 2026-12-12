@@ -146,6 +146,24 @@ def test_the_page_shows_the_state_of_the_model_layer(make_client):
         assert f'id="{field}"' in page
 
 
+def test_the_page_shows_the_models_of_the_layer(make_client):
+    page = make_client().get("/settings").text
+
+    assert 'id="layer-models"' in page
+
+
+def test_the_state_of_the_layer_names_every_model(make_client):
+    """The layer knows more than one model: the report says which ones."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    client = make_client()
+
+    answer = client.get("/api/config/model/status").json()
+
+    assert [model["name"] for model in answer["models"]] == ["deepseek/deepseek-flash", "cheap"]
+    assert answer["models"][1]["model_name"] == "deepseek/deepseek-chat"
+
+
 def test_the_model_of_the_response_comes_from_the_file_of_the_layer(make_client):
     """The agent reads the settings of the model from the file of the layer."""
     layer_config.write({"model_name": "deepseek/deepseek-flash"})

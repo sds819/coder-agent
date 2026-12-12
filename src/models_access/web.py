@@ -6,6 +6,10 @@ it says whether the layer works. A key is never shown: the field of it is a
 password, and the report only says whether there is one and where it comes
 from.
 
+The layer knows more than one model: the page shows a table of them, and the
+form below it changes one of them. The model of the session is the first row
+of the table; the other rows are the models of the registry.
+
 The page looks like the settings page of the coding agent: the same glass over
 a soft background, the same fields, the same words.
 """
@@ -16,11 +20,11 @@ from string import Template
 from urllib.parse import parse_qs
 
 from models_access.check import report_text, test_connection
-from models_access.config import settings, settings_path, write
-from models_access.diagnose import Settings, effective, status
+from models_access.config import delete_model, settings, settings_path, write, write_model
+from models_access.diagnose import Settings, effective, status, view
 from models_access.env import load_env
 from models_access.provider import PROVIDERS
-from models_access.settings import join_name, key_text, split
+from models_access.settings import effective_for, join_name, key_text, split
 
 STYLE = """
 :root {
@@ -107,6 +111,18 @@ button.primary {
 }
 
 code { font-family: ui-monospace, Menlo, monospace; }
+
+table.models { width: 100%; border-collapse: collapse; margin: 12px 0 24px; }
+table.models th, table.models td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--edge);
+  vertical-align: top;
+}
+table.models th { color: var(--muted); font-weight: 500; font-size: 12px; }
+table.models td.actions { white-space: nowrap; }
+table.models td.actions button { margin-right: 6px; }
+table.models td.result { white-space: pre-wrap; color: var(--muted); }
 """
 
 PAGE = Template(
@@ -120,7 +136,7 @@ PAGE = Template(
 </head>
 <body>
 <main class="page">
-  <h1>Model</h1>
+  <h1>Models</h1>
   <p class="note">
     The settings are written to the configuration file of the layer
     (<code id="config-path">$path</code>). The coding agent reads them from
@@ -128,7 +144,19 @@ PAGE = Template(
     from.
   </p>
 
+  <table class="models">
+    <thead>
+      <tr><th>Name</th><th>Model</th><th>Address</th><th>Key</th><th></th></tr>
+    </thead>
+    <tbody>$rows</tbody>
+  </table>
+
+  <h1>Settings</h1>
   <form id="model-form" method="post">
+    <label>Name in the registry
+      <input id="model-entry" name="name" value="" placeholder="the name the routing uses">
+      <small class="source">the name of a model of the registry. An empty name is the model of the session.</small>
+    </label>
     <label>Provider
       <select id="model-provider" name="provider">$providers</select>
       <small class="source">the provider of the model; the backend puts it in front of the name</small>
@@ -182,6 +210,40 @@ document.getElementById("model-test").addEventListener("click", async () => {
     result.textContent = "error: " + error;
   }
 });
+
+/* A row of the table is a model: its own name, its own address, its own key. */
+function fillForm(row) {
+  const field = (id, value) => { document.getElementById(id).value = value; };
+  field("model-entry", row.dataset.name);
+  field("model-provider", row.dataset.provider);
+  field("model-name", row.dataset.model);
+  field("api-base", row.dataset.base);
+  field("aliases", row.dataset.aliases);
+  field("max-retries", row.dataset.retries);
+  field("api-key", "");
+}
+
+async function testRow(row) {
+  const result = row.querySelector(".result");
+  result.textContent = "testing...";
+  try {
+    const answer = await fetch("test-row", {
+      method: "POST",
+      body: new URLSearchParams({name: row.dataset.name}),
+    });
+    result.textContent = await answer.text();
+  } catch (error) {
+    result.textContent = "error: " + error;
+  }
+}
+
+async function removeModel(row) {
+  await fetch("", {
+    method: "POST",
+    body: new URLSearchParams({action: "delete", name: row.dataset.name}),
+  });
+  location.reload();
+}
 </script>
 </body>
 </html>
@@ -208,6 +270,100 @@ def _number(value: str) -> int | None:
         return None
 
 
+def _row(fields: dict) -> str:
+    """One row of the table: a model, its address, its key, and what one can do with it."""
+    delete = (
+        '<button type="button" onclick="removeModel(this.closest(\'tr\'))">Delete</button>' if fields["name"] else ""
+    )
+    return (
+        f'<tr data-name="{html.escape(fields["name"])}" data-model="{html.escape(fields["model"])}"'
+        f' data-provider="{html.escape(fields["provider"])}" data-base="{html.escape(fields["base"])}"'
+        f' data-aliases="{html.escape(fields["aliases"])}" data-retries="{html.escape(fields["retries"])}">'
+        f"<td><code>{html.escape(fields['label'])}</code></td>"
+        f"<td>{html.escape(fields['shown'])}</td>"
+        f"<td>{html.escape(fields['address']) or '(none)'}</td>"
+        f"<td>{html.escape(fields['key'])}</td>"
+        '<td class="actions">'
+        '<button type="button" onclick="fillForm(this.closest(\'tr\'))">Save</button>'
+        '<button type="button" onclick="testRow(this.closest(\'tr\'))">Test</button>'
+        f"{delete}"
+        '<div class="result"></div>'
+        "</td></tr>"
+    )
+
+
+def _rows(current: Settings) -> str:
+    """The table of the models: the model of the session first, then the ones of the registry.
+
+    The row of the session carries the settings of the session. A row of the
+    registry carries the fields of its entry: what is written down, not what it
+    inherits, so that saving it does not write more than the user wrote.
+    """
+    provider, name = split(current.model_name)
+    session = view(current.model_name, effective(current), "session")
+    rows = [
+        _row(
+            {
+                "name": "",
+                "label": current.model_name,
+                "shown": current.model_name,
+                "model": name,
+                "provider": provider,
+                "base": current.api_base,
+                "address": str(session.get("api_base") or ""),
+                "aliases": current.litellm_config,
+                "retries": str(current.max_retries),
+                "key": key_text(session),
+            }
+        )
+    ]
+    for entry_name in sorted(current.models or {}):
+        entry = current.models[entry_name] or {}
+        entry_provider, entry_model = split(str(entry.get("model_name") or entry_name))
+        found = view(entry_name, effective_for(entry_name, current, entry), "registry")
+        rows.append(
+            _row(
+                {
+                    "name": entry_name,
+                    "label": entry_name,
+                    "shown": str(found.get("model_name") or entry_name),
+                    "model": entry_model,
+                    "provider": entry_provider,
+                    "base": str(entry.get("api_base") or ""),
+                    "address": str(found.get("api_base") or ""),
+                    "aliases": str(entry.get("litellm_config") or ""),
+                    "retries": str(entry.get("max_retries") or ""),
+                    "key": key_text(found),
+                }
+            )
+        )
+    return "".join(rows)
+
+
+def _entry(form: dict[str, str], saved: Settings) -> dict:
+    """The fields of a model of the registry, as the form says them.
+
+    An empty field is not a value: the field that is written down stays.
+    """
+    name = form.get("name", "").strip()
+    entry = dict((saved.models or {}).get(name) or {})
+    model = form.get("model_name", "").strip()
+    aliases = form.get("litellm_config", "").strip() or saved.litellm_config
+    provider = form.get("provider", "").strip()
+    if model:
+        entry["model_name"] = join_name(provider, model, aliases)
+    for field in ("api_base", "api_key"):
+        value = form.get(field, "").strip()
+        if value:
+            entry[field] = value
+    if form.get("litellm_config", "").strip():
+        entry["litellm_config"] = form["litellm_config"].strip()
+    retries = _number(form.get("max_retries", ""))
+    if retries is not None:
+        entry["max_retries"] = retries
+    return entry
+
+
 def _settings(form: dict[str, str]) -> Settings:
     """The settings of the form on top of the settings that are written down.
 
@@ -225,6 +381,7 @@ def _settings(form: dict[str, str]) -> Settings:
         litellm_config=aliases,
         reasoning_effort=saved.reasoning_effort,
         max_retries=saved.max_retries if retries is None else retries,
+        models=saved.models,
     )
 
 
@@ -240,8 +397,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self._same_origin():
             self._send(403, b"the page does not take requests from another site")
             return
-        if self._route() == "/test":
+        route = self._route()
+        if route == "/test":
             self._try_out(form)
+            return
+        if route == "/test-row":
+            self._try_out_row(form)
             return
         try:
             self._post(form)
@@ -267,9 +428,19 @@ class Handler(BaseHTTPRequestHandler):
         if form.get("action") == "test":
             self._try_out(form)
             return
+        if form.get("action") == "delete":
+            path = delete_model(form.get("name", "").strip())
+            self._page({}, f"taken away: {path}")
+            return
         if not form.get("api_key", "").strip():
             """An empty field is not a value: the key that is set stays."""
             form.pop("api_key", None)
+        name = form.get("name", "").strip()
+        if name:
+            """A name in the registry: the model is one of the models of the layer."""
+            path = write_model(name, _entry(form, settings()))
+            self._page({}, f"saved: {path}")
+            return
         path = write(form)
         self._page({}, f"saved: {path}")
 
@@ -280,8 +451,24 @@ class Handler(BaseHTTPRequestHandler):
         whole page, so the browser does not give up on it.
         """
         load_env()
+        saved = settings()
+        name = form.get("name", "").strip()
         try:
-            answer = report_text(test_connection(effective(_settings(form))))
+            resolved = effective_for(name, saved, _entry(form, saved)) if name else effective(_settings(form))
+            answer = report_text(test_connection(resolved))
+        except Exception as error:
+            answer = f"error: {type(error).__name__}: {error}"
+        self._send(200, answer.encode(), "text/plain; charset=utf-8")
+
+    def _try_out_row(self, form: dict[str, str]) -> None:
+        """The try-out of a model of the table, as it is written down."""
+        load_env()
+        saved = settings()
+        name = form.get("name", "").strip()
+        entry = (saved.models or {}).get(name) or {}
+        try:
+            resolved = effective_for(name, saved, entry) if name else effective(saved)
+            answer = report_text(test_connection(resolved))
         except Exception as error:
             answer = f"error: {type(error).__name__}: {error}"
         self._send(200, answer.encode(), "text/plain; charset=utf-8")
@@ -313,6 +500,7 @@ class Handler(BaseHTTPRequestHandler):
             style=STYLE,
             path=html.escape(str(settings_path())),
             message=html.escape(message),
+            rows=_rows(current),
             providers=_providers(provider),
             model=html.escape(name),
             api_base=html.escape(current.api_base),

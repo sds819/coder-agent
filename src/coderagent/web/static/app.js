@@ -1359,6 +1359,26 @@ async function showLayerStatus() {
   }
   const keys = (layer.keys || []).map((key) => `${key.provider} (${key.env})`);
   set("layer-keys", keys.length ? keys.join(", ") : t("not_set"));
+  showLayerModels(layer.models || []);
+}
+
+function layerKeyText(model) {
+  // The key itself never comes to the browser: only whether there is one.
+  if (!model.api_key_set) return t("not_set");
+  const source = model.key_source === "settings" ? t("key_settings") : t("key_env", { env: model.key_env || "" });
+  return `${t("key_set", { hint: model.api_key_hint || "" })} ${source}`;
+}
+
+function showLayerModels(models) {
+  const body = document.getElementById("layer-models");
+  if (!body) return;
+  body.textContent = "";
+  for (const model of models) {
+    const row = body.insertRow();
+    for (const value of [model.name || "", model.model_name || "", model.api_base || "", layerKeyText(model)]) {
+      row.insertCell().textContent = value;
+    }
+  }
 }
 
 async function startSettings() {
