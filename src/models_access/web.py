@@ -70,8 +70,7 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
 
 .page {
   flex: 1;
-  width: 100%;
-  max-width: 780px;
+  width: 80%;
   margin: 24px auto;
   padding: 24px;
   border-radius: var(--radius-lg);
@@ -81,6 +80,8 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
   border: 1px solid var(--glass-line);
   box-shadow: var(--shadow);
 }
+/* The table wants the width of the page; the fields of the form do not. */
+.page form { max-width: 560px; }
 .page label { display: block; margin: 12px 0; }
 .page label input, .page label select { display: block; width: 100%; margin-top: 4px; }
 .source { color: var(--muted); font-size: 12px; }
@@ -123,6 +124,8 @@ table.models th { color: var(--muted); font-weight: 500; font-size: 12px; }
 table.models td.actions { white-space: nowrap; }
 table.models td.actions button { margin-right: 6px; }
 table.models td.result { white-space: pre-wrap; color: var(--muted); }
+table.models td.address { overflow-wrap: anywhere; }
+table.models th button { font-size: 12px; padding: 3px 8px; }
 """
 
 PAGE = Template(
@@ -146,7 +149,8 @@ PAGE = Template(
 
   <table class="models">
     <thead>
-      <tr><th>Name</th><th>Model</th><th>Address</th><th>Key</th><th></th></tr>
+      <tr><th>Name</th><th>Model</th><th>Address</th><th>Key</th>
+        <th><button type="button" id="model-add" title="add a model to the registry">Add</button></th></tr>
     </thead>
     <tbody>$rows</tbody>
   </table>
@@ -209,6 +213,21 @@ document.getElementById("model-test").addEventListener("click", async () => {
   } catch (error) {
     result.textContent = "error: " + error;
   }
+});
+
+/* A new model: the form is emptied, so that a name can be written in it. */
+document.getElementById("model-add").addEventListener("click", () => {
+  const form = document.getElementById("model-form");
+  form.reset();
+  const field = (id, value) => { document.getElementById(id).value = value; };
+  field("model-entry", "");
+  field("model-name", "");
+  field("model-provider", "");
+  field("api-key", "");
+  document.getElementById("config-message").textContent = "a new model: give it a name and save it";
+  document.getElementById("model-test-result").textContent = "";
+  document.getElementById("model-entry").focus();
+  form.scrollIntoView({behavior: "smooth", block: "nearest"});
 });
 
 /* A row of the table is a model: its own name, its own address, its own key. */
@@ -281,10 +300,10 @@ def _row(fields: dict) -> str:
         f' data-aliases="{html.escape(fields["aliases"])}" data-retries="{html.escape(fields["retries"])}">'
         f"<td><code>{html.escape(fields['label'])}</code></td>"
         f"<td>{html.escape(fields['shown'])}</td>"
-        f"<td>{html.escape(fields['address']) or '(none)'}</td>"
-        f"<td>{html.escape(fields['key'])}</td>"
+        f'<td class="address">{html.escape(fields["address"]) or "(none)"}</td>'
+        f'<td title="{html.escape(fields["key"])}">{html.escape(fields["key"].split(" from ")[0])}</td>'
         '<td class="actions">'
-        '<button type="button" onclick="fillForm(this.closest(\'tr\'))">Save</button>'
+        '<button type="button" onclick="fillForm(this.closest(\'tr\'))">Edit</button>'
         '<button type="button" onclick="testRow(this.closest(\'tr\'))">Test</button>'
         f"{delete}"
         '<div class="result"></div>'

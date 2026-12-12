@@ -1305,7 +1305,8 @@ and `○` (pending).
   model layer. The model itself is configured in the page of the layer
   (`model-access web`): a table of the models the layer knows, and a form
   with the provider, the name, the address, the key and the retries, written
-  to the file of the layer.
+  to the file of the layer. **Add** starts a new model, **Edit** puts one into
+  the form, **Delete** takes it away.
 - **The connectivity test** — a **Test** button on the page of the layer: one
   cheap call, it says whether the model calls the tools at all, and it writes
   nothing. **Save** is a step of its own and does not wait for the test.

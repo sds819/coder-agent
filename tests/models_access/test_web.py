@@ -231,3 +231,20 @@ def test_the_try_out_of_a_row_writes_nothing(page):
     _post(f"{page}/test-row", {"name": "cheap"})
 
     assert config.models()["cheap"] == {"model_name": "not-a-real-provider/nope"}
+
+
+def test_the_list_offers_the_adding_and_the_deleting_of_a_model(page):
+    """A model of the registry is added and taken away from the list of them."""
+    config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    body = _get(page)
+
+    assert 'id="model-add"' in body
+    assert "removeModel(this.closest('tr'))" in body
+
+
+def test_the_page_is_wide_enough_for_the_list(page):
+    """The table of the models wraps at a narrow page: the page takes the width of the window."""
+    body = _get(page)
+
+    assert "width: 80%" in body
