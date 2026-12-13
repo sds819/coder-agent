@@ -145,10 +145,13 @@ def _confinement(config: Config, environment: Any, cwd: Path) -> Confinement | N
 
 def build_store(config: Config) -> SessionStore:
     """The store of the sessions, with the history policy of the configuration."""
-    return SessionStore(
+    store = SessionStore(
         persist=config.history.persistence != "save-none",
         max_bytes=config.history.max_bytes,
+        checkpoints=CheckpointStore(keep=config.checkpoint.keep),
     )
+    """The checkpoints of a session go with it when it is deleted."""
+    return store
 
 
 def build_loop(

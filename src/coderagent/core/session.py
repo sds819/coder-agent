@@ -11,6 +11,7 @@ from pathlib import Path
 
 from models_access.backends import has_price
 
+from coderagent.core.checkpoint import CheckpointStore
 from coderagent.core.events import Event, EventType
 from coderagent.core.telemetry import collect
 from coderagent.paths import config_home
@@ -83,12 +84,21 @@ def default_root() -> Path:
 class SessionStore:
     """Append-only JSONL event log. Replaying the log rebuilds the session."""
 
-    def __init__(self, root: Path | None = None, *, persist: bool = True, max_bytes: int = 0) -> None:
+    def __init__(
+        self,
+        root: Path | None = None,
+        *,
+        persist: bool = True,
+        max_bytes: int = 0,
+        checkpoints: CheckpointStore | None = None,
+    ) -> None:
         self.root = Path(root) if root else default_root()
         self.persist = persist
         """Whether the history is written to the disk. When it is not, the session lives in memory."""
         self.max_bytes = max_bytes
         """The bytes the history of all the sessions may take. 0 means no limit."""
+        self.checkpoints = checkpoints
+        """The checkpoints of the sessions. When it is there, they go with the session they belong to."""
         self._size = 0
         """The bytes the history takes, as far as it is known."""
         self._measured = False
@@ -191,7 +201,7 @@ class SessionStore:
             session.updated_at = event.timestamp
         # The cost of the session is the cost of every call in the log, the sub agents included.
         metrics = collect(events)
-        session.total_cost = metrics.total_cost
+        session.total_cost = max(0.0, metrics.total_cost - self._cost_base(events))
         session.total_tokens = metrics.total_tokens_in + metrics.total_tokens_out
         session.metadata["priced"] = metrics.priced
         """A model without a price: the money of the session is unknown, not zero."""
@@ -255,6 +265,7 @@ class SessionStore:
                     "state": source.state.value,
                     "cwd": str(forked.cwd),
                     "created_at": forked.created_at,
+                    "cost_base": source.total_cost,
                 },
             ),
         )
@@ -277,6 +288,17 @@ class SessionStore:
             ),
         )
         return self.rebuild(side.id)
+
+    def _cost_base(self, events: "list[Event]") -> float:
+        """The money a session had already spent when it was forked.
+
+        A fork keeps the history of its parent, but the money of the parent
+        belongs to the parent: it must not be counted twice.
+        """
+        for index, event in enumerate(events):
+            if event.type == EventType.STATE_CHANGE and "cost_base" in event.payload:
+                return collect(events[:index]).total_cost
+        return 0.0
 
     def _write_meta(self, session: Session) -> None:
         meta = {
@@ -309,6 +331,9 @@ class SessionStore:
         meta = self.meta_path(session_id)
         if meta.exists():
             meta.unlink()
+        if self.checkpoints is not None:
+            """The checkpoints hold the content of the files of the user: they go with the session."""
+            self.checkpoints.remove(session_id)
         return True
 
     def _state_event(self, session_id: str, payload: dict) -> bool:

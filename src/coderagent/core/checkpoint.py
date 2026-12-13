@@ -96,6 +96,14 @@ class CheckpointStore:
                 return checkpoint
         return None
 
+    def remove(self, session_id: str) -> bool:
+        """Delete the checkpoints of a session. Returns whether there were any."""
+        path = self.path(session_id)
+        if not path.exists():
+            return False
+        path.unlink()
+        return True
+
     def _write(self, session_id: str, checkpoints: list[Checkpoint]) -> None:
         self.root.mkdir(parents=True, exist_ok=True)
         path = self.path(session_id)

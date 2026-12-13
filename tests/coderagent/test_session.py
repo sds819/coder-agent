@@ -1,5 +1,6 @@
 import time
 
+from coderagent.core.checkpoint import CheckpointStore
 from coderagent.core.events import Event, EventType
 from coderagent.core.session import Session, SessionState, SessionStore
 
@@ -84,3 +85,35 @@ def test_session_id_and_files(tmp_path):
     assert store.path(session.id) == tmp_path / f"{session.id}.jsonl"
     assert store.meta_path(session.id).exists()
     assert session.id.startswith(time.strftime("%Y%m%d"))
+
+
+def test_a_fork_does_not_inherit_the_money_of_its_parent(tmp_path):
+    """The same money must not be counted in two sessions."""
+    store = SessionStore(tmp_path)
+    session = store.create(tmp_path)
+    store.append(session.id, Event(EventType.ASSISTANT_MESSAGE, session.id, 2.0, {"message": {}, "cost": 1.5}))
+    forked = store.fork(session.id)
+    assert forked.total_cost == 0.0
+    """The fork has not spent anything yet."""
+    store.append(forked.id, Event(EventType.ASSISTANT_MESSAGE, forked.id, 3.0, {"message": {}, "cost": 0.5}))
+    assert store.rebuild(forked.id).total_cost == 0.5
+    assert store.rebuild(session.id).total_cost == 1.5
+
+
+def test_a_side_conversation_does_not_inherit_the_money_of_its_parent(tmp_path):
+    """A conversation that goes aside is a session of its own."""
+    store = SessionStore(tmp_path)
+    session = store.create(tmp_path)
+    store.append(session.id, Event(EventType.ASSISTANT_MESSAGE, session.id, 2.0, {"message": {}, "cost": 1.5}))
+    assert store.side(session.id).total_cost == 0.0
+
+
+def test_the_checkpoints_of_a_deleted_session_go_with_it(tmp_path):
+    """The checkpoints hold the content of the files of the user."""
+    checkpoints = CheckpointStore(tmp_path / "checkpoints")
+    store = SessionStore(tmp_path / "sessions", checkpoints=checkpoints)
+    session = store.create(tmp_path)
+    checkpoints.create(session.id, 1, "file_diff", {"a.txt": "hello"})
+    assert checkpoints.path(session.id).exists()
+    assert store.delete(session.id)
+    assert not checkpoints.path(session.id).exists()
