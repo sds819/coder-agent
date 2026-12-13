@@ -22,13 +22,14 @@ repos:
         exclude: pyproject.toml
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.2
+    rev: v0.17.6
     hooks:
       # Run the linter.
       - id: ruff
         args: ["--fix"]
-      # Run the formatter.
+      # Run the formatter. The documents are not touched: their code is a sample.
       - id: ruff-format
+        exclude: ^docs/
 
   - repo: https://github.com/pre-commit/mirrors-prettier
     rev: "v4.0.0-alpha.8" # Use the sha or tag you want to point at
