@@ -80,7 +80,7 @@ class CheckpointStore:
         )
         checkpoints = self.all(session_id)
         checkpoints.append(checkpoint)
-        self._write(session_id, checkpoints[-self.keep :])
+        self._write(session_id, checkpoints[-self.keep :] if self.keep else [])
         return checkpoint
 
     def all(self, session_id: str) -> list[Checkpoint]:

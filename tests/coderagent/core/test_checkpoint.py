@@ -52,6 +52,14 @@ def test_only_the_last_checkpoints_are_kept(tmp_path):
     assert store.all("session")[0].payload == {"a.py": "v3"}
 
 
+def test_a_store_that_keeps_no_checkpoint_keeps_none(tmp_path):
+    """The slice `[-0:]` is the whole list, so the store has to say it another way."""
+    store = _store(tmp_path)
+    store.keep = 0
+    store.create("session", 1, "file_diff", {"a.py": "v0"})
+    assert store.all("session") == []
+
+
 def test_restoring_puts_the_old_content_back(tmp_path):
     target = tmp_path / "a.py"
     target.write_text("new", encoding="utf-8")
