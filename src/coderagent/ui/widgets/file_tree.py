@@ -1,5 +1,6 @@
 """The tree of the working directory, beside the conversation."""
 
+import asyncio
 import subprocess
 from pathlib import Path
 
@@ -54,6 +55,27 @@ def changed_files(cwd: Path) -> dict[str, str]:
     return changes
 
 
+def read_roots(roots: list[Path]) -> list[list[tuple[Path, str, str]]]:
+    """The entries of every root, with the label of each one.
+
+    The walk of the directories and the question to git take a moment: they
+    happen in a thread, so the screen keeps drawing while they run.
+    """
+    return [_read(root) for root in roots]
+
+
+def _read(root: Path) -> list[tuple[Path, str, str]]:
+    """The entries of one root: the path of each one, its kind and its label."""
+    changes = changed_files(root)
+    entries = []
+    for path, kind in list_entries(root, MAX_DEPTH):
+        relative = path.relative_to(root)
+        label = f"{relative.name}/" if kind == "d" else relative.name
+        mark = mark_of(changes.get(relative.as_posix(), ""))
+        entries.append((path, kind, f"{mark} {label}" if mark else label))
+    return entries
+
+
 class FileTree(Tree):
     """The files of the directories that are open to the agent, with the ones that changed marked."""
 
@@ -67,25 +89,30 @@ class FileTree(Tree):
         """The tree is hidden until the user asks for it."""
 
     def reload(self) -> None:
-        """Read the directories again and show what is there now."""
-        self.clear()
-        for root in self.roots:
-            parent = self.root if len(self.roots) == 1 else self.root.add(root.name + "/", data=root.as_posix())
-            self._fill(parent, root)
+        """Read the directories again and show what is there now.
 
-    def _fill(self, parent, root: Path) -> None:
+        The reading happens in a worker: the tree of a big directory takes a
+        moment, and the interface must not wait for it.
+        """
+        self.run_worker(self._reload, exclusive=True)
+
+    async def _reload(self) -> None:
+        """Read the directories and mount them when they are there."""
+        roots = self.roots
+        entries = await asyncio.to_thread(read_roots, roots)
+        self.clear()
+        for root, listing in zip(roots, entries, strict=True):
+            parent = self.root if len(roots) == 1 else self.root.add(root.name + "/", data=root.as_posix())
+            self._fill(parent, root, listing)
+
+    def _fill(self, parent, root: Path, entries: list[tuple[Path, str, str]]) -> None:
         """The entries of a directory, under the node that holds it."""
-        changes = changed_files(root)
         nodes = {Path("."): parent}
-        for path, kind in list_entries(root, MAX_DEPTH):
+        for path, kind, label in entries:
             relative = path.relative_to(root)
             node_parent = nodes.get(relative.parent)
             if node_parent is None:
                 continue
-            label = f"{relative.name}/" if kind == "d" else relative.name
-            mark = mark_of(changes.get(relative.as_posix(), ""))
-            if mark:
-                label = f"{mark} {label}"
             node = (
                 node_parent.add_leaf(label, data=self._data(path))
                 if kind == "f"
