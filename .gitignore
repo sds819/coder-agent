@@ -9,6 +9,11 @@ traj.json
 .vscode/**
 .coderagent/**
 
+# The model layer lives in its own repository and comes from PyPI. A local copy here
+# would shadow it as a namespace package.
+src/models_access/
+tests/models_access/
+
 # Created by https://www.toptal.com/developers/gitignore/api/python
 # Edit at https://www.toptal.com/developers/gitignore?templates=python
 
