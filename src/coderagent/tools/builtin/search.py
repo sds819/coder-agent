@@ -15,6 +15,8 @@ from coderagent.tools.permissions import glob_to_regex
 IGNORED_DIRS = {".git", "node_modules", "__pycache__", ".venv", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
 GLOB_LIMIT = 200
 GREP_LIMIT = 100
+GREP_MAX_BYTES = 4 * 1024 * 1024
+"""The bytes of a file that a search reads. A bigger file is not searched."""
 CANCEL_EVERY = 64
 """How many files a search reads before it asks whether the turn is still going on."""
 
@@ -134,6 +136,7 @@ class GrepTool:
         lines: list[str] = []
         files: list[str] = []
         counts: list[str] = []
+        too_big: list[str] = []
         total = 0
         for index, path in enumerate(candidates):
             if index % CANCEL_EVERY == 0 and _interrupted(ctx):
@@ -147,9 +150,14 @@ class GrepTool:
             if path.is_symlink() and not ctx.policy.within_bounds(str(path)):
                 """A symlink may lead out of the working directory: the file is not read."""
                 continue
-            if matcher and not matcher.match(path.name if root.is_file() else path.relative_to(root).as_posix()):
+            relative = path.name if root.is_file() else path.relative_to(root).as_posix()
+            if matcher and not matcher.match(relative):
                 continue
             try:
+                if path.stat().st_size > GREP_MAX_BYTES:
+                    """A file that is too big is not read: the memory of the agent is not that big."""
+                    too_big.append(relative)
+                    continue
                 data = path.read_bytes()
             except OSError:
                 continue
@@ -159,16 +167,15 @@ class GrepTool:
                 text = data.decode("utf-8")
             except UnicodeDecodeError:
                 continue
-            hits = [line for line in text.splitlines() if regex.search(line)]
+            hits = [(number, line) for number, line in enumerate(text.splitlines(), start=1) if regex.search(line)]
             if not hits:
                 continue
-            relative = path.name if root.is_file() else path.relative_to(root).as_posix()
             files.append(relative)
             counts.append(f"{relative}:{len(hits)}")
-            for number, line in enumerate(text.splitlines(), start=1):
-                if regex.search(line):
-                    total += 1
-                    if mode == "content" and len(lines) < GREP_LIMIT:
+            total += len(hits)
+            if mode == "content":
+                for number, line in hits:
+                    if len(lines) < GREP_LIMIT:
                         lines.append(f"{relative}:{number}:{line}")
 
         if mode == "files_with_matches":
@@ -178,10 +185,20 @@ class GrepTool:
         else:
             output = "\n".join(lines)
         if not output:
-            return ToolResult(f"No matches for '{pattern}'.")
+            return ToolResult("\n".join([f"No matches for '{pattern}'.", *_too_big_note(too_big)]))
         if mode == "content" and total > len(lines):
             output += f"\n... ({total - len(lines)} more matches not shown, use a more specific pattern)"
+        if too_big:
+            output += "\n" + "\n".join(_too_big_note(too_big))
         return ToolResult(output, metadata={"matches": total, "files": files})
+
+
+def _too_big_note(too_big: list[str]) -> list[str]:
+    """What to say about the files that were too big to search."""
+    if not too_big:
+        return []
+    names = ", ".join(too_big[:5])
+    return [f"... ({len(too_big)} file(s) were too big to search: {names})"]
 
 
 def list_entries(target: Path, depth: int = 1) -> list[tuple[Path, str]]:

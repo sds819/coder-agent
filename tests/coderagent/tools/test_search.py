@@ -82,6 +82,17 @@ def test_grep_skips_binary_files(ctx, tree):
     assert GrepTool().run({"pattern": "value"}, ctx).content == "README.md:2:value here"
 
 
+def test_grep_does_not_read_a_file_that_is_too_big(ctx, tree):
+    """A file that is too big is not read into the memory of the agent."""
+    (tree / "big.txt").write_bytes(b"value here\n" + b"x" * (4 * 1024 * 1024))
+
+    result = GrepTool().run({"pattern": "value"}, ctx)
+
+    assert result.content.startswith("README.md:2:value here")
+    assert "too big to search" in result.content
+    assert "big.txt" in result.content
+
+
 def test_ls_lists_directories_and_files(ctx, tree):
     result = LsTool().run({"path": "."}, ctx)
     assert result.content.splitlines() == ["README.md (19 B)", "pkg/"]
