@@ -227,10 +227,11 @@ class PermissionPolicy:
             if self.sandbox_mode == READ_ONLY and tool in WRITE_TOOLS:
                 """The sandbox is read only: a rule cannot open it either."""
                 return Decision("deny", matched, "the sandbox is read only")
-            denied = self.denied_path(path)
-            if denied:
-                """The denied paths come after the rules: they win over an allow."""
-                return Decision("deny", matched, self._denied_reason(path, denied))
+            for path in self._paths(tool, params):
+                denied = self.denied_path(path)
+                if denied:
+                    """The denied paths come after the rules: they win over an allow."""
+                    return Decision("deny", matched, self._denied_reason(path, denied))
         reason = matched.reason if matched else ""
         if decision == "deny" and not reason:
             """A refusal without a reason leaves the model guessing."""
@@ -283,6 +284,16 @@ class PermissionPolicy:
             """A refusal without a reason leaves the model guessing."""
             reason = self._default_reason(decision)
         return Decision(decision, matched, reason)
+
+    def _paths(self, tool: str, params: dict) -> list[str]:
+        """The paths a call touches. A patch names its files in its text."""
+        if tool == "apply_patch":
+            from coderagent.tools.builtin.patch import touched_paths
+
+            text = params.get("patch")
+            return touched_paths(text) if isinstance(text, str) else []
+        path = str(params.get("path", ""))
+        return [path] if path else []
 
     def _restriction_reason(self, tool: str, params: dict) -> str:
         """Why this call is not one of the calls the command may make."""

@@ -358,6 +358,15 @@ def test_a_denied_path_is_denied_for_a_command_that_names_it(tmp_path):
     assert policy.check("bash", {"command": "cat main.py"}) == "allow"
 
 
+def test_a_denied_path_is_denied_for_a_patch_that_touches_it(tmp_path):
+    """The patch names its files in its text: the denial reaches them."""
+    policy = PermissionPolicy(PermissionMode.DEFAULT, [], cwd=tmp_path, deny_paths=["*.env", "secrets/**"])
+    patch = "*** Begin Patch\n*** Update File: .env\n@@\n-a\n+b\n*** End Patch"
+    assert policy.check("apply_patch", {"patch": patch}) == "deny"
+    assert policy.check("apply_patch", {"patch": patch.replace(".env", "secrets/key")}) == "deny"
+    assert policy.check("apply_patch", {"patch": patch.replace(".env", "main.py")}) == "ask"
+
+
 def test_a_denied_path_holds_in_bypass(tmp_path):
     policy = PermissionPolicy(PermissionMode.BYPASS, [], cwd=tmp_path, deny_paths=["*.env"])
     assert policy.check("read", {"path": ".env"}) == "deny"
