@@ -431,6 +431,10 @@ def settle(loop: AgentLoop, config: Config, cwd: Path) -> Reflection:
         return Reflection()
 
 
+_settle = settle
+"""The wrapper under another name: `run_turn` has a parameter called `settle`."""
+
+
 def run_turn(
     task: str,
     config: Config,
@@ -442,7 +446,14 @@ def run_turn(
     permission_mode: str | None = None,
     output_schema: dict | None = None,
     remember: Callable[[str, str, bool], None] | None = None,
+    settle: bool = True,
 ) -> TurnResult:
+    """Run one turn and return what it did.
+
+    The session is settled in the memory when the turn is over. A program that
+    calls the agent says `settle=False` when it does not want the extra call
+    of the model that the reflection is.
+    """
     loop = build_loop(
         config,
         cwd,
@@ -456,9 +467,9 @@ def run_turn(
     try:
         result = loop.run_turn(task)
         """A session that ends is settled in the memory, the same way as in the interface."""
-        if result.stop_reason not in ("error", "cost_exceeded"):
+        if settle and result.stop_reason not in ("error", "cost_exceeded"):
             """A turn that failed or ran out of budget has nothing to remember, and no money to do it."""
-            settle(loop, config, cwd)
+            _settle(loop, config, cwd)
         result.session_cost = collect(loop.store.events(loop.session.id)).total_cost or loop.session.total_cost
         """What the whole session cost, read from the event log.
 

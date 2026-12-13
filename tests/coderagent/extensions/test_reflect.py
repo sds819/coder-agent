@@ -421,6 +421,23 @@ def test_a_run_does_not_settle_when_the_memory_is_off(tmp_path):
     assert not project_memory_path(tmp_path, config.memory).exists()
 
 
+def test_a_run_does_not_settle_when_the_caller_says_no(tmp_path):
+    """A program that calls the agent does not pay for a reflection it did not ask for."""
+    config = Config()
+    config.memory = _memory(tmp_path)
+    model = ScriptedModel([{"role": "assistant", "content": "done"}])
+    run_turn(
+        "fix the bug",
+        config,
+        cwd=tmp_path,
+        model=model,
+        store=SessionStore(tmp_path / "sessions"),
+        settle=False,
+    )
+    assert len(model.calls) == 1
+    assert not project_memory_path(tmp_path, config.memory).exists()
+
+
 def test_a_run_survives_a_reflection_that_fails(tmp_path):
     """The reflection is a nice extra: it must not break the run."""
     config = Config()
