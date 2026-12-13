@@ -1,5 +1,6 @@
 """What the model sees: system prompt, instructions, summary, then the recent history."""
 
+import time
 from pathlib import Path
 
 from models_access.cache_control import CACHE_BREAKPOINT
@@ -118,6 +119,30 @@ def test_the_token_ratio_keeps_more_of_the_history(tmp_path):
     assert engine._cut_index() == 18
     engine.config.keep_recent_token_ratio = 0.4
     assert engine._cut_index() < 18
+
+
+def test_the_tokens_of_the_history_are_counted_once(tmp_path):
+    """The cut is found without counting the same suffix again and again.
+
+    The candidates of a cut are the turns of the history, and every one of them
+    was counted from its end: a long session paid for a second count of the
+    whole history on every round.
+    """
+    engine = make_engine(tmp_path)
+    engine.history.messages = [
+        message
+        for index in range(800)
+        for message in (
+            {"role": "user", "content": f"q{index} " + "x" * 40},
+            {"role": "assistant", "content": f"a{index} " + "y" * 40},
+        )
+    ]
+
+    start = time.perf_counter()
+    cut = engine._cut_index()
+
+    assert time.perf_counter() - start < 2.0
+    assert cut > 0
 
 
 def test_the_user_memory_and_the_project_memory_are_loaded(tmp_path):

@@ -482,20 +482,22 @@ class ContextEngine:
         target = self.guard.target() - estimate_tokens(self._fixed_messages()) - estimate_tokens([], self.tools)
         """The fixed part of the request and the schemas of the tools are in every
         request, so the kept window only gets what is left of the budget."""
+        sizes = _suffix_sizes(messages)
+        """The tokens of every suffix are counted once: the candidates are many, the history is long."""
         if force:
             """The provider refused the context: only the last turn is kept."""
             cut = starts[-1]
-            return cut if estimate_tokens(messages[cut:]) <= target else _inside_cut(messages, cut, target)
+            return cut if sizes[cut] <= target else _inside_cut(messages, cut, target, sizes)
         budget = int(self.config.context_window * self.config.keep_recent_token_ratio)
         cut = earliest
         for index in candidates:
-            if index <= earliest and estimate_tokens(messages[index:]) >= budget:
+            if index <= earliest and sizes[index] >= budget:
                 cut = index
-        while cut < len(messages) and estimate_tokens(messages[cut:]) > target:
+        while cut < len(messages) and sizes[cut] > target:
             later = [index for index in candidates if index > cut]
             if not later:
                 """Even the last turn does not fit: cut inside it."""
-                cut = _inside_cut(messages, cut, target)
+                cut = _inside_cut(messages, cut, target, sizes)
                 break
             cut = later[0]
         return cut
@@ -601,7 +603,7 @@ class ContextEngine:
                 known.add(block.path)
 
 
-def _inside_cut(messages: list[dict], cut: int, limit: int) -> int:
+def _inside_cut(messages: list[dict], cut: int, limit: int, sizes: list[int] | None = None) -> int:
     """A cut inside the last turn, for when even that turn does not fit.
 
     The kept window starts with an assistant message: the tool calls whose results
@@ -612,7 +614,7 @@ def _inside_cut(messages: list[dict], cut: int, limit: int) -> int:
     inside = [index for index in range(cut + 1, len(messages)) if messages[index].get("role") == "assistant"]
     if not inside:
         return cut
-    sizes = _suffix_sizes(messages)
+    sizes = sizes if sizes is not None else _suffix_sizes(messages)
     for index in reversed(inside):
         if sizes[index] <= limit:
             return index
