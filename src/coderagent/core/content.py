@@ -75,6 +75,27 @@ def describe_message(content) -> str:
     return f"{text}\n{note}".strip()
 
 
+def without_images(content):
+    """The content of a message, with the pictures left out.
+
+    The log holds the text of a message. A picture is a base64 of megabytes,
+    and the log is not the place for it: it becomes a note.
+    """
+    if not content or isinstance(content, str):
+        return content
+    return [
+        part
+        if part.get("type") == "text"
+        else {"type": "text", "text": f"[{MODALITY_PARTS.get(part.get('type'), part.get('type'))} attached]"}
+        for part in content
+    ]
+
+
+def message_without_images(message: dict) -> dict:
+    """The message, with the pictures in its content left out."""
+    return {**message, "content": without_images(message.get("content"))}
+
+
 def modalities_of(content) -> set[str]:
     """The kinds of content that are not text in a message."""
     if not content or isinstance(content, str):
@@ -149,8 +170,10 @@ __all__ = [
     "describe_message",
     "image_tokens",
     "images_of",
+    "message_without_images",
     "modalities_of",
     "parts",
     "text_of",
     "with_text",
+    "without_images",
 ]

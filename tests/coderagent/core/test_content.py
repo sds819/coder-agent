@@ -48,6 +48,16 @@ def test_the_user_sees_that_an_image_is_attached():
     assert describe_message("plain") == "plain"
 
 
+def test_a_picture_becomes_a_note_in_the_log():
+    """The log holds the text of a message: a picture is megabytes of base64."""
+    message = parts("look", ["data:image/png;base64,AAAA"])
+    kept = content.without_images(message)
+    assert "AAAA" not in str(kept)
+    assert text_of(kept) == "look\n[image attached]"
+    assert content.without_images("plain") == "plain"
+    assert content.message_without_images({"role": "user", "content": message})["content"] == kept
+
+
 def test_the_image_of_a_file_becomes_a_data_url(tmp_path):
     path = tmp_path / "shot.png"
     path.write_bytes(_png())

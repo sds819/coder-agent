@@ -217,6 +217,20 @@ def test_restore_rebuilds_the_history_from_the_events(tmp_path):
     ]
 
 
+def test_the_log_of_a_session_holds_a_note_of_a_picture(tmp_path):
+    """The log holds the text of a message: a picture is megabytes of base64."""
+    from coderagent.core.content import parts
+
+    store = SessionStore(tmp_path / "sessions")
+    session = store.create(tmp_path)
+    engine = ContextEngine(session, store, EventBus(), ContextConfig(), FakeModel(), cwd=tmp_path)
+    engine.append({"role": "user", "content": parts("look at this", ["data:image/png;base64,AAAA"])})
+
+    logged = store.path(session.id).read_text(encoding="utf-8")
+    assert "AAAA" not in logged
+    assert "[image attached]" in logged
+
+
 def _call(call_id: str, name: str = "read") -> dict:
     """A tool call of the model, in the shape of a provider."""
     return {"id": call_id, "type": "function", "function": {"name": name, "arguments": "{}"}}

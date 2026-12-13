@@ -12,6 +12,7 @@ from pathlib import Path
 from models_access.backends import has_price
 
 from coderagent.core.checkpoint import CheckpointStore
+from coderagent.core.content import text_of
 from coderagent.core.events import Event, EventType
 from coderagent.core.telemetry import collect
 from coderagent.paths import config_home
@@ -195,7 +196,7 @@ class SessionStore:
                     session.turn_count += 1
                     if not session.summary:
                         """The first question of the session is what the list shows."""
-                        session.summary = summarize(payload.get("original") or payload.get("content", ""))
+                        session.summary = summarize(text_of(payload.get("original") or payload.get("content", "")))
             elif event.type == EventType.TOOL_RESULT and payload.get("todos"):
                 session.metadata["todos"] = payload["todos"]
             elif event.type == EventType.TURN_END:

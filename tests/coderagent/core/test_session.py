@@ -85,6 +85,23 @@ def test_a_long_question_is_cut_short(tmp_path):
     assert len(summary) == 41
 
 
+def test_the_title_of_a_session_with_an_image_is_the_text(tmp_path):
+    """The title is what the user asked, not the parts of the message."""
+    store = SessionStore(tmp_path / "sessions")
+    session = store.create(tmp_path)
+    store.append(
+        session.id,
+        Event(
+            type=EventType.USER_MESSAGE,
+            session_id=session.id,
+            timestamp=1.0,
+            payload={"content": [{"type": "text", "text": "what is this?"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}]},
+        ),
+    )
+
+    assert store.rebuild(session.id).summary == "what is this?"
+
+
 def test_a_session_that_is_not_there_cannot_be_named(tmp_path):
     store = SessionStore(tmp_path / "sessions")
     assert store.rename("nope", "the bug of monday") is False

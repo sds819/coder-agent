@@ -21,6 +21,7 @@ from models_access.cache_control import CACHE_BREAKPOINT
 
 from coderagent.config.schema import ContextConfig, MemoryConfig
 from coderagent.core.budget import BudgetGuard, context_window_for
+from coderagent.core.content import message_without_images, without_images
 from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.history import History
 from coderagent.core.instructions import InstructionBlock, load_instructions, once_per_file, subdirectory_instructions
@@ -204,7 +205,12 @@ class ContextEngine:
             self._record(message)
 
     def _record(self, message: dict, original: str = "", ephemeral: str = "", injected: bool = False) -> None:
-        """The event log is the source of truth, so every message goes into it."""
+        """The event log is the source of truth, so every message goes into it.
+
+        The pictures of a message are not written to the log: they are megabytes
+        of base64, and the log holds the text of the message. The interfaces see
+        the pictures all the same, while the session is running.
+        """
         role = message.get("role")
         if role == "user":
             event_type = EventType.USER_MESSAGE
@@ -214,17 +220,22 @@ class ContextEngine:
             if injected:
                 """The agent told itself to try again: the user did not send a turn."""
                 payload["injected"] = True
+            kept = {**payload, "content": without_images(payload["content"])}
         elif role == "assistant":
             event_type = EventType.ASSISTANT_MESSAGE
             payload = {"message": message, "cost": message.get("extra", {}).get("cost", 0.0)}
+            kept = {**payload, "message": message_without_images(message)}
         elif role == "tool":
             event_type = EventType.TOOL_RESULT
             payload = {"messages": [message], "todos": self.session.metadata.get("todos", [])}
+            kept = payload
         else:
             return
-        event = Event(type=event_type, session_id=self.session.id, timestamp=time.time(), payload=payload)
-        self.bus.publish(event)
-        self.store.append(self.session.id, event)
+        timestamp = time.time()
+        self.bus.publish(Event(type=event_type, session_id=self.session.id, timestamp=timestamp, payload=payload))
+        self.store.append(
+            self.session.id, Event(type=event_type, session_id=self.session.id, timestamp=timestamp, payload=kept)
+        )
 
     # -- assembly --------------------------------------------------------
 
