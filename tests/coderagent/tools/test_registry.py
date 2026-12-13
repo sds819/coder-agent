@@ -28,10 +28,10 @@ def test_schemas_are_openai_compatible():
     ]
 
 
-def test_registering_the_same_name_twice_overwrites_it():
+def test_registering_the_same_name_twice_keeps_the_first_one():
     registry = ToolRegistry([_Dummy("alpha"), _Dummy("alpha", "second")])
     assert registry.names() == ["alpha"]
-    assert registry.get("alpha").description == "second"
+    assert registry.get("alpha").description == "dummy"
     assert registry.get("missing") is None
 
 
@@ -63,6 +63,15 @@ def test_registering_a_tool_with_a_duplicate_name_is_reported(caplog):
     registry = ToolRegistry()
     registry.register(_Dummy("alpha"))
     registry.register(_Dummy("alpha"))
+    assert "already registered" in caplog.text
+
+
+def test_a_tool_that_is_already_registered_does_not_take_its_name(caplog):
+    registry = ToolRegistry()
+    first = _Dummy("alpha")
+    registry.register(first)
+    registry.register(_Dummy("alpha", "second"))
+    assert registry.get("alpha") is first
     assert "already registered" in caplog.text
 
 

@@ -12,7 +12,7 @@ import pytest
 
 from coderagent.config.schema import MCPConfig, MCPServerConfig
 from coderagent.testing.factory import build_context
-from coderagent.tools.mcp import MCPClient, MCPManager, tool_name
+from coderagent.tools.mcp import MCPClient, MCPManager, MCPTool, tool_name, unique_tools
 
 pytest.importorskip("mcp")
 
@@ -169,6 +169,18 @@ def test_the_tools_of_the_server_are_named_after_the_server(tmp_path):
     client.stop()
     assert [tool.name for tool in tools] == ["mcp__echo__echo"]
     assert tool_name("echo", "echo") == "mcp__echo__echo"
+
+
+def test_the_tools_of_two_servers_with_the_same_name_do_not_shadow_each_other(caplog):
+    """The server `a` with the tool `b__c` is named like the server `a__b` with the tool `c`."""
+    one = MCPClient(MCPServerConfig(name="a", command="echo"))
+    two = MCPClient(MCPServerConfig(name="a__b", command="echo"))
+    tools = [
+        MCPTool(one, tool_name("a", "b__c"), "b__c", "first", {}),
+        MCPTool(two, tool_name("a__b", "c"), "c", "second", {}),
+    ]
+    assert [tool.name for tool in unique_tools(tools)] == ["mcp__a__b__c"]
+    assert "same name" in caplog.text
 
 
 def test_only_the_tools_that_are_allowed_are_seen(tmp_path):

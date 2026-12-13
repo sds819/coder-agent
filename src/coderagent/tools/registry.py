@@ -36,7 +36,9 @@ class ToolRegistry:
 
     def register(self, tool: Tool) -> None:
         if tool.name in self._tools:
-            logger.warning("Tool '%s' is already registered, overwriting it", tool.name)
+            """The first tool keeps the name: a tool that comes later cannot take it."""
+            logger.error("Tool '%s' is already registered, the other one is not used", tool.name)
+            return
         self._tools[tool.name] = tool
 
     def get(self, name: str) -> Tool | None:

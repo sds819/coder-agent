@@ -35,6 +35,33 @@ def tool_name(server: str, tool: str) -> str:
     return f"mcp__{server}__{tool}"
 
 
+def unique_tools(tools: list["MCPTool"]) -> list["MCPTool"]:
+    """The tools whose names are free.
+
+    Two servers may name their tools so that the names of the agent collide: the
+    server `a` with the tool `b__c` is called `mcp__a__b__c`, and so is the
+    server `a__b` with the tool `c`. The first tool keeps the name and the
+    other one is dropped, so that no server takes the name of another one.
+    """
+    owners: dict[str, str] = {}
+    kept: list[MCPTool] = []
+    for tool in tools:
+        server = tool.client.config.name
+        owner = owners.get(tool.name)
+        if owner is not None:
+            logger.error(
+                "The tool '%s' of the server '%s' has the same name as the tool of the server '%s'. "
+                "Only the first one is used.",
+                tool.name,
+                server,
+                owner,
+            )
+            continue
+        owners[tool.name] = server
+        kept.append(tool)
+    return kept
+
+
 class MCPTool:
     """A tool of an MCP server, seen from the agent."""
 
@@ -254,7 +281,7 @@ class MCPManager:
             client = MCPClient(server, self.bus, self.config.timeout)
             self.clients.append(client)
             tools.extend(client.start())
-        return tools
+        return unique_tools(tools)
 
     def status(self) -> dict[str, str]:
         """The state of every server, by name."""
