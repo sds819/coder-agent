@@ -72,6 +72,9 @@ jobs:
         run: uv run --locked --extra full ruff check .
       - name: Run pytest
         run: uv run --locked --extra full pytest -v --cov --cov-branch --cov-report=xml -n auto -m "not slow"
+      - name: Run the slow tests
+        if: matrix.python-version == '3.11'
+        run: uv run --locked --extra full pytest -v -m "slow"
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v7
         with:
