@@ -173,10 +173,11 @@ EMBEDDED_PATH = re.compile(r"""['"(]\s*(/[^\s'"()]+)""")
 
 
 def segments(command: str) -> list[str]:
-    """The parts of a command: what a shell would run one after the other.
+    r"""The parts of a command: what a shell would run one after the other.
 
     A substitution runs a command too: what is inside `$(...)` or between
-    backticks is a part of its own, so it is judged on its own.
+    backticks is a part of its own, so it is judged on its own. A backslash
+    hides the character behind it, so `\;` is not a separator.
     """
     parts: list[str] = []
     current: list[str] = []
@@ -185,6 +186,12 @@ def segments(command: str) -> list[str]:
     index = 0
     while index < len(command):
         char = command[index]
+        if char == "\\" and quote != "'":
+            r"""A backslash hides the character behind it: `\;` is not a separator."""
+            current.append(char)
+            current.append(command[index + 1 : index + 2])
+            index += 2
+            continue
         if quote:
             current.append(char)
             if char == quote:
@@ -203,6 +210,11 @@ def segments(command: str) -> list[str]:
             parts.extend(nested)
             current, nested = [], []
             index += 1
+        elif char == "&" and not _redirect(current, command[index + 1 : index + 2]):
+            """A background operator runs the next command too."""
+            parts.append("".join(current))
+            parts.extend(nested)
+            current, nested = [], []
         elif char in ";|\n":
             parts.append("".join(current))
             parts.extend(nested)
@@ -213,6 +225,11 @@ def segments(command: str) -> list[str]:
     parts.append("".join(current))
     parts.extend(nested)
     return [part.strip() for part in parts if part.strip()]
+
+
+def _redirect(previous: list[str], following: str) -> bool:
+    """Whether an ampersand belongs to a redirection, like `2>&1` or `&>file`."""
+    return previous[-1:] == [">"] or following == ">"
 
 
 def _inside(command: str, start: int, closer: str) -> tuple[str, int]:

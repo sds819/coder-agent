@@ -127,6 +127,12 @@ def test_an_include_directory_makes_an_outside_path_allowed(tmp_path):
     assert policy.check("read", {"path": str(tmp_path / "vendor" / "lib.py")}) == "allow"
 
 
+def test_a_command_that_hides_a_dangerous_one_behind_an_operator_is_not_allowed(tmp_path):
+    policy = PermissionPolicy(PermissionMode.DEFAULT, [], cwd=tmp_path)
+    assert policy.check("bash", {"command": "ls & rm -rf important"}) != "allow"
+    assert policy.check("bash", {"command": 'echo \\"; rm -rf important'}) != "allow"
+
+
 def test_evaluate_reports_the_rule_that_was_hit(tmp_path):
     policy = PermissionPolicy(
         PermissionMode.DEFAULT,

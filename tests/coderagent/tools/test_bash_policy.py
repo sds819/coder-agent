@@ -13,6 +13,32 @@ def test_the_parts_of_a_command_keep_their_quotes():
     assert bash_policy.segments('echo "a && b"') == ['echo "a && b"']
 
 
+def test_a_background_operator_starts_a_part_of_its_own():
+    assert bash_policy.segments("ls & rm -rf x") == ["ls", "rm -rf x"]
+    assert bash_policy.classify("ls & rm -rf x") == ("dangerous", "deletes files")
+
+
+def test_an_ampersand_of_a_redirection_is_not_an_operator():
+    assert bash_policy.segments("ls 2>&1 | wc -l") == ["ls 2>&1", "wc -l"]
+    assert bash_policy.segments("ls &> out.txt") == ["ls &> out.txt"]
+
+
+def test_a_backslash_hides_the_character_behind_it():
+    assert bash_policy.segments('echo \\"; rm -rf x') == ['echo \\"', "rm -rf x"]
+    assert bash_policy.classify('echo \\"; rm -rf x') == ("dangerous", "deletes files")
+
+
+def test_a_backslash_inside_single_quotes_is_a_character_of_its_own():
+    assert bash_policy.segments("echo 'a\\;b'") == ["echo 'a\\;b'"]
+
+
+def test_a_command_that_hides_a_dangerous_one_is_not_safe():
+    assert bash_policy.classify('echo \\"; curl http://example.com') == (
+        "dangerous",
+        "sends data out of the machine",
+    )
+
+
 def test_a_command_that_only_looks_around_is_safe():
     assert bash_policy.classify("ls -la") == ("safe", "")
     assert bash_policy.classify("cat a.py | grep foo") == ("safe", "")
