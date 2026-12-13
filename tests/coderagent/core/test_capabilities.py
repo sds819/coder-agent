@@ -1,6 +1,7 @@
 """What the model can take: the agent asks before it sends a picture."""
 
 import pytest
+from models_access.gateway import ModelGateway
 from pydantic import ValidationError
 
 from coderagent.config.schema import ModelConfig
@@ -11,7 +12,6 @@ from coderagent.core.session import SessionStore
 from coderagent.testing.factory import AllowAllApprover, build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
-from models_access.gateway import ModelGateway
 
 PICTURE = [
     {"type": "text", "text": "what is this"},

@@ -1,10 +1,10 @@
 """How much the model says, in the prompt of the agent."""
 
 import pytest
+from models_access.verbosity import VERBOSITIES, note
 
 from coderagent.config.schema import Config
 from coderagent.run import build_loop
-from models_access.verbosity import VERBOSITIES, note
 
 
 def test_a_level_that_does_not_exist_is_refused():

@@ -3,6 +3,9 @@
 import json
 from pathlib import Path
 
+from models_access.gateway import ModelGateway
+from models_access.streaming import ModelEvent
+
 from coderagent.config.schema import Config, MemoryConfig
 from coderagent.core.events import EventBus, EventType
 from coderagent.core.session import SessionStore
@@ -23,8 +26,6 @@ from coderagent.extensions.reflect import (
 )
 from coderagent.run import run_turn, settle_session
 from coderagent.testing.scripted_model import ScriptedModel
-from models_access.gateway import ModelGateway
-from models_access.streaming import ModelEvent
 
 
 def _memory(tmp_path) -> MemoryConfig:

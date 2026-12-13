@@ -5,13 +5,14 @@ import threading
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from models_access.gateway import ModelGateway
+
 from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.loop import AgentLoop
 from coderagent.core.otel import OtlpExporter, build_trace
 from coderagent.core.session import SessionStore
 from coderagent.testing.factory import build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
-from models_access.gateway import ModelGateway
 
 
 class _Collector(BaseHTTPRequestHandler):

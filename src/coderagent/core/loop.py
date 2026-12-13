@@ -6,6 +6,9 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
+from models_access.gateway import ModelGateway, is_context_overflow
+from models_access.streaming import ModelEvent, message_from_events
+
 from coderagent.config.schema import ContextConfig
 from coderagent.core import schema
 from coderagent.core.capabilities import TAKES, probe, support
@@ -19,8 +22,6 @@ from coderagent.core.session import Session, SessionState, SessionStore
 from coderagent.core.tokens import trim_text
 from coderagent.environments import is_local
 from coderagent.tools.permissions import PermissionMode
-from models_access.gateway import ModelGateway, is_context_overflow
-from models_access.streaming import ModelEvent, message_from_events
 
 logger = logging.getLogger("coderagent.core.loop")
 

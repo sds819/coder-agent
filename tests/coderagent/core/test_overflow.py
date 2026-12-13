@@ -1,13 +1,13 @@
 """The context overflow fallback: the provider says the context is too big, we compact and resend."""
 
 import litellm
+from models_access.gateway import ModelGateway, is_context_overflow
+from models_access.streaming import ModelEvent
 
 from coderagent.core.events import EventBus
 from coderagent.core.loop import AgentLoop
 from coderagent.core.session import SessionStore
 from coderagent.testing.factory import build_executor
-from models_access.gateway import ModelGateway, is_context_overflow
-from models_access.streaming import ModelEvent
 
 
 class StreamableModel:

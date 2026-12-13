@@ -12,8 +12,9 @@ import zlib
 from collections.abc import Callable
 from functools import cache
 
-from coderagent.core.content import parts
 from models_access.litellm import litellm_module
+
+from coderagent.core.content import parts
 
 MODALITIES = {
     "image": "supports_vision",

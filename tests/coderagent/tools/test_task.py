@@ -6,6 +6,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from models_access.gateway import ModelGateway
+
 from coderagent.config.schema import ContextConfig, HookCommand, HookConfig, HookMatcher
 from coderagent.core.events import EventType
 from coderagent.core.session import SessionStore
@@ -21,7 +23,6 @@ from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.builtin import build_registry
 from coderagent.tools.builtin.task import TaskTool
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
-from models_access.gateway import ModelGateway
 
 SPEC = """---
 name: finder

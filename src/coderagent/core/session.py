@@ -9,10 +9,11 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
+from models_access.backends import has_price
+
 from coderagent.core.events import Event, EventType
 from coderagent.core.telemetry import collect
 from coderagent.paths import config_home
-from models_access.backends import has_price
 
 logger = logging.getLogger("coderagent.core.session")
 

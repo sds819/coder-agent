@@ -143,11 +143,12 @@ def test_the_rewind_survives_a_restart(tmp_path):
 def test_a_write_tool_takes_a_checkpoint_first(tmp_path):
     import json
 
+    from models_access.gateway import ModelGateway
+
     from coderagent.core.loop import AgentLoop
     from coderagent.testing.factory import build_context, build_executor
     from coderagent.testing.scripted_model import ScriptedModel
     from coderagent.tools.permissions import PermissionMode, PermissionPolicy
-    from models_access.gateway import ModelGateway
 
     (tmp_path / "a.py").write_text("old\n", encoding="utf-8")
     store = SessionStore(tmp_path / "sessions")

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from models_access.gateway import ModelGateway
+
 from coderagent.config.schema import Config
 from coderagent.core.events import EventBus
 from coderagent.core.loop import AgentLoop
@@ -11,7 +13,6 @@ from coderagent.testing.factory import build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import CommandContext, run
-from models_access.gateway import ModelGateway
 
 
 def _context(tmp_path: Path) -> tuple[CommandContext, list[str], list]:

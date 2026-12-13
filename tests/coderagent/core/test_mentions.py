@@ -1,5 +1,7 @@
 """The files a user mentions: `@path` in a prompt and `/mention <path>`."""
 
+from models_access.gateway import ModelGateway
+
 from coderagent.core.events import EventBus
 from coderagent.core.loop import AgentLoop
 from coderagent.core.mentions import expand
@@ -7,7 +9,6 @@ from coderagent.core.session import SessionStore
 from coderagent.testing.factory import build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionPolicy, Rule
-from models_access.gateway import ModelGateway
 
 
 def _policy(cwd, rules=None) -> PermissionPolicy:

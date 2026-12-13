@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 import yaml
+from models_access.config import read as read_layer
 from pydantic import BaseModel, ValidationError
 
 from coderagent.compat import get_config_from_spec, recursive_merge
@@ -11,7 +12,6 @@ from coderagent.config.schema import Config
 from coderagent.core.os_sandbox import FULL_ACCESS, MODES
 from coderagent.core.trust import tightened, waiting, without_untrusted
 from coderagent.paths import config_home
-from models_access.config import read as read_layer
 
 DEFAULTS_PATH = Path(__file__).parent / "defaults.yaml"
 PROJECT_CONFIG = Path(".coderagent") / "config.yaml"

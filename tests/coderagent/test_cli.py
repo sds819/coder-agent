@@ -6,6 +6,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from models_access.config import settings_path
 from typer.testing import CliRunner
 
 from coderagent.config.loader import load_config
@@ -13,7 +14,6 @@ from coderagent.core.session import SessionStore
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.ui.cli import app, main_impl
 from coderagent.version import __version__
-from models_access.config import settings_path
 
 
 def _config(tmp_path, monkeypatch):

@@ -10,6 +10,7 @@ import threading
 import time
 from pathlib import Path
 
+from models_access.litellm import warm_up_litellm
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Input, Tree
@@ -40,7 +41,6 @@ from coderagent.ui.widgets import (
 from coderagent.ui.widgets.diff_view import prospective_diff
 from coderagent.ui.widgets.path_suggester import PathSuggester
 from coderagent.ui.widgets.session_picker import SessionPicker
-from models_access.litellm import warm_up_litellm
 
 WRITE_TOOLS = {"write", "edit", "multi_edit", "apply_patch"}
 logger = logging.getLogger("coderagent.ui")

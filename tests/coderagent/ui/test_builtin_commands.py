@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from models_access.config import settings_path
+from models_access.gateway import ModelGateway
 
 from coderagent.config.schema import Config
 from coderagent.core.checkpoint import CheckpointStore
@@ -19,8 +21,6 @@ from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 from coderagent.ui.commands import COMMANDS, CommandContext, find, load_builtins, run
 from coderagent.version import __version__
-from models_access.config import settings_path
-from models_access.gateway import ModelGateway
 
 
 def _context(tmp_path, responses=None) -> tuple[CommandContext, list[str]]:

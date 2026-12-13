@@ -13,12 +13,12 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from models_access import config as layer_config
 
 from coderagent.config.loader import DEFAULTS_PATH
 from coderagent.config.schema import PURPOSES, ModelConfig, PermissionConfig, check_routing_rule
 from coderagent.paths import config_home
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode
-from models_access import config as layer_config
 
 PERMISSION_MODES = [mode.value for mode in PermissionMode]
 """The permission modes the browser can choose from."""
