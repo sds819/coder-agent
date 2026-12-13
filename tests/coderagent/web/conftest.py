@@ -42,7 +42,7 @@ def make_client(tmp_path):
             config_spec=[str(spec)],
             **kwargs,
         )
-        client = TestClient(app, headers={"X-Coder-Client": "1"})
+        client = TestClient(app, base_url="http://127.0.0.1", headers={"X-Coder-Client": "1"})
         clients.append(client)
         return client
 

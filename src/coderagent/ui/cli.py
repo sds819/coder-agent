@@ -9,6 +9,8 @@ import time
 from pathlib import Path
 
 import typer
+from models_access.backends import priced_name
+from models_access.protocols import ModelBackend
 from pydantic import ValidationError
 
 from coderagent.config.loader import load_config, problems
@@ -18,8 +20,6 @@ from coderagent.run import build_loop, build_store, remember_capability, run_tur
 from coderagent.ui.render import last_message, render
 from coderagent.ui.spinner import TerminalDots
 from coderagent.version import __version__
-from models_access.backends import priced_name
-from models_access.protocols import ModelBackend
 
 app = typer.Typer(rich_markup_mode="rich", invoke_without_command=True, no_args_is_help=False)
 
@@ -274,10 +274,11 @@ def model_command(
     The key on the command line stays in the history of the shell: the
     environment variable of the provider is the safer place for it.
     """
-    from coderagent.config import writer
-    from coderagent.models import check, settings
     from models_access.config import settings_path
     from models_access.settings import view_text
+
+    from coderagent.config import writer
+    from coderagent.models import check, settings
 
     payload = {
         key: value
@@ -314,8 +315,10 @@ def web(
 ) -> None:
     """Run the agent in the browser.
 
-    There is no authentication: everybody who can reach the address can drive the
-    agent in the working directory, so keep it on 127.0.0.1.
+    The server answers to the machine itself and to no other name: a page
+    somewhere else may not drive the agent through it. There is no
+    authentication, so everybody who reaches the address can drive the agent
+    in the working directory, and it is kept on 127.0.0.1 for that reason.
     """
     from coderagent.web.server import serve
 

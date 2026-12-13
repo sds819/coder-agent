@@ -7,6 +7,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from models_access.protocols import ModelBackend
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from coderagent.config.loader import load_config
 from coderagent.config.schema import Config
@@ -17,9 +19,11 @@ from coderagent.web.i18n import COOKIE, DEFAULT_LANGUAGE, LANGUAGES, STRINGS, La
 from coderagent.web.sessions import SessionRegistry
 from coderagent.web.skills_api import router as skills_router
 from coderagent.web.theme import theme_of
-from models_access.protocols import ModelBackend
 
 TEMPLATES = Path(__file__).parent / "templates"
+
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "[::1]")
+"""The hosts of the machine itself. Only the user of the machine reaches them."""
 
 
 def available_languages() -> tuple[Language, ...]:
@@ -37,17 +41,23 @@ def create_app(
     model: ModelBackend | None = None,
     config_spec: list[str] | None = None,
     permission_mode: str | None = None,
+    allowed_hosts: list[str] | None = None,
 ) -> FastAPI:
     """The web interface of the coding agent.
 
     `config` is the configuration the server started with. A new session reads
     the configuration files again, so what the user writes in the settings page
     is picked up by the sessions that come after it.
+
+    `allowed_hosts` are the hosts the server answers to. Only the machine
+    itself answers to the loopback: a page that points the browser at the
+    agent through another name must not reach it.
     """
     cwd = Path(cwd)
     spec = list(config_spec or [])
     registry = SessionRegistry(config, cwd, store=store, model=model, permission_mode=permission_mode, config_spec=spec)
     app = FastAPI(title="coderagent", docs_url="/api/docs")
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts or LOOPBACK_HOSTS))
     app.state.registry = registry
     app.state.cwd = cwd
     app.state.config = config

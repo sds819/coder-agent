@@ -4,7 +4,7 @@ import socket
 
 import pytest
 
-from coderagent.web.server import check_address
+from coderagent.web.server import allowed_hosts, check_address
 
 
 def test_the_browser_does_not_keep_an_old_script(make_client):
@@ -17,6 +17,32 @@ def test_the_browser_does_not_keep_an_old_script(make_client):
     response = make_client().get("/static/app.js")
 
     assert response.headers["cache-control"] == "no-cache"
+
+
+def test_a_host_that_is_not_the_machine_is_refused(make_client):
+    """A page that points the browser at the agent through another name must not reach it."""
+    client = make_client()
+
+    response = client.get("/api/sessions", headers={"Host": "evil.example"})
+
+    assert response.status_code == 400
+
+
+def test_the_loopback_is_the_host_of_the_server(make_client):
+    assert make_client().get("/api/sessions").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("host", "expected"),
+    [
+        ("127.0.0.1", ["127.0.0.1", "localhost", "[::1]"]),
+        ("192.168.1.5", ["127.0.0.1", "localhost", "[::1]", "192.168.1.5"]),
+        ("0.0.0.0", ["*"]),
+    ],
+)
+def test_the_hosts_the_server_answers_to(host, expected):
+    """Only the machine itself answers to the loopback."""
+    assert allowed_hosts(host) == expected
 
 
 def test_a_free_address_is_accepted():

@@ -5,14 +5,32 @@ import socket
 import sys
 from pathlib import Path
 
-from coderagent.config.loader import load_config
 from models_access.litellm import warm_up_litellm
 from models_access.protocols import ModelBackend
+
+from coderagent.config.loader import load_config
+from coderagent.web.app import LOOPBACK_HOSTS
 
 logger = logging.getLogger("coderagent.web")
 
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 """The addresses that only the user of the machine can reach."""
+
+EVERY_HOST = ("0.0.0.0", "::", "")
+"""The addresses that stand for every host of the network."""
+
+
+def allowed_hosts(host: str) -> list[str]:
+    """The hosts the server answers to.
+
+    The loopback is the default, and only the machine itself reaches it: a
+    page that points the browser at the agent through another name must not
+    reach it. An address that stands for every host reaches every host, so
+    every host is answered to.
+    """
+    if host in EVERY_HOST:
+        return ["*"]
+    return list(dict.fromkeys([*LOOPBACK_HOSTS, host]))
 
 
 def check_address(host: str, port: int) -> None:
@@ -57,6 +75,7 @@ def serve(
         model=model,
         config_spec=config_spec or [],
         permission_mode=permission_mode,
+        allowed_hosts=allowed_hosts(host),
     )
     if host not in LOOPBACK:
         logger.warning(
