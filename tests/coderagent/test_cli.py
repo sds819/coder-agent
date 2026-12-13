@@ -192,6 +192,16 @@ def test_a_configuration_file_that_is_not_yaml_is_reported(tmp_path, monkeypatch
     assert "not valid YAML" in result.output
 
 
+def test_a_turn_that_fails_gives_an_exit_code(tmp_path, monkeypatch):
+    """A program that runs the agent has to know that the turn failed."""
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "home"))
+    result = CliRunner().invoke(
+        app, ["--task", "hi", "-c", "model.model_name=nonexistent/model", "--cwd", str(tmp_path)]
+    )
+    assert result.exit_code == 1
+    assert "[error]" in result.output
+
+
 def test_a_configuration_that_is_not_understood_is_reported(tmp_path, monkeypatch):
     """A mistake in the configuration is said in words, not in a traceback."""
     monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "home"))

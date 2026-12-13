@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 from coderagent.config.loader import load_config, problems
 from coderagent.config.schema import Config
+from coderagent.core.loop import TurnResult
 from coderagent.core.session import Session, SessionStore, session_priced
 from coderagent.run import build_loop, build_store, remember_capability, run_turn
 from coderagent.ui.render import last_message, render
@@ -22,6 +23,9 @@ from coderagent.ui.spinner import TerminalDots
 from coderagent.version import __version__
 
 app = typer.Typer(rich_markup_mode="rich", invoke_without_command=True, no_args_is_help=False)
+
+FAILED = ("error", "cost_exceeded", "token_limit", "schema_invalid", "verify_failed")
+"""The ways a turn can fail. A turn that ends in one of them is not a success."""
 
 
 def read_config(specs: list[str], cwd: Path) -> Config:
@@ -35,7 +39,7 @@ def read_config(specs: list[str], cwd: Path) -> Config:
         raise typer.BadParameter(str(error)) from None
 
 
-def main_impl(
+def one_turn(
     task: str,
     config,
     cwd: Path,
@@ -47,8 +51,8 @@ def main_impl(
     permission_mode: str | None = None,
     output_schema: dict | None = None,
     output_last_message: Path | None = None,
-) -> str:
-    """Run one turn and render the result."""
+) -> TurnResult:
+    """Run one turn and say what it said."""
     dots = TerminalDots(enabled=output_format != "json")
     """The dots say that the agent is working; a machine reads the answer alone."""
     dots.start()
@@ -74,7 +78,38 @@ def main_impl(
         from coderagent.ui.notify import TITLE, run_notifier
 
         run_notifier(config.ui.notify_command, TITLE, last_message(result) or "The turn is over.")
-    return render(result, output_format)
+    return result
+
+
+def main_impl(
+    task: str,
+    config,
+    cwd: Path,
+    output_format: str = "text",
+    *,
+    model: ModelBackend | None = None,
+    store: SessionStore | None = None,
+    session: Session | None = None,
+    permission_mode: str | None = None,
+    output_schema: dict | None = None,
+    output_last_message: Path | None = None,
+) -> str:
+    """Run one turn and render the result."""
+    return render(
+        one_turn(
+            task,
+            config,
+            cwd,
+            output_format,
+            model=model,
+            store=store,
+            session=session,
+            permission_mode=permission_mode,
+            output_schema=output_schema,
+            output_last_message=output_last_message,
+        ),
+        output_format,
+    )
 
 
 def read_schema(path: Path | None) -> dict | None:
@@ -231,19 +266,21 @@ def main(
         run_command(task, config, cwd, store, session, output_format)
         return
     _warn_pending(cwd)
-    typer.echo(
-        main_impl(
-            task,
-            config,
-            cwd,
-            output_format,
-            store=store,
-            session=session,
-            permission_mode=permission_mode or None,
-            output_schema=read_schema(output_schema),
-            output_last_message=output_last_message,
-        )
+    result = one_turn(
+        task,
+        config,
+        cwd,
+        output_format,
+        store=store,
+        session=session,
+        permission_mode=permission_mode or None,
+        output_schema=read_schema(output_schema),
+        output_last_message=output_last_message,
     )
+    typer.echo(render(result, output_format))
+    if result.stop_reason in FAILED:
+        """A turn that failed is not a success: the program that runs the agent has to know."""
+        raise typer.Exit(code=1)
 
 
 def _warn_pending(cwd: Path) -> None:
