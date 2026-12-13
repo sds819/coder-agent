@@ -89,6 +89,14 @@ def test_a_rule_that_does_not_hold_is_ignored():
     assert ModelRouter(config).resolve("main", {"other": 6}) == "main/model"
 
 
+def test_a_rule_is_a_rule_of_the_main_loop():
+    """The other purposes keep the model of their own routing."""
+    config = _config(routing_rules=[RoutingRuleConfig(when="calls > 5", purpose="strong")])
+    assert ModelRouter(config).resolve("cheap", {"calls": 6}) == "cheap/model"
+    assert ModelRouter(config).resolve("summarize", {"calls": 6}) == "small/model"
+    assert ModelRouter(config).resolve("main", {"calls": 6}) == "strong/model"
+
+
 def test_a_broken_rule_is_refused():
     """A condition that cannot be read is a condition that never holds: it is refused."""
     with pytest.raises(ValidationError):

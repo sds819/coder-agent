@@ -96,12 +96,16 @@ class ModelRouter:
         return backend_of(self.config, name)
 
     def _purpose(self, purpose: str, context: dict) -> str:
-        """The purpose tier this call belongs to."""
+        """The purpose tier this call belongs to.
+
+        The rules are the rules of the main loop: the other purposes keep the
+        model of their own routing.
+        """
+        if purpose != "main":
+            return purpose
         for rule in self.config.routing_rules:
             if RoutingRule(rule.when, rule.purpose).matches(context):
                 return rule.purpose
-        if purpose != "main":
-            return purpose
         return self._default_purpose(context)
 
     def _default_purpose(self, context: dict) -> str:

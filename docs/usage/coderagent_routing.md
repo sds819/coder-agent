@@ -137,8 +137,9 @@ The rules are **parsed, not evaluated**. A condition that is not of that form
 is refused when the configuration is read, and it never runs code: a
 configuration file cannot make the agent do anything.
 
-The rules are tried before the purpose of the call, and before the policy of
-the main loop. The first rule that holds wins.
+The rules are the rules of the main loop: they are tried before its policy,
+and the first rule that holds wins. The other purposes — the summary, the
+reflection, the review — keep the model of their own routing.
 
 ## What the user sees
 
