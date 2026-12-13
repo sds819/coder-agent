@@ -351,7 +351,7 @@ def outside_paths(command: str, cwd: Path, include_dirs: list[Path]) -> list[str
     """
     outside: list[str] = []
     cwd = Path(cwd).resolve()
-    include_dirs = [_resolve(directory, cwd) for directory in include_dirs]
+    include_dirs = [resolve_path(directory, cwd) for directory in include_dirs]
     virtual = cwd
     variables: dict[str, str] = {}
     for segment in segments(command):
@@ -361,16 +361,16 @@ def outside_paths(command: str, cwd: Path, include_dirs: list[Path]) -> list[str
         program = parts[0].strip("\"'")
         _remember(variables, program)
         program = _expand(program, variables)
-        if "/" in program and not _allowed(_resolve(program, virtual), cwd, include_dirs, system=True):
+        if "/" in program and not _allowed(resolve_path(program, virtual), cwd, include_dirs, system=True):
             outside.append(program)
         for token in parts[1:]:
             _remember(variables, token)
             for candidate in _candidates(token.strip("\"'"), variables):
-                if not _allowed(_resolve(candidate, virtual), cwd, include_dirs):
+                if not _allowed(resolve_path(candidate, virtual), cwd, include_dirs):
                     outside.append(candidate)
         if Path(program).name == "cd" and len(parts) > 1:
             target = parts[1].strip("\"'")
-            resolved = _resolve(target, virtual)
+            resolved = resolve_path(target, virtual)
             if not _allowed(resolved, cwd, include_dirs):
                 outside.append(target)
             else:
@@ -396,14 +396,14 @@ def named_paths(command: str, cwd: Path) -> list[str]:
             value = token.strip("\"'")
             _remember(variables, value)
             for candidate in _path_words(_assigned(value), variables):
-                resolved = _resolve(candidate, virtual)
+                resolved = resolve_path(candidate, virtual)
                 if not ("/" in candidate or "." in candidate or resolved.exists()):
                     continue
                 found.append(
                     resolved.relative_to(cwd).as_posix() if resolved.is_relative_to(cwd) else resolved.as_posix()
                 )
         if parts and Path(parts[0].strip("\"'")).name == "cd" and len(parts) > 1:
-            virtual = _resolve(parts[1].strip("\"'"), virtual)
+            virtual = resolve_path(parts[1].strip("\"'"), virtual)
     return found
 
 
@@ -442,7 +442,7 @@ def _candidates(value: str, variables: dict[str, str]) -> list[str]:
     if not value:
         return []
     value = _expand(value, variables)
-    if value.startswith("$") or ":" in value:
+    if value.startswith("$") or os.pathsep in value:
         """A list of paths, like `$PATH`, is not one path."""
         return []
     candidates: list[str] = []
@@ -452,11 +452,16 @@ def _candidates(value: str, variables: dict[str, str]) -> list[str]:
             continue
         for half in [part, *part.split("=")[1:]]:
             half = half.strip("\"'")
-            if half.startswith("/") or half.startswith("~"):
+            if half.startswith("~") or _rooted(half):
                 candidates.append(half)
-            elif ".." in half.split("/"):
+            elif ".." in re.split(r"[\\/]", half):
                 candidates.append(half)
     return candidates
+
+
+def _rooted(text: str) -> bool:
+    """Whether a path is written down absolute: `/etc` on Linux, `C:\\Windows` on Windows."""
+    return bool(Path(text).root)
 
 
 def _expand(value: str, variables: dict[str, str]) -> str:
@@ -482,14 +487,22 @@ def _remember(variables: dict[str, str], token: str) -> None:
         variables[name] = value.strip("\"'")
 
 
-def _resolve(path: str | Path, base: Path) -> Path:
-    """Where a path is, relative to the directory the command is in."""
-    text = str(path)
-    if text.startswith("~"):
-        return Path(text).expanduser().resolve()
-    if text.startswith("/"):
-        return Path(text).resolve()
-    return (base / text).resolve()
+def resolve_path(path: str | Path, base: Path) -> Path:
+    """Where a path is, relative to the directory the command is in.
+
+    A path that is written down absolute is absolute on the platform the agent
+    runs on: `/etc/passwd` on Linux, `C:\\Users` on Windows.
+    """
+    target = Path(path).expanduser()
+    return (target if target.is_absolute() else base / target).resolve()
+
+
+def system_dirs() -> list[Path]:
+    """The directories the programs of the system live in."""
+    names = list(SYSTEM_PREFIXES)
+    if os.name == "nt":
+        names += [os.environ.get("SystemRoot", ""), os.environ.get("ProgramFiles", "")]
+    return [Path(name) for name in names if name]
 
 
 def _allowed(path: Path, cwd: Path, include_dirs: list[Path], system: bool = False) -> bool:
@@ -499,5 +512,5 @@ def _allowed(path: Path, cwd: Path, include_dirs: list[Path], system: bool = Fal
     if any(path.is_relative_to(directory) for directory in include_dirs):
         return True
     if system:
-        return any(str(path).startswith(prefix) for prefix in SYSTEM_PREFIXES)
+        return any(path.is_relative_to(directory) for directory in system_dirs())
     return False

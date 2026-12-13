@@ -458,8 +458,7 @@ def _resolve(path: str, base: Path) -> Path:
     A path that is written down relative is relative to the working directory
     of the session, not to the directory the process happens to stand in.
     """
-    target = Path(path).expanduser()
-    return (target if target.is_absolute() else base / target).resolve()
+    return bash_policy.resolve_path(path, base)
 
 
 def _strictest(first: str, second: str) -> str:

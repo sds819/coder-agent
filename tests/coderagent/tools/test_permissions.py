@@ -133,6 +133,12 @@ def test_a_command_that_hides_a_dangerous_one_behind_an_operator_is_not_allowed(
     assert policy.check("bash", {"command": 'echo \\"; rm -rf important'}) != "allow"
 
 
+def test_an_absolute_path_outside_the_working_directory_is_denied(tmp_path):
+    policy = PermissionPolicy(PermissionMode.DEFAULT, [], cwd=tmp_path)
+    outside = tmp_path.parent / "secret.txt"
+    assert policy.check("bash", {"command": f"del {outside}"}) == "deny"
+
+
 def test_evaluate_reports_the_rule_that_was_hit(tmp_path):
     policy = PermissionPolicy(
         PermissionMode.DEFAULT,

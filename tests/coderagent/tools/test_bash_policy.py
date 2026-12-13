@@ -1,6 +1,9 @@
 """The shell commands: what they are and where they may reach."""
 
+import os
 from pathlib import Path
+
+import pytest
 
 from coderagent.tools import bash_policy
 
@@ -83,6 +86,21 @@ def test_a_path_inside_the_working_directory_is_left_alone():
 
 def test_a_path_that_is_quoted_inside_a_word_is_found():
     assert bash_policy.outside_paths("python -c \"open('/etc/passwd')\"", Path("/tmp/work"), []) == ["/etc/passwd"]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the paths of Windows")
+def test_a_windows_path_outside_the_working_directory_is_found(tmp_path):
+    assert bash_policy.outside_paths(r"del C:\Users\me\secret.txt", tmp_path, []) == [r"C:\Users\me\secret.txt"]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the paths of Windows")
+def test_a_windows_path_that_climbs_out_is_found(tmp_path):
+    assert bash_policy.outside_paths(r"del ..\..\secret.txt", tmp_path, []) == [r"..\..\secret.txt"]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the paths of Linux")
+def test_a_posix_path_outside_the_working_directory_is_found(tmp_path):
+    assert bash_policy.outside_paths("del /etc/secret.txt", tmp_path, []) == ["/etc/secret.txt"]
 
 
 def test_a_program_of_the_system_may_be_named():
