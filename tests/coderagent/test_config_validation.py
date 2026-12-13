@@ -35,6 +35,11 @@ def _project_config(tmp_path, text: str) -> None:
         "model:\n  routing:\n    chep: cheap/model\n",
         "model:\n  routing_rules:\n    - when: calls > 5\n      purpose: chep\n",
         "model:\n  routing_rules:\n    - when: calls >\n      purpose: cheap\n",
+        "model:\n  routing_rules:\n    - when: token > 50000\n      purpose: cheap\n",
+        "model:\n  routing_rules:\n    - when: tokens >> 50000\n      purpose: cheap\n",
+        "model:\n  routing_rules:\n    - when: tokens > many\n      purpose: cheap\n",
+        "model:\n  models:\n    cheap:\n      model_kwargs:\n        model: other/model\n",
+        "model:\n  models:\n    cheap:\n      max_retries: many\n",
         "permissons:\n  mode: readonly\n",
         "agent:\n  max_turns: -1\n",
         "agent:\n  cost_limit: -0.5\n",
@@ -54,6 +59,25 @@ def test_the_mistake_says_what_is_wrong(tmp_path, monkeypatch):
     _user_config(tmp_path, monkeypatch, "permissions:\n  mode: dffault\n")
     with pytest.raises(ValidationError, match="unknown permission mode 'dffault'"):
         load_config([], cwd=tmp_path)
+
+
+def test_a_rule_on_a_key_the_session_does_not_have_is_refused(tmp_path, monkeypatch):
+    """A rule that never holds would leave the user believing that it runs."""
+    _user_config(tmp_path, monkeypatch, "model:\n  routing_rules:\n    - when: token > 50000\n      purpose: cheap\n")
+    with pytest.raises(ValidationError, match="unknown key 'token'"):
+        load_config([], cwd=tmp_path)
+
+
+def test_a_model_of_the_registry_with_a_reserved_parameter_is_refused(tmp_path, monkeypatch):
+    """The entry of a model is used as it is: the parameter would break the call."""
+    _user_config(tmp_path, monkeypatch, "model:\n  models:\n    cheap:\n      model_kwargs:\n        model: other/model\n")
+    with pytest.raises(ValidationError, match="must not have 'model'"):
+        load_config([], cwd=tmp_path)
+
+
+def test_the_retries_of_a_model_of_the_registry_are_a_number(tmp_path, monkeypatch):
+    _user_config(tmp_path, monkeypatch, "model:\n  models:\n    cheap:\n      max_retries: '3'\n")
+    assert load_config([], cwd=tmp_path).model.models["cheap"]["max_retries"] == 3
 
 
 @pytest.mark.parametrize(

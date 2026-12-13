@@ -2,14 +2,15 @@ import json
 import logging
 
 import pytest
+from models_access.gateway import ModelGateway
 
+from coderagent.config.schema import ROUTING_KEYS
 from coderagent.core.events import EventBus, EventType
 from coderagent.core.loop import AgentLoop, stop_note
 from coderagent.core.session import SessionState, SessionStore
 from coderagent.testing.factory import AllowAllApprover, build_context, build_executor
 from coderagent.testing.scripted_model import ScriptedModel
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
-from models_access.gateway import ModelGateway
 
 
 def _bash_call(command: str, call_id: str = "call_1") -> dict:
@@ -46,6 +47,12 @@ def _loop(tmp_path, responses, mode=PermissionMode.BYPASS, **kwargs):
         **kwargs,
     )
     return loop, store, session, bus
+
+
+def test_the_state_the_router_sees_is_the_state_the_rules_may_speak_about(tmp_path):
+    """A rule may only speak about a key the session really has."""
+    loop, _, _, _ = _loop(tmp_path, [])
+    assert set(loop._routing_context()) == set(ROUTING_KEYS)
 
 
 def test_turn_executes_tool_call_and_finishes(tmp_path):

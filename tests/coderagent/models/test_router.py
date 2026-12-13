@@ -96,8 +96,8 @@ def test_a_broken_rule_is_refused():
 
 
 def test_a_rule_on_a_string_value_is_ignored():
-    config = _config(routing_rules=[RoutingRuleConfig(when="state == 1", purpose="cheap")])
-    assert ModelRouter(config).resolve("main", {"state": "done"}) == "main/model"
+    config = _config(routing_rules=[RoutingRuleConfig(when="cost == 1", purpose="cheap")])
+    assert ModelRouter(config).resolve("main", {"cost": "done"}) == "main/model"
 
 
 def test_an_unknown_purpose_is_refused():

@@ -1,5 +1,7 @@
 """Configuration schema. See `docs/design/coding-agent-architecture.md` section 7."""
 
+from typing import Any
+
 from models_access.call import check_reserved
 from models_access.reasoning import EFFORTS
 from models_access.verbosity import VERBOSITIES
@@ -80,6 +82,9 @@ COMPARISONS = {
 }
 """The operators a condition of the routing may use."""
 
+ROUTING_KEYS = ("tokens", "turns", "calls", "cost", "budget", "tokens_used", "token_budget")
+"""The state of a session that a condition of the routing may speak about."""
+
 
 def parse_condition(when: str) -> tuple[str, str, float] | None:
     """The parts of a condition: a key, an operator and a number.
@@ -99,6 +104,26 @@ def parse_condition(when: str) -> tuple[str, str, float] | None:
         return None
 
 
+def check_condition(when: str) -> None:
+    """Whether a condition is one the router can read. It raises when it is not.
+
+    The key is checked as well: a condition on a key the session does not have
+    never holds, and the user would believe that the rule runs.
+    """
+    parts = when.split()
+    if len(parts) != 3:
+        raise ValueError(f"'{when}' is not a condition. A condition is a key, an operator and a number.")
+    key, operator, value = parts
+    if key not in ROUTING_KEYS:
+        raise ValueError(f"unknown key '{key}'. A condition speaks about one of: {', '.join(ROUTING_KEYS)}.")
+    if operator not in COMPARISONS:
+        raise ValueError(f"unknown operator '{operator}'. Use one of: {', '.join(COMPARISONS)}.")
+    try:
+        float(value)
+    except ValueError:
+        raise ValueError(f"'{value}' is not a number.") from None
+
+
 def check_routing_rule(rule: dict) -> None:
     """Whether a routing rule is one the router can read. It raises when it is not.
 
@@ -106,11 +131,27 @@ def check_routing_rule(rule: dict) -> None:
     the rule and not a nest of field names.
     """
     when = rule.get("when")
-    if not isinstance(when, str) or parse_condition(when) is None:
+    if not isinstance(when, str):
         raise ValueError(f"'{when}' is not a condition. A condition is a key, an operator and a number.")
+    check_condition(when)
     purpose = rule.get("purpose")
     if purpose not in PURPOSES:
         raise ValueError(f"unknown purpose '{purpose}'. Use one of: {', '.join(PURPOSES)}.")
+
+
+def check_retries(value: Any) -> int:
+    """How many times a call is tried at most.
+
+    A number of retries that is not a number is refused: the layer would take
+    it for none at all, and the user would believe there is a retry.
+    """
+    try:
+        count = int(str(value).strip())
+    except ValueError:
+        raise ValueError(f"'{value}' is not a number of retries.") from None
+    if count < 0:
+        raise ValueError("the number of retries cannot be below zero.")
+    return count
 
 
 class RoutingRuleConfig(BaseModel):
@@ -124,8 +165,7 @@ class RoutingRuleConfig(BaseModel):
     @field_validator("when")
     @classmethod
     def _known_condition(cls, value: str) -> str:
-        if parse_condition(value) is None:
-            raise ValueError(f"'{value}' is not a condition. A condition is a key, an operator and a number.")
+        check_condition(value)
         return value
 
     @field_validator("purpose")
@@ -183,6 +223,22 @@ class ModelConfig(BaseModel):
     def _no_reserved_parameters(cls, value: dict) -> dict:
         check_reserved(value)
         """The parameters of the call belong to the agent: a user may not set them."""
+        return value
+
+    @field_validator("models")
+    @classmethod
+    def _known_models(cls, value: dict) -> dict:
+        """Every model of the registry is checked as the model of the session is.
+
+        The entry of a model is used as it is: a reserved parameter in it would
+        only be found in the middle of a turn, with a traceback and no answer.
+        """
+        for entry in value.values():
+            kwargs = entry.get("model_kwargs")
+            if isinstance(kwargs, dict):
+                check_reserved(kwargs)
+            if entry.get("max_retries") is not None:
+                entry["max_retries"] = check_retries(entry["max_retries"])
         return value
 
     @field_validator("verbosity")
