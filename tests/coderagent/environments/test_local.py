@@ -296,3 +296,12 @@ def test_local_environment_shell_features():
     result = env.execute({"command": "echo $(echo 'nested')"})
     assert result["returncode"] == 0
     assert "nested" in result["output"]
+
+
+def test_the_template_vars_do_not_hold_the_keys_of_the_user(monkeypatch):
+    """The keys of the user never reach the prompt of the model."""
+    monkeypatch.setenv("THE_KEY_OF_THE_USER", "the secret")
+    env = LocalEnvironment()
+    assert "THE_KEY_OF_THE_USER" not in env.get_template_vars()
+    assert env.get_template_vars()["cwd"] == ""
+    """The configuration of the environment is still there."""

@@ -66,7 +66,12 @@ class LocalEnvironment:
             )
 
     def get_template_vars(self, **kwargs) -> dict[str, Any]:
-        return recursive_merge(self.config.model_dump(), platform.uname()._asdict(), os.environ, kwargs)
+        """The variables of the template. The environment of the user is not one of them.
+
+        The keys of the user would end up in the prompt of the model, and a key
+        is not something a model has to see.
+        """
+        return recursive_merge(self.config.model_dump(), platform.uname()._asdict(), kwargs)
 
     def serialize(self) -> dict:
         return {
