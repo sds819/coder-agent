@@ -1,7 +1,10 @@
 """Hooks: user defined commands that run at the important moments of a session."""
 
 import json
+import os
+import subprocess
 import sys
+import time
 
 from models_access.gateway import ModelGateway
 
@@ -262,3 +265,67 @@ def test_the_results_are_merged():
     assert merged.reason == "no"
     assert merged.additional_context == "one\ntwo"
     assert merged.updated_input == {"path": "b.py"}
+
+
+def test_a_hook_that_times_out_leaves_no_process_behind(tmp_path):
+    """The children of a hook die with the hook."""
+    marker = tmp_path / "child.pid"
+    source = "\n".join(
+        [
+            "import subprocess, sys, time",
+            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])",
+            f"open({str(marker)!r}, 'w').write(str(child.pid))",
+            "time.sleep(60)",
+        ]
+    )
+    runner = _runner(tmp_path, "PreToolUse", source, timeout=1)
+
+    started = time.time()
+    results = runner.run("PreToolUse", {})
+
+    assert time.time() - started < 10
+    assert [result.decision for result in results] == [""]
+    assert _process_exited(_wait_for_pid(marker))
+
+
+def test_a_hook_that_cannot_run_does_not_end_the_turn(tmp_path):
+    """A hook in a directory that is not there is a hook that is ignored."""
+    runner = HookRunner(
+        HookConfig(events={"PreToolUse": [HookMatcher(hooks=[HookCommand(command="echo hi")])]}),
+        tmp_path / "gone",
+    )
+    assert [result.decision for result in runner.run("PreToolUse", {})] == [""]
+
+
+def test_a_hook_without_a_timeout_is_not_stopped(tmp_path):
+    """A timeout of zero means: as long as it takes."""
+    hooks = _runner(tmp_path, "PostToolUse", "import json\nprint(json.dumps({'additionalContext': 'slow'}))", timeout=0)
+    executor = build_executor(tmp_path, hooks=hooks)
+    observations = executor.execute(executor.plan([_write_call("a.py")]))
+    assert "slow" in observations[0]["content"]
+
+
+def _wait_for_pid(marker) -> int:
+    for _ in range(50):
+        if marker.is_file() and (text := marker.read_text().strip()):
+            return int(text)
+        time.sleep(0.1)
+    raise AssertionError("the hook never wrote its pid")
+
+
+def _process_exited(pid: int) -> bool:
+    """Whether a process is gone. On Windows `os.kill` would end it."""
+    if os.name == "nt":
+        for _ in range(20):
+            listed = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True, check=False)
+            if str(pid) not in listed.stdout:
+                return True
+            time.sleep(0.1)
+        return False
+    for _ in range(20):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.1)
+    return False

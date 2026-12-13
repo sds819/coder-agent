@@ -8,10 +8,12 @@ from models_access.streaming import ModelEvent
 
 from coderagent.config.schema import Config, MemoryConfig
 from coderagent.core.events import EventBus, EventType
+from coderagent.core.memory import load_project_memory
 from coderagent.core.session import SessionStore
 from coderagent.core.telemetry import collect
 from coderagent.extensions.reflect import (
     MAX_LINES,
+    PROJECT_HEADER,
     append_facts,
     append_user_preferences,
     clear_pending,
@@ -421,3 +423,30 @@ def test_a_full_memory_is_not_written_and_it_says_so(tmp_path, caplog):
         settle_session(loop, config, tmp_path, user_home=_user_home(tmp_path))
     assert "a new fact" not in path.read_text(encoding="utf-8")
     assert "The memory was not written" in caplog.text
+
+
+def test_the_facts_the_model_wrote_are_marked_as_such(tmp_path):
+    """What the model wrote is a note about the project, not an instruction of the user."""
+    path = project_memory_path(tmp_path, _memory(tmp_path))
+    append_facts(path, ["the build is make build"], PROJECT_HEADER)
+
+    blocks = load_project_memory(tmp_path, _memory(tmp_path))
+
+    assert "written by the model itself" in blocks[0].content
+    assert "the build is make build" in blocks[0].content
+
+
+def test_the_file_of_the_facts_says_that_the_model_wrote_it(tmp_path):
+    path = project_memory_path(tmp_path, _memory(tmp_path))
+    append_facts(path, ["the build is make build"], PROJECT_HEADER)
+    assert "the model wrote this" in path.read_text(encoding="utf-8")
+
+
+def test_the_memory_the_user_wrote_is_not_marked(tmp_path):
+    directory = tmp_path / ".coderagent" / "memory"
+    directory.mkdir(parents=True)
+    (directory / "notes.md").write_text("the build is make build")
+
+    blocks = load_project_memory(tmp_path, _memory(tmp_path))
+
+    assert "written by the model itself" not in blocks[0].content

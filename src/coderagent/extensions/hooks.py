@@ -2,12 +2,14 @@
 
 import json
 import logging
+import os
 import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 from coderagent.config.schema import HookConfig
+from coderagent.environments.process import kill_tree
 
 logger = logging.getLogger("coderagent.hooks")
 
@@ -84,23 +86,47 @@ class HookRunner:
             return False
 
     def _run_one(self, hook, payload: dict) -> HookResult:
+        """Run one hook. A hook that fails is a hook that is ignored.
+
+        A hook is the user's own command: it may fail, and it may fail in a
+        way the agent does not know. The turn goes on either way.
+        """
         try:
-            completed = subprocess.run(
-                hook.command,
-                shell=True,
-                cwd=self.cwd,
-                input=json.dumps(payload),
-                capture_output=True,
-                text=True,
-                timeout=hook.timeout,
-            )
+            completed = self._run(hook, payload)
         except subprocess.TimeoutExpired:
             logger.warning("Hook '%s' timed out, ignoring it", hook.command)
+            return HookResult()
+        except Exception as error:
+            logger.warning("Hook '%s' could not be run: %s", hook.command, error)
             return HookResult()
         if completed.returncode != 0:
             logger.warning("Hook '%s' failed with %s: %s", hook.command, completed.returncode, completed.stderr.strip())
             return HookResult(decision="deny", reason=completed.stderr.strip()) if hook.strict else HookResult()
         return self._parse(completed.stdout)
+
+    def _run(self, hook, payload: dict) -> subprocess.CompletedProcess:
+        """The hook in a process of its own, so that it can be stopped.
+
+        A timeout that only stops the shell leaves the children of the hook
+        behind, so the whole tree is stopped.
+        """
+        process = subprocess.Popen(
+            hook.command,
+            shell=True,
+            cwd=self.cwd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=os.name == "posix",
+        )
+        try:
+            stdout, stderr = process.communicate(json.dumps(payload), timeout=hook.timeout if hook.timeout > 0 else None)
+        except subprocess.TimeoutExpired:
+            kill_tree(process)
+            stdout, stderr = process.communicate()
+            raise subprocess.TimeoutExpired(hook.command, hook.timeout, output=stdout, stderr=stderr) from None
+        return subprocess.CompletedProcess(hook.command, process.returncode, stdout, stderr)
 
     def _parse(self, output: str) -> HookResult:
         if not output.strip():

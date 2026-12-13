@@ -443,6 +443,7 @@ class HookCommand(BaseModel):
     type: str = "command"
     command: str
     timeout: int = Field(default=10, ge=0)
+    """The seconds the hook may take. Zero means: as long as it takes."""
     strict: bool = False
     """When the hook fails, block the action instead of letting it through."""
 

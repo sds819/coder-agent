@@ -31,6 +31,7 @@ from coderagent.extensions.hooks import HookRunner
 from coderagent.extensions.plugins import load as load_plugins
 from coderagent.extensions.reflect import (
     PENDING_HEADER,
+    PROJECT_HEADER,
     MemoryWrite,
     Reflection,
     append_facts,
@@ -375,7 +376,7 @@ def settle_session(
         """The reflection ran on its own model, so its cost is booked on the main one."""
         loop.model.total_cost += cost
     reflection = parse_reflection(message.get("content", ""))
-    _warn(append_facts(project_memory_path(cwd, config.memory), reflection.project_facts, "# Project memory"))
+    _warn(append_facts(project_memory_path(cwd, config.memory), reflection.project_facts, PROJECT_HEADER))
     if reflection.user_preferences:
         if confirm is not None and confirm(reflection.user_preferences):
             _warn(append_user_preferences(user_memory_path(config.memory, user_home), reflection.user_preferences))

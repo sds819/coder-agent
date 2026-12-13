@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from coderagent.config.schema import MemoryConfig
+from coderagent.core.memory import MODEL_FILE
 from coderagent.paths import config_home
 
 MAX_LINES = 200
@@ -36,7 +37,9 @@ STOP_WORDS = frozenset(
 """The words that say nothing about what a fact is about. Two facts that differ
 only in these are the same fact."""
 
-PROJECT_FILE = "projects.md"
+PROJECT_HEADER = "# Project memory (the model wrote this)"
+"""The header of the file the facts of the project are written into."""
+
 PENDING_FILE = "pending-memory.md"
 PENDING_HEADER = "# Preferences waiting for a confirmation"
 USER_HEADER = "## Preferences"
@@ -159,7 +162,7 @@ def _strings(value) -> list[str]:
 
 def project_memory_path(cwd: Path, config: MemoryConfig) -> Path:
     """The file with the facts about this project."""
-    return Path(cwd) / config.project_path / PROJECT_FILE
+    return Path(cwd) / config.project_path / MODEL_FILE
 
 
 def pending_path(cwd: Path) -> Path:
