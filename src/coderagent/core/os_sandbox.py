@@ -109,8 +109,25 @@ class Confinement:
         return "\n".join(lines)
 
     def _bubblewrap(self) -> list[str]:
-        """The arguments of bubblewrap. The disk is read only, except for the writable directories."""
-        args = [self.tool, "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev"]
+        """The arguments of bubblewrap. The disk is read only, except for the writable directories.
+
+        The process namespace is a namespace of its own, so a command in the
+        sandbox cannot kill a process of the user. The devices are the ones
+        bubblewrap makes, not the ones of the machine.
+        """
+        args = [
+            self.tool,
+            "--ro-bind",
+            "/",
+            "/",
+            "--dev",
+            "/dev",
+            "--unshare-pid",
+            "--unshare-ipc",
+            "--unshare-uts",
+            "--proc",
+            "/proc",
+        ]
         for path in self.writable():
             args += ["--bind", str(path), str(path)]
         if self.network == "deny":

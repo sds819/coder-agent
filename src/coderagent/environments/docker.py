@@ -1,3 +1,4 @@
+import atexit
 import logging
 import os
 import platform
@@ -30,7 +31,7 @@ class DockerEnvironmentConfig(BaseModel):
     """Additional arguments to pass to the docker/container executable.
     Default is ["--rm"], which removes the container after it exits.
     """
-    container_timeout: str = "2h"
+    container_timeout: str = "30m"
     """Max duration to keep container running. Uses the same format as the sleep command."""
     pull_timeout: int = 120
     """Timeout in seconds for pulling images."""
@@ -56,6 +57,8 @@ class DockerEnvironment:
         self.container_id: str | None = None
         self.config = config_class(**kwargs)
         self._start_container()
+        _CONTAINERS.append(self)
+        """A container that outlives the process takes the memory of the machine with it."""
 
     def get_template_vars(self, **kwargs) -> dict[str, Any]:
         return recursive_merge(self.config.model_dump(), platform.uname()._asdict(), kwargs)
@@ -150,11 +153,40 @@ class DockerEnvironment:
             )
 
     def cleanup(self):
-        """Stop and remove the Docker container."""
-        if getattr(self, "container_id", None) is not None:  # if init fails early, container_id might not be set
-            cmd = f"(timeout 60 {self.config.executable} stop {self.container_id} || {self.config.executable} rm -f {self.container_id}) >/dev/null 2>&1 &"
-            subprocess.Popen(cmd, shell=True)
+        """Stop and remove the Docker container.
+
+        The container does not wait for the process of the agent to end: when
+        the agent dies, the container goes with it.
+        """
+        container_id = getattr(self, "container_id", None)
+        if container_id is None:
+            return
+        self.container_id = None
+        if self in _CONTAINERS:
+            _CONTAINERS.remove(self)
+        for args in (["stop"], ["rm", "-f"]):
+            try:
+                subprocess.run(
+                    [self.config.executable, *args, container_id],
+                    capture_output=True,
+                    timeout=60,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                """The container is gone, or the executable is not there."""
+                pass
 
     def __del__(self):
         """Cleanup container when object is destroyed."""
         self.cleanup()
+
+
+_CONTAINERS: list[DockerEnvironment] = []
+"""The containers of this process. None of them outlives it."""
+
+
+@atexit.register
+def _stop_containers() -> None:
+    """No container outlives the process of the agent."""
+    for environment in list(_CONTAINERS):
+        environment.cleanup()

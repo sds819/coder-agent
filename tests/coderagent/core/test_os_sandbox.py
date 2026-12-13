@@ -1,5 +1,6 @@
 """The sandbox of the operating system: the boundary the commands cannot cross."""
 
+import platform
 import shlex
 
 import pytest
@@ -110,6 +111,23 @@ def test_the_bash_tool_runs_the_commands_in_the_sandbox(work):
     context.sandbox = confinement
     BashTool().run({"command": "echo hello > file.txt"}, context)
     assert (work / "work" / "file.txt").exists()
+
+
+def test_the_bubblewrap_arguments_hold_the_processes_of_the_host(tmp_path):
+    """The commands in the sandbox cannot kill a process of the user.
+
+    Without a process namespace of its own, the sandbox sees the processes of
+    the machine, and the devices are the ones of the machine.
+    """
+    if platform.system() != "Linux":
+        pytest.skip("bubblewrap is the sandbox of Linux")
+    wrapped = Confinement(WORKSPACE_WRITE, tmp_path).wrap("ls -la")
+    assert "--unshare-pid" in wrapped
+    assert "--unshare-ipc" in wrapped
+    assert "--unshare-uts" in wrapped
+    assert "--proc /proc" in wrapped
+    assert "--dev /dev" in wrapped
+    assert "--dev-bind" not in wrapped
 
 
 def test_the_write_tools_are_refused_in_the_read_only_mode(tmp_path):

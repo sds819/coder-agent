@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import atexit
 import logging
 import os
 import shutil
@@ -27,6 +28,8 @@ class SingularityEnvironmentConfig(BaseModel):
     """Path to the singularity executable."""
     sandbox_build_retries: int = 3
     """Number of retries for building the sandbox if an error occurs."""
+    sandbox_build_timeout: int = 600
+    """Timeout in seconds for building the sandbox."""
     global_args: list[str] = ["--quiet"]
     """Global arguments passed before the subcommand (e.g., --quiet, --debug)."""
     exec_args: list[str] = ["--contain", "--cleanenv", "--fakeroot"]
@@ -41,19 +44,22 @@ class SingularityEnvironment:
         self.logger = logger or logging.getLogger("coderagent.environment")
         self.config = config_class(**kwargs)
         self.sandbox_dir = self._build_sandbox()
+        _SANDBOXES.append(self)
+        """The sandbox of the session does not outlive the process."""
 
     def _build_sandbox(self) -> Path:
         # Building the sandbox can fail (very rarely), so we retry it
         max_retries = self.config.sandbox_build_retries
+        sandbox_dir = Path(tempfile.gettempdir()) / f"coderagent-{uuid.uuid4().hex[:8]}"
         for attempt in range(max_retries):
-            sandbox_dir = Path(tempfile.gettempdir()) / f"coderagent-{uuid.uuid4().hex[:8]}"
             try:
                 subprocess.run(
                     [self.config.executable, "build", "--sandbox", sandbox_dir, self.config.image],
                     check=True,
                     capture_output=True,
+                    timeout=self.config.sandbox_build_timeout,
                 )
-                break
+                return sandbox_dir
             except subprocess.CalledProcessError as e:
                 shutil.rmtree(sandbox_dir, ignore_errors=True)
                 self.logger.error(
@@ -61,7 +67,7 @@ class SingularityEnvironment:
                 )
                 if attempt == max_retries - 1:
                     raise
-        return sandbox_dir
+        raise RuntimeError(f"the sandbox of {self.config.image} was not built")
 
     def get_template_vars(self, **kwargs) -> dict[str, Any]:
         return recursive_merge(self.config.model_dump(), kwargs)
@@ -131,8 +137,27 @@ class SingularityEnvironment:
             )
 
     def cleanup(self):
-        shutil.rmtree(self.sandbox_dir, ignore_errors=True)
+        """Take the sandbox away.
+
+        The sandbox does not wait for the process of the agent to end: when the
+        agent dies, the sandbox goes with it.
+        """
+        if self in _SANDBOXES:
+            _SANDBOXES.remove(self)
+        if (sandbox_dir := getattr(self, "sandbox_dir", None)) is not None:
+            shutil.rmtree(sandbox_dir, ignore_errors=True)
 
     def __del__(self):
         """Cleanup sandbox when object is destroyed."""
         self.cleanup()
+
+
+_SANDBOXES: list[SingularityEnvironment] = []
+"""The sandboxes of this process. None of them outlives it."""
+
+
+@atexit.register
+def _remove_sandboxes() -> None:
+    """No sandbox outlives the process of the agent."""
+    for environment in list(_SANDBOXES):
+        environment.cleanup()

@@ -10,6 +10,7 @@ This environment uses bubblewrap to execute commands in a sandboxed environment.
     This environment is not supported on Windows.
 """
 
+import atexit
 import logging
 import os
 import platform
@@ -76,6 +77,8 @@ class BubblewrapEnvironment:
         self.config = config_class(**kwargs)
         self.working_dir = Path(tempfile.gettempdir()) / f"coderagent-{uuid.uuid4().hex[:8]}"
         self.working_dir.mkdir(parents=True, exist_ok=True)
+        _SANDBOXES.append(self)
+        """The sandbox of the session does not outlive the process."""
 
     def execute(self, action: dict, cwd: str = "", *, timeout: int | None = None) -> dict[str, Any]:
         """Execute a command in the bubblewrap environment and return the result as a dict."""
@@ -129,8 +132,15 @@ class BubblewrapEnvironment:
             )
 
     def cleanup(self):
-        if self.working_dir.exists():
-            shutil.rmtree(self.working_dir)
+        """Take the working directory away.
+
+        The sandbox does not wait for the process of the agent to end: when the
+        agent dies, the sandbox goes with it.
+        """
+        if self in _SANDBOXES:
+            _SANDBOXES.remove(self)
+        if (working_dir := getattr(self, "working_dir", None)) is not None and working_dir.exists():
+            shutil.rmtree(working_dir)
 
     def __del__(self):
         """Cleanup working_dir when object is destroyed."""
@@ -148,3 +158,14 @@ class BubblewrapEnvironment:
                 }
             }
         }
+
+
+_SANDBOXES: list[BubblewrapEnvironment] = []
+"""The sandboxes of this process. None of them outlives it."""
+
+
+@atexit.register
+def _remove_sandboxes() -> None:
+    """No sandbox outlives the process of the agent."""
+    for environment in list(_SANDBOXES):
+        environment.cleanup()
