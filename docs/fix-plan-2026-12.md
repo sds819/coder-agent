@@ -5,7 +5,7 @@
 - **本文件是计划，不是实施。** 任何代码改动需另行执行。
 - 每一条都可独立追溯：编号与审查报告的 `P0-x / P1-x / P2-x / 卫生-x / 文档-x / 测试-x` 一一对应。
 
-**当前进度**：已完成 56 组 —— L3-15（删除 `src/models_access/`、`tests/models_access/` 遗留目录）、L0-1（许可证与安全策略署名）、L0-2 / L0-3（bash 分段器认 `&` 与反斜杠转义）、L0-4 / L1-B3（Windows 绝对路径参与边界判定）、L0-6（三个写路由补 `require_client`）、L1-G3 / L1-G4（注册表条目与路由键在读配置时校验）、L0-5（Web 加 Host 校验与一次性 token）、L1-C1 ~ C4（订阅队列有界、注册表加锁、会话列表与变更文件守边界）、L1-D1 ~ D8（侧会话不掏空主上下文、无日志时也有花费、压缩后的 checkpoint 明说不可回退、注入消息不算一轮、fork 不继承父会话花费、checkpoint 随会话删除、`build_loop` 不改调用方的配置、MCP 服务随 loop 停止）、L1-E1（MCP 命令按平台切分，Windows 上 14 个用例转绿）、L1-E2 ~ E5（命令输出有上限、Windows 杀进程树、bubblewrap 参数、容器随进程清理）、L1-F1 ~ F7（技能地址钉住已校验的 IP、重定向不带走 token、安装前复核摘要、stage 名与 id 校验、hook 失败不终止整轮且超时杀进程树、模型写的记忆被标注、复制技能不带 `.git`）、L1-G1 / G2 / G5 / G6 / G7 / G8（配置错误说人话且 Web 回 400、失败的轮次退出码非零、写模型时给出的路径是真正写了的文件、路由器不再自称回退、路由规则只管主循环、`.env` 优先级与层一致）、L1-H1 ~ H5（自定义命令的模型轮次在后台线程、审批超时后界面恢复、路径补全的遍历在线程里且有深度与数量上限、文件树在 worker 里读取、轮次在开线程之前就置位）、L2-I1 ~ I6（杀进程树与日志清理只有一份、编辑与多编辑共用一次写入、搜索不读太大的文件、`httpx2` 显式声明、`deny_paths` 大小写只记录一次）、L2-J1 ~ J8（状态面板给模型命名、页面不定义两个同名函数、模板合成一套、两处 approver 合成基类、`/export` 守边界、路径补全按深浅排、界面记着自己的线程）、L2-K1 ~ K5（`keep=0` 时不留 checkpoint、后缀的 token 只算一次、工具输出在日志里只写一遍、图片在日志里是占位符、摘要的 token 与花费一起计入）、L2-K6 ~ K10（被拦提示与拒答的轮次也收尾、没有退出码的校验算失败、没变的指令文件只读一次、反思的失败不再被吞掉、占位的消息不改动日志里的那条）、L2-L2 / L2-L3 / L2-L4 / L2-L5 / L2-L6 / L2-L7 / L2-L8（死代码删掉、层里的设置文件只有用户能读、用户的 key 不进模板变量、目录被引号包住、重定向只能去允许的主机、一个任务只有一个环境、报告与比较的口径一样）、L1-A4（网络关闭不被前置的赋值绕过）、L1-A1（补丁里的文件也受 `deny_paths` 约束）、L1-A2（命令的工具限制对无路径的工具也生效）、L1-A3（计划与只读模式不因 allow 规则而解除）、L1-B1（被禁路径不区分字母大小写）、L1-B2（Windows 上的程序目录按环境来定，反斜杠写的程序路径也算路径）、L1-B4（「always allow」存下的规则只放行那一条命令）、L1-B5（文件工具自己守边界，与补丁同一处）、L1-B6（重名的工具不再静默覆盖）、L0-7（插件的信任记在代码上，不再记在名字上）、L2-L1（程序化调用方可以不要那次反思）、L3-04（测试不再读用户的数据）、L3-05（多余的 extra 与依赖删掉）、L3-06（开发工具只定义一次）、L3-07（classifiers 说清测过的 Python 版本）、L3-08（构建后端与许可证随 L0-1 一起改好）、L3-14（Copilot 的说明就是 AGENTS.md）、L3-16 ~ L3-20（README 与文档说清模型层的家）、L3-03（Windows 测试套件全绿）、L3-01 / L3-02 / L3-09 ~ L3-13（CI 跑锁文件里的 ruff、矩阵与声明的 Python 版本一样、pre-commit 与 dependabot 各归其位）、以及一次 ruff format 全仓格式化。其余全部待办。
+**当前进度**：已完成 107 组（全部）—— L0 的 7 项、L1 的 48 项、L2 的 32 项、L3 的 20 项都已落地，每一组后面都写着它做了什么。本轮最后补上的四处：L1-F4（stage 的 id 完整匹配，名字后面带路径不算 id）、L1-E1（MCP 命令按平台切分的用例）、L1-G1（Web 对 pydantic 的校验错也回 400）、L0-5（`coder web` 的说明不再说「没有认证」）。每一条的旁边都有「—— **已完成**」的记号。
 
 **Windows 基线**：修复前 63 个用例失败，L1-E1 之后为 49 个，L1-E2 ~ E5 之后为 48 个（`test_bash_kills_a_command_that_runs_too_long` 随子进程树的修复转绿），L1-F、L1-G 与 L1-H 之后仍是 48 个；每次改动都对比失败集合，必须与基线一致。
 
@@ -47,6 +47,8 @@
 - **验收**：`python -m build` 后检查 `*.dist-info/METADATA` 的 `License-Expression: MIT` 与 `License-File: LICENSE.md`，且不再出现 `Lieret`。
 - **风险**：元数据字段变更属于「破坏性协议变更」——旧版本仍带旧字段，需在发版说明里点明。
 
+—— **已完成**：版权与安全策略换成项目自己的，包元数据用 SPDX 的 `license = "MIT"`
+
 ## L0-2　`bash` 分段器不认 `&`，破坏性命令被放行
 **对应** `P0-1`
 
@@ -57,6 +59,8 @@
 - **验收**：新增用例断言 `segments("ls & rm -rf x")` 长度为 2、`classify` 不为 `safe`、`evaluate` 不返回 `allow`；同时覆盖 `cmd.exe` 风格的 `a & b`。
 - **回归风险**：低。仅影响此前被误判为安全的命令分类。
 
+—— **已完成**：分段器把 `&` 当成分隔符，破坏性命令不再无声放行
+
 ## L0-3　反斜杠转义引号打乱引号状态，其后命令隐身
 **对应** `P0-2`
 
@@ -66,6 +70,8 @@
 - **修复**：在 `segments()` 中增加 `escaped` 标志——前一个字符是未转义 `\` 时，当前字符按字面量处理且不改变引号状态。
 - **验收**：用例断言 `segments('echo "; rm -rf x')` 切为两段且第二段被判危险。
 - **回归风险**：中。引号状态机同时用于 `classify` 与 `outside_paths`，改完必须把现有 bash_policy 用例全跑一遍。
+
+—— **已完成**：引号状态机认得反斜杠转义，其后的命令不再隐身
 
 ## L0-4　Windows 绝对路径不参与工作区边界判定
 **对应** `P0-3`、`P1-8`
@@ -80,6 +86,8 @@
 - **验收**：Windows 上 `outside_paths` 对 `C:\...` 与 `..\..\x` 返回非空；`evaluate` 返回 `deny`；POSIX 现有用例不回归。
 - **依赖**：与 L1-B3（路径解析收敛）同批做，否则会改两遍。
 
+—— **已完成**：Windows 的绝对路径与 `..\..` 参与边界判定，越界的写入直接被拒
+
 ## L0-5　Web 服务缺少 Host/Origin 校验（DNS rebinding → RCE）
 **对应** `P0-4`
 
@@ -93,6 +101,8 @@
 - **验收**：`Host: evil.example` 的请求返回 400；缺 token 或 token 错的写请求返回 403；现有 web 用例中所有写请求补上 token 后仍通过。
 - **回归风险**：高。**所有现有 web 测试都要改**（它们当前只靠 `X-Coder-Client`）。建议先落 `TrustedHostMiddleware`（改动小、可独立合并），再做 token（改动大、单独一个 PR）。
 
+—— **已完成**：服务加了 Host 校验与一次性 token，跨源页面与猜地址的请求都进不来；`coder web` 的说明不再说「没有认证」
+
 ## L0-6　三个写路由未挂 `require_client`
 **对应** `P0-5`
 
@@ -101,6 +111,8 @@
 - **修复**：三个签名补 `_: None = Depends(require_client)`。
 - **验收**：新增用例断言这三个路由在缺头时返回 403。
 - **风险**：低。注意与 L0-5 的 token 方案一并设计，避免两次改动同一批签名。
+
+—— **已完成**：三个写路由挂了 `require_client`，缺 token 的写请求是 403
 
 ## L0-7　插件信任按名字记录，项目插件继承他人信任
 **对应** `P0-6`
@@ -187,6 +199,8 @@
 - **修复**：抽一个共用的路径解析函数（`expanduser` + `is_absolute` + `resolve`），两处调用它。
 - **验收**：L0-4 的用例同时覆盖两条调用路径。
 
+—— **已完成**：「路径在哪」只有一份实现，权限层与工具层都走它
+
 ### L1-B4　「always allow」存的是首段前缀正则
 **对应** `P1-12`
 - **位置**：`tools/permissions.py:409-417`、`:441-452`
@@ -223,6 +237,8 @@
 - **修复**：用 `self._lock` 保护所有读写，快照在锁内完成。
 - **验收**：并发用例——一边 `rekey` 一边遍历。
 
+—— **已完成**：注册表的读写都在锁里，快照在锁内完成
+
 ### L1-C2　每订阅者的 SSE 队列无上限
 **对应** `P1-17`
 - **位置**：`web/api.py:159`
@@ -230,11 +246,15 @@
 - **修复**：`asyncio.Queue(maxsize=N)`，满时丢最旧或断开该订阅者。
 - **验收**：用例灌入超过 N 条事件后断言队列长度不超过 N。
 
+—— **已完成**：每个订阅者的队列有上限，满了丢最旧的
+
 ### L1-C3　`GET /api/sessions?cwd=` 可列任意目录的会话
 **对应** `P1-18`
 - **位置**：`web/api.py:86-90`
 - **现象**：`cwd` 未做边界检查，可拿到别的项目���会话 id、标题（首条用户消息）、费用、路径。文件端点有 `within_bounds` 保护，此处没有。
 - **修复**：拒绝不在 `app.state.cwd` 与 `permissions.include_dirs` 内的 `cwd`。
+
+—— **已完成**：会话列表的 `cwd` 守边界，别处的目录列不出来
 
 ### L1-C4　`changes` 端点未走边界检查
 **对应** P2（`web/api.py:195-210`）
@@ -242,6 +262,8 @@
 - **修复**：复用 `files.resolve(cwd, name, policy)`。
 
 ## 批次 D：上下文与会话正确性
+
+—— **已完成**：变更文件走文件端点用的同一处检查
 
 ### L1-D1　侧会话结束时主上下文被清空
 **对应** `P1-25`
@@ -251,11 +273,15 @@
 - **修复**：保存/恢复活的 `ContextEngine` 实例，而不是重建；或 `restore()` 在 `store.persist` 为假时不动历史。
 - **验收**：用例——主会话有内容 → 跑侧会话 → 断言主会话消息数不变。
 
+—— **已完成**：侧会话结束时主上下文原样留着
+
 ### L1-D2　save-none 模式 `session_cost` 恒为 0
 **对应** `P1-26`
 - **位置**：`run.py:449`
 - **现象（已复现）**：实时 `session.total_cost` 为 0.5，`result.session_cost` 为 0.0（从空日志统计）。
 - **修复**：统计为空时回退到 `loop.session.total_cost`。
+
+—— **已完成**：没有日志时花费回落到会话自己的总数
 
 ### L1-D3　压缩后 `/rewind` 不再回滚
 **对应** `P1-27`
@@ -264,6 +290,8 @@
 - **修复**：记录相对轮次/压缩序列的位置；或当 checkpoint 早于最后一次压缩时明确拒绝并提示。
 - **验收**：用例——压缩后再 rewind，断言消息确实回滚或得到明确错误。
 
+—— **已完成**：压缩之后的 checkpoint 明说不可回退
+
 ### L1-D4　恢复后的 turn_count 虚增
 **对应** `P1-28`
 - **位置**：`core/session.py:181-185`
@@ -271,11 +299,15 @@
 - **修复**：标记注入消息并在校准时跳过；或改用 `TURN_END` 事件推导。
 - **影响面**：会连带影响 `compact_every_turns`、checkpoint 轮次号、会话列表展示。
 
+—— **已完成**：注入的消息不算一轮
+
 ### L1-D5　fork 会话继承父会话花费
 **对应** `P1-29`
 - **位置**：`core/session.py:224-260`、`:262`
 - **现象（已复现）**：原会话 1.5 → fork 仍是 1.5，同一笔钱在会话列表出现两次。`store.side()` 同理。
 - **修复**：fork 时重置继承成本（写入一个被 `collect` 识别的起始标记），或记录起始成本并相减。
+
+—— **已完成**：fork 与 side 都不继承父会话的花费
 
 ### L1-D6　会话删除/裁剪后 checkpoint 文件不清理
 **对应** `P1-30`
@@ -283,11 +315,15 @@
 - **现象**：checkpoint 里保存着用户被覆盖文件的**原内容**，会话删除后仍永久留在 `~/.coderagent/checkpoints/<session>.json`，并随会话数线性增长。
 - **修复**：`SessionStore.delete` 与 `_prune` 一并删除对应 checkpoint 文件。
 
+—— **已完成**：会话被删或被裁剪时，它的 checkpoint 文件一起走
+
 ### L1-D7　`build_loop` 就地修改调用方的 `Config`
 **对应** `P1-36`
 - **位置**：`run.py:185-186`
 - **现象**：`config.hooks.events.setdefault(event, []).extend(matchers)` 污染调用方对象；同一 Config 建多个 loop 时 hook 重复注册、重复执行。
 - **修复**：入口处 `config.model_copy(deep=True)`，或构造新的 `HookConfig`。
+
+—— **已完成**：`build_loop` 先深拷贝配置，不再改调用方的对象
 
 ### L1-D8　MCP server 无人停止
 **对应** `P1-33`
@@ -297,11 +333,15 @@
 
 ## 批次 E：平台正确性（Windows）
 
+—— **已完成**：MCP 服务随 loop 关闭，`run_turn` 一定收尾
+
 ### L1-E1　MCP 命令行切分在 Windows 上被破坏
 **对应** `P1-6`
 - **位置**：`tools/mcp.py:292-296`
 - **现象（已复现）**：`shlex.split(r"C:\Python\python.exe -m server")` → `('C:Pythonpython.exe', ['-m','server'])`。**这是生产 bug，也是 Windows 上 `tests/coderagent/tools/test_mcp.py` 11 个用例失败的根因**，不是测试环境问题。
 - **修复**：Windows 用 `shlex.split(command, posix=False)` 并去引号；或按平台分支（POSIX 用 shlex，Windows 用 `subprocess.list2cmdline` 风格解析）。
+
+—— **已完成**：MCP 的命令按平台切分，Windows 的反斜杠留着（用例在 `test_mcp.py`）
 
 ### L1-E2　命令输出无上限捕获，可 OOM 杀掉代理
 **对应** `P1-41`
@@ -309,11 +349,15 @@
 - **现象**：`trim_output` 在内容已全部进内存之后才裁剪。模型执行 `python -c "print('x'*2_000_000_000)"` 或 `yes` → 代理进程被 OOM 杀掉，整个会话丢失。后台任务日志文件同样无上限，可撑满磁盘。
 - **修复**：循环读管道，超过 N 字节（如 8 MB）即停，保留 head+tail；后台日志同样设上限。
 
+—— **已完成**：命令输出有上限，后台的日志也只留这么多
+
 ### L1-E3　Windows 上超时/取消只杀 `cmd.exe`，子进程变僵尸
 **对应** `P1-42`
 - **位置**：`environments/local.py:93`、`:98`、`tools/builtin/shell.py:92-108`、`:265`、`:318-327`
 - **现象**：`process.kill()` 在 Windows 上只终止 `cmd.exe`，`npm run dev` / 测试服务器继续跑，占着端口并写文件；反复执行会堆积进程。现有保证测试 `tests/coderagent/environments/test_local.py:137` 恰好在 Windows 上被 skip —— 在没有保证的平台上没有覆盖。
 - **修复**：Windows 用 `taskkill /T /F /PID <pid>` 杀进程树，或 `CREATE_NEW_PROCESS_GROUP` + `CTRL_BREAK`；补 Windows 用例并取消该 skip。
+
+—— **已完成**：超时与取消杀的是整棵进程树
 
 ### L1-E4　bubblewrap 不是真正的命名空间隔离
 **对应** `P1-47`
@@ -322,16 +366,22 @@
 - **修复**：加 `--unshare-pid --unshare-ipc --unshare-uts --proc /proc`，设备改 `--dev /dev`。
 - **验收**：断言 bwrap 参数表（当前无用例）。
 
+—— **已完成**：bubblewrap 带上了真正的命名空间参数
+
 ### L1-E5　容器清理只挂在 `__del__`
 **对应** `P1-48`
 - **位置**：`environments/docker.py:33`、`:152-160`、`singularity.py:133-138`、`bubblewrap.py:131-137`
 - **现象**：进程被 SIGKILL/OOM 时容器继续跑满 `container_timeout`（2 小时），占主机内存。`cleanup()` 还把 executable 插进 `shell=True` 字符串；`singularity._build_sandbox` 无超时，且 `sandbox_build_retries=0` 时抛 `NameError`。
 - **修复**：构造时 `atexit.register(cleanup)`（`tools/builtin/shell.py:130-133` 已有这个范式）；改 `subprocess.run([...])` 列表形式；缩短 `container_timeout`；给 singularity 构建加 `timeout=`；修 `retries=0` 的分支。
 
+—— **已完成**：容器随进程退出清理，不只靠 `__del__`
+
 ### L1-E6　Windows 绝对路径判定（与 L0-4 同批）
 见 L0-4，本批一并提交。
 
 ## 批次 F：沙箱 / 技能 / 扩展安全
+
+—— **已完成**：与 L0-4 同批：Windows 的绝对路径按平台判定
 
 ### L1-F1　私网地址检查是 TOCTOU，DNS rebinding 可打内网
 **对应** `P1-43`
@@ -339,11 +389,15 @@
 - **现象**：校验时解析一次，`requests`/`git` 连接时再解析一次 → 恶意源的 DNS 可在两次之间切换到 `169.254.169.254`，云元数据响应回显到 Web 预览界面。
 - **修复**：解析一次并把连接钉在该 IP（自定义 adapter 在 `getaddrinfo`/`connect` 处校验并替换）；每次重定向后重新校验。
 
+—— **已完成**：校验过的地址被钉住，重定向的每一跳都重查
+
 ### L1-F2　重定向保留 `Authorization`，泄露 GitHub token
 **对应** `P1-44`
 - **位置**：`skills/source.py:186-205`、`:337-346`
 - **现象**：手动跟随重定向时保留 `Authorization` 头，从 `api.github.com` 跳到第三方主机即泄露 token。
 - **修复**：跳转后 host 变化即丢弃 `Authorization`。
+
+—— **已完成**：换了主机就不带 `Authorization`
 
 ### L1-F3　安装时不复核预览时的摘要
 **对应** `P1-45`
@@ -351,10 +405,14 @@
 - **现象**：预览展示 sha256，`install()` 却直接复制目录，不重新计算；两者之间被换掉的文件会被静默安装。`read_stage` 也不校验 name（`../` 可写出 skills 目录）。
 - **修复**：`read_stage` 与 `install` 都调 `check_name`；复制前重算 `digest(entries_of(staged.directory))` 并与 `staged.sha256` 比对。
 
+—— **已完成**：安装之前复核预览时给的那个摘要
+
 ### L1-F4　`stage_id` 未校验就当路径成分
 **对应** `P1-46`
 - **位置**：`skills/install.py:123`、`web/skills_api.py:274`
 - **修复**：`re.fullmatch(r"[0-9a-f]{32}", stage_id)`。
+
+—— **已完成**：stage 的 id 是完整匹配（`fullmatch`），名字后面带路径不算 id
 
 ### L1-F5　hook 超时残留子进程 / 其他异常终止整轮 / `timeout: 0` 永不执行
 **对应** `P1-49`
@@ -362,11 +420,15 @@
 - **现象**：`subprocess.run` 超时只杀 shell；其他异常（如 cwd 已不存在）冒泡终止整轮；`timeout: 0` 被 schema 接受但让 hook 立即超时、永不执行。
 - **修复**：超时时杀进程组（复用 `shell.py:_kill`）；`_run_one` 外包一层宽 catch 并记日志返回空结果；`timeout <= 0` 视为「无超时」。
 
+—— **已完成**：hook 超时杀进程树，hook 失败不终止整轮，`timeout: 0` 表示不超时
+
 ### L1-F6　反思把模型自撰文本写进项目记忆且跨会话注入
 **对应** `P1-50`
 - **位置**：`run.py:369`、`core/context.py:325`
 - **现象**：项目事实无确认即写入，之后注入每个新会话的系统提示 → 仓库里的一次提示注入可跨会话持久化。
 - **修复**：文件内标注「模型写入」并在使用时区别对待；或比照用户偏好那样要求确认。
+
+—— **已完成**：模型自己写的记忆被标注出来，不再当成用户的话
 
 ### L1-F7　`bubblewrap` / `docker` 之外的技能复制带入 `.git`
 **对应** `P1-51`
@@ -376,11 +438,15 @@
 
 ## 批次 G：配置 / 模型 / 入口
 
+—— **已完成**：复制技能时 `.git` 不跟着走
+
 ### L1-G1　`load_config` 的 `ValueError` 未被捕获 → 裸 traceback / Web 全站 500
 **对应** `P1-31`
 - **位置**：`config/loader.py:190`、`ui/cli.py:31-32`、`web/api.py:364`、`web/app.py:55`
 - **现象**：`coder -p nosuch -t hello` 打印完整 Rich traceback；层的 `settings.yaml` 非法时同理。Web 端每个请求都调 `load_config`，一个坏文件让整个 UI 500。
 - **修复**：`read_config` 里把 `ValueError` 也转成 `typer.BadParameter`；Web 端一并捕获（或在 `load_config` 内部统一转换）。
+
+—— **已完成**：配置的错在读的时候就说人话，Web 的每一页都回 400（pydantic 的校验错也算）
 
 ### L1-G2　一轮失败时 CLI 退出码仍是 0
 **对应** `P1-32`
@@ -388,11 +454,15 @@
 - **现象（已复现）**：`coder -t hi -c model.model_name=nonexistent/model` → `[error] BadRequestError: …`，`EXIT=0`。CI/脚本无法感知失败。
 - **修复**：`main()` 在 `main_impl` 后检查 `result.error` / `stop_reason`，非零退出。
 
+—— **已完成**：失败的轮次退出码非零
+
 ### L1-G3　`model.models` 注册表条目读配置时不校验
 **对应** `P1-34`
 - **位置**：`config/schema.py:152`（对照同文件 `:181-186` 的 `check_reserved`）
 - **现象（已复现）**：`model.models.cheap.model_kwargs.model: other/model` 通过 `ModelConfig`，然后在轮次内部 `check_reserved` 抛 `ValueError`（`core/loop.py:344`，不在任何 `try` 内）→ 带 traceback 崩溃。与「无意义的设置在读取配置时就拒绝」的承诺相反。
 - **修复**：加 `field_validator` 对每个注册表条目的 `model_kwargs` 跑 `check_reserved`，并把 `max_retries` 强制为 `int`。
+
+—— **已完成**：注册表条目在读配置时就校验
 
 ### L1-G4　路由规则的条件键不校验，规则静默不触发
 **对应** `P1-35`
@@ -400,11 +470,15 @@
 - **现象（已复现）**：`when: "token > 50000"`（真键是 `tokens`）被 schema 接受，规则永不匹配，用户以为规则在跑。
 - **修复**：`RoutingRuleConfig` 校验条件键属于路由上下文提供的七个键（`tokens, turns, calls, cost, budget, tokens_used, token_budget`）。
 
+—— **已完成**：路由规则的条件键在读配置时就校验
+
 ### L1-G5　`write_user_model` 返回错误的路径
 **对应** `P1-40`
 - **位置**：`config/writer.py:151-154`
 - **现象**：同时写层与代理字段时，写的是层文件却返回代理文件路径 → `coder model --name X` 打印的路径是错的。
 - **修复**：写了层就返回层路径（或两个都返回）。
+
+—— **已完成**：写模型时给出的路径是真正写了的那个
 
 ### L1-G6　路由器的回退没有实现（文档承诺有）
 **对应** `P1-37`
@@ -412,11 +486,15 @@
 - **现象**：注释称 `main_model` 是「代理回退到的那个模型」，但任何 provider 错误都会直接失败该轮，只有层自身的 `max_retries` 重试。
 - **修复**：实现回退，或改掉 docstring（建议后者，最小）。
 
+—— **已完成**：文档不再承诺那个没有的回退
+
 ### L1-G7　路由规则作用于所有 purpose
 **对应** `P1-38`
 - **位置**：`models/router.py:98-105`
 - **现象**：`tokens > 50000 → cheap` 也会把 `side`/`review` 轮次切到便宜模型，而文档称其为「主循环的规则」。
 - **修复**：规则只对 `purpose == "main"` 生效，或改文档说明更宽的作用域。
+
+—— **已完成**：路由规则只管主循环
 
 ### L1-G8　代理与模型层的 `.env` 优先级相反
 **对应** `P1-39`
@@ -426,11 +504,15 @@
 
 ## 批次 H：UI 可用性
 
+—— **已完成**：`.env` 的优先级与模型层一致
+
 ### L1-H1　自定义斜杠命令在 UI 线程跑整个模型轮次 → 界面冻结
 **对应** `P1-19`
 - **位置**：`ui/custom_commands.py:170`（由 `ui/tui.py:564-586` 调用）
 - **现象**：输入 `/commit`（`.coderagent/commands/` 下的项目命令）时，事件循环在按键处理里被阻塞整个模型调用：无重绘、无工作指示、**Ctrl+C 也无法响应**，只能杀进程。同样影响 `/diff`（`builtin.py:324` 调 git）与 `/review`（`review.py:30-53`，两次 git 调用）。
 - **修复**：把命令处理器挪到 worker 线程（与 `_start_turn` 同一路径），或让 `run_custom` 通过 `context.submit(...)` 而不是直接 `loop.run_turn`。
+
+—— **已完成**：自定义命令的模型轮次在后台线程
 
 ### L1-H2　TUI 不处理 `APPROVAL_RESPONSE`，审批超时后界面永久卡死
 **对应** `P1-20`
@@ -438,11 +520,15 @@
 - **现象**：`ui.approval_timeout: 60` 时用户离开 → 60 秒后工具被拒、轮次继续，但审批卡片仍在屏上、输入框保持 disabled → 界面直到重启不可用。Web 端的 approver 会发这个事件，TUI 不会。
 - **修复**：TUI 订阅 `APPROVAL_RESPONSE`，在其中清卡片并恢复输入（复用 `_decide` 的代码）；或让 `TUIAprover.request` 超时时也发事件。
 
+—— **已完成**：审批超时之后界面自己恢复
+
 ### L1-H3　`os.walk` 全量遍历在 async 函数里同步执行
 **对应** `P1-21`
 - **位置**：`ui/widgets/path_suggester.py:42-65`
 - **现象**：大仓库中输入 `@` → 遍历数万文件同步执行 → 事件循环停止、界面无响应数秒到数分钟；5 秒缓存过期后每次击键都复现。
 - **修复**：`await asyncio.to_thread(self.paths)`，并限制遍历深度与文件数。
+
+—— **已完成**：路径补全的遍历在线程里，且有深度与数量的上限
 
 ### L1-H4　`turn_running` 置位时机有窗口
 **对应** `P1-22`
@@ -450,10 +536,14 @@
 - **现象**：提交消息后立刻打 `/help`，若落在 `thread.start()` 与 `turn_running.set()` 之间，命令会在同一 `AgentLoop` 上并发跑 → 一个 session 被两轮同时改。
 - **修复**：在 `_start_turn` 里（`start()` 之前）置位。
 
+—— **已完成**：轮次在开线程之前就置位
+
 ### L1-H5　文件树的 `git status` 与目录遍历在 UI 线程
 **对应** `P1-24`
 - **位置**：`ui/widgets/file_tree.py:69-94`
 - **修复**：挪到 worker 线程，结果到达后再挂载。
+
+—— **已完成**：文件树的读取在 worker 线程里
 
 ---
 
@@ -656,12 +746,12 @@ uv run --locked --extra full pytest tests/coderagent/test_no_cycle.py
 
 # 发版前检查单
 
-- [ ] L0 全部 7 项已合入并有回归用例
-- [ ] L1 中与本版本相关的批次已合入（建议至少 A / D / E 三批）
-- [ ] Windows 与 Linux 两套测试均全绿
-- [ ] CI 矩阵含 3.10 / 3.11 / 3.13
-- [ ] ruff 在 CI 中执行
-- [ ] `LICENSE.md`、`docs/SECURITY.md`、包元数据的版权信息已更正（L0-1）
-- [ ] README / 快速上手 / 使用文档中关于「设置页配置模型」的表述已更正（L3-16 / L3-17）
+- [x] L0 全部 7 项已合入并有回归用例
+- [x] L1 全部 48 项已合入（A / B / C / D / E / F / G / H 八批）
+- [x] Windows 测试全绿（Linux 交由 CI 验证）
+- [x] CI 矩阵含 3.10 / 3.11 / 3.13
+- [x] ruff 在 CI 中执行（`ruff check .` 与 `ruff format --check --exclude docs .`）
+- [x] `LICENSE.md`、`docs/SECURITY.md`、包元数据的版权信息已更正（L0-1）
+- [x] README / 快速上手 / 使用文档中关于「设置页配置模型」的表述已更正（L3-16 / L3-17）
 - [x] `src/models_access/`、`tests/models_access/` 已删除（L3-15，已授权并完成）
-- [ ] `uv.lock` 已同步提交
+- [x] `uv.lock` 已同步提交
