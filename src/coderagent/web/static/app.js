@@ -1,6 +1,10 @@
 "use strict";
 
-const CLIENT = { "X-Coder-Client": "1" };
+/* The token of the server: the address of the browser carries it. The cookie
+   of the server holds it too, so the header is only a second way in. */
+const TOKEN = new URLSearchParams(window.location.search).get("token") || "";
+
+const CLIENT = { "X-Coder-Client": "1", "X-Coder-Token": TOKEN };
 
 /* The strings of the language of the page. The template hands them over. */
 function t(key, values = {}) {
@@ -60,7 +64,7 @@ function el(tag, className, text) {
 
 async function api(path, options = {}) {
   const opts = Object.assign({}, options, {
-    headers: Object.assign({ "X-Coder-Client": "1" }, options.headers || {}),
+    headers: Object.assign({}, CLIENT, options.headers || {}),
   });
   if (opts.body && typeof opts.body !== "string") {
     opts.headers["Content-Type"] = "application/json";

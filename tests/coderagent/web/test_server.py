@@ -4,6 +4,7 @@ import socket
 
 import pytest
 
+from coderagent.web.api import TOKEN_COOKIE, TOKEN_HEADER
 from coderagent.web.server import allowed_hosts, check_address
 
 
@@ -43,6 +44,33 @@ def test_the_loopback_is_the_host_of_the_server(make_client):
 def test_the_hosts_the_server_answers_to(host, expected):
     """Only the machine itself answers to the loopback."""
     assert allowed_hosts(host) == expected
+
+
+def test_a_write_without_the_token_is_refused(make_client):
+    """Only the browser that opened the address of the server may write."""
+    client = make_client()
+
+    response = client.post("/api/sessions", headers={TOKEN_HEADER: "wrong"})
+
+    assert response.status_code == 403
+
+
+def test_the_address_of_the_server_hands_the_token_to_the_browser(make_client):
+    """The token of the URL becomes a cookie, and the cookie is enough to write."""
+    client = make_client()
+    token = client.app.state.token
+
+    page = client.get(f"/?token={token}")
+
+    assert page.status_code == 200
+    assert client.cookies.get(TOKEN_COOKIE) == token
+    assert client.post("/api/sessions", headers={TOKEN_HEADER: ""}).status_code == 201
+
+
+def test_the_token_of_another_server_is_refused(make_client):
+    client = make_client()
+
+    assert client.post("/api/sessions", headers={TOKEN_HEADER: "another"}).status_code == 403
 
 
 def test_a_free_address_is_accepted():

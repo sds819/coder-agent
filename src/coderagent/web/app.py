@@ -1,5 +1,6 @@
 """The FastAPI application: the pages, the API and the state they share."""
 
+import secrets
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,7 @@ from coderagent.config.loader import load_config
 from coderagent.config.schema import Config
 from coderagent.core.session import SessionStore
 from coderagent.ui.spinner import FRAMES
-from coderagent.web.api import router
+from coderagent.web.api import TOKEN_COOKIE, router
 from coderagent.web.i18n import COOKIE, DEFAULT_LANGUAGE, LANGUAGES, STRINGS, Language, locale_of
 from coderagent.web.sessions import SessionRegistry
 from coderagent.web.skills_api import router as skills_router
@@ -42,6 +43,7 @@ def create_app(
     config_spec: list[str] | None = None,
     permission_mode: str | None = None,
     allowed_hosts: list[str] | None = None,
+    token: str | None = None,
 ) -> FastAPI:
     """The web interface of the coding agent.
 
@@ -52,6 +54,9 @@ def create_app(
     `allowed_hosts` are the hosts the server answers to. Only the machine
     itself answers to the loopback: a page that points the browser at the
     agent through another name must not reach it.
+
+    `token` is the word the browser has to know to write anything. The server
+    makes one when it is not given one, and prints it in the address it shows.
     """
     cwd = Path(cwd)
     spec = list(config_spec or [])
@@ -62,6 +67,8 @@ def create_app(
     app.state.cwd = cwd
     app.state.config = config
     app.state.config_spec = spec
+    app.state.token = token or secrets.token_urlsafe(32)
+    """The word that lets the browser write. Only the address of the server has it."""
     app.state.config_of = lambda: load_config(app.state.config_spec, cwd=cwd)
     app.include_router(router)
     app.include_router(skills_router)
@@ -88,7 +95,7 @@ def create_app(
     def page(request: Request, name: str) -> Any:
         """A page in the language of the visitor."""
         language = locale_of(request, codes)
-        return templates[language].TemplateResponse(
+        response = templates[language].TemplateResponse(
             request,
             name,
             {
@@ -102,6 +109,14 @@ def create_app(
                 # the dots that say the agent is working: the same as in the terminal
             },
         )
+        if request.query_params.get("token") == app.state.token:
+            """The browser that opened the address of the server keeps the token.
+
+            The cookie goes with every request of the browser afterwards, and
+            it does not go with the request of a page somewhere else.
+            """
+            response.set_cookie(TOKEN_COOKIE, app.state.token, max_age=86400, samesite="lax", httponly=True)
+        return response
 
     @app.get("/")
     def chat(request: Request):

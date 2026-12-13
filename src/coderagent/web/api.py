@@ -48,14 +48,30 @@ class ApprovalBody(BaseModel):
     decision: str
 
 
-def require_client(x_coder_client: str = Header(default="")) -> None:
+TOKEN_COOKIE = "coder_token"
+"""The cookie that holds the token of the server."""
+
+TOKEN_HEADER = "X-Coder-Token"
+"""The header that carries the token of the server."""
+
+
+def require_client(request: Request, x_coder_client: str = Header(default="")) -> None:
     """The write requests need a header a browser on another site cannot send.
 
     The header makes the browser ask for a permission first, and no permission
-    is granted, so a page somewhere else cannot drive the agent.
+    is granted, so a page somewhere else cannot drive the agent. The token of
+    the server is the second word: only the browser that opened the address
+    the server printed knows it.
     """
     if x_coder_client != "1":
         raise HTTPException(status_code=403, detail="the X-Coder-Client header is missing")
+    given = (
+        request.cookies.get(TOKEN_COOKIE)
+        or request.query_params.get("token")
+        or request.headers.get(TOKEN_HEADER, "")
+    )
+    if given != request.app.state.token:
+        raise HTTPException(status_code=403, detail="the token of the server is missing")
 
 
 def _runtime(request: Request, session_id: str) -> SessionRuntime:

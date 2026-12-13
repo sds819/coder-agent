@@ -83,7 +83,8 @@ def serve(
             host,
         )
     check_address(host, port)
-    print(f"coder web: http://{host}:{port}", flush=True)
+    print(f"coder web: http://{host}:{port}/?token={app.state.token}", flush=True)
+    """The address of the browser carries the token: the browser may write."""
     config = uvicorn.Config(
         app,
         host=host,
