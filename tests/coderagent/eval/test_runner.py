@@ -23,6 +23,7 @@ def _task(
     files: dict[str, str] | None = None,
     *,
     verify: list[str] | None = None,
+    setup: list[str] | None = None,
     timeout: int = 300,
     expect: str = "pass",
     require_tools: list | None = None,
@@ -41,6 +42,7 @@ def _task(
             {
                 **({"prompts": prompts} if prompts else {"prompt": "Do it."}),
                 "verify": verify or ["true"],
+                "setup": setup or [],
                 "script": script,
                 "timeout": timeout,
                 "expect": expect,
@@ -341,3 +343,41 @@ def test_a_task_that_must_fail_and_passes_is_unexpected(tmp_path):
     result, _ = _run(task, tmp_path)
     assert result.passed is True
     assert result.as_expected is False
+
+
+def test_the_task_runs_in_one_environment(tmp_path):
+    """The setup, the agent and the verify share one environment: a container is not built twice."""
+    from coderagent.environments.local import LocalEnvironment
+
+    class RecordingEnvironment(LocalEnvironment):
+        """An environment that keeps the commands it ran."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.commands: list[str] = []
+
+        def execute(self, action, cwd="", *, timeout=None):
+            self.commands.append(action.get("command", ""))
+            return super().execute(action, cwd, timeout=timeout)
+
+    task = _task(
+        tmp_path,
+        [{"content": "I am done."}],
+        setup=["echo the setup"],
+        verify=["echo the verify"],
+    )
+    environment = RecordingEnvironment()
+    config = load_config([], cwd=tmp_path)
+    store = SessionStore(tmp_path / "home" / "sessions")
+
+    run_task(
+        task,
+        config,
+        workdir=tmp_path / "work",
+        store=store,
+        permission_mode="bypass",
+        user_home=tmp_path / "home",
+        environment=environment,
+    )
+
+    assert environment.commands == ["echo the setup", "echo the verify"]

@@ -169,6 +169,7 @@ def build_loop(
     output_schema: dict | None = None,
     enforce_ceilings: bool = False,
     remember: Callable[[str, str, bool], None] | None = None,
+    environment=None,
 ) -> AgentLoop:
     config = config.model_copy(deep=True)
     """The loop works on its own copy of the configuration.
@@ -202,7 +203,8 @@ def build_loop(
         router.main_model = model.get_template_vars().get("model_name", config.model.model_name)
     specs = load_subagents(cwd, user_home)
     skills = load_skills(cwd, user_home)
-    environment = build_environment(config.sandbox, cwd)
+    environment = environment or build_environment(config.sandbox, cwd)
+    """The environment of the commands. One that is given is used as it is."""
     if is_local(environment):
         """The commands of the agent do not see the keys of the user, unless he says so."""
         environment.env_override = shell_env.build(

@@ -238,11 +238,16 @@ def run_task(
     permission_mode: str = "bypass",
     approver=None,
     user_home: Path | None = None,
+    environment=None,
 ) -> TaskResult:
-    """Run one task: the fixture, the agent, the verify commands."""
+    """Run one task: the fixture, the agent, the verify commands.
+
+    The setup, the agent and the verify run in one environment: a container is
+    not built twice for the same task.
+    """
     mode = "scripted" if task.script else "live"
     prepare_workdir(task, workdir)
-    environment = build_environment(config.sandbox, workdir)
+    environment = environment or build_environment(config.sandbox, workdir)
     setup = run_commands(task.setup, environment, task.verify_timeout)
     if any(result.exit_code != 0 for result in setup):
         failed = next(result for result in setup if result.exit_code != 0)
@@ -275,6 +280,7 @@ def run_task(
         approver=approver,
         user_home=user_home,
         enforce_ceilings=True,
+        environment=environment,
     )
     """The harness measures a run: the ceilings of the task hold, whatever the mode is."""
     deadline = time.monotonic() + task.timeout
