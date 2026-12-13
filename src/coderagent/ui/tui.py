@@ -492,8 +492,19 @@ class CoderApp(App):
 
         The turn of the agent is a call to a model: it can take a long time, and
         the user has to be able to leave while it runs.
+
+        The turn is running before the thread starts: a command that comes
+        right after must not slip into the same session.
         """
-        self.turn_thread = threading.Thread(target=work, daemon=True, name="turn")
+        self.turn_running.set()
+
+        def run() -> None:
+            try:
+                work()
+            finally:
+                self.turn_running.clear()
+
+        self.turn_thread = threading.Thread(target=run, daemon=True, name="turn")
         self.turn_thread.start()
 
     def _show_history(self, key: str) -> None:
@@ -519,7 +530,6 @@ class CoderApp(App):
     def _run_turn(self, text: str | list[dict], purpose: str = "", session=None) -> None:
         """The turn itself, in a thread."""
         self.interrupted.clear()
-        self.turn_running.set()
         self.last_answer = ""
         self.loop.cancel = self.interrupted.is_set
         try:
@@ -529,7 +539,6 @@ class CoderApp(App):
             self._notify_terminal(f"{type(e).__name__}: {e}")
             return
         finally:
-            self.turn_running.clear()
             self._ui(self._hide_working)
             """The turn is over: the dots have nothing left to say."""
         if result.stop_reason == "interrupted":

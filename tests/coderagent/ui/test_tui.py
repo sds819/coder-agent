@@ -1018,3 +1018,19 @@ def test_the_turn_does_not_keep_the_program_alive(tmp_path):
             assert app.turn_thread.daemon
 
     asyncio.run(go())
+
+
+def test_the_turn_is_running_before_the_thread_starts(tmp_path):
+    """A command that comes right after must not slip into the same session."""
+    app = _app(tmp_path)
+    seen = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            app._start_turn(lambda: seen.append(app.turn_running.is_set()))
+            assert await _wait_for(lambda: bool(seen))
+
+    asyncio.run(go())
+
+    assert seen == [True]
