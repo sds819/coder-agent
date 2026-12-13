@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from coderagent.core.tokens import trim_lines
-from coderagent.tools.base import ToolContext, ToolResult, resolve_path
+from coderagent.tools.base import ToolContext, ToolResult, resolve_in_bounds
 
 MAX_LINE_LENGTH = 2000
 DEFAULT_READ_LIMIT = 2000
@@ -82,7 +82,9 @@ class ReadTool:
         path = params.get("path")
         if not isinstance(path, str) or not path:
             return ToolResult("Error: `path` is required and must be a string.", is_error=True)
-        target = resolve_path(ctx, path)
+        target, refusal = resolve_in_bounds(ctx, path)
+        if refusal:
+            return ToolResult(refusal, is_error=True)
         if not target.exists():
             return ToolResult(
                 f"Error: file not found: {path}. Use `ls` to see what is in that directory.",
@@ -158,7 +160,9 @@ class WriteTool:
             return ToolResult("Error: `path` is required and must be a string.", is_error=True)
         if not isinstance(content, str):
             return ToolResult("Error: `content` is required and must be a string.", is_error=True)
-        target = resolve_path(ctx, path)
+        target, refusal = resolve_in_bounds(ctx, path)
+        if refusal:
+            return ToolResult(refusal, is_error=True)
         existed = target.exists()
         old_content = None
         if existed:
@@ -250,7 +254,9 @@ def _apply_edits(ctx: ToolContext, path: str, edits: list[Any], summary: Callabl
     Every edit is applied or none of them is: a file that is half written is
     worse than a file that is not written at all.
     """
-    target = resolve_path(ctx, path)
+    target, refusal = resolve_in_bounds(ctx, path)
+    if refusal:
+        return ToolResult(refusal, is_error=True)
     if not target.exists():
         return ToolResult(f"Error: file not found: {path}.", is_error=True)
     content, error = _read_text(target)

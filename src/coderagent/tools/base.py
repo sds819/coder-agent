@@ -51,4 +51,16 @@ def resolve_path(ctx: ToolContext, path: str) -> Path:
     return candidate if candidate.is_absolute() else ctx.cwd / candidate
 
 
-__all__ = ["Tool", "ToolContext", "ToolResult", "resolve_path"]
+def resolve_in_bounds(ctx: ToolContext, path: str) -> tuple[Path, str]:
+    """The file a tool works on, and why it may not work on it.
+
+    The bounds of the working directory hold for every tool that touches the
+    disk, not only for the ones the policy layer knows about.
+    """
+    target = resolve_path(ctx, path)
+    if ctx.policy.within_bounds(str(target)):
+        return target, ""
+    return target, f"Error: '{path}' is outside the working directory {ctx.policy.cwd}."
+
+
+__all__ = ["Tool", "ToolContext", "ToolResult", "resolve_in_bounds", "resolve_path"]

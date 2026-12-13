@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from coderagent.tools.base import ToolContext, ToolResult, resolve_path
+from coderagent.tools.base import ToolContext, ToolResult, resolve_in_bounds
 from coderagent.tools.builtin.fs import unified_diff
 
 BEGIN = "*** Begin Patch"
@@ -230,12 +230,9 @@ class ApplyPatchTool:
         changes: list[tuple[Path, str, str]] = []
         """The file, what it was and what it becomes."""
         for patch in patches:
-            target = resolve_path(ctx, patch.path)
-            if not ctx.policy.within_bounds(str(target)):
-                return ToolResult(
-                    f"Error: '{patch.path}' is outside the working directory {ctx.policy.cwd}.",
-                    is_error=True,
-                )
+            target, refusal = resolve_in_bounds(ctx, patch.path)
+            if refusal:
+                return ToolResult(refusal, is_error=True)
             if patch.action == "delete":
                 if not target.exists():
                     return ToolResult(f"Error: file not found: {patch.path}.", is_error=True)

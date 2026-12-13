@@ -9,6 +9,23 @@ def ctx(tmp_path):
     return build_context(tmp_path)
 
 
+def test_the_file_tools_do_not_leave_the_working_directory(ctx, tmp_path):
+    """The bounds of the disk hold in the tools too, not only in the policy above them."""
+    outside = tmp_path.parent / "secret.txt"
+    outside.write_text("secret\n", encoding="utf-8")
+    calls = (
+        (ReadTool(), {"path": str(outside)}),
+        (WriteTool(), {"path": str(outside), "content": "written\n"}),
+        (EditTool(), {"path": str(outside), "old_string": "secret", "new_string": "changed"}),
+        (MultiEditTool(), {"path": str(outside), "edits": [{"old_string": "secret", "new_string": "changed"}]}),
+    )
+    for tool, params in calls:
+        result = tool.run(params, ctx)
+        assert result.is_error
+        assert "outside the working directory" in result.content
+    assert outside.read_text(encoding="utf-8") == "secret\n"
+
+
 def test_read_returns_numbered_lines(ctx, tmp_path):
     (tmp_path / "a.py").write_text("one\ntwo\nthree\n", encoding="utf-8")
     result = ReadTool().run({"path": "a.py"}, ctx)
