@@ -107,6 +107,24 @@ def test_a_program_of_the_system_may_be_named():
     assert bash_policy.outside_paths("/bin/ls", Path("/tmp/work"), []) == []
 
 
+def test_a_program_that_is_a_path_outside_the_system_is_outside(tmp_path):
+    """A program of a path is judged like a path, even where the path is written with backslashes."""
+    program = str(tmp_path.parent / "tool.exe")
+    assert bash_policy.outside_paths(f'"{program}"', tmp_path, []) == [program]
+
+
+def test_a_program_of_a_system_directory_is_not_outside(tmp_path):
+    """The programs of the system live where the environment says they do."""
+    directory = next(directory for directory in bash_policy.system_dirs() if directory.exists())
+    assert bash_policy.outside_paths(f'"{directory / "tool.exe"}"', tmp_path, []) == []
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the paths of Windows")
+def test_a_program_of_the_system_of_windows_is_not_outside(tmp_path):
+    program = rf"{os.environ.get('SystemRoot', 'C:/Windows')}\System32\notepad.exe"
+    assert bash_policy.outside_paths(f'"{program}"', tmp_path, []) == []
+
+
 def test_a_directory_that_is_open_is_not_outside():
     cwd = Path("/tmp/work")
     assert bash_policy.outside_paths("cat /tmp/work/vendor/lib.py", cwd, [Path("/tmp/work/vendor")]) == []

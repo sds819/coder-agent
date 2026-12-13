@@ -375,7 +375,7 @@ def outside_paths(command: str, cwd: Path, include_dirs: list[Path]) -> list[str
         program = parts[0].strip("\"'")
         _remember(variables, program)
         program = _expand(program, variables)
-        if "/" in program and not _allowed(resolve_path(program, virtual), cwd, include_dirs, system=True):
+        if _names_a_path(program) and not _allowed(resolve_path(program, virtual), cwd, include_dirs, system=True):
             outside.append(program)
         for token in parts[1:]:
             _remember(variables, token)
@@ -512,11 +512,32 @@ def resolve_path(path: str | Path, base: Path) -> Path:
 
 
 def system_dirs() -> list[Path]:
-    """The directories the programs of the system live in."""
-    names = list(SYSTEM_PREFIXES)
+    """The directories the programs of the system live in.
+
+    On Linux they are the usual ones; on Windows the programs live where the
+    PATH of the user says, and the directories of the system are named by the
+    environment.
+    """
     if os.name == "nt":
-        names += [os.environ.get("SystemRoot", ""), os.environ.get("ProgramFiles", "")]
+        names = [
+            os.environ.get("SystemRoot", ""),
+            os.environ.get("ProgramFiles", ""),
+            os.environ.get("ProgramFiles(x86)", ""),
+            *os.environ.get("PATH", "").split(os.pathsep),
+        ]
+    else:
+        names = list(SYSTEM_PREFIXES)
     return [Path(name) for name in names if name]
+
+
+def _names_a_path(program: str) -> bool:
+    """Whether a program is written down with a path, not only with its name.
+
+    Windows writes the separator as a backslash, so a program there is a path
+    even when it has no slash in it.
+    """
+    separators = "/\\" if os.name == "nt" else "/"
+    return any(separator in program for separator in separators)
 
 
 def _allowed(path: Path, cwd: Path, include_dirs: list[Path], system: bool = False) -> bool:
