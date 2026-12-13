@@ -534,23 +534,24 @@ def _skills(context: CommandContext, argument: str) -> None:
 def _plugins(context: CommandContext, argument: str) -> None:
     from coderagent.extensions.plugins import TRUSTED, discover, remember, trust_decision
 
-    plugins = discover(context.cwd, context.loop.context.user_home)
+    home = context.loop.context.user_home
+    plugins = discover(context.cwd, home)
     if argument.startswith("trust "):
         name = argument[len("trust ") :].strip()
         plugin = next((item for item in plugins if item.name == name), None)
         if plugin is None:
             context.say(f"No plugin '{name}'.")
             return
-        remember(name, TRUSTED, context.loop.context.user_home)
-        context.say(f"Trusted '{name}'. It is loaded the next time the agent starts.")
+        remember(plugin, TRUSTED, home)
+        context.say(f"Trusted '{name}' ({plugin.key}). It is loaded the next time the agent starts.")
         return
     if not plugins:
         context.say("No plugins.")
         return
     context.say(
         "\n".join(
-            f"{plugin.name:<16} {trust_decision(plugin.name, context.loop.context.user_home) or 'not trusted'}"
-            f"  {plugin.source}"
+            f"{plugin.name:<16} {trust_decision(plugin, home) or 'not trusted'}"
+            f"  {plugin.source}  {plugin.key}"
             for plugin in plugins
         )
     )

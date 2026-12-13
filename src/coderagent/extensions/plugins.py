@@ -13,12 +13,13 @@ A plugin runs in the process of the agent, without a sandbox, so it is only
 loaded when the user has trusted it. The trust list lives in
 `~/.coderagent/trusted-plugins.json` and is changed with `/plugins trust`.
 
-The code of a plugin is not run before that decision: finding the plugins only
-reads their source, and the module is imported when a trusted plugin is
-resolved.
+The trust is given to the code and not to its name: the list holds the path
+of the plugin and a digest of its source, so a plugin of a project cannot
+take the place of a plugin the user has trusted.
 """
 
 import ast
+import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -61,6 +62,13 @@ class Plugin:
     resolve: Callable[[], Callable[[ExtensionRegistry], None] | None]
     path: Path | None = None
     source: str = "directory"
+    digest: str = ""
+    """The digest of the source of the plugin: sha256 of the file it lives in."""
+
+    @property
+    def key(self) -> str:
+        """What tells two plugins apart: the place the code lives."""
+        return str(self.path.resolve()) if self.path else f"{self.source}:{self.name}"
 
 
 def discover(cwd: Path, user_home: Path | None = None) -> list[Plugin]:
@@ -87,15 +95,15 @@ def load(
     registry = registry if registry is not None else ExtensionRegistry()
     loaded = []
     for plugin in discover(cwd, user_home):
-        decision = trust_decision(plugin.name, user_home)
+        decision = trust_decision(plugin, user_home)
         if decision == DENIED:
             continue
         if decision != TRUSTED:
             if confirm is None or not confirm(plugin):
                 if confirm is not None:
-                    remember(plugin.name, DENIED, user_home)
+                    remember(plugin, DENIED, user_home)
                 continue
-            remember(plugin.name, TRUSTED, user_home)
+            remember(plugin, TRUSTED, user_home)
         register = plugin.resolve()
         if register is None:
             continue
@@ -109,25 +117,46 @@ def trust_path(user_home: Path | None = None) -> Path:
     return home / TRUST_FILE
 
 
-def trust_decisions(user_home: Path | None = None) -> dict[str, str]:
-    """The plugins the user has already answered for."""
+def trust_decisions(user_home: Path | None = None) -> dict[str, Any]:
+    """The trust list as it is on the disk.
+
+    The old list held the name of a plugin and its answer; the new one holds
+    the place of the code and a digest of it.
+    """
     path = trust_path(user_home)
     if not path.exists():
         return {}
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def trust_decision(name: str, user_home: Path | None = None) -> str:
-    return trust_decisions(user_home).get(name, "")
+def trust_decision(plugin: Plugin, user_home: Path | None = None) -> str:
+    """What the user answered for this plugin: `trusted`, `denied` or nothing.
+
+    A record without a digest is one of the old ones: it names a plugin and
+    not its code, so it cannot be trusted. The user is asked again.
+    """
+    records = trust_decisions(user_home)
+    record = records.get(plugin.key)
+    if isinstance(record, dict):
+        if record.get("sha256") != plugin.digest:
+            """The code of the plugin is not the code the user trusted."""
+            return ""
+        return str(record.get("decision", ""))
+    if records.get(plugin.name) == DENIED:
+        """A refusal is a refusal, whatever the record looks like."""
+        return DENIED
+    return ""
 
 
-def remember(name: str, decision: str, user_home: Path | None = None) -> Path:
+def remember(plugin: Plugin, decision: str, user_home: Path | None = None) -> Path:
     """Write the answer of the user into the trust list."""
     path = trust_path(user_home)
     path.parent.mkdir(parents=True, exist_ok=True)
-    decisions = trust_decisions(user_home)
-    decisions[name] = decision
-    path.write_text(json.dumps(decisions, indent=2, sort_keys=True), encoding="utf-8")
+    records = trust_decisions(user_home)
+    records.pop(plugin.name, None)
+    """The old record of the name is not needed any more."""
+    records[plugin.key] = {"decision": decision, "sha256": plugin.digest}
+    path.write_text(json.dumps(records, indent=2, sort_keys=True), encoding="utf-8")
     return path
 
 
@@ -144,12 +173,14 @@ def _from_file(path: Path) -> Plugin | None:
     looking at the source, the code itself runs when the plugin is resolved.
     """
     try:
-        source = path.read_text(encoding="utf-8")
+        data = path.read_bytes()
     except OSError:
         return None
+    source = data.decode("utf-8")
     if not _has_register(source):
         return None
-    return Plugin(name=path.parent.name, resolve=lambda: _register_of(path), path=path)
+    digest = hashlib.sha256(data).hexdigest()
+    return Plugin(name=path.parent.name, resolve=lambda: _register_of(path), path=path, digest=digest)
 
 
 def _has_register(source: str) -> bool:
@@ -190,9 +221,32 @@ def _from_entry_points() -> list[Plugin]:
     plugins = []
     for entry in entry_points(group=ENTRY_POINT_GROUP):
         plugins.append(
-            Plugin(name=entry.name, resolve=lambda entry=entry: _entry_register(entry), source="entry-point")
+            Plugin(
+                name=entry.name,
+                resolve=lambda entry=entry: _entry_register(entry),
+                source="entry-point",
+                digest=_entry_digest(entry),
+            )
         )
     return plugins
+
+
+def _entry_digest(entry) -> str:
+    """The digest of the file of an installed plugin.
+
+    The code of the plugin is not loaded here: the module is only looked up.
+    """
+    import importlib.util
+
+    module = entry.value.partition(":")[0]
+    try:
+        spec = importlib.util.find_spec(module)
+    except (ImportError, ValueError):
+        return ""
+    origin = Path(spec.origin) if spec and spec.origin else None
+    if origin is None or not origin.is_file():
+        return ""
+    return hashlib.sha256(origin.read_bytes()).hexdigest()
 
 
 def _entry_register(entry) -> Callable[[ExtensionRegistry], None] | None:
