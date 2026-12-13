@@ -245,6 +245,12 @@ def test_a_stage_that_is_not_a_stage_is_refused(tmp_path):
         read_stage("../../secrets", tmp_path)
 
 
+def test_a_stage_whose_id_starts_well_but_does_not_stop_is_refused(tmp_path):
+    """The id has to be the whole name: an id with a path behind it is no id."""
+    with pytest.raises(SkillError, match="not the id of a preview"):
+        read_stage("a" * 32 + "/../../secrets", tmp_path)
+
+
 def test_a_stage_with_a_name_that_may_not_be_used_is_refused(tmp_path):
     """The name of a stage is a directory name: it may not leave the skills."""
     served = _skill_dir(tmp_path)

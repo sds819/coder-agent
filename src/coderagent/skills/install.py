@@ -122,7 +122,7 @@ def stage(source: Source, policy: Policy, user_home: Path | None = None, token: 
 
 def read_stage(stage_id: str, user_home: Path | None = None) -> Staged:
     """A staged skill that is still waiting."""
-    if not STAGE_ID.match(stage_id):
+    if not STAGE_ID.fullmatch(stage_id):
         raise SkillError("that is not the id of a preview")
     home = Path(user_home) if user_home else config_home()
     workdir = home / CACHE_DIR / stage_id
