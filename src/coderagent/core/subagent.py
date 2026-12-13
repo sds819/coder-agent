@@ -214,6 +214,7 @@ class SubAgentRunner:
 
     def _run(self, spec: SubagentSpec, description: str, prompt: str) -> dict:
         registry = self._restricted(spec)
+        # The sub agent has no context of its own: nobody else writes its output to the log.
         executor = ToolExecutor(
             registry,
             self.policy,
@@ -222,6 +223,7 @@ class SubAgentRunner:
             hooks=self.hooks,
             before_write=self.before_write,
             store=self.store,
+            write_output=True,
             on_path=self.on_path,
         )
         gateway = self._gateway(spec)

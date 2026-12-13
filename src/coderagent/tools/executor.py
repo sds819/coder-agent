@@ -40,6 +40,7 @@ class ToolExecutor:
         before_write=None,
         hooks=None,
         store=None,
+        write_output=False,
     ) -> None:
         self.registry = registry
         self.policy = policy
@@ -54,6 +55,13 @@ class ToolExecutor:
         """The hook runner, when the session has hooks."""
         self.store = store
         """The event log. The result of a tool is written to it, with its diff."""
+        self.write_output = write_output
+        """Whether the executor writes the output of the tool to the log.
+
+        The context writes it as well, in the message the model gets, and the
+        log holds the output once. A tool that runs outside a context, a sub
+        agent, has nobody else to write it, and then the executor does.
+        """
 
     def plan(self, actions: list[dict]) -> list[dict]:
         """Parse raw tool calls into normalized actions."""
@@ -212,23 +220,29 @@ class ToolExecutor:
         The log holds what the model saw: the content is already cut to the
         budget of the context, so a tool that prints a hundred megabytes does
         not fill the store of the session.
+
+        The output itself is not written here, unless nobody else writes it:
+        the context writes it once, in the message the model gets, and the log
+        would hold it twice.
         """
-        event = Event(
-            type=EventType.TOOL_RESULT,
-            session_id=ctx.session.id,
-            timestamp=time.time(),
-            payload={
-                "tool": action["tool"],
-                "tool_call_id": action["tool_call_id"],
-                "content": content,
-                "is_error": is_error,
-                "diff": redact(trim_text(result.metadata.get("diff", ""), ctx.config.max_output_tokens)[0]),
-            },
+        payload = {
+            "tool": action["tool"],
+            "tool_call_id": action["tool_call_id"],
+            "content": content,
+            "is_error": is_error,
+            "diff": redact(trim_text(result.metadata.get("diff", ""), ctx.config.max_output_tokens)[0]),
+        }
+        timestamp = time.time()
+        ctx.bus.publish(
+            Event(type=EventType.TOOL_RESULT, session_id=ctx.session.id, timestamp=timestamp, payload=payload)
         )
-        ctx.bus.publish(event)
         if self.store is not None:
             """The log keeps the result, so that the replay shows the diff of the change."""
-            self.store.append(ctx.session.id, event)
+            kept = payload if self.write_output else {key: value for key, value in payload.items() if key != "content"}
+            self.store.append(
+                ctx.session.id,
+                Event(type=EventType.TOOL_RESULT, session_id=ctx.session.id, timestamp=timestamp, payload=kept),
+            )
 
     def _state(self, ctx: ToolContext, state: SessionState) -> None:
         """The state of the session follows what the agent is doing."""

@@ -24,6 +24,15 @@ def _call(name: str, arguments: dict, call_id: str = "call_1") -> dict:
     return {"id": call_id, "type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}}
 
 
+def _engine(tmp_path, store, session):
+    """The context of the session: it writes the messages the model gets to the log."""
+    from coderagent.config.schema import ContextConfig
+    from coderagent.core.context import ContextEngine
+    from coderagent.core.events import EventBus
+
+    return ContextEngine(session, store, EventBus(), ContextConfig(), None, cwd=tmp_path)
+
+
 def test_plan_normalizes_the_tool_calls():
     executor = build_executor(".")
     actions = executor.plan([_call("read", {"path": "a.py"}, "call_9")])
@@ -168,10 +177,28 @@ def test_the_log_of_the_session_holds_what_the_model_saw(tmp_path):
         context=build_context(tmp_path, session=session),
         config=ToolConfig(max_output_tokens=100),
     )
-    executor.execute(executor.plan([_call("read", {"path": "big.txt"})]))
+    observations = executor.execute(executor.plan([_call("read", {"path": "big.txt"})]))
+    _engine(tmp_path, store, session).extend(observations)
     logged = store.path(session.id).read_text(encoding="utf-8")
     assert "line truncated" in logged
     assert len(logged) < 5000
+
+
+def test_the_output_of_a_tool_is_written_to_the_log_once(tmp_path):
+    """The executor writes the result of a tool, and the context writes it again.
+
+    The log is the truth about a session, and a session that runs a hundred
+    tools holds a hundred outputs twice.
+    """
+    from coderagent.core.session import SessionStore
+
+    store = SessionStore(tmp_path / "sessions")
+    session = store.create(tmp_path)
+    (tmp_path / "a.txt").write_text("MARKER", encoding="utf-8")
+    executor = build_executor(tmp_path, store=store, context=build_context(tmp_path, session=session))
+    observations = executor.execute(executor.plan([_call("read", {"path": "a.txt"})]))
+    _engine(tmp_path, store, session).extend(observations)
+    assert store.path(session.id).read_text(encoding="utf-8").count("MARKER") == 1
 
 
 def test_the_diff_of_a_write_reaches_the_log(tmp_path):
