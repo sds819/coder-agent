@@ -473,7 +473,7 @@ goal / findings / decisions / files_touched / open_questions / next_steps / erro
 
 **上下文溢出的兜底**：provider 报 context 超长 → `force_compact()` → 重试一次
 （`src/coderagent/core/loop.py:535` 的 `_query`）。判定靠异常类型 + 文本标记
-双保险（`src/models_access/gateway.py:12`）。
+双保险（`sds819/model-access` 的 `src/models_access/gateway.py:12`）。
 
 ### L5 界面层
 

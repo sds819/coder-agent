@@ -5,7 +5,7 @@
 > 上游专题：[coderagent-model-access.md](coderagent-model-access.md)（层的边界与发布）、
 > [coderagent-model-registry.md](coderagent-model-registry.md)（注册表）
 > 状态：搬完了（2026-12-12）。S0–S7 全部完成：层住在 `sds819/model-access`，
-> 0.6.0 从自己的仓库发上了 PyPI，agent 依赖它。
+> 0.6.0 从自己的仓库发上了 PyPI（本地已经是 0.7.1），agent 依赖它。
 
 ## 1. 一句话结论
 
@@ -20,17 +20,17 @@
 `model-access>=0.5`（锁文件里是 0.6.0）。本文 §2 说的是搬家之前的样子——
 留着是为了看懂代价从哪来。
 
-## 2. 今天的样子
+## 2. 搬家之前的样子
 
 ### 2.1 层已经是独立的包
 
-| 事情 | 现在的样子 |
+| 事情 | 那时候的样子 |
 |---|---|
 | 包名 | PyPI 上叫 `model-access`，import 叫 `models_access` |
-| 版本 | 自己的：`src/models_access/version.py`，0.5.0（跟 agent 的 0.2.13 各走各的） |
+| 版本 | 自己的：`sds819/model-access` 的 `src/models_access/version.py`（搬家前在 agent 的仓库里），0.7.1（跟 agent 的 0.2.15 各走各的；PyPI 上最新的是 0.6.0） |
 | 轮子 | `uv build src/models_access` 单独构建 |
 | 发布 | `.github/workflows/release-models.yaml`，手动触发，OIDC trusted publishing，不存 token |
-| 闸门 | `tests/models_access/test_standalone.py`：包和它的测试都不许 import `coderagent` |
+| 闸门 | `sds819/model-access` 的 `tests/models_access/test_standalone.py`：包和它的测试都不许 import `coderagent` |
 | 依赖方向 | 层 → agent：0 处（只有 `~/.coderagent` 这样的路径字符串）；agent → 层：27 个文件、53 处 import |
 
 ### 2.2 但它还住在 agent 的仓库里
