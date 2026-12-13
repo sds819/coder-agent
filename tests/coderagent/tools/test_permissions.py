@@ -417,3 +417,15 @@ def test_the_restriction_of_a_command_holds_for_the_files_of_a_patch(tmp_path):
     patch = "*** Begin Patch\n*** Update File: {}\n@@\n-a\n+b\n*** End Patch"
     assert policy.check("apply_patch", {"patch": patch.format("src/app.py")}) == "allow"
     assert policy.check("apply_patch", {"patch": patch.format("app.py")}) == "deny"
+
+
+@pytest.mark.parametrize("mode", [PermissionMode.PLAN, PermissionMode.READONLY])
+def test_the_mode_takes_the_write_tools_away_from_the_rules(tmp_path, mode):
+    """A rule cannot give a write tool back to a session that may not write."""
+    policy = PermissionPolicy(mode, [Rule(tool="*", pattern="*", decision="allow")], cwd=tmp_path)
+    assert policy.check("write", {"path": "a.py"}) == "deny"
+    assert policy.check("edit", {"path": "a.py"}) == "deny"
+    assert policy.check("multi_edit", {"path": "a.py"}) == "deny"
+    assert policy.check("apply_patch", {"patch": "*** Begin Patch\n*** End Patch"}) == "deny"
+    assert policy.check("bash", {"command": "ls"}) == "deny"
+    assert policy.check("read", {"path": "a.py"}) == "allow"

@@ -222,6 +222,9 @@ class PermissionPolicy:
             return Decision("deny", None, reason)
         if tool == "bash":
             return self._evaluate_bash(str(params.get("command", "")))
+        if self.mode in (PermissionMode.PLAN, PermissionMode.READONLY) and tool in WRITE_TOOLS:
+            """The mode takes the write tools away: a rule cannot give them back."""
+            return Decision("deny", None, MODE_DENY_REASONS.get(self.mode, ""))
         matched = _strictest_rule([rule for rule in self.rules if self._matches(rule, tool, params)])
         decision = matched.decision if matched else self._default_decision(tool)
         if decision not in DECISIONS:
