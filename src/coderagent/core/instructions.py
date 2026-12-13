@@ -4,7 +4,7 @@ The user level comes first, then the project level. Files in subdirectories are
 loaded lazily, when a tool touches something inside them.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from coderagent.paths import config_home
@@ -22,10 +22,36 @@ class InstructionBlock:
         return f'<project_instructions source="{self.source}">\n{self.content.strip()}\n</project_instructions>'
 
 
+_CACHE: dict[Path, tuple[tuple[int, int, int], InstructionBlock | None]] = {}
+"""The blocks that were read, with the moment and the size of the file.
+
+The instruction files are read in every round of a session, and a file that
+did not change is read once.
+"""
+
+
 def read_block(path: Path, max_bytes: int = 0) -> InstructionBlock | None:
-    """The instructions of a file. A file that is too long is cut short."""
-    if not path.exists():
+    """The instructions of a file. A file that is too long is cut short.
+
+    The file is read once: a file whose moment and size did not change since
+    the last time comes from the cache. The block is a copy, so a caller may
+    change it.
+    """
+    try:
+        stat = path.stat()
+    except OSError:
         return None
+    key = (stat.st_mtime_ns, stat.st_size, max_bytes)
+    cached = _CACHE.get(path)
+    if cached is not None and cached[0] == key:
+        return replace(cached[1]) if cached[1] else None
+    block = _read_block(path, max_bytes)
+    _CACHE[path] = (key, block)
+    return replace(block) if block else None
+
+
+def _read_block(path: Path, max_bytes: int) -> InstructionBlock | None:
+    """The instructions of a file, read from the disk."""
     raw = path.read_bytes()
     if max_bytes and len(raw) > max_bytes:
         raw = raw[:max_bytes]

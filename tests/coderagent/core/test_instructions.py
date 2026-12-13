@@ -104,6 +104,36 @@ def test_the_instruction_files_are_read_again_when_they_change(tmp_path):
     assert "the second rules" in engine._instruction_text()
 
 
+def test_an_instruction_file_that_did_not_change_is_not_read_again(tmp_path):
+    """The rules are read in every round: a file that did not change is read once."""
+    import os
+
+    path = tmp_path / "AGENTS.md"
+    path.write_text("the rules", encoding="utf-8")
+    engine = _engine(tmp_path)
+    assert "the rules" in engine._instruction_text()
+
+    moment = path.stat().st_mtime_ns
+    path.write_text("new rules", encoding="utf-8")
+    os.utime(path, ns=(moment, moment))
+    """The file has the moment and the size it had: nothing says that it changed."""
+
+    assert "the rules" in engine._instruction_text()
+
+
+def test_the_note_of_the_model_is_not_piled_up(tmp_path):
+    """The note that says the model wrote the facts itself is written once."""
+    from coderagent.config.schema import MemoryConfig
+    from coderagent.core.memory import load_project_memory
+
+    memory = tmp_path / ".coderagent" / "memory"
+    memory.mkdir(parents=True)
+    (memory / "projects.md").write_text("the build is make build", encoding="utf-8")
+    config = MemoryConfig()
+
+    assert load_project_memory(tmp_path, config)[0].content == load_project_memory(tmp_path, config)[0].content
+
+
 def test_the_instructions_of_the_caller_are_not_read_again(tmp_path):
     """The instructions that were given explicitly stay the ones that were given."""
     from coderagent.core.instructions import InstructionBlock
