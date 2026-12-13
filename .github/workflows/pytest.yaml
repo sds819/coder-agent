@@ -70,6 +70,9 @@ jobs:
             uv sync --locked --extra full --python ${Python_ROOT_DIR}
       - name: Run ruff
         run: uv run --locked --extra full ruff check .
+      - name: Run the formatter of ruff
+        # The documents are left out: the code in them is a sample, not a file of the project.
+        run: uv run --locked --extra full ruff format --check --exclude docs .
       - name: Run pytest
         run: uv run --locked --extra full pytest -v --cov --cov-branch --cov-report=xml -n auto -m "not slow"
       - name: Run the slow tests
