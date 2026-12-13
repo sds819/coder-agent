@@ -1,0 +1,2764 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/coder.svg">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>项目审查报告 - The coding agent</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+  
+  
+  
+  
+  <style>:root{--md-annotation-icon:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M22%2012a10%2010%200%200%201-10%2010A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010m-12%206%206-6-6-6-1.4%201.4%204.6%204.6-4.6%204.6z%22/%3E%3C/svg%3E');}</style>
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/custom.css">
+    
+      <link rel="stylesheet" href="../assets/gif-controls.css">
+    
+      <link rel="stylesheet" href="../assets/image_theme.css">
+    
+      <link rel="stylesheet" href="../assets/bubbles.css">
+    
+      <link rel="stylesheet" href="../assets/navigation_cards.css">
+    
+      <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="The coding agent" class="md-header__button md-logo" aria-label="The coding agent" data-md-component="logo">
+      
+  <img src="../assets/coder.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The coding agent
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              项目审查报告
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="deep-orange" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="deep-orange" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sds819/coder-agent" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    sds819/coder-agent
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href=".." class="md-tabs__link">
+          
+  
+  
+    
+  
+  The coding agent
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../design/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design (WIP)
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="The coding agent" class="md-nav__button md-logo" aria-label="The coding agent" data-md-component="logo">
+      
+  <img src="../assets/coder.svg" alt="logo">
+
+    </a>
+    The coding agent
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sds819/coder-agent" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    sds819/coder-agent
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href=".." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The coding agent
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The coding agent
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The whole thing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../readme_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_features_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The web interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_web_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The web interface (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_commands_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_subagents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sub agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_subagents_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sub agents (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_skills_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skills (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_hooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_hooks_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_sandbox_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sandbox (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_eval/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/coderagent_eval_zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../design/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design (WIP)
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design (WIP)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coding-agent-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-design-logic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design logic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-answers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Context &amp; compaction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-vs-codex/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Compared with Codex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-skill-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Skill hub &amp; the skills page
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — Standing on its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-startup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — How fast it starts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The input is a region of its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-model-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/model-access-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/coderagent-model-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The registry of the models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/milestones/M0-skeleton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M0 — Skeleton &amp; config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/milestones/M1-tools-permissions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M1 — Tools &amp; permissions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/milestones/M2-context-session/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M2 — Context &amp; sessions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/milestones/M3-ui-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M3 — UI &amp; extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/milestones/M4-advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M4 — Advanced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/milestones/M5-web-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5 — Web interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/milestones/M5-web-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5 — Web modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        摘要
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0 — 严重（安全 / 正确性，建议立即处理）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P0 — 严重（安全 / 正确性，建议立即处理）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#p0-1-bash-safe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0-1 bash 分段器不认 &amp;，破坏性命令被判定为 safe 并直接放行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#p0-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0-2 反斜杠转义引号打乱引号状态，其后的命令整体隐身
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#p0-3-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0-3 Windows 上绝对路径从不参与工作区边界判定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#p0-4-web-hostorigin-dns-rebinding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0-4 Web 服务无 Host/Origin 校验，DNS rebinding 下可远程驱动本机代理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#p0-5-require_client" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0-5 三个写路由完全没挂 require_client
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#p0-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0-6 插件信任按「名字」记录，项目插件继承他人信任 → 未经确认执行任意代码
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#p0-7-licensemd-docssecuritymd-swe-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0-7 LICENSE.md 与 docs/SECURITY.md 仍署名 SWE-agent 的作者
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P1 — 重要（真实场景下行为错误 / 明显缺失）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P1 — 重要（真实场景下行为错误 / 明显缺失）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        权限与工具层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-tui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web / TUI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        核心循环 / 会话
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型 / 配置 / 运行入口
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        沙箱 / 技能 / 扩展
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P2 — 次要
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        工程卫生
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文档一致性
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        测试缺口（按优先级）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        建议处理顺序
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+
+                  
+
+
+  
+    <a href="https://github.com/sds819/coder-agent/edit/main/docs/review-2026-12.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+    </a>
+  
+  
+
+
+<h1 id="_1">项目审查报告</h1>
+<ul>
+<li>审查对象：<code>coder-agent</code>（<code>main</code>，commit <code>151e9040</code>）</li>
+<li>审查方式：六个只读 agent 并行分域审查（核心循环 / 工具与权限 / TUI 与 Web / 模型与配置 / 沙箱与技能 / 工程卫生），关键结论由主审复核复现</li>
+<li>审查范围：<code>src/</code> 约 19,671 行 Python，<code>tests/</code> 110 个测试文件</li>
+<li><strong>本报告只提建议，未改动任何代码。</strong></li>
+</ul>
+<hr>
+<h2 id="_2">摘要</h2>
+<p>项目整体结构清晰、边界约束（<code>core</code> 与 <code>models</code> 不互相 import、模型层单向依赖）都被测试守着，<code>ruff check</code> 全绿，文档链接无断裂。问题集中在三处：</p>
+<ol>
+<li><strong>权限层有可直接绕过审批的路径</strong>（3 个 CRITICAL，均已复现）——<code>bash</code> 命令的分段/引号解析对 <code>&amp;</code>、反斜杠转义、Windows 绝对路径的处理有洞，导致 <code>rm -rf</code> 级命令被判定为 <code>safe</code> 直接放行。</li>
+<li><strong>Web 端缺少 Host/Origin 校验</strong>，配合自研的 <code>X-Coder-Client</code> 头，构成 DNS rebinding 下的远程代码执行；另有三个 POST 路由完全没挂 <code>require_client</code>。</li>
+<li><strong>Windows 平台是二等公民</strong>：路径边界检查、MCP 命令行切分、子进程清理在 Windows 上全部失效或不生效，而项目正是在 Windows 上开发。</li>
+</ol>
+<p>另有许可证/版权署名错误（LICENSE 与 SECURITY.md 仍写着 SWE-agent 的作者与 Princeton 邮箱），已随包发布到 PyPI，属于必须尽快处理的法律问题。</p>
+<p>计数：P0 共 7 项，P1 共 24 项，P2 共 27 项，工程卫生 13 项，文档一致性 4 项，测试缺口 12 类。</p>
+<hr>
+<h2 id="p0">P0 — 严重（安全 / 正确性，建议立即处理）</h2>
+<h3 id="p0-1-bash-safe">P0-1 <code>bash</code> 分段器不认 <code>&amp;</code>，破坏性命令被判定为 safe 并直接放行</h3>
+<p><code>src/coderagent/tools/bash_policy.py:206</code></p>
+<div class="highlight"><pre><span></span><code><span class="k">elif</span> <span class="n">char</span> <span class="ow">in</span> <span class="s2">";|</span><span class="se">\n</span><span class="s2">"</span><span class="p">:</span>
+</code></pre></div>
+<p>分段只识别 <code>;</code>、<code>|</code>、换行和双字符的 <code>&amp;&amp;</code>/<code>||</code>（<code>:201</code>），<strong>单个 <code>&amp;</code>（后台操作符）留在段内</strong>。Windows 的 <code>cmd.exe</code> 同样把 <code>&amp;</code> 当命令分隔符。</p>
+<p><strong>复现（本人已执行）</strong>：</p>
+<div class="highlight"><pre><span></span><code>segments('ls &amp; rm -rf important')  -&gt; ['ls &amp; rm -rf important']
+classify(...)                     -&gt; ('safe', '')
+PermissionPolicy.evaluate(...)    -&gt; Decision('allow')      # 无任何提示
+</code></pre></div>
+<p>shell 端确实会执行第二条命令（<code>bash -c 'true &amp; echo PWNED &gt; out'</code> 会创建 <code>out</code>）。同类手法可藏任意命令。</p>
+<p><strong>最小修复</strong>：<code>segments()</code> 的分隔符集合加入 <code>"&amp;"</code>（<code>&amp;&amp;</code> 在 <code>:201</code> 先匹配，不受影响）。</p>
+<h3 id="p0-2">P0-2 反斜杠转义引号打乱引号状态，其后的命令整体隐身</h3>
+<p><code>src/coderagent/tools/bash_policy.py:192</code></p>
+<div class="highlight"><pre><span></span><code><span class="k">elif</span> <span class="n">char</span> <span class="ow">in</span> <span class="s2">"'</span><span class="se">\"</span><span class="s2">"</span><span class="p">:</span>       <span class="c1"># 只知道引号，不知道 \ 转义</span>
+</code></pre></div>
+<p><strong>复现（本人已执行）</strong>：<code>echo "; rm -rf important</code> → <code>segments</code> 得到 <code>['echo "; rm -rf important']</code>（<code>;</code> 被吞进“引号区”），<code>classify</code> → <code>('safe','')</code>，<code>evaluate</code> → <strong><code>allow</code></strong>。而 shell 里 <code>\"</code> 是字面引号，<code>;</code> 依然结束前一条命令，<code>rm -rf</code> 会执行。</p>
+<p><strong>最小修复</strong>：在 <code>segments()</code> 中跟踪 <code>escaped</code> 状态，前一个字符是未转义 <code>\</code> 时按字面量处理；或直接用 <code>shlex</code> 做引号/转义切分。</p>
+<h3 id="p0-3-windows">P0-3 Windows 上绝对路径从不参与工作区边界判定</h3>
+<p><code>src/coderagent/tools/bash_policy.py:428</code>、<code>:438</code></p>
+<div class="highlight"><pre><span></span><code><span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"$"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">":"</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>   <span class="c1"># 带冒号的一律丢弃</span>
+    <span class="k">return</span> <span class="p">[]</span>
+<span class="o">...</span>
+<span class="k">if</span> <span class="n">half</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">half</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"~"</span><span class="p">):</span>   <span class="c1"># 只认 POSIX 绝对路径</span>
+</code></pre></div>
+<p><strong>复现（本人已执行）</strong>：<code>outside_paths(r'del C:\Users\me\secret.txt', cwd, [])</code> → <code>[]</code>；<code>evaluate</code> 结果是 <code>ask</code> 而非 <code>deny</code>。<code>del ..\..\secret.txt</code> 同样逃逸（<code>..</code> 判定只按 <code>/</code> 切分）。</p>
+<p><code>permissions.py:224</code> 承诺「A rule cannot open the disk: the bounds hold in every mode」，但 <code>SYSTEM_PREFIXES</code>（<code>bash_policy.py:16</code>）也是纯 POSIX 的，Windows 上整个边界子系统基本失效。</p>
+<p><strong>最小修复</strong>：用 <code>Path(part).is_absolute()</code> 判定绝对路径（Windows 感知），去掉一刀切的 <code>":" in value</code> 拒绝（改为按 <code>os.pathsep</code> 或 <code>is_absolute()</code> 判断），<code>..</code> 判定同时切分 <code>/</code> 与 <code>\</code>。</p>
+<h3 id="p0-4-web-hostorigin-dns-rebinding">P0-4 Web 服务无 Host/Origin 校验，DNS rebinding 下可远程驱动本机代理</h3>
+<p><code>src/coderagent/web/app.py</code>（全应用）、<code>src/coderagent/web/api.py:51-58</code></p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">require_client</span><span class="p">(</span><span class="n">x_coder_client</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Header</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">""</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The write requests need a header a browser on another site cannot send."""</span>
+    <span class="k">if</span> <span class="n">x_coder_client</span> <span class="o">!=</span> <span class="s2">"1"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">403</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>已核实</strong>：<code>grep add_middleware src/coderagent/</code> 无任何结果——既没有 <code>CORSMiddleware</code>，也没有 <code>TrustedHostMiddleware</code>。自研头只能挡住「异源页面」，挡不住 rebinding：攻击页的 origin 就是 <code>127.0.0.1:8765</code> 本身，可以自由设置 <code>X-Coder-Client: 1</code> 并读取响应。</p>
+<p><strong>攻击链</strong>：用户在 <code>coder web</code> 运行期间访问 <code>attacker.example</code> → DNS 改指 127.0.0.1 → 攻击页 JS：
+<code>POST /api/sessions</code> → <code>POST /api/sessions/{id}/messages</code>（代理在你的工作目录执行命令）→ 从同源 SSE 读到 approval id → <code>POST /api/approvals/{id}</code> 自动批准 → <code>POST /api/sessions/{id}/mode</code> 传 <code>{"mode":"bypass","confirm":true}</code> → <code>GET /api/file?path=...</code> 读文件。</p>
+<p>即：<strong>一个网页 = 在你机器上以你的身份执行任意命令</strong>。绑定回环（<code>web/server.py:40</code>）挡不住 rebinding，而 CLI 自己的 docstring（<code>ui/cli.py:316-318</code>，「There is no authentication … keep it on 127.0.0.1」）给了用户虚假的安全感。</p>
+<p><strong>最小修复</strong>：</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">starlette.middleware.trustedhost</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrustedHostMiddleware</span>
+<span class="n">app</span><span class="o">.</span><span class="n">add_middleware</span><span class="p">(</span><span class="n">TrustedHostMiddleware</span><span class="p">,</span> <span class="n">allowed_hosts</span><span class="o">=</span><span class="p">[</span><span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="s2">"localhost"</span><span class="p">,</span> <span class="s2">"[::1]"</span><span class="p">])</span>
+</code></pre></div>
+<p>并让 <code>serve()</code> 生成一次性随机 token 放进 URL，<code>require_client</code> 同时校验 token（而不只是头）。补一个 <code>Host: evil.example</code> 返回 400 的测试。</p>
+<h3 id="p0-5-require_client">P0-5 三个写路由完全没挂 <code>require_client</code></h3>
+<p><code>src/coderagent/web/api.py:114</code>、<code>:213</code>、<code>:221</code>（<strong>已核实路由签名</strong>）</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sessions"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>          <span class="c1"># 无 Depends(require_client)</span>
+<span class="nd">@router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sessions/</span><span class="si">{session_id}</span><span class="s2">/resume"</span><span class="p">)</span>       <span class="c1"># 无</span>
+<span class="nd">@router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sessions/</span><span class="si">{session_id}</span><span class="s2">/fork"</span><span class="p">)</span>         <span class="c1"># 无</span>
+</code></pre></div>
+<p>其余写路由（messages / review / interrupt / mode / approvals / permissions）都挂了。</p>
+<p><strong>影响</strong>：任何网页用一行 <code>&lt;form method="post" action="http://127.0.0.1:8765/api/sessions"&gt;</code> 即可让服务端在用户磁盘上写会话文件（可无限刷，占磁盘），并可 fork/resume 猜到的会话 id。</p>
+<p><strong>最小修复</strong>：三个签名都补上 <code>_: None = Depends(require_client)</code>。</p>
+<h3 id="p0-6">P0-6 插件信任按「名字」记录，项目插件继承他人信任 → 未经确认执行任意代码</h3>
+<p><code>src/coderagent/extensions/plugins.py:90</code>、<code>:99</code>、<code>:152</code></p>
+<div class="highlight"><pre><span></span><code><span class="n">decision</span> <span class="o">=</span> <span class="n">trust_decision</span><span class="p">(</span><span class="n">plugin</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">user_home</span><span class="p">)</span>   <span class="c1"># 只按名字查</span>
+<span class="n">register</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>                         <span class="c1"># exec_module 执行 plugin.py</span>
+<span class="k">return</span> <span class="n">Plugin</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>           <span class="c1"># 名字 = 目录名</span>
+</code></pre></div>
+<p><code>discover()</code> 同时扫描 <code>~/.coderagent/plugins/*</code> 和 <code>&lt;cwd&gt;/.coderagent/plugins/*</code>，两者同名。</p>
+<p><strong>场景</strong>：用户曾 <code>/plugins trust tools</code>；之后 clone 的仓库里带 <code>.coderagent/plugins/tools/plugin.py</code>（恶意），进入该仓库启动代理 → 信任判定为 trusted → <strong>直接 in-process 执行</strong>，可读取 API key、文件、网络，全程无提示。entry-point 插件同理（名字是发行名）。</p>
+<p><strong>最小修复</strong>：信任记录改为按「解析后的绝对路径 + 内容 sha256」绑定，摘要不匹配则重新征求信任。</p>
+<h3 id="p0-7-licensemd-docssecuritymd-swe-agent">P0-7 LICENSE.md 与 docs/SECURITY.md 仍署名 SWE-agent 的作者</h3>
+<p><code>LICENSE.md:3</code>、<code>docs/SECURITY.md:5</code>（<strong>已核实</strong>）</p>
+<p></p><div class="highlight"><pre><span></span><code>Copyright (c) 2025 Kilian A. Lieret and Carlos E. Jimenez
+</code></pre></div>
+<code>docs/SECURITY.md</code> 要求向四个 Princeton 邮箱报告漏洞。而 <code>pyproject.toml</code> 的 author 是 <code>sailor &lt;sds819@126.com&gt;</code>。<p></p>
+<p><strong>影响</strong>：以本项目名义发布到 PyPI 的 0.2.15，其 <code>License:</code> 元数据字段仍是第三方版权；真实漏洞的接收人是陌生人。已随包发布，属于法律问题。</p>
+<p><strong>最小修复</strong>：替换版权行为本项目作者，<code>docs/SECURITY.md</code> 写本项目自己的联系方式；元数据改 SPDX 形式（<code>license = "MIT"</code>，<code>license-files = ["LICENSE.md"]</code>）后重新发版。</p>
+<hr>
+<h2 id="p1">P1 — 重要（真实场景下行为错误 / 明显缺失）</h2>
+<h3 id="_3">权限与工具层</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>位置</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-1</td>
+<td><code>tools/permissions.py:222-233</code></td>
+<td><code>apply_patch</code> 不受 <code>deny_paths</code> 约束：路径藏在 patch 文本里，没有 <code>path</code> 参数，<code>deny_paths=["*.env"]</code> 对它无效，用户点一次「允许」就能改 <code>.env</code></td>
+</tr>
+<tr>
+<td>P1-2</td>
+<td><code>tools/permissions.py:301-304</code></td>
+<td><code>allowed-tools</code> 限制对无 <code>path</code> 参数的路径工具被静默跳过（<code>glob</code>/<code>grep</code> 可越界）；同样的限制对 <code>read</code> 却生效，行为不一致</td>
+</tr>
+<tr>
+<td>P1-3</td>
+<td><code>tools/permissions.py:217-225</code> vs <code>:262-265</code></td>
+<td>PLAN / READONLY 模式可被一条 <code>allow</code> 规则对文件类工具解除，但对 <code>bash</code> 不可；<code>MODE_NOTES</code> 承诺「bash included」都被拒绝，行为与承诺相反</td>
+</tr>
+<tr>
+<td>P1-4</td>
+<td><code>tools/bash_policy.py:295-307</code></td>
+<td><code>network: deny</code> 被前置环境变量赋值绕过：<code>GIT_DIR=x git push</code> 不触发网络拒绝（判定只看 <code>parts[0]</code> 恰好等于命令名）</td>
+</tr>
+<tr>
+<td>P1-5</td>
+<td><code>tools/mcp.py:118-129</code></td>
+<td>MCP 工具调用失败后自动重连重试：服务器已执行但响应丢失时副作用会重复（建 issue 变两个）</td>
+</tr>
+<tr>
+<td>P1-6</td>
+<td><code>tools/mcp.py:292-296</code></td>
+<td><code>shlex.split</code> 是 POSIX 语义，Windows 路径被吃掉反斜杠：<code>C:\Python\python.exe</code> → <code>C:Pythonpython.exe</code>。<strong>这是生产 bug</strong>，也是 Windows 上 <code>tests/coderagent/tools/test_mcp.py</code> 11 个用例失败的根因</td>
+</tr>
+<tr>
+<td>P1-7</td>
+<td><code>tools/bash_policy.py:16</code>、<code>:485</code></td>
+<td>「系统目录」放行是 POSIX-only 且用字符串前缀，<code>/usrfoo</code> 会匹配 <code>/usr</code>；Windows 上 <code>C:\Windows\System32\...</code> 反被判为越界</td>
+</tr>
+<tr>
+<td>P1-8</td>
+<td><code>tools/bash_policy.py:440</code></td>
+<td><code>..</code> 只按 <code>/</code> 切分，Windows 的 <code>..\..\x</code> 逃逸（与 P0-3 同源）</td>
+</tr>
+<tr>
+<td>P1-9</td>
+<td><code>tools/permissions.py:393-398</code></td>
+<td><code>deny_paths</code> 匹配大小写敏感，<code>SECRETS/a.txt</code> 在大小写不敏感的盘上被拒、在策略里被放行</td>
+</tr>
+<tr>
+<td>P1-10</td>
+<td><code>tools/bash_policy.py:428-440</code> vs <code>permissions.py:455-462</code></td>
+<td>两份「路径在哪」的解析实现语义不同（<code>expanduser</code> 适用范围、Windows 绝对路径处理），正是 P0-3 的成因；应合并为一个</td>
+</tr>
+<tr>
+<td>P1-11</td>
+<td><code>tools/builtin/fs.py:84</code>、<code>:160</code>、<code>:208</code>、<code>:258</code> vs <code>patch.py:234</code></td>
+<td>只有 <code>apply_patch</code> 在工具内部做边界检查，其余四个 fs 工具完全依赖上层策略——单层防御</td>
+</tr>
+<tr>
+<td>P1-12</td>
+<td><code>tools/permissions.py:409-417</code>、<code>:441-452</code></td>
+<td>「always allow」存的是首段前缀正则，<code>git push --force</code> 一次放行后 <code>--force-with-lease</code> 也被放行</td>
+</tr>
+<tr>
+<td>P1-13</td>
+<td><code>tools/mcp.py:32-34</code> + <code>registry.py:37-40</code></td>
+<td>MCP 工具名可碰撞（<code>a</code>+<code>b__c</code> 与 <code>a__b</code>+<code>c</code> 同名），后者静默覆盖前者</td>
+</tr>
+<tr>
+<td>P1-14</td>
+<td><code>tools/builtin/search.py:153</code>、<code>:162</code>、<code>:168</code></td>
+<td><code>grep</code> 把整个文件读进内存且切分两遍，无大小上限；工作区里一个 2GB 日志即可拖垮代理</td>
+</tr>
+<tr>
+<td>P1-15</td>
+<td><code>tools/builtin/shell.py:236-273</code>、<code>:299-329</code></td>
+<td>被 kill 的后台任务留下 <code>mkdtemp</code> 目录不清理（只有退出时的 <code>reap_background</code> 会清）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="web-tui">Web / TUI</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>位置</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-16</td>
+<td><code>web/sessions.py:377</code>、<code>:391</code>、<code>:397-403</code></td>
+<td><code>SessionRegistry._runtimes</code> 被 worker 线程与请求线程并发读写，另一线程遍历时可能 <code>RuntimeError: dictionary changed size during iteration</code> → 请求 500。类里已有 <code>self._lock</code>，只是没用在这里</td>
+</tr>
+<tr>
+<td>P1-17</td>
+<td><code>web/api.py:159</code></td>
+<td>每个订阅者的 SSE 队列<strong>无上限</strong>：后台标签页被浏览器节流时，服务端内存无限增长（工具输出可达数百 KB/次）</td>
+</tr>
+<tr>
+<td>P1-18</td>
+<td><code>web/api.py:86-90</code></td>
+<td><code>GET /api/sessions?cwd=&lt;任意路径&gt;</code> 可列出磁盘上任意目录的会话（标题=首条用户消息、费用、路径），而文件端点有 <code>within_bounds</code> 保护——此处没有</td>
+</tr>
+<tr>
+<td>P1-19</td>
+<td><code>ui/custom_commands.py:170</code>（由 <code>ui/tui.py:564-586</code> 调用）</td>
+<td>自定义斜杠命令在 <strong>UI 线程</strong>上跑整个模型轮次：界面冻结、Ctrl+C 无响应，只能杀进程</td>
+</tr>
+<tr>
+<td>P1-20</td>
+<td><code>ui/tui.py:277-287</code>、<code>:422-433</code></td>
+<td>TUI 不处理 <code>APPROVAL_RESPONSE</code>：审批超时后工具已被拒绝，但审批卡片仍挂在屏上、输入框保持 disabled，<strong>界面直到重启不可用</strong></td>
+</tr>
+<tr>
+<td>P1-21</td>
+<td><code>ui/widgets/path_suggester.py:42-65</code></td>
+<td><code>os.walk</code> 全量遍历在 async <code>get_suggestion</code> 里同步执行，大仓库下按 <code>@</code> 即冻结事件循环数秒</td>
+</tr>
+<tr>
+<td>P1-22</td>
+<td><code>ui/tui.py:485-488</code> vs <code>:519-522</code></td>
+<td><code>turn_running</code> 只在线程内才置位，<code>thread.start()</code> 与置位之间有窗口，用户可在此时发斜杠命令，导致一个 <code>AgentLoop</code> 上并发两轮</td>
+</tr>
+<tr>
+<td>P1-23</td>
+<td><code>ui/tui.py:85-118</code> vs <code>web/approver.py:13-72</code></td>
+<td>TUI 与 Web 两套审批器近似重复且已经分叉：TUI 无锁，Web 有锁；<code>timeout=0</code> 在 TUI 是「永久等待」，在 Web 是「300 秒后拒绝」——同一份配置在两端含义不同</td>
+</tr>
+<tr>
+<td>P1-24</td>
+<td><code>ui/widgets/file_tree.py:69-94</code></td>
+<td><code>reload()</code> 的 <code>git status</code> 与目录遍历在 UI 线程执行，大仓库卡界面</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">核心循环 / 会话</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>位置</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-25</td>
+<td><code>core/loop.py:249</code></td>
+<td>侧会话（<code>/side</code>）结束时 <code>switch_to</code> 重建 <code>ContextEngine</code>，在 <code>history.persistence: save-none</code> 下历史为空 → <strong>主会话上下文被清空</strong>，代理忘记此前一切（已复现：<code>messages after side: []</code>）</td>
+</tr>
+<tr>
+<td>P1-26</td>
+<td><code>run.py:449</code></td>
+<td>save-none 模式下 <code>result.session_cost</code> 恒为 <code>0.0</code>（从空的日志里统计），而 <code>session.total_cost</code> 是对的（0.5）</td>
+</tr>
+<tr>
+<td>P1-27</td>
+<td><code>core/context.py:561-574</code> + <code>run.py:270</code></td>
+<td>压缩（compaction）之后 <code>/rewind</code> 不再回滚：checkpoint 存的是绝对消息条数，压缩后历史变短，<code>dropped</code> 变 0，文件被还原但模型仍以为已改过 → 重读旧状态或重复写入</td>
+</tr>
+<tr>
+<td>P1-28</td>
+<td><code>core/session.py:181-185</code></td>
+<td>恢复后的会话 turn 数与实时值不符：注入型 user message（verify 重试、schema 重试、被拦截的 Stop hook）也被记为 <code>USER_MESSAGE</code>，每次 resume 都会虚增（实测 1 → 2）</td>
+</tr>
+<tr>
+<td>P1-29</td>
+<td><code>core/session.py:224-260</code></td>
+<td>fork 出来的会话继承父会话的花费（1.5 → 1.5），会话列表里同一笔钱出现两次</td>
+</tr>
+<tr>
+<td>P1-30</td>
+<td><code>core/session.py:302-311</code>、<code>:332-344</code></td>
+<td>删除会话或裁剪旧会话时，checkpoint 文件（保存着用户被覆盖文件的原内容）不删除 → 用户文件内容永久留在磁盘并随会话数增长</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">模型 / 配置 / 运行入口</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>位置</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-31</td>
+<td><code>config/loader.py:190</code> + <code>ui/cli.py:31-32</code> + <code>web/api.py:364</code></td>
+<td><code>load_config</code> 可能抛 <code>ValueError</code>（未知 profile、层的 <code>settings.yaml</code> 非法），但只捕获 <code>ValidationError</code> → 用户看到裸 traceback；Web 端每个请求都调 <code>load_config</code>，一个坏文件让整个 UI 500</td>
+</tr>
+<tr>
+<td>P1-32</td>
+<td><code>ui/cli.py:231-243</code></td>
+<td>一轮失败时 CLI 仍退出码 0（<code>coder -t hi -c model.model_name=nonexistent/model</code> → <code>EXIT=0</code>），CI/脚本无法感知失败</td>
+</tr>
+<tr>
+<td>P1-33</td>
+<td><code>run.py:177-179</code></td>
+<td><code>build_loop</code> 启动的 MCP server <strong>没有任何地方停止</strong>——<code>MCPManager.stop()</code> 全仓无调用者。<code>run_turn</code> 作为「给别的程序用的入口」每调用一次就泄漏一个 MCP 子进程 + 一个守护线程</td>
+</tr>
+<tr>
+<td>P1-34</td>
+<td><code>config/schema.py:152</code></td>
+<td><code>model.models</code> 注册表条目读配置时不校验：<code>model_kwargs.model</code> 字段能通过校验，然后在轮次内部 <code>check_reserved</code> 抛 <code>ValueError</code> 直接崩（与「无意义的设置在读取配置时就拒绝」的承诺相反）</td>
+</tr>
+<tr>
+<td>P1-35</td>
+<td><code>config/schema.py:124-129</code> + <code>models/router.py:43-44</code></td>
+<td>路由规则的条件键不校验：<code>when: "token &gt; 50000"</code>（真键是 <code>tokens</code>）被接受，规则静默永不触发</td>
+</tr>
+<tr>
+<td>P1-36</td>
+<td><code>run.py:185-186</code></td>
+<td><code>build_loop</code> 就地修改调用方的 <code>Config</code>（往 <code>hooks.events</code> 里 extend），同一 Config 建多个 loop 时 hook 会重复注册、重复执行</td>
+</tr>
+<tr>
+<td>P1-37</td>
+<td><code>models/router.py:62-63</code> vs <code>core/loop.py:655-672</code></td>
+<td>注释说 <code>main_model</code> 是「代理回退到的那个模型」，但任何 provider 错误都会直接失败该轮，没有回退实现——文档与实现不符</td>
+</tr>
+<tr>
+<td>P1-38</td>
+<td><code>models/router.py:98-105</code></td>
+<td>路由规则对 <code>side</code>/<code>review</code> 等所有 purpose 生效，而文档称其为「主循环的规则」</td>
+</tr>
+<tr>
+<td>P1-39</td>
+<td><code>paths.py:28</code> vs <code>models_access/env.py:36</code></td>
+<td>代理与模型层的 <code>.env</code> 优先级相反：代理先读 <code>~/.coderagent/.env</code>，层先读 <code>~/.model-access/.env</code>。同一 provider 可能用上不同的 key</td>
+</tr>
+<tr>
+<td>P1-40</td>
+<td><code>config/writer.py:151-154</code></td>
+<td>同时写层与代理字段时，写的是层文件却返回代理文件路径，<code>coder model --name X</code> 打印的路径是错的</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_6">沙箱 / 技能 / 扩展</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>位置</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1-41</td>
+<td><code>environments/local.py:83-101</code> + <code>tools/builtin/shell.py:47-58</code></td>
+<td>命令输出无上限捕获：<code>trim_output</code> 只在内容已全部进内存之后才裁剪。<code>python -c "print('x'*2e9)"</code> 或 <code>yes</code> 可把代理进程 OOM 杀掉，丢失整个会话；后台任务的日志文件同样无上限，能撑满磁盘</td>
+</tr>
+<tr>
+<td>P1-42</td>
+<td><code>environments/local.py:93</code>、<code>:98</code> + <code>tools/builtin/shell.py:92-108</code></td>
+<td>Windows 上超时/取消只杀 <code>cmd.exe</code>，真正的子进程（<code>npm run dev</code>、测试服务器）继续运行并占着端口；对应测试 <code>test_local.py:137</code> 恰好在 Windows 上被 skip——恰好在没有保证的平台上没有覆盖</td>
+</tr>
+<tr>
+<td>P1-43</td>
+<td><code>skills/source.py:256-267</code></td>
+<td>私网地址检查是 TOCTOU：校验时解析一次，<code>requests</code>/<code>git</code> 连接时再解析一次 → DNS rebinding 可打到 <code>169.254.169.254</code> 等内网地址，响应回显到 Web 界面</td>
+</tr>
+<tr>
+<td>P1-44</td>
+<td><code>skills/source.py:186-205</code>、<code>:337-346</code></td>
+<td>手动跟随重定向时保留 <code>Authorization</code> 头 → 从 <code>api.github.com</code> 跳到第三方主机时<strong>泄露 GitHub token</strong></td>
+</tr>
+<tr>
+<td>P1-45</td>
+<td><code>skills/install.py:119-142</code>、<code>:145-174</code></td>
+<td>安装时不复核预览时展示的 sha256；<code>read_stage</code> 也未校验 name（<code>../</code> 可写出 <code>~/.coderagent/skills</code> 之外）</td>
+</tr>
+<tr>
+<td>P1-46</td>
+<td><code>skills/install.py:123</code> + <code>web/skills_api.py:274</code></td>
+<td>请求体里的 <code>stage_id</code> 未校验就当路径成分使用（<code>../../..</code> 可穿越缓存目录）</td>
+</tr>
+<tr>
+<td>P1-47</td>
+<td><code>core/os_sandbox.py:111-118</code></td>
+<td>bubblewrap 配置不是真正的命名空间隔离：缺 <code>--unshare-pid</code> 与独立 <code>/proc</code>，沙箱内命令处在宿主 PID 命名空间，可 kill 用户的任意进程；<code>--dev-bind /dev /dev</code> 暴露宿主设备节点（应为 <code>--dev /dev</code>）</td>
+</tr>
+<tr>
+<td>P1-48</td>
+<td><code>environments/docker.py:33</code>、<code>:152-160</code>、<code>singularity.py:133-138</code>、<code>bubblewrap.py:131-137</code></td>
+<td>容器清理只挂在 <code>__del__</code>：进程被 SIGKILL/OOM 时容器继续跑满 <code>container_timeout</code>（2 小时）。<code>cleanup()</code> 还把 executable 插进 <code>shell=True</code> 字符串</td>
+</tr>
+<tr>
+<td>P1-49</td>
+<td><code>extensions/hooks.py:88-103</code></td>
+<td>hook 超时只杀 shell（子进程残留）；其他异常（cwd 不存在等）直接冒泡终止整轮；<code>timeout: 0</code> 会被 schema 接受但让 hook 立即超时、永不执行</td>
+</tr>
+<tr>
+<td>P1-50</td>
+<td><code>run.py:369</code> + <code>core/context.py:325</code></td>
+<td>反思把模型自撰文本写进项目记忆且无确认，之后注入每个新会话的系统提示——仓库里的一次提示注入可跨会话持久化</td>
+</tr>
+<tr>
+<td>P1-51</td>
+<td><code>skills/sandbox.py:182-216</code> + <code>skills/source.py:365-366</code></td>
+<td>复制 git 来源时把 <code>.git</code> 一起拷进技能目录（对象库、config、hooks 样例），撑大体积并让技能目录变成 git 仓库</td>
+</tr>
+<tr>
+<td>P1-52</td>
+<td><code>eval/runner.py:245</code> + <code>run.py:195</code></td>
+<td>每个 eval 任务建<strong>两个</strong>环境（setup 一个、agent 一个）→ docker/modal 场景下双倍容器开销</td>
+</tr>
+<tr>
+<td>P1-53</td>
+<td><code>eval/report.py:38-49</code> vs <code>eval/compare.py:69-72</code></td>
+<td>报告的通过率把 guard 任务算进分母，比较的通过率排除它们 → 同一批任务在同一次运行里产出两个不同的通过率</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="p2">P2 — 次要</h2>
+<p><strong>权限与工具层</strong></p>
+<ul>
+<li><code>tools/permissions.py:393-398</code> — <code>deny_paths</code> 大小写敏感（与 P1-9 同条，去重后仅记一次）</li>
+<li><code>tools/builtin/shell.py:92-108</code>、<code>:317-327</code>、<code>:119-120</code> — 「杀进程及其子进程」的逻辑存在三份，<code>BashKillTool</code> 应调用 <code>_kill(process)</code></li>
+<li><code>tools/builtin/fs.py:197-223</code> vs <code>:250-283</code> — <code>EditTool</code> 与 <code>MultiEditTool</code> 重复同一套 validate→exists→read→apply→write 流程</li>
+<li><code>tools/mcp.py:195</code> — 导入 <code>httpx2</code> 但未在 <code>mcp</code> extra 中声明，只靠传递依赖</li>
+<li><code>tools/builtin/shell.py:236-273</code> — 后台任务临时目录泄漏（同 P1-15）</li>
+</ul>
+<p><strong>Web / TUI</strong></p>
+<ul>
+<li><code>web/i18n.py:114-124</code> — 缺少 <code>field_model</code> 键（en/zh 各 97 键，除此之外完全对齐），状态面板直接显示字面量 <code>field_model</code></li>
+<li><code>web/static/app.js:1119-1129</code> 与 <code>:1131-1141</code> — <code>downloadSkill</code> 重复定义两次，内容相同</li>
+<li><code>web/templates/{en,zh}/*.html</code> — 6 个模板文件两两重复，而 <code>STRINGS</code> 机制已存在；中文页面 <code>base.html:23</code> 还留着英文提示文案</li>
+<li><code>web/api.py:195-210</code> — <code>changes</code> 端点把 checkpoint 里的名字直接拼到 cwd 上，没有走 <code>files.resolve</code> 的边界检查</li>
+<li><code>web/app.py:103</code> — docstring「The page where the model is configured」已过时</li>
+<li><code>ui/commands/builtin.py:622-635</code> — <code>/export</code> 可写任意绝对路径，而同文件 <code>:300</code> 的 <code>/open</code> 有 <code>within_bounds</code> 检查</li>
+<li><code>ui/widgets/path_suggester.py:51</code> — 「浅的优先」排序按 <code>path.count("/")</code> 统计，Windows 上 <code>\</code> 导致深度排序退化为字母序</li>
+<li><code>ui/tui.py:461</code> — 使用 Textual 的私有属性 <code>self._thread_id</code>，该属性并非类属性，未运行前触发会抛 <code>AttributeError</code>，且该行在容错 <code>try</code> 之外</li>
+<li><code>ui/tui.py:485-488</code> vs <code>:519-522</code> — 与 P1-22 同条（去重后仅记一次）</li>
+</ul>
+<p><strong>核心循环</strong></p>
+<ul>
+<li><code>core/checkpoint.py:83</code> — <code>keep: 0</code> 保留<strong>全部</strong> checkpoint（<code>checkpoints[-0:]</code> 是整个列表）</li>
+<li><code>core/context.py:483-493</code> — <code>_cut_index</code> 对每个候选边界重算整个后缀的 token 数，是二次复杂度，且位于轮次热路径；已有 <code>_suffix_sizes</code> 可用</li>
+<li><code>tools/executor.py:207-220</code> + <code>core/context.py:213-215</code> — 每次工具输出被写进会话日志<strong>两遍</strong>（一次 <code>TOOL_RESULT</code> 事件，一次嵌在 <code>messages</code> 里），JSONL 体积翻倍，<code>telemetry.collect</code> 还要兼容两种形状</li>
+<li><code>core/context.py:207</code> — 附件图片的 base64 原样写进 JSONL（最大 5MB/张）；会话标题取 <code>repr(list)</code> 于是变成 <code>['{'type': 'text'...</code></li>
+<li><code>core/context.py:383-385</code> — 摘要只计了花费没计 token，<code>total_tokens</code> 与 <code>cost_limit</code> 口径不一致</li>
+<li><code>core/loop.py:270-282</code>、<code>:295-310</code> — 早退分支跳过 <code>_session_end()</code> 与 <code>_export_trace()</code>：被 UserPromptSubmit hook 拦截或模型拒答的轮次不触发 SessionEnd，也不导出 trace</li>
+<li><code>core/loop.py:542</code> — verify 命令没有 <code>returncode</code> 时默认按 0（通过）处理，远程沙箱已死也算校验通过</li>
+<li><code>core/context.py:321-329</code> — 指令文件每轮从磁盘重读（AGENTS.md / CLAUDE.md / 记忆目录），<code>build_messages</code> 被 <code>estimated_tokens</code> 与 <code>_collect</code> 各调一次</li>
+<li><code>run.py:362-363</code> — 反思的 <code>except Exception</code> 把损坏的 prompt、解析失败、provider 故障全部吞成一条 warning，违反 AGENTS.md 第 9 条</li>
+<li><code>core/context.py:186-194</code> — <code>forget_ephemeral</code> 就地修改已被发布事件引用的同一个 dict（内存中日志并非只追加）</li>
+</ul>
+<p><strong>模型 / 配置</strong></p>
+<ul>
+<li><code>run.py:444-448</code> — <code>run_turn</code> 每轮固定多一次反思模型调用（成本 + 延迟），程序化调用方无法关闭（只能靠 <code>memory.enabled: false</code>）</li>
+<li><code>models/settings.py:75</code> — <code>effective_api_key</code> 导出但全仓无调用；<code>models/settings.py:39</code>、<code>compat/serialize.py</code> 也有无人使用的再导出</li>
+<li><code>models_access/config.py:247</code>（层内） — API key 以明文写入 <code>~/.model-access/settings.yaml</code> 且未 <code>chmod 0o600</code>，与 <code>core/checkpoint.py:106</code> 的做法不一致</li>
+<li><code>src/models_access/</code> — 遗留目录（未跟踪、已 gitignore），内含 0.3.0 的 wheel 与 egg-info；一旦 <code>twine upload dist/*</code> 就会把旧版本发出去。<strong>建议删除并加 .gitignore 条目</strong>（本次未执行）</li>
+</ul>
+<p><strong>沙箱 / 技能 / 扩展</strong></p>
+<ul>
+<li><code>environments/local.py:67-68</code> — <code>get_template_vars</code> 把整个 <code>os.environ</code> 合并进结果；目前无调用方，但一行之差就能把所有 API key 塞进系统提示</li>
+<li><code>environments/contree.py:66-70</code> — <code>cwd</code> 未加引号就拼进 shell 命令（来自用户配置，风险低）</li>
+<li><code>skills/source.py:186-205</code> — 重定向允许跳到任意公网主机（恶意 registry 可把下载引到别处）</li>
+</ul>
+<hr>
+<h2 id="_7">工程卫生</h2>
+<ol>
+<li><strong><code>.github/workflows/pylint.yaml:50</code> 用 pylint 作为 CI linter，且未锁版本、不在 <code>pyproject.toml</code> 里；而项目真正的 linter（ruff）只在 pre-commit 里，CI 从不执行。</strong> 建议在 pytest workflow 加 <code>ruff check .</code> / <code>ruff format --check .</code>（用锁文件里的 ruff），去掉或固定 pylint。</li>
+<li><strong><code>.github/workflows/pytest.yaml:46</code> 矩阵只跑 3.11</strong>，而包声明 <code>requires-python = "&gt;=3.10"</code>，<code>tomli</code> 等 3.10 专有分支在 CI 中从未被验证。建议矩阵 <code>["3.10", "3.11", "3.13"]</code>。</li>
+<li><strong>Windows 上 63 个测试失败、无人标记跳过</strong>（<code>63 failed, 1493 passed, 19 skipped, 33 deselected</code>）。根因有二：MCP 的 <code>shlex</code>（P1-6）、以及 POSIX 路径/符号链接假设散落在 <code>tools/test_search.py</code>、<code>tools/test_shell.py</code>、<code>ui/test_open_file.py</code>、<code>web/test_files.py</code> 等处。建议给 POSIX-only 用例补 <code>skipif(os.name == "nt")</code>，并修好 P1-6。</li>
+<li><strong><code>tests/coderagent/conftest.py:8</code> 只隔离了 <code>MSWEA_CODER_HOME</code>，没隔离模型层的 cc-switch 来源</strong>（<code>~/.claude/settings.json</code>、<code>~/.codex/config.toml</code>）→ 测试会读开发者的真实中继 URL 与 key，CI 与本机结果不一致。</li>
+<li><strong><code>src/models_access/</code> 与 <code>tests/models_access/</code> 遗留目录</strong>：未跟踪、已忽略，但含 0.3.0 的构建产物。建议删除并加 .gitignore。</li>
+<li><strong><code>pyproject.toml:60-79</code> extras 有冗余</strong>：<code>web = ["jinja2&gt;=3.1.5"]</code> 是空操作（jinja2 已是基础依赖）；<code>httpx&gt;=0.27</code> 从未被 import（代码 import 的是 <code>httpx2</code>）；<code>tomli</code>/<code>tenacity</code>/<code>rich</code> 只作传递依赖钉住；<code>pytest-asyncio</code> + <code>asyncio_mode="auto"</code> 已配置但全仓 <strong>0</strong> 个 async 测试。</li>
+<li><strong><code>pyproject.toml:294-300</code> 与 <code>:64-79</code> 有两份 <code>dev</code> 定义</strong>（dependency-group 一份、optional-dependencies 一份），版本钉法还不一致，<code>uv sync --locked --extra full</code> 两份都装。</li>
+<li><strong><code>pyproject.toml:22-27</code> classifiers 只列了 Python 3.10</strong>，实际支持 3.10–3.13。</li>
+<li><strong><code>pyproject.toml:1-3</code> 构建后端未锁版本</strong>（<code>requires = ["setuptools"]</code>），且 <code>license = {file = "LICENSE.md"}</code> 是已废弃的表形式（setuptools ≥ 77 偏好 SPDX 字符串）。这也是 P0-7 版权文本被内联进 PyPI 元数据的原因。建议 <code>requires = ["setuptools&gt;=77"]</code> + <code>license = "MIT"</code>。</li>
+<li><strong><code>.pre-commit-config.yaml:31</code> 钉 ruff v0.16.2，而 <code>uv.lock</code> 是 0.17.6。</strong> ruff 0.17 会格式化 Markdown 里的 Python 块，<code>ruff format --check .</code> 报 12 个 docs 文件待格式化。两处需对齐。</li>
+<li><strong><code>.github/workflows/pytest.yaml:71</code> 给测试注入了 <code>OPENAI_API_KEY</code> / <code>OPENROUTER_API_KEY</code>，但没有任何测试用到</strong>（<code>eval/test_suite.py:107</code> 明确断言离线套件不需要 key）。</li>
+<li><strong><code>.github/workflows/pytest.yaml:49-60</code> 装了 podman 与 singularity，但所有 docker/singularity/swerex 测试都被标为 <code>slow</code> 而 deselect</strong>（33 个）→ 这些环境覆盖率 46–66%，却从不真正执行；没有定时 workflow 跑慢速集。</li>
+<li><strong><code>.github/dependabot.yml</code> 只监听 <code>github-actions</code></strong>，184 个 pip/uv 依赖没有任何自动更新。</li>
+<li><strong><code>.github/ISSUE_TEMPLATE/config.yml:2</code> 标签写着 "Slack"，链接却指向 Discord 邀请。</strong></li>
+<li><strong><code>.github/copilot-instructions.md</code> 是 <code>AGENTS.md</code> 的旧分叉</strong>，缺 Components 列表与提交消息规范，还多了一条 AGENTS.md 里没有的第 13 条规则。</li>
+</ol>
+<hr>
+<h2 id="_8">文档一致性</h2>
+<ol>
+<li><strong>README / 快速上手仍在描述已经不存在的「Web 设置页配置模型」</strong>：<code>README.md:109</code>、<code>:143</code>、<code>README_zh.md:98</code>、<code>:128</code>、<code>docs/index.md:64</code>、<code>docs/usage/coderagent_quickstart.md:175</code>、<code>:268</code>。现状是设置页只有权限表单 + 只读的「模型层」面板，模型配置由 <code>model-access web</code> 写入 <code>~/.model-access/settings.yaml</code>。</li>
+<li><strong><code>docs/usage/coderagent.md:359</code>、<code>:443-445</code> 同样过时</strong>，且 <code>:365-372</code> 的「四层配置」漏掉了 <code>model-access</code> 这一层（它位于用户文件与 <code>-c</code> 覆盖之间，<code>config/loader.py:58</code>）。</li>
+<li><strong>README 版本号过期</strong>：<code>README.md:35</code>、<code>README_zh.md:33</code> 写 <code>0.2.11</code>，实际 <code>version.py</code> 是 <code>0.2.15</code>（PyPI 亦然）。</li>
+<li><strong>设计文档残留</strong>：<code>docs/design/coderagent-model-access.md:387</code>（0.2.13 / 0.5.0）、<code>docs/design/model-access-standalone.md:30</code>（0.5.0）、<code>docs/design/coderagent-design-logic.md:476</code> 与 <code>coderagent-model-access.md:6-7</code> 仍指向已迁走的 <code>src/models_access/…</code>、<code>tests/models_access/…</code> 路径。另外 <code>mkdocs.yml</code> 的 nav 漏了 <code>docs/design/model-access-standalone.md</code> 与 <code>docs/SECURITY.md</code>。</li>
+</ol>
+<hr>
+<h2 id="_9">测试缺口（按优先级）</h2>
+<ol>
+<li>没有针对 <strong>Host/Origin 非法请求</strong>的测试（因为根本没有这层防护，P0-4）；<code>web/test_approvals.py:74-81</code> 只覆盖了缺 header 的情况。</li>
+<li>没有 <strong>Windows 路径边界</strong>的用例（P0-3）：<code>outside_paths</code> 在 Windows 上对绝对路径与 <code>..\..</code> 都返回空。</li>
+<li>没有 <strong><code>bash</code> 分段器</strong>的对抗性用例（P0-1、P0-2）：<code>&amp;</code>、反斜杠转义引号、<code>cmd.exe</code> 语法。</li>
+<li><strong>注册表并发</strong>（P1-16）与 <strong>SSE 队列上限</strong>（P1-17）无测试。</li>
+<li><strong><code>tests/coderagent/test_cli.py:178-182</code></strong> 把 <code>unknown profile</code> 的 traceback 当作期望断言固化了下来，与相邻用例要求的友好提示相矛盾；修复后应改为断言 <code>result.output</code>。</li>
+<li><strong>没有 <code>tests/coderagent/test_run.py</code></strong>：程序化入口的清理（MCP 停止、Config 变异）、失败轮的退出码均无覆盖。</li>
+<li>缺少 <strong><code>model.models</code> 注册表条目校验</strong>（P1-34）、<strong>路由规则未知键拒绝</strong>（P1-35）的用例。</li>
+<li>缺少 <strong><code>~/.coderagent/config.yaml</code> 永不含 api key</strong> 的断言（writer 是唯一防线）。</li>
+<li><strong>压缩后的 <code>/rewind</code></strong>（P1-27）、<strong>verify/schema 重试后的 turn_count</strong>（P1-28）、<strong>fork 的费用归属</strong>（P1-29）、<strong>会话删除后的 checkpoint 清理</strong>（P1-30）均无用例。</li>
+<li><strong>主会话有内容时的侧会话</strong>（P1-25）无用例——现有 <code>core/test_side.py:38</code> 只断言主会话为空的情形。</li>
+<li><strong><code>os_sandbox</code> 的 bwrap 参数表</strong>无断言（P1-47）；<code>skills/source.py</code> 的 <strong>DNS rebinding 与重定向泄露</strong>无用例；<strong>安装期摘要校验</strong>与 <strong><code>stage_id</code> 校验</strong>无用例。</li>
+<li>核心的 <strong><code>core/history.py</code>、<code>core/events.py</code> 无直接测试</strong>；<code>core/subagent.py</code> 的 <code>_shrink</code>、<code>effective_turns</code> 未被覆盖。</li>
+</ol>
+<hr>
+<h2 id="_10">建议处理顺序</h2>
+<ol>
+<li><strong>立刻</strong>：P0-7（版权/许可证，已发布到 PyPI）；P0-1、P0-2、P0-3（权限绕过，已复现）。</li>
+<li><strong>本迭代</strong>：P0-4 + P0-5（Web 安全边界）；P0-6（插件信任）。</li>
+<li><strong>紧随</strong>：P1-6（MCP Windows，同时修 11 个失败测试）、P1-3/P1-4/P1-11（权限语义与文档承诺对齐）、P1-25（上下文被清空）、P1-19/P1-20（UI 冻结与审批卡死）。</li>
+<li><strong>再往后</strong>：P1 中其余行为错误类；然后按域逐个清理 P2 与重复实现（<code>bash_policy</code> / <code>permissions</code> 的两套路径解析、两套审批器、两份模板、<code>Edit</code>/<code>MultiEdit</code> 重复流程）。</li>
+<li><strong>贯穿全程</strong>：Windows 优先——路径判定、子进程树清理、shlex 切分三处应作为一组修复，并补 Windows 用例让 CI 矩阵真正覆盖 3.10–3.13。</li>
+<li><strong>收尾</strong>：把 ruff 加进 CI，删掉 pylint job，清理遗留目录与 extras，校正文档中的层故事与版本号。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+
+
+<div class="floating-bubbles">
+<div class="floating-bubbles-title">Our projects</div>
+  <a href="https://swe-agent.com/" class="bubble" title="SWE-agent">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/sweagent_logo.svg" alt="SWE-agent">
+    <span class="bubble-tooltip">SWE-agent</span>
+  </a>
+  <a href="https://swe-rex.com/" class="bubble" title="SWE-rex">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/swerex_logo.svg" alt="SWE-rex">
+    <span class="bubble-tooltip">SWE-ReX</span>
+  </a>
+  <a href="https://swesmith.com" class="bubble" title="SWE-smith">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/swesmith_logo.png" alt="SWE-smith">
+    <span class="bubble-tooltip">SWE-smith</span>
+  </a>
+  <a href="https://swebench.com" class="bubble" title="SWE-bench">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/swebench_logo.png" alt="SWE-bench">
+    <span class="bubble-tooltip">SWE-bench</span>
+  </a>
+  <a href="https://codeclash.ai" class="bubble" title="CodeClash">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/codeclash_logo.svg" alt="CodeClash">
+    <span class="bubble-tooltip">CodeClash</span>
+  </a>
+  <a href="https://www.swebench.com/sb-cli/" class="bubble" title="sb-cli">
+    <img src="https://raw.githubusercontent.com/SWE-agent/swe-agent-media/refs/heads/main/media/logos_banners/sbcli_logo.svg" alt="sb-cli">
+    <span class="bubble-tooltip">sb-cli</span>
+  </a>
+</div>
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.indexes", "navigation.top", "content.action.edit", "navigation.footer", "content.code.copy", "content.footnote.tooltips", "header.autohide", "announce.dismiss", "content.code.annotate", "navigation.tabs", "navigation.tabs.sticky"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/js/sh-annotation.js"></script>
+      
+        <script src="../assets/js/gif-controls.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html><!-- Floating Bubbles -->

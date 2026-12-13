@@ -408,6 +408,8 @@
       
         
       
+        
+      
     
     
     
@@ -478,6 +480,34 @@
     
   
     The whole thing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
   
 
     
@@ -597,10 +627,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#0211" class="md-nav__link">
+  <a href="#0215" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.11 有什么新的
+        0.2.15 有什么新的
       
     </span>
   </a>
@@ -1345,6 +1375,8 @@
       
         
       
+        
+      
     
     
     
@@ -1712,6 +1744,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../design/model-access-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../design/coderagent-model-registry/" class="md-nav__link">
         
   
@@ -1974,10 +2034,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#0211" class="md-nav__link">
+  <a href="#0215" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.2.11 有什么新的
+        0.2.15 有什么新的
       
     </span>
   </a>
@@ -2094,7 +2154,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
 <code>coder</code> 直接在 path 上。</p>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.11</code>。想跟着仓库走（那样要装 <code>git</code>）：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.2.15</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="_1">升级</h3>
 <p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
@@ -2107,14 +2167,15 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
 <strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。</p>
-<h3 id="0211">0.2.11 有什么新的</h3>
+<h3 id="0215">0.2.15 有什么新的</h3>
 <ul>
-<li><strong>屏幕会说话：agent 在等回答</strong>——状态栏留着会话的状态，写成人话（<code>waiting for you</code>），
-  转圈的点在整个回合里都在。以前一轮停在问题上，屏幕看起来跟卡死了一样。</li>
-<li><strong>agent 知道自己是什么模型</strong>——它写在提示里，问「当前模型」时一句话就答，不用满世界
-  找配置。</li>
+<li><strong>模型层是一个自己的包</strong>——知道模型是哪家的、key 在哪、怎么调用的那一层搬进了自己的
+  仓库（<code>sds819/model-access</code>），发布为 <code>model-access</code>。agent 依赖它（<code>model-access&gt;=0.5</code>），
+  不再把它打包带走：没人会拿到两份。命令也来自层自己：<code>model-access check</code> 诊断这一层，
+  <code>model-access web</code> 写模型的设置。</li>
+<li><strong>依赖没有上限</strong>——层的版本自己说明什么会变，所以 agent 不再给它设上限。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.11">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.15">发布说明</a>里有全部内容。</p>
 <h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
@@ -2141,7 +2202,7 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p><strong>35 个 slash 命令</strong>（<code>/model</code>、<code>/mode</code>、<code>/plan</code>、<code>/review</code>、<code>/diff</code>、<code>/cost</code>、
 <code>/context</code>、<code>/compact</code>、<code>/resume</code>、<code>/fork</code>、<code>/agents</code>、<code>/permissions</code>、<code>/hooks</code>、<code>/sandbox</code> 等）——
 浏览器里是同一套。</p>
-<p><strong>网页版。</strong> <code>coder web</code> 提供聊天页、设置页（模型和权限都是表单）、文件树和这一轮改动的 diff。
+<p><strong>网页版。</strong> <code>coder web</code> 提供聊天页、设置页（模型层的状态和权限表单）、文件树和这一轮改动的 diff。
 每个动作都是普通 HTTP 调用，所以脚本也能驱动它；API 文档在 <code>/api/docs</code>。</p>
 <p><strong>评测。</strong> <code>coder eval &lt;suite&gt;</code> 拿一个任务集跑 agent，并报告每个任务的结果；
 <code>coder eval-compare</code> 比对两份报告，指出哪些任务退化了。</p>
@@ -2155,14 +2216,16 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <code>OPENAI_API_KEY</code> 等），或者从 <code>~/.coderagent/.env</code> 读。</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>-m<span class="w"> </span>deepseek/deepseek-flash<span class="w"> </span>--task<span class="w"> </span><span class="s2">"修好那个失败的测试"</span>
 </code></pre></div>
-<p>模型可以在终端、终端界面和浏览器里配置，三处写的是同一个文件：<code>~/.coderagent/config.yaml</code>。</p>
+<p>模型可以在终端和终端界面里配置，两处写的是同一个文件：模型层自己的设置文件
+（<code>~/.model-access/settings.yaml</code>），agent 从那儿读。浏览器只显示这一层的状态，不写它：
+写它的是层自己的那一页（<code>model-access web</code>）。</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>model<span class="w">                                                   </span><span class="c1"># 看看当前生效的设置</span>
 coder<span class="w"> </span>model<span class="w"> </span>--name<span class="w"> </span>deepseek/deepseek-flash<span class="w"> </span>--max-retries<span class="w"> </span><span class="m">3</span><span class="w">    </span><span class="c1"># 把设置写下来</span>
 coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">                                            </span><span class="c1"># 试一下这个模型</span>
 </code></pre></div>
 <p>试一下和写下来是两件事：<code>--test</code> 什么都不写，写下来也不等试的结果——暂时还不好用的配置也值得
 先写下来，等下再修。终端界面里也是这三步（<code>/model name=… base=… key=… retries=…</code>、
-<code>/model --test</code>、<code>/model --save</code>），浏览器的设置页上则是<strong>保存</strong>旁边的一个<strong>测试</strong>按钮。</p>
+<code>/model --test</code>、<code>/model --save</code>）。</p>
 <p><strong>cc-switch。</strong> agent 会读 <a href="https://github.com/farion1231/cc-switch">cc-switch</a> 给 Claude Code
 和 Codex 写的那些文件，所以中转站只配一次：你自己没写端点和钥匙的时候，它们就从那儿来。</p>
 <p><strong>图片。</strong> 把图片发给一个谁也不了解它能不能看的模型时，agent 会问它一次——发一张纯色的图，

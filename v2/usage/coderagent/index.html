@@ -9,7 +9,7 @@
         <link rel="prev" href="../..">
       
       
-        <link rel="next" href="../../readme/">
+        <link rel="next" href="../../SECURITY/">
       
       
         
@@ -356,6 +356,8 @@
       
         
           
+        
+      
         
       
         
@@ -976,6 +978,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1711,6 +1741,8 @@
       
         
       
+        
+      
     
     
     
@@ -2058,6 +2090,34 @@
     
   
     Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/model-access-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
   
 
     
@@ -3183,18 +3243,20 @@ program runs on your machine, so the choice is yours.</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 coder<span class="w"> </span>web
 </code></pre></div>
-<p>The chat page is the terminal interface with a window around it, and the
-settings page writes the model configuration — including the API key — for
-you. The permissions are there too: the settings page writes the mode that the
-new sessions get, the chat page switches the mode of the session that is
-running. The pages, the API and the security model are in
-<a href="../coderagent_web/">The web interface</a>.</p>
+<p>The chat page is the terminal interface with a window around it. The settings
+page shows the state of the model layer and writes the permissions: the mode
+that the new sessions get. The chat page switches the mode of the session that
+is running. The settings of a model are not written there — the model layer
+keeps them in its own file (<code>~/.model-access/settings.yaml</code>), and the page of
+the layer writes them (<code>model-access web</code>). The pages, the API and the security
+model are in <a href="../coderagent_web/">The web interface</a>.</p>
 <h2 id="the-configuration">The configuration</h2>
-<p>Four layers, the later ones win:</p>
+<p>Five layers, the later ones win:</p>
 <ol>
 <li>the built-in defaults,</li>
 <li><code>.coderagent/config.yaml</code> of the project,</li>
 <li><code>~/.coderagent/config.yaml</code> of the user,</li>
+<li><code>~/.model-access/settings.yaml</code> of the model layer,</li>
 <li>the <code>-c key=value</code> overrides of the command line.</li>
 </ol>
 <p>A full example:</p>
@@ -3256,11 +3318,13 @@ of tools — the tool is dropped and the others stay.</p>
 <p>The layers are the same for the numbers: a project may lower the ceilings of a
 session (<code>agent.max_turns</code> and the like), never raise them.</p>
 <h3 id="the-model_1">The model</h3>
-<p>The model can be written down from the terminal, from the terminal interface and
-from the browser: <code>coder model</code>, <code>/model --save</code> and the settings page write the
-same file, the user level one (<code>~/.coderagent/config.yaml</code>). The project level
-file is never written.</p>
-<p>The try-out is a step of its own in all three: it says whether the settings work
+<p>The model can be written down from the terminal and from the terminal interface:
+<code>coder model</code> and <code>/model --save</code> write the same file, the one of the model
+layer (<code>~/.model-access/settings.yaml</code>). The project level file is never
+written. The settings page of the browser does not write the model: it shows
+the state of the layer, and the page of the layer (<code>model-access web</code>) writes
+it.</p>
+<p>The try-out is a step of its own in both: it says whether the settings work
 and it writes nothing. A configuration that does not work yet is worth writing
 down, to be fixed later.</p>
 <p><code>model.model_name</code> is the model of the agent. <code>model.api_key</code> and <code>model.api_base</code>
@@ -4231,13 +4295,13 @@ the <code>session_cost</code> of the command line.</p>
         
         
           
-          <a href="../../readme/" class="md-footer__link md-footer__link--next" aria-label="Next: The README">
+          <a href="../../SECURITY/" class="md-footer__link md-footer__link--next" aria-label="Next: Security">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                The README
+                Security
               </div>
             </div>
             <div class="md-footer__button md-icon">

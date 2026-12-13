@@ -408,6 +408,8 @@
       
         
       
+        
+      
     
     
     
@@ -478,6 +480,34 @@
     
   
     The whole thing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
   
 
     
@@ -1478,6 +1508,8 @@
       
         
       
+        
+      
     
     
     
@@ -1825,6 +1857,34 @@
     
   
     Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/model-access-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
   
 
     
@@ -2514,10 +2574,13 @@ coder<span class="w"> </span>-m<span class="w"> </span>deepseek/deepseek-flash<s
 <p>全局 <code>.env</code> 在 <code>~/.coderagent/.env</code>。mini-swe-agent 以前用的那个文件也读
 （Linux 上是 <code>~/.config/mini-swe-agent/.env</code>，macOS 上是
 <code>~/Library/Application Support/mini-swe-agent/.env</code>）：两个都读，coding agent 的那份优先。</p>
-<p>模型的优先级是：<strong>配置文件里的 <code>model.model_name</code> &gt; 环境变量 <code>MSWEA_MODEL_NAME</code> &gt; 内置默认值</strong>。
-没配置时默认用 <code>anthropic/claude-sonnet-4-5</code>。</p>
+<p>模型的优先级是：**命令行 <code>-c</code> &gt; 模型层的文件（<code>~/.model-access/settings.yaml</code>）&gt; 用户级的
+<code>~/.coderagent/config.yaml</code> &gt; 项目级的 <code>.coderagent/config.yaml</code> &gt; 环境变量 <code>MSWEA_MODEL_NAME</code></p>
+<blockquote>
+<p>内置默认值**。没配置时默认用 <code>anthropic/claude-sonnet-4-5</code>。</p>
+</blockquote>
 <h3 id="model-write">把模型写下来</h3>
-<p>配置也可以直接从终端写进用户级的文件（<code>~/.coderagent/config.yaml</code>）：</p>
+<p>配置也可以直接从终端写进模型层的文件（<code>~/.model-access/settings.yaml</code>）：</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>model<span class="w">                                                   </span><span class="c1"># 看现在的设置</span>
 coder<span class="w"> </span>model<span class="w"> </span>--name<span class="w"> </span>X<span class="w"> </span>--api-base<span class="w"> </span>Y<span class="w"> </span>--api-key<span class="w"> </span>Z<span class="w"> </span>--max-retries<span class="w"> </span>N<span class="w"> </span><span class="c1"># 写下来</span>
 coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">                                            </span><span class="c1"># 试试保存下来的设置</span>
@@ -2525,10 +2588,11 @@ coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">
 </code></pre></div>
 <p>试试和写下来是两件事：<code>--test</code> 什么也不写，写下来也不等试试的结果——暂时还
 不好使的设置也值得写下来，以后再修。试试失败时退出码是 1，脚本能看出来。</p>
-<p>写的是用户级的文件，<strong>项目级的文件永远不会被写</strong>。命令行上的 key 会留在 shell
+<p>写的是模型层的那一份用户级文件，<strong>项目级的文件永远不会被写</strong>。命令行上的 key 会留在 shell
 的历史里，放在厂商的环境变量里更安全。</p>
 <p>终端界面里的 <code>/model</code> 有同样的三件事：<code>/model --test</code> 试试，<code>/model --save</code> 写下来，
-<code>/model name=… base=… key=… retries=…</code> 设会话的设置。网页上的设置页也一样。</p>
+<code>/model name=… base=… key=… retries=…</code> 设会话的设置。网页上的设置页不写模型：那里只显示
+这一层的状态，写它的是层自己的那一页（<code>model-access web</code>）。</p>
 <h3 id="providers">换别的厂商</h3>
 <p>litellm 支持的模型都能用，key 从同名环境变量读：</p>
 <table>
@@ -2633,7 +2697,8 @@ coder
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 coder<span class="w"> </span>web
 </code></pre></div>
-<p>同一个 agent，在浏览器里跑：聊天页是终端界面的窗口版，设置页可以把模型和 API key 配好（API key 只写进用户级的 <code>~/.coderagent/config.yaml</code>，永远不明文回浏览器）。</p>
+<p>同一个 agent，在浏览器里跑：聊天页是终端界面的窗口版，设置页把权限配成表单，模型层是什么
+状态只读不写（模型参数住在模型层的文件里，写它的是层自己的那一页）。</p>
 <p>注意<strong>没有认证</strong>：能访问端口的人就能驱动 agent 在当前目录里跑命令，所以默认只听 <code>127.0.0.1</code>。详见<a href="../coderagent_web_zh/">网页版</a>（<a href="../coderagent_web/">English</a>）。</p>
 <h2 id="headless">不用终端的用法</h2>
 <p>CI、脚本、或者只有一条消息要问的时候：</p>

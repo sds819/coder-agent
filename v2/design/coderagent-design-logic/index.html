@@ -406,6 +406,8 @@
       
         
       
+        
+      
     
     
     
@@ -473,6 +475,34 @@
     
   
     The whole thing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
   
 
     
@@ -1178,6 +1208,8 @@
       
         
           
+        
+      
         
       
         
@@ -2052,6 +2084,34 @@
     
   
     Topic — The model layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model-access-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
   
 
     
@@ -3235,7 +3295,7 @@ plan/readonly 模式下写工具 deny，acceptEdits 模式下写工具 allow 而
 （<code>src/coderagent/core/loop.py:465</code>）。</p>
 <p><strong>上下文溢出的兜底</strong>：provider 报 context 超长 → <code>force_compact()</code> → 重试一次
 （<code>src/coderagent/core/loop.py:535</code> 的 <code>_query</code>）。判定靠异常类型 + 文本标记
-双保险（<code>src/models_access/gateway.py:12</code>）。</p>
+双保险（<code>sds819/model-access</code> 的 <code>src/models_access/gateway.py:12</code>）。</p>
 <h3 id="l5">L5 界面层</h3>
 <p><strong>问题</strong>：三套界面，共享同一套命令和审批。</p>
 <p><strong>决策</strong>：slash 命令的核心<strong>零 textual 依赖</strong>——处理器只通过 <code>context.say(...)</code> 说话

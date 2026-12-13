@@ -6,6 +6,10 @@
       
       
       
+        <link rel="prev" href="../coderagent-model-access/">
+      
+      
+        <link rel="next" href="../coderagent-model-registry/">
       
       
         
@@ -16,7 +20,7 @@
     
     
       
-        <title>专题：模型层独立成仓库 - The coding agent</title>
+        <title>Topic — The model layer on its own - The coding agent</title>
       
     
     
@@ -134,7 +138,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              专题：模型层独立成仓库
+              Topic — The model layer on its own
             
           </span>
         </div>
@@ -269,10 +273,12 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
+      <li class="md-tabs__item md-tabs__item--active">
         <a href="../" class="md-tabs__link">
           
   
@@ -400,6 +406,8 @@
       
         
       
+        
+      
     
     
     
@@ -467,6 +475,34 @@
     
   
     The whole thing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
   
 
     
@@ -1163,6 +1199,8 @@
       
   
   
+    
+  
   
   
     
@@ -1210,18 +1248,23 @@
       
         
       
-    
-    
-    
-      
+        
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
         
           
           <div class="md-nav__link md-nav__container">
@@ -1243,13 +1286,13 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
@@ -1574,6 +1617,358 @@
                 
   
   
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 一句话结论
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 搬家之前的样子
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 搬家之前的样子">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 层已经是独立的包
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 但它还住在 agent 的仓库里
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 搬走能得到什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 搬什么，怎么搬
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 搬什么，怎么搬">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 搬走的
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 留下的
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 搬不动的东西（软耦合，认了）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-git" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 git 历史怎么搬
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. agent 侧怎么变成依赖者
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. agent 侧怎么变成依赖者">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 依赖怎么写
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 轮子不再打包它
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 锁文件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 测试怎么分家
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 发布链路
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 发布链路">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 交接口
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-pypi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 PyPI 那张表只改一个字段
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 环境与分支策略
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 守门
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 已知代价
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 步骤清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 回滚
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -1842,12 +2237,12 @@
   <a href="#2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. 今天的样子
+        2. 搬家之前的样子
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. 今天的样子">
+    <nav class="md-nav" aria-label="2. 搬家之前的样子">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2137,7 +2532,7 @@
 上游专题：<a href="../coderagent-model-access/">coderagent-model-access.md</a>（层的边界与发布）、
 <a href="../coderagent-model-registry/">coderagent-model-registry.md</a>（注册表）
 状态：搬完了（2026-12-12）。S0–S7 全部完成：层住在 <code>sds819/model-access</code>，
-0.6.0 从自己的仓库发上了 PyPI，agent 依赖它。</p>
+0.6.0 从自己的仓库发上了 PyPI（本地已经是 0.7.1），agent 依赖它。</p>
 </blockquote>
 <h2 id="1">1. 一句话结论</h2>
 <p>模型层<strong>已经是独立的包</strong>：<code>model-access</code>，PyPI 上有自己的版本、自己的轮子、自己的发布流水线，
@@ -2148,13 +2543,13 @@
 <p><strong>现在（2026-12-12）</strong>：层住在 <code>sds819/model-access</code>，agent 依赖 PyPI 上的
 <code>model-access&gt;=0.5</code>（锁文件里是 0.6.0）。本文 §2 说的是搬家之前的样子——
 留着是为了看懂代价从哪来。</p>
-<h2 id="2">2. 今天的样子</h2>
+<h2 id="2">2. 搬家之前的样子</h2>
 <h3 id="21">2.1 层已经是独立的包</h3>
 <table>
 <thead>
 <tr>
 <th>事情</th>
-<th>现在的样子</th>
+<th>那时候的样子</th>
 </tr>
 </thead>
 <tbody>
@@ -2164,7 +2559,7 @@
 </tr>
 <tr>
 <td>版本</td>
-<td>自己的：<code>src/models_access/version.py</code>，0.5.0（跟 agent 的 0.2.13 各走各的）</td>
+<td>自己的：<code>sds819/model-access</code> 的 <code>src/models_access/version.py</code>（搬家前在 agent 的仓库里），0.7.1（跟 agent 的 0.2.15 各走各的；PyPI 上最新的是 0.6.0）</td>
 </tr>
 <tr>
 <td>轮子</td>
@@ -2176,7 +2571,7 @@
 </tr>
 <tr>
 <td>闸门</td>
-<td><code>tests/models_access/test_standalone.py</code>：包和它的测试都不许 import <code>coderagent</code></td>
+<td><code>sds819/model-access</code> 的 <code>tests/models_access/test_standalone.py</code>：包和它的测试都不许 import <code>coderagent</code></td>
 </tr>
 <tr>
 <td>依赖方向</td>
@@ -2527,6 +2922,44 @@ CI 里的 <code>uv sync --locked</code> 因此装的是<strong>已发布的层</
       
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../coderagent-model-access/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Topic — The model layer">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Topic — The model layer
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../coderagent-model-registry/" class="md-footer__link md-footer__link--next" aria-label="Next: Topic — The registry of the models">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Topic — The registry of the models
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">

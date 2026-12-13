@@ -9,7 +9,7 @@
         <link rel="prev" href="../coderagent-layout/">
       
       
-        <link rel="next" href="../coderagent-model-registry/">
+        <link rel="next" href="../model-access-standalone/">
       
       
         
@@ -406,6 +406,8 @@
       
         
       
+        
+      
     
     
     
@@ -473,6 +475,34 @@
     
   
     The whole thing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
   
 
     
@@ -1178,6 +1208,8 @@
       
         
           
+        
+      
         
       
         
@@ -2005,6 +2037,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model-access-standalone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic — The model layer on its own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3109,9 +3169,9 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
    没有 shim。</li>
 <li><strong>新包不再是「轻量」的</strong>。<code>pip install model-access</code> 会拉进 litellm。只想要「认厂商、拿 key」
    的系统仍然可以用那些模块（它们自己不 import litellm），只是整个包的依赖声明变了。</li>
-<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.13</code>，新包 <code>model-access 0.5.0</code>。主包不依赖新包
-   （它就在同一个源码树里），所以主包的 release 流水线不用动。新包有自己的一条流水线
-   （<code>.github/workflows/release-models.yaml</code>），手动触发，见 §8.3。</li>
+<li><strong>两个版本号</strong>。主包 <code>coder-agent 0.2.15</code>，新包 <code>model-access 0.7.1</code>（PyPI 上最新的是
+   0.6.0）。主包现在依赖新包（<code>model-access&gt;=0.5</code>，没有上限），新包有自己的发布流水线
+   （<code>sds819/model-access</code> 的 <code>.github/workflows/release-models.yaml</code>），手动触发，见 §8.3。</li>
 <li><strong>闸门测试是长期维护成本</strong>。以后有人在新包里 import 一次 <code>coderagent</code>，测试就红；
    有人让 <code>models</code> 和 <code>core</code> 互相 import，<code>test_no_cycle.py</code> 就红。
    这是故意的——它拦的是「依赖方向倒过来」这种改起来最贵的错。</li>
@@ -3405,13 +3465,13 @@ fastapi/uvicorn：那正是当初把它从 agent 里拆出来的理由。</p>
         
         
           
-          <a href="../coderagent-model-registry/" class="md-footer__link md-footer__link--next" aria-label="Next: Topic — The registry of the models">
+          <a href="../model-access-standalone/" class="md-footer__link md-footer__link--next" aria-label="Next: Topic — The model layer on its own">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Topic — The registry of the models
+                Topic — The model layer on its own
               </div>
             </div>
             <div class="md-footer__button md-icon">
