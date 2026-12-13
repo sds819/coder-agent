@@ -854,10 +854,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "pyyaml" },
     { name = "requests" },
-    { name = "rich" },
-    { name = "tenacity" },
     { name = "textual" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "typer", version = "0.29.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "typer", version = "0.29.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "uvicorn" },
@@ -867,7 +864,6 @@ dependencies = [
 dev = [
     { name = "boto3" },
     { name = "contree-sdk" },
-    { name = "httpx" },
     { name = "mike" },
     { name = "mkdocs-glightbox" },
     { name = "mkdocs-include-markdown-plugin" },
@@ -880,7 +876,6 @@ dev = [
     { name = "pre-commit", version = "4.6.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pre-commit", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pytest" },
-    { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "pytest-xdist" },
     { name = "ruff" },
@@ -889,7 +884,6 @@ dev = [
 full = [
     { name = "boto3" },
     { name = "contree-sdk" },
-    { name = "httpx" },
     { name = "httpx2", version = "2.14.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "httpx2", version = "2.16.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "mcp" },
@@ -905,7 +899,6 @@ full = [
     { name = "pre-commit", version = "4.6.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pre-commit", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pytest" },
-    { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "pytest-xdist" },
     { name = "ruff" },
@@ -921,9 +914,6 @@ sandbox = [
     { name = "contree-sdk" },
     { name = "modal" },
     { name = "swe-rex" },
-]
-web = [
-    { name = "jinja2" },
 ]
 
 [package.dev-dependencies]
@@ -942,10 +932,8 @@ requires-dist = [
     { name = "coder-agent", extras = ["sandbox"], marker = "extra == 'full'" },
     { name = "contree-sdk", marker = "extra == 'sandbox'", specifier = ">=0.2.0,<0.3" },
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
     { name = "httpx2", marker = "extra == 'mcp'", specifier = ">=2.14.0" },
     { name = "jinja2", specifier = ">=3.1.5" },
-    { name = "jinja2", marker = "extra == 'web'", specifier = ">=3.1.5" },
     { name = "litellm", specifier = ">=1.75.5,!=1.82.7,!=1.82.8" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.0.0" },
     { name = "mike", marker = "extra == 'dev'" },
@@ -959,23 +947,19 @@ requires-dist = [
     { name = "platformdirs" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "pydantic", specifier = ">=2.0" },
-    { name = "pytest", marker = "extra == 'dev'" },
-    { name = "pytest-asyncio", marker = "extra == 'dev'" },
-    { name = "pytest-cov", marker = "extra == 'dev'" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.2" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.0.0" },
     { name = "pytest-xdist", marker = "extra == 'dev'" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
     { name = "requests" },
-    { name = "rich" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "swe-rex", marker = "extra == 'sandbox'", specifier = ">=1.4.0" },
-    { name = "tenacity" },
     { name = "textual" },
-    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2.0" },
     { name = "typer" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
-provides-extras = ["full", "sandbox", "dev", "web", "mcp"]
+provides-extras = ["full", "sandbox", "dev", "mcp"]
 
 [package.metadata.requires-dev]
 dev = [

@@ -34,9 +34,6 @@ dependencies = [
     "jinja2>=3.1.5",  # the templates of the web interface
     "pydantic >= 2.0",  # v2 required for safe mutable default arguments
     "litellm >= 1.75.5, != 1.82.7, != 1.82.8", # Security: Skip compromised 1.82.7/8; requires 1.75.5+ for GPT-5
-    "tenacity",
-    "tomli >= 2.0; python_version < '3.11'", # tomllib is in the standard library from 3.11
-    "rich",
     "python-dotenv",
     "typer",
     "platformdirs",
@@ -65,9 +62,8 @@ sandbox = [
 ]
 
 dev = [
-    "pytest",
-    "pytest-cov",
-    "pytest-asyncio",
+    "pytest>=9.0.2",
+    "pytest-cov>=7.0.0",
     "pytest-xdist",
     "pre-commit",
     "ruff",
@@ -78,11 +74,6 @@ dev = [
     "mkdocs-glightbox",
     "mkdocs-redirects",
     "coder-agent[sandbox]",
-    "httpx>=0.27",
-]
-
-web = [
-    "jinja2>=3.1.5",
 ]
 
 mcp = [
@@ -273,8 +264,6 @@ aci = "aci"
 ba = "ba"
 
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
 norecursedirs = ["evals", "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}"]
 # The tasks of the eval harness carry their own tests. They are not ours.
 markers = [
