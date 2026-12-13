@@ -47,6 +47,34 @@ def test_the_main_conversation_is_not_touched(tmp_path):
     ]
 
 
+def test_the_main_conversation_keeps_its_history(tmp_path):
+    """A conversation that goes aside must not empty the context of the main one.
+
+    The history of a session that is not written to the disk is nowhere else:
+    the context of the main session has to be kept while the side one runs.
+    """
+    store = SessionStore(tmp_path / "sessions", persist=False)
+    loop = build_loop(
+        Config(),
+        tmp_path,
+        model=ScriptedModel(
+            [
+                {"role": "assistant", "content": "the first answer"},
+                {"role": "assistant", "content": "the side answer"},
+            ]
+        ),
+        store=store,
+        bus=EventBus(),
+    )
+    loop.run_turn("the first question")
+    before = len(loop.messages)
+    side = store.side(loop.session.id)
+    loop.run_turn("what does this do?", "side", side)
+    assert before > 0
+    """The main conversation has something to lose."""
+    assert len(loop.messages) == before
+
+
 def test_the_side_conversation_is_in_the_log_of_the_main_session(tmp_path):
     loop, store = _loop(tmp_path)
     side = store.side(loop.session.id)

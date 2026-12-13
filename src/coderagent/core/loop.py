@@ -178,6 +178,13 @@ class AgentLoop:
         self.context.tools = self.tools
         """The schemas of the tools are in every request, so the budget counts them."""
         self.context.restore()
+        self._contexts: dict[str, ContextEngine] = {session.id: self.context}
+        """The context of every session this loop has been in.
+
+        A session that goes aside and comes back keeps its history: the log of
+        a session that is not persisted says nothing, and the history of the
+        session would be lost.
+        """
         self._session_start()
 
     @property
@@ -191,9 +198,25 @@ class AgentLoop:
         return f"{base}\n\n{schema.note(self.output_schema)}".strip()
 
     def switch_to(self, session: Session, *, start: bool = True) -> None:
-        """Continue in another session, with the history that session already has."""
+        """Continue in another session, with the history that session already has.
+
+        A session the loop has been in keeps its context: the history of a
+        session that is not persisted is not in the log, and it would be lost.
+        """
         self.session = session
-        self.context = ContextEngine(
+        context = self._contexts.get(session.id)
+        if context is None:
+            context = self._new_context(session)
+            self._contexts[session.id] = context
+        self.context = context
+        self._exported = 0
+        """Another session has its own trace."""
+        if start:
+            self._session_start()
+
+    def _new_context(self, session: Session) -> ContextEngine:
+        """The context of a session the loop has not been in."""
+        context = ContextEngine(
             session,
             self.store,
             self.bus,
@@ -207,17 +230,14 @@ class AgentLoop:
             instructions=self.context.instruction_blocks,
             user_home=self.context.user_home,
         )
-        self.context.reload_instructions = True
+        context.reload_instructions = True
         """The instruction files of the new directory are read again."""
-        self.context.system_prompt = self._system_prompt(self.context.system_prompt)
+        context.system_prompt = self._system_prompt(context.system_prompt)
         """The shape of the answer is told again: the new context starts from scratch."""
-        self.context.hooks = self.hooks
-        self.context.tools = self.tools
-        self.context.restore()
-        self._exported = 0
-        """Another session has its own trace."""
-        if start:
-            self._session_start()
+        context.hooks = self.hooks
+        context.tools = self.tools
+        context.restore()
+        return context
 
     def run(self, user_input: str | list[dict]) -> TurnResult:
         """Alias for `run_turn`; the caller drives the conversation."""
