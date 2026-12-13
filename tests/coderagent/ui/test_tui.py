@@ -1094,3 +1094,33 @@ def test_the_turn_is_running_before_the_thread_starts(tmp_path):
     asyncio.run(go())
 
     assert seen == [True]
+
+
+def test_the_interface_remembers_its_own_thread(tmp_path):
+    """A private attribute of textual may go away: the interface keeps its own."""
+    app = _app(tmp_path)
+    seen = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            seen.append(app._ui_thread)
+            seen.append(threading.get_ident())
+
+    asyncio.run(go())
+    assert seen[0] == seen[1]
+
+
+def test_an_event_of_another_thread_reaches_the_interface(tmp_path):
+    """The events come from the thread of the turn: the interface takes them there."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            thread = threading.Thread(target=lambda: app._ui(app._add_message, "notice", "from a thread"))
+            thread.start()
+            assert await _wait_for(lambda: any(block.content == "from a thread" for block in app.query(MessageBlock)))
+            thread.join()
+
+    asyncio.run(go())

@@ -199,6 +199,8 @@ class CoderApp(App):
         """The message that was being written when the user went back in the history."""
         self.last_answer = ""
         """The last thing the agent said; the notification tells that much."""
+        self._ui_thread = 0
+        """The thread of the interface. The events of the other threads come from it."""
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="main"):
@@ -216,6 +218,8 @@ class CoderApp(App):
                     yield TodoPanel(id="todos")
 
     def on_mount(self) -> None:
+        self._ui_thread = threading.get_ident()
+        """The thread of the interface is remembered here: textual keeps it to itself."""
         self._subscribe()
         defer_encoding()
         """The count of the tokens waits for the vocabulary of tiktoken: it takes
@@ -440,7 +444,7 @@ class CoderApp(App):
         """Run something in the thread of the interface."""
         if not self.alive:
             return
-        if self._thread_id == threading.get_ident():
+        if self._ui_thread == threading.get_ident():
             callback(*args)
             return
         try:
