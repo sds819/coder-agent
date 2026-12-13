@@ -369,12 +369,13 @@ def settle_session(
         message = gateway.query(
             [{"role": "user", "content": reflect_prompt(messages, known=known_memory(cwd, config.memory))}]
         )
-    except Exception:
-        logger.warning("The reflection of the session failed", exc_info=True)
-    cost = gateway.total_cost - before
-    if gateway is not loop.model:
-        """The reflection ran on its own model, so its cost is booked on the main one."""
-        loop.model.total_cost += cost
+    finally:
+        """The provider may take the money before it fails: the cost is in the log either way."""
+        cost = gateway.total_cost - before
+        if gateway is not loop.model:
+            """The reflection ran on its own model, so its cost is booked on the main one."""
+            loop.model.total_cost += cost
+        _record_reflection(loop, gateway, cost, message, parse_reflection(message.get("content", "")))
     reflection = parse_reflection(message.get("content", ""))
     _warn(append_facts(project_memory_path(cwd, config.memory), reflection.project_facts, PROJECT_HEADER))
     if reflection.user_preferences:
@@ -382,7 +383,6 @@ def settle_session(
             _warn(append_user_preferences(user_memory_path(config.memory, user_home), reflection.user_preferences))
         else:
             _warn(append_facts(pending_path(cwd), reflection.user_preferences, PENDING_HEADER))
-    _record_reflection(loop, gateway, cost, message, reflection)
     return reflection
 
 

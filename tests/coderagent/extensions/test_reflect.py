@@ -1,8 +1,10 @@
 """Settling the experience of a session in the memory."""
 
 import json
+import logging
 from pathlib import Path
 
+import pytest
 from models_access.gateway import ModelGateway
 from models_access.streaming import ModelEvent
 
@@ -26,7 +28,7 @@ from coderagent.extensions.reflect import (
     reflect_prompt,
     user_memory_path,
 )
-from coderagent.run import run_turn, settle_session
+from coderagent.run import run_turn, settle, settle_session
 from coderagent.testing.scripted_model import ScriptedModel
 
 
@@ -336,11 +338,58 @@ def test_a_reflection_that_fails_is_still_paid_for(tmp_path):
             yield ModelEvent(type="usage", cost=0.3)
             raise RuntimeError("the provider is down")
 
-    settle_session(loop, config, tmp_path, gateway=ModelGateway(BrokenModel()), user_home=_user_home(tmp_path))
+    with pytest.raises(RuntimeError, match="the provider is down"):
+        settle_session(loop, config, tmp_path, gateway=ModelGateway(BrokenModel()), user_home=_user_home(tmp_path))
     reflections = [e for e in loop.store.events(loop.session.id) if e.type == EventType.REFLECTION]
     assert reflections[0].payload["cost"] == 0.3
     assert loop.model.total_cost == 0.3
     assert collect(loop.store.events(loop.session.id)).total_cost == 0.3
+
+
+def test_a_reflection_that_fails_is_not_hidden(tmp_path):
+    """A failure of the reflection is told to the caller: the memory was not settled."""
+    config = Config()
+    config.memory = _memory(tmp_path)
+    loop = _loop(tmp_path, _answer(project_facts=[]))
+
+    class BrokenModel(ScriptedModel):
+        def query_stream(self, messages, tools=None, **kwargs):
+            raise RuntimeError("the provider is down")
+
+    with pytest.raises(RuntimeError, match="the provider is down"):
+        settle_session(loop, config, tmp_path, gateway=ModelGateway(BrokenModel()), user_home=_user_home(tmp_path))
+
+
+def test_a_reflection_that_fails_does_not_break_the_run(tmp_path, caplog):
+    """The run goes on: the memory is not settled, but the session is not lost."""
+    from coderagent.core.loop import AgentLoop
+    from coderagent.testing.factory import build_executor
+
+    config = Config()
+    config.memory = _memory(tmp_path)
+
+    class BrokenModel(ScriptedModel):
+        def query_stream(self, messages, tools=None, **kwargs):
+            raise RuntimeError("the provider is down")
+
+    store = SessionStore(tmp_path / "sessions")
+    session = store.create(tmp_path)
+    executor = build_executor(tmp_path)
+    loop = AgentLoop(
+        ModelGateway(BrokenModel()),
+        executor,
+        session,
+        store,
+        EventBus(),
+        tools=executor.registry.schemas(),
+    )
+    loop.context.append({"role": "user", "content": "fix the bug"})
+
+    with caplog.at_level(logging.WARNING):
+        reflection = settle(loop, config, tmp_path)
+
+    assert reflection.project_facts == []
+    assert "the provider is down" in caplog.text
 
 
 def test_a_headless_run_settles_the_session(tmp_path):
