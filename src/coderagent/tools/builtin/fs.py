@@ -1,6 +1,7 @@
 """File tools: read, write, edit and multi_edit."""
 
 import difflib
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -205,22 +206,8 @@ class EditTool:
         if not isinstance(new_string, str):
             return ToolResult("Error: `new_string` is required and must be a string.", is_error=True)
 
-        target = resolve_path(ctx, path)
-        if not target.exists():
-            return ToolResult(f"Error: file not found: {path}.", is_error=True)
-        content, error = _read_text(target)
-        if error:
-            return ToolResult(error, is_error=True)
-
-        replace_all = bool(params.get("replace_all"))
-        new_content, replacements, error = _apply_edit(content, path, old_string, new_string, replace_all)
-        if error:
-            return ToolResult(error, is_error=True)
-        _write_text(target, new_content)
-        return ToolResult(
-            f"Replaced {replacements} occurrence(s) in {path}",
-            metadata={"path": str(target), "diff": unified_diff(content, new_content, path), "old_content": content},
-        )
+        edit = {"old_string": old_string, "new_string": new_string, "replace_all": bool(params.get("replace_all"))}
+        return _apply_edits(ctx, path, [edit], lambda count: f"Replaced {count} occurrence(s) in {path}")
 
 
 class MultiEditTool:
@@ -254,30 +241,40 @@ class MultiEditTool:
             return ToolResult("Error: `path` is required and must be a string.", is_error=True)
         if not isinstance(edits, list) or not edits:
             return ToolResult("Error: `edits` is required and must be a non-empty array.", is_error=True)
+        return _apply_edits(ctx, path, edits, lambda count: f"Applied {len(edits)} edit(s) to {path}")
 
-        target = resolve_path(ctx, path)
-        if not target.exists():
-            return ToolResult(f"Error: file not found: {path}.", is_error=True)
-        content, error = _read_text(target)
+
+def _apply_edits(ctx: ToolContext, path: str, edits: list[Any], summary: Callable[[int], str]) -> ToolResult:
+    """Apply the edits to one file and write it once.
+
+    Every edit is applied or none of them is: a file that is half written is
+    worse than a file that is not written at all.
+    """
+    target = resolve_path(ctx, path)
+    if not target.exists():
+        return ToolResult(f"Error: file not found: {path}.", is_error=True)
+    content, error = _read_text(target)
+    if error:
+        return ToolResult(error, is_error=True)
+
+    updated = content
+    replacements = 0
+    for index, edit in enumerate(edits):
+        if not isinstance(edit, dict):
+            return ToolResult(f"Error: edit #{index + 1} must be an object.", is_error=True)
+        old_string = edit.get("old_string")
+        new_string = edit.get("new_string")
+        if not isinstance(old_string, str) or not old_string:
+            return ToolResult(f"Error: edit #{index + 1} needs a non-empty `old_string`.", is_error=True)
+        if not isinstance(new_string, str):
+            return ToolResult(f"Error: edit #{index + 1} needs a string `new_string`.", is_error=True)
+        updated, count, error = _apply_edit(updated, path, old_string, new_string, bool(edit.get("replace_all")))
         if error:
-            return ToolResult(error, is_error=True)
+            return ToolResult(f"Edit #{index + 1} failed, no changes were written. {error}", is_error=True)
+        replacements += count
 
-        updated = content
-        for index, edit in enumerate(edits):
-            if not isinstance(edit, dict):
-                return ToolResult(f"Error: edit #{index + 1} must be an object.", is_error=True)
-            old_string = edit.get("old_string")
-            new_string = edit.get("new_string")
-            if not isinstance(old_string, str) or not old_string:
-                return ToolResult(f"Error: edit #{index + 1} needs a non-empty `old_string`.", is_error=True)
-            if not isinstance(new_string, str):
-                return ToolResult(f"Error: edit #{index + 1} needs a string `new_string`.", is_error=True)
-            updated, _, error = _apply_edit(updated, path, old_string, new_string, bool(edit.get("replace_all")))
-            if error:
-                return ToolResult(f"Edit #{index + 1} failed, no changes were written. {error}", is_error=True)
-
-        _write_text(target, updated)
-        return ToolResult(
-            f"Applied {len(edits)} edit(s) to {path}",
-            metadata={"path": str(target), "diff": unified_diff(content, updated, path), "old_content": content},
-        )
+    _write_text(target, updated)
+    return ToolResult(
+        summary(replacements),
+        metadata={"path": str(target), "diff": unified_diff(content, updated, path), "old_content": content},
+    )
