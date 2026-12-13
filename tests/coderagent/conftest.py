@@ -6,9 +6,24 @@ from tests.coderagent.gitd import GitDaemon
 
 
 @pytest.fixture(autouse=True)
-def _coder_home(tmp_path, monkeypatch):
-    """The user level data goes to a temporary directory, not to the one of the user."""
+def _coder_home(tmp_path, tmp_path_factory, monkeypatch):
+    """The user level data goes to a temporary directory, not to the one of the user.
+
+    The home of the model layer follows the home of the coder, and the files of
+    mini-swe-agent are named too: the keys of the models live in those files, and
+    a test has to read none of them.
+
+    The home of the user is a directory of its own, outside the working
+    directory of the test: the relay of cc-switch is written there, and a path
+    like `~/.ssh/id_rsa` has to stay outside the bounds of the working
+    directory.
+    """
     monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("MSWEA_MODEL_HOME", raising=False)
+    monkeypatch.setenv("MSWEA_GLOBAL_CONFIG_DIR", str(tmp_path / "mini"))
+    home = tmp_path_factory.mktemp("userhome")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
 
 
 @pytest.fixture

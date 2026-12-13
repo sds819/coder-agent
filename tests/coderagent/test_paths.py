@@ -1,8 +1,21 @@
 """The keys of the models: where they come from and who wins."""
 
 import os
+from pathlib import Path
+
+from models_access.paths import model_home
 
 from coderagent.paths import config_home, global_env_file, load_global_env
+
+
+def test_the_data_of_the_user_is_not_read(tmp_path):
+    """The home of the user is a temporary one: a test reads no key and no relay."""
+    assert model_home() == tmp_path / "home"
+    assert config_home() == tmp_path / "home"
+    assert not str(Path.home()).startswith(str(tmp_path))
+    """The home of the user is outside the working directory of the test."""
+    assert not (Path.home() / ".claude").exists()
+    """The relay of cc-switch is not there: the home of the user is a fresh one."""
 
 
 def test_the_keys_of_the_coding_agent_are_read(tmp_path, monkeypatch):
