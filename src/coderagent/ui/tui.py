@@ -16,6 +16,7 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Input, Tree
 
 from coderagent.config.schema import Config
+from coderagent.core.approver import EventApprover
 from coderagent.core.content import describe_message
 from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.loop import stop_note
@@ -82,56 +83,12 @@ STATE_WORDS = {
 """What the bar says about the state of the session, in words the user reads."""
 
 
-class TUIAprover:
+class TUIAprover(EventApprover):
     """Asks the user, through the interface, whether a tool may run."""
 
     def __init__(self, bus: EventBus, timeout: int = 0) -> None:
-        self.bus = bus
-        self.timeout = timeout
-        self._events: dict[str, threading.Event] = {}
-        self._decisions: dict[str, ApprovalDecision] = {}
-        self._counter = 0
-
-    def request(self, tool: str, params: dict, reason: str) -> ApprovalDecision:
-        """Wait until the user answers."""
-        self._counter += 1
-        key = str(self._counter)
-        event = threading.Event()
-        self._events[key] = event
-        self.bus.publish(
-            Event(
-                type=EventType.APPROVAL_REQUEST,
-                session_id="",
-                timestamp=time.time(),
-                payload={"id": key, "tool": tool, "params": params, "reason": reason},
-            )
-        )
-        if not event.wait(self.timeout or None):
-            """No answer in time: the tool is denied, and the interface is told."""
-            self._events.pop(key, None)
-            self._decisions.pop(key, None)
-            self._respond(key, timed_out=True)
-            return ApprovalDecision.DENY
-        self._events.pop(key, None)
-        return self._decisions.pop(key, ApprovalDecision.DENY)
-
-    def answer(self, key: str, decision: ApprovalDecision) -> None:
-        """Give the answer of the user to the waiting tool."""
-        self._decisions[key] = decision
-        event = self._events.get(key)
-        if event is not None:
-            event.set()
-
-    def _respond(self, key: str, timed_out: bool = False) -> None:
-        """Tell the interface what the answer was."""
-        self.bus.publish(
-            Event(
-                type=EventType.APPROVAL_RESPONSE,
-                session_id="",
-                timestamp=time.time(),
-                payload={"id": key, "decision": "deny", "timed_out": timed_out},
-            )
-        )
+        super().__init__(bus, "", timeout or None)
+        """The terminal waits as long as it takes: the user is there to answer."""
 
 
 class CoderApp(App):
