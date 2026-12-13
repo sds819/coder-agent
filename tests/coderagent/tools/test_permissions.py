@@ -429,3 +429,11 @@ def test_the_mode_takes_the_write_tools_away_from_the_rules(tmp_path, mode):
     assert policy.check("apply_patch", {"patch": "*** Begin Patch\n*** End Patch"}) == "deny"
     assert policy.check("bash", {"command": "ls"}) == "deny"
     assert policy.check("read", {"path": "a.py"}) == "allow"
+
+
+def test_a_denied_path_is_denied_whatever_the_case_of_its_letters(tmp_path):
+    """The disk of Windows does not tell `SECRETS` from `secrets`: the rule must not."""
+    policy = PermissionPolicy(PermissionMode.DEFAULT, [], cwd=tmp_path, deny_paths=["secrets/**", "*.env"])
+    assert policy.check("read", {"path": "SECRETS/a.txt"}) == "deny"
+    assert policy.check("read", {"path": ".ENV"}) == "deny"
+    assert policy.check("read", {"path": "main.py"}) == "allow"

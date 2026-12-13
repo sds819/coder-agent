@@ -409,19 +409,22 @@ class PermissionPolicy:
         of the file: `*.env` is the file of the working directory as well as
         the one of any directory below it. A pattern that ends in `/**` denies
         the directory as well, so that a search below it is refused too.
+
+        The letters are compared without their case: the disk of Windows and of
+        macOS does not tell `SECRETS` from `secrets`, so the rule must not.
         """
         if not path or not self.deny_paths:
             return ""
-        relative = self._relative(path)
-        name = Path(path).name
+        relative = self._relative(path).casefold()
+        name = Path(path).name.casefold()
         for pattern in self.deny_paths:
             """Windows writes the separator as a backslash: the rule is the same rule."""
             pattern = pattern.replace("\\", "/")
-            regex = glob_to_regex(pattern)
+            regex = glob_to_regex(pattern.casefold())
             if regex.match(relative) or regex.match(name):
                 return pattern
             directory = pattern[:-3] if pattern.endswith("/**") and "*" not in pattern[:-3] else ""
-            if directory and (relative == directory or relative.startswith(f"{directory}/")):
+            if directory and (relative == directory.casefold() or relative.startswith(f"{directory.casefold()}/")):
                 return pattern
         return ""
 
