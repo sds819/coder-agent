@@ -82,6 +82,19 @@ def test_a_profile_that_does_not_exist_is_reported(make_client):
     assert "unknown profile" in response.json()["detail"]
 
 
+def test_a_broken_file_is_reported_by_every_page(make_client):
+    """Every page reads the configuration: a broken file is a mistake of the user everywhere."""
+    client = make_client()
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("permissions:\n  mode: dffault\n", encoding="utf-8")
+
+    response = client.get("/api/skills")
+
+    assert response.status_code == 400
+    assert "unknown permission mode 'dffault'" in response.json()["detail"]
+
+
 # -- the model form is gone -------------------------------------------------
 
 

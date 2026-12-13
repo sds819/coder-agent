@@ -9,9 +9,10 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from models_access.protocols import ModelBackend
+from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from coderagent.config.loader import ConfigError, load_config
+from coderagent.config.loader import ConfigError, load_config, problems
 from coderagent.config.schema import Config
 from coderagent.core.session import SessionStore
 from coderagent.ui.spinner import FRAMES
@@ -79,6 +80,11 @@ def create_app(
         make the whole interface fail with a traceback.
         """
         return JSONResponse(status_code=400, content={"detail": str(error)})
+
+    @app.exception_handler(ValidationError)
+    async def bad_values(request: Request, error: ValidationError) -> JSONResponse:
+        """A value that the schema refuses is a mistake of the user, not a fault of the server."""
+        return JSONResponse(status_code=400, content={"detail": problems(error)})
 
     @app.middleware("http")
     async def fresh_static(request: Request, call_next):
