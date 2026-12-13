@@ -8,6 +8,7 @@ from coderagent.core.checkpoint import CheckpointStore  # noqa: E402
 from coderagent.core.telemetry import collect  # noqa: E402
 from coderagent.testing.scripted_model import ScriptedModel  # noqa: E402
 from coderagent.version import __version__  # noqa: E402
+from coderagent.web.i18n import STRINGS  # noqa: E402
 
 
 def test_a_new_session_is_created_and_listed(make_client):
@@ -38,6 +39,18 @@ def test_the_status_of_a_session_shows_where_it_is(make_client, tmp_path):
     assert status["busy"] is False
     assert status["mode"] == "default"
     assert status["version"] == __version__
+
+
+def test_every_field_of_the_status_has_a_name_in_every_language(make_client):
+    """The panel of the state shows a label for every field: the key itself must never show."""
+    client = make_client()
+    session_id = client.post("/api/sessions").json()["id"]
+
+    status = client.get(f"/api/sessions/{session_id}/status").json()
+
+    for language, strings in STRINGS.items():
+        for key in status:
+            assert f"field_{key}" in strings, f"the {language} pages have no name for the field {key}"
 
 
 def test_the_status_says_that_a_model_without_a_price_has_no_money(make_client, send, wait_for):
