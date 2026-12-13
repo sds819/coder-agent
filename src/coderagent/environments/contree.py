@@ -43,6 +43,15 @@ class ContreeEnvironmentConfig(BaseModel):
     """Password that will be used if image needs to be imported."""
 
 
+def _mkdir_command(cwd: str) -> str:
+    """The command that makes the directory of the commands.
+
+    The directory comes from the configuration of the user, so it is quoted:
+    a directory may hold a space or a semicolon.
+    """
+    return f"mkdir -p {shlex.quote(cwd)}"
+
+
 class ExecutionResult(TypedDict):
     output: str
     returncode: int
@@ -65,7 +74,7 @@ class ContreeEnvironment:
         self.session = self._pull_image().session()
         if self.config.cwd_auto_create:
             self.execute(
-                action={"command": f"mkdir -p {self.config.cwd}"},
+                action={"command": _mkdir_command(self.config.cwd)},
                 cwd="/",
             )
 

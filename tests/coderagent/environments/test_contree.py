@@ -8,6 +8,7 @@ from contree_sdk.config import ContreeConfig
 from coderagent.compat import Submitted
 from coderagent.environments.contree import (
     ContreeEnvironment,
+    _mkdir_command,
 )
 
 
@@ -157,3 +158,9 @@ def test_execute_env_overrides_forward_env():
         env.execute({"command": "echo $CONFLICT"})
 
     assert env.session.run.call_args.kwargs["env"]["CONFLICT"] == "from_config"
+
+
+def test_the_directory_of_the_commands_is_quoted():
+    """The directory comes from the configuration: it may not run a command."""
+    assert _mkdir_command("/work dir") == "mkdir -p '/work dir'"
+    assert _mkdir_command("/work; rm -rf /") == "mkdir -p '/work; rm -rf /'"
