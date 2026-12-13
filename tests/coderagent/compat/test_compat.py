@@ -171,3 +171,10 @@ def _call_with_retry(call):
     for attempt in retry(logger=logging.getLogger("coderagent.test"), abort_exceptions=[ValueError], attempts=2):
         with attempt:
             call()
+
+
+def test_the_compat_module_carries_no_dead_names():
+    """A name that nobody calls is a name that rots."""
+    from coderagent import compat
+
+    assert "get_config_path" not in compat.__all__

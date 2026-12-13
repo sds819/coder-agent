@@ -13,8 +13,6 @@ from pathlib import Path
 from typing import Any
 
 from models_access.backends import LiteLLMBackend
-from models_access.litellm_config import resolve as resolve_alias
-from models_access.provider import env_base
 from models_access.settings import (
     api_base_of,
     effective_for,
@@ -36,7 +34,6 @@ from coderagent.config.schema import ModelConfig
 __all__ = [
     "api_base_of",
     "backend_of",
-    "effective_api_key",
     "effective_model",
     "effective_of",
     "env_api_key",
@@ -70,22 +67,6 @@ def backend_of(config: ModelConfig, name: str) -> LiteLLMBackend:
 def effective_model(cwd: Path, overrides: dict) -> dict:
     """The model of a run: the layers merged, with the overrides applied."""
     return effective_of(load_config([], cwd=cwd).model, overrides)
-
-
-def effective_api_key(cwd: Path) -> str:
-    """The key the agent would use: the one of the settings, the one of the alias or the one of the environment."""
-    config = load_config([], cwd=cwd)
-    name, params = resolve_alias(config.model.litellm_config, config.model.model_name)
-    base = str(
-        config.model.api_base or config.model.model_kwargs.get("api_base") or params.get("api_base") or env_base(name)
-    )
-    key = (
-        config.model.api_key
-        or config.model.model_kwargs.get("api_key")
-        or params.get("api_key")
-        or env_api_key(name, base)
-    )
-    return str(key or "")
 
 
 def model_view(cwd: Path) -> dict[str, Any]:

@@ -16,7 +16,7 @@ from models_access.cache_control import set_cache_control
 from models_access.exceptions import FormatError, InterruptAgentFlow
 from models_access.retry import retry
 
-from coderagent.compat.config_spec import get_config_from_spec, get_config_path
+from coderagent.compat.config_spec import get_config_from_spec
 from coderagent.compat.exceptions import Submitted
 from coderagent.compat.serialize import recursive_merge
 
@@ -25,7 +25,6 @@ __all__ = [
     "InterruptAgentFlow",
     "Submitted",
     "get_config_from_spec",
-    "get_config_path",
     "recursive_merge",
     "retry",
     "set_cache_control",
