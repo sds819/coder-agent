@@ -294,11 +294,12 @@ def test_a_message_with_an_image_reaches_the_model(tmp_path):
         {"type": "image_url", "image_url": {"url": url}},
     ]
     users = [event for event in store.events(session.id) if event.type == EventType.USER_MESSAGE]
-    assert users[0].payload["content"][1]["image_url"]["url"] == url
+    assert "[image attached]" in str(users[0].payload["content"])
+    """The log holds the note of the picture: the picture itself is megabytes of base64."""
 
 
 def test_a_message_with_an_image_survives_a_restart(tmp_path):
-    """The event log keeps the image, so the session can be continued."""
+    """The session can be continued: the log holds what the user said."""
     from coderagent.core.content import parts
 
     loop, store, session, _ = _loop(
@@ -318,7 +319,8 @@ def test_a_message_with_an_image_survives_a_restart(tmp_path):
         EventBus(),
         tools=executor.registry.schemas(),
     )
-    assert resumed.messages[0]["content"][1]["image_url"]["url"] == url
+    assert resumed.messages[0]["content"][0]["text"] == "what is this?"
+    assert resumed.messages[0]["content"][1]["text"] == "[image attached]"
 
 
 def test_the_tools_of_the_session_know_when_the_turn_is_interrupted(tmp_path):
