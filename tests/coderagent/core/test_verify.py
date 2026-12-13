@@ -105,6 +105,29 @@ def test_without_commands_nothing_is_verified(tmp_path):
     assert not [event for event in store.events(session.id) if event.type == EventType.VERIFY]
 
 
+def test_a_check_that_does_not_say_how_it_ended_did_not_pass(tmp_path):
+    """A command without an exit code did not pass: a check that says nothing is a failure."""
+
+    class QuietSandbox:
+        """An environment that does not say how the command ended."""
+
+        def execute(self, action, cwd="", timeout=0) -> dict:
+            return {"output": "the command said nothing"}
+
+    loop, store, session = _loop(
+        tmp_path,
+        [_assistant(content="done"), _assistant(content="done again")],
+        VerifyConfig(commands=["the check"], max_rounds=1),
+    )
+    loop.sandbox = QuietSandbox()
+
+    result = loop.run_turn("do it")
+
+    assert result.stop_reason == "verify_failed"
+    verifies = [event for event in store.events(session.id) if event.type == EventType.VERIFY]
+    assert verifies[0].payload["failed"] == ["the check"]
+
+
 def test_a_retry_of_the_agent_is_not_a_turn_of_the_user(tmp_path):
     """The agent that tries again does not send a turn of its own to the user."""
     (tmp_path / "a.py").write_text("ok\n", encoding="utf-8")

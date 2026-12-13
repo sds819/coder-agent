@@ -559,10 +559,14 @@ class AgentLoop:
         output = str(result.get("output", ""))
         if result.get("exception_info"):
             output = f"{output}\n{result['exception_info']}".strip()
+        code = result.get("returncode")
+        if code is None:
+            """A command that does not say how it ended did not pass."""
+            output = f"{output}\n[the command did not report an exit code]".strip()
         return {
             "command": command,
             "output": trim_text(output, VERIFY_OUTPUT_TOKENS)[0],
-            "returncode": int(result.get("returncode", 0)),
+            "returncode": int(code) if code is not None else -1,
         }
 
     def _bill(self, before: tuple[float, int]) -> tuple[float, int]:
