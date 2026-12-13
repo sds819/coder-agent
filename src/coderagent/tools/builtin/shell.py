@@ -3,7 +3,6 @@
 import atexit
 import os
 import shutil
-import signal
 import subprocess
 import tempfile
 import threading
@@ -328,18 +327,11 @@ class BashKillTool:
             return ToolResult(f"Error: unknown task id '{task_id}'.", is_error=True)
         process = task["process"]
         if process.poll() is None:
-            if os.name == "posix":
-                os.killpg(os.getpgid(process.pid), signal.SIGTERM)
-            else:
-                process.terminate()
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                if os.name == "posix":
-                    os.killpg(os.getpgid(process.pid), signal.SIGKILL)
-                else:
-                    process.kill()
+            _kill(process)
+            """The children of the task go with it: they would keep the machine busy."""
         task["handle"].close()
+        shutil.rmtree(task["log"].parent, ignore_errors=True)
+        """The log of a task that is killed goes away with it."""
         return ToolResult(f"Killed background task {task_id}.")
 
 

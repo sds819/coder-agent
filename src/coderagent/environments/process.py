@@ -64,7 +64,8 @@ def kill_tree(process: subprocess.Popen, force: bool = True) -> None:
     """Stop a command and the children it started.
 
     On Windows the children of a command do not die with it, so `taskkill`
-    walks the tree of the processes.
+    walks the tree of the processes. Windows has no polite way to do that:
+    the tree is killed at once, and `force` says nothing there.
     """
     if os.name == "posix":
         try:
@@ -74,7 +75,7 @@ def kill_tree(process: subprocess.Popen, force: bool = True) -> None:
             return
         return
     subprocess.run(
-        ["taskkill", "/T", "/PID", str(process.pid)] + (["/F"] if force else []),
+        ["taskkill", "/T", "/F", "/PID", str(process.pid)],
         capture_output=True,
         check=False,
     )

@@ -92,6 +92,39 @@ def test_a_background_task_can_be_read_and_killed(ctx):
     assert "exited" in BashOutputTool().run({"task_id": task_id}, ctx).content
 
 
+def test_the_children_of_a_killed_task_are_stopped(ctx, tmp_path):
+    """A task that is killed takes the children it started with it."""
+    marker = tmp_path / "marker.txt"
+    child = tmp_path / "child.py"
+    child.write_text(
+        "import pathlib, sys, time\ntime.sleep(1.5)\npathlib.Path(sys.argv[1]).write_text('x')\n",
+        encoding="utf-8",
+    )
+    parent = tmp_path / "parent.py"
+    parent.write_text(
+        "import subprocess, sys, time\n"
+        f"subprocess.Popen([sys.executable, {str(child)!r}, {str(marker)!r}])\n"
+        "time.sleep(30)\n",
+        encoding="utf-8",
+    )
+    started = BashTool().run({"command": f'"{sys.executable}" "{parent}"', "run_in_background": True}, ctx)
+    time.sleep(0.5)
+
+    assert "Killed" in BashKillTool().run({"task_id": started.metadata["task_id"]}, ctx).content
+    time.sleep(2)
+    assert not marker.exists()
+
+
+def test_the_log_of_a_killed_task_goes_away(ctx):
+    """The directory of a task that is killed does not stay on the disk."""
+    started = BashTool().run({"command": "sleep 30", "run_in_background": True}, ctx)
+    task = ctx.background[started.metadata["task_id"]]
+    directory = task["log"].parent
+
+    BashKillTool().run({"task_id": started.metadata["task_id"]}, ctx)
+    assert not directory.exists()
+
+
 def test_the_background_tasks_are_reaped(ctx):
     """A background task belongs to the session that started it."""
     started = BashTool().run({"command": "sleep 30", "run_in_background": True}, ctx)
