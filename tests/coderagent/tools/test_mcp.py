@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import socket
 import subprocess
 import sys
@@ -12,7 +13,7 @@ import pytest
 
 from coderagent.config.schema import MCPConfig, MCPServerConfig
 from coderagent.testing.factory import build_context
-from coderagent.tools.mcp import MCPClient, MCPManager, MCPTool, tool_name, unique_tools
+from coderagent.tools.mcp import MCPClient, MCPManager, MCPTool, _split_command, tool_name, unique_tools
 
 pytest.importorskip("mcp")
 
@@ -169,6 +170,21 @@ def test_the_tools_of_the_server_are_named_after_the_server(tmp_path):
     client.stop()
     assert [tool.name for tool in tools] == ["mcp__echo__echo"]
     assert tool_name("echo", "echo") == "mcp__echo__echo"
+
+
+def test_the_command_of_a_server_is_split_the_way_of_the_machine():
+    """Windows writes the path of a program with backslashes: they may not be eaten."""
+    command = r'"C:\Program Files\node\node.exe" --stdio' if os.name == "nt" else '"/usr/bin/node" --stdio'
+
+    program, arguments = _split_command(command)
+
+    assert program == ("C:\\Program Files\\node\\node.exe" if os.name == "nt" else "/usr/bin/node")
+    assert arguments == ["--stdio"]
+
+
+def test_a_server_without_a_command_is_not_a_command():
+    with pytest.raises(ValueError, match="no command"):
+        _split_command("   ")
 
 
 def test_the_tools_of_two_servers_with_the_same_name_do_not_shadow_each_other(caplog):
