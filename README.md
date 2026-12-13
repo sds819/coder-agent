@@ -109,9 +109,9 @@ or SWE-ReX (`swerex_docker`, `swerex_modal`).
 `/context`, `/compact`, `/resume`, `/fork`, `/agents`, `/permissions`, `/hooks`, `/sandbox`, …)
 — the same set in the browser.
 
-**The web interface.** `coder web` serves a chat page, a settings page (model and permissions as
-forms), a file tree and the diffs of the session. Every action is a plain HTTP call, so the
-browser can be driven by a script too; the API docs are at `/api/docs`.
+**The web interface.** `coder web` serves a chat page, a settings page (the state of the model
+layer and the permissions as a form), a file tree and the diffs of the session. Every action is
+a plain HTTP call, so the browser can be driven by a script too; the API docs are at `/api/docs`.
 
 **Evaluation.** `coder eval <suite>` runs a task suite against the agent and reports what the
 agent did with every task; `coder eval-compare` diffs two reports and names the regressions.
@@ -131,8 +131,10 @@ from `~/.coderagent/.env`.
 coder -m deepseek/deepseek-flash --task "fix the failing test"
 ```
 
-The model is configured in the terminal, in the terminal interface and in the browser. All three
-write the same file, `~/.coderagent/config.yaml`:
+The model is configured in the terminal and in the terminal interface. Both write the same file,
+the one of the model layer (`~/.model-access/settings.yaml`), and the agent reads it from there.
+The browser shows the state of that layer and writes nothing: the page that writes it is the one
+of the layer (`model-access web`).
 
 ```bash
 coder model                                                   # show the settings in effect
@@ -143,8 +145,7 @@ coder model --test                                            # try the model ou
 The try-out and the writing are two steps: `--test` never writes anything, and the writing never
 waits for the try-out — a configuration that does not work yet is worth writing down, to be fixed
 later. The terminal interface has the same three steps (`/model name=… base=… key=… retries=…`,
-`/model --test`, `/model --save`), and the settings page of the browser has a **Test** button next
-to **Save**.
+`/model --test`, `/model --save`).
 
 **cc-switch.** The agent reads the files that [cc-switch](https://github.com/farion1231/cc-switch)
 writes for Claude Code and for Codex, so the relay is configured in one place: the endpoint and

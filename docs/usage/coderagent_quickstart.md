@@ -151,12 +151,13 @@ coder -m deepseek/deepseek-flash --task "..."
 （Linux 上是 `~/.config/mini-swe-agent/.env`，macOS 上是
 `~/Library/Application Support/mini-swe-agent/.env`）：两个都读，coding agent 的那份优先。
 
-模型的优先级是：**配置文件里的 `model.model_name` > 环境变量 `MSWEA_MODEL_NAME` > 内置默认值**。
-没配置时默认用 `anthropic/claude-sonnet-4-5`。
+模型的优先级是：**命令行 `-c` > 模型层的文件（`~/.model-access/settings.yaml`）> 用户级的
+`~/.coderagent/config.yaml` > 项目级的 `.coderagent/config.yaml` > 环境变量 `MSWEA_MODEL_NAME`
+> 内置默认值**。没配置时默认用 `anthropic/claude-sonnet-4-5`。
 
 ### 把模型写下来 {#model-write}
 
-配置也可以直接从终端写进用户级的文件（`~/.coderagent/config.yaml`）：
+配置也可以直接从终端写进模型层的文件（`~/.model-access/settings.yaml`）：
 
 ```bash
 coder model                                                   # 看现在的设置
@@ -168,11 +169,12 @@ coder model --test --name X                                   # 试试这些，�
 试试和写下来是两件事：`--test` 什么也不写，写下来也不等试试的结果——暂时还
 不好使的设置也值得写下来，以后再修。试试失败时退出码是 1，脚本能看出来。
 
-写的是用户级的文件，**项目级的文件永远不会被写**。命令行上的 key 会留在 shell
+写的是模型层的那一份用户级文件，**项目级的文件永远不会被写**。命令行上的 key 会留在 shell
 的历史里，放在厂商的环境变量里更安全。
 
 终端界面里的 `/model` 有同样的三件事：`/model --test` 试试，`/model --save` 写下来，
-`/model name=… base=… key=… retries=…` 设会话的设置。网页上的设置页也一样。
+`/model name=… base=… key=… retries=…` 设会话的设置。网页上的设置页不写模型：那里只显示
+这一层的状态，写它的是层自己的那一页（`model-access web`）。
 
 ### 换别的厂商 {#providers}
 
@@ -265,7 +267,8 @@ pip install coder-agent
 coder web
 ```
 
-同一个 agent，在浏览器里跑：聊天页是终端界面的窗口版，设置页可以把模型和 API key 配好（API key 只写进用户级的 `~/.coderagent/config.yaml`，永远不明文回浏览器）。
+同一个 agent，在浏览器里跑：聊天页是终端界面的窗口版，设置页把权限配成表单，模型层是什么
+状态只读不写（模型参数住在模型层的文件里，写它的是层自己的那一页）。
 
 注意**没有认证**：能访问端口的人就能驱动 agent 在当前目录里跑命令，所以默认只听 `127.0.0.1`。详见[网页版](coderagent_web_zh.md)（[English](coderagent_web.md)）。
 

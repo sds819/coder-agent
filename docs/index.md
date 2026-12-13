@@ -61,9 +61,9 @@ or SWE-ReX (`swerex_docker`, `swerex_modal`).
 `/context`, `/compact`, `/resume`, `/fork`, `/agents`, `/permissions`, `/hooks`, `/sandbox`, …)
 — the same set in the browser.
 
-**The web interface.** `coder web` serves a chat page, a settings page (model and permissions as
-forms), a file tree and the diffs of the session. Every action is a plain HTTP call, so the
-browser can be driven by a script too; the API docs are at `/api/docs`.
+**The web interface.** `coder web` serves a chat page, a settings page (the state of the model
+layer and the permissions as a form), a file tree and the diffs of the session. Every action is
+a plain HTTP call, so the browser can be driven by a script too; the API docs are at `/api/docs`.
 
 **Evaluation.** `coder eval <suite>` runs a task suite against the agent and reports what the
 agent did with every task; `coder eval-compare` diffs two reports and names the regressions.

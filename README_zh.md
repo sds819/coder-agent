@@ -96,7 +96,7 @@ pipx upgrade coder-agent                # pipx 装的
 `/context`、`/compact`、`/resume`、`/fork`、`/agents`、`/permissions`、`/hooks`、`/sandbox` 等）——
 浏览器里是同一套。
 
-**网页版。** `coder web` 提供聊天页、设置页（模型和权限都是表单）、文件树和这一轮改动的 diff。
+**网页版。** `coder web` 提供聊天页、设置页（模型层的状态和权限表单）、文件树和这一轮改动的 diff。
 每个动作都是普通 HTTP 调用，所以脚本也能驱动它；API 文档在 `/api/docs`。
 
 **评测。** `coder eval <suite>` 拿一个任务集跑 agent，并报告每个任务的结果；
@@ -116,7 +116,9 @@ pipx upgrade coder-agent                # pipx 装的
 coder -m deepseek/deepseek-flash --task "修好那个失败的测试"
 ```
 
-模型可以在终端、终端界面和浏览器里配置，三处写的是同一个文件：`~/.coderagent/config.yaml`。
+模型可以在终端和终端界面里配置，两处写的是同一个文件：模型层自己的设置文件
+（`~/.model-access/settings.yaml`），agent 从那儿读。浏览器只显示这一层的状态，不写它：
+写它的是层自己的那一页（`model-access web`）。
 
 ```bash
 coder model                                                   # 看看当前生效的设置
@@ -126,7 +128,7 @@ coder model --test                                            # 试一下这个�
 
 试一下和写下来是两件事：`--test` 什么都不写，写下来也不等试的结果——暂时还不好用的配置也值得
 先写下来，等下再修。终端界面里也是这三步（`/model name=… base=… key=… retries=…`、
-`/model --test`、`/model --save`），浏览器的设置页上则是**保存**旁边的一个**测试**按钮。
+`/model --test`、`/model --save`）。
 
 **cc-switch。** agent 会读 [cc-switch](https://github.com/farion1231/cc-switch) 给 Claude Code
 和 Codex 写的那些文件，所以中转站只配一次：你自己没写端点和钥匙的时候，它们就从那儿来。
