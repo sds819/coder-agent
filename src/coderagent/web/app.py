@@ -132,7 +132,11 @@ def create_app(
 
     @app.get("/settings")
     def settings(request: Request):
-        """The page where the model is configured."""
+        """The page where the permissions are configured and the model layer is looked at.
+
+        The settings of a model are not written here: the layer keeps them in
+        its own file, and its own page writes them.
+        """
         return page(request, "settings.html")
 
     @app.get("/skills")
