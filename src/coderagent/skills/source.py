@@ -20,6 +20,7 @@ import json
 import shutil
 import socket
 import subprocess
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -186,12 +187,21 @@ def fetch_registry(url: str, policy: Policy) -> list[Entry]:
 def download(url: str, policy: Policy, headers: dict[str, str] | None = None) -> bytes:
     """The bytes of an address. Refuses what is too big or points inward."""
     current = url
+    sent = dict(headers or {})
     for _ in range(HOPS + 1):
-        check_url(current, policy)
-        try:
-            response = requests.get(current, stream=True, timeout=policy.timeout, headers=headers or {})
-        except requests.RequestException as error:
-            raise SkillError(f"the download failed: {error}") from None
+        addresses = check_url(current, policy)
+        sent = _headers_for(current, url, sent)
+        with pinned(urlparse(current).hostname or "", addresses):
+            try:
+                response = requests.get(
+                    current,
+                    stream=True,
+                    timeout=policy.timeout,
+                    headers=sent,
+                    allow_redirects=False,
+                )
+            except requests.RequestException as error:
+                raise SkillError(f"the download failed: {error}") from None
         with response:
             if response.status_code in REDIRECTS:
                 location = response.headers.get("Location", "")
@@ -211,12 +221,16 @@ def clone_repository(url: str, target: Path, policy: Policy) -> Path:
     A skill is a directory of files: the commits that led to it are of no use
     to anybody, and the history of a big repository is a lot of download.
     """
-    check_git_url(url, policy)
+    addresses = check_git_url(url, policy)
     if shutil.which("git") is None:
         raise SkillError("git is not installed, so a git URL cannot be used")
+    command = ["git"]
+    for address in _pinned_addresses(url, addresses):
+        command += ["-c", f"http.curloptResolve={address}"]
+    command += ["clone", "--depth", "1", "--quiet", url, str(target)]
     try:
         result = subprocess.run(
-            ["git", "clone", "--depth", "1", "--quiet", url, str(target)],
+            command,
             capture_output=True,
             text=True,
             timeout=CLONE_TIMEOUT,
@@ -228,8 +242,8 @@ def clone_repository(url: str, target: Path, policy: Policy) -> Path:
     return target
 
 
-def check_url(url: str, policy: Policy) -> None:
-    """Whether an address may be fetched: the scheme, and where it points."""
+def check_url(url: str, policy: Policy) -> list[str]:
+    """The addresses of an address that may be fetched: the scheme, and where it points."""
     parsed = urlparse(url)
     scheme = parsed.scheme.lower()
     if scheme not in ("https", "http") or (scheme == "http" and not policy.allow_insecure):
@@ -237,34 +251,91 @@ def check_url(url: str, policy: Policy) -> None:
     host = parsed.hostname or ""
     if not host:
         raise SkillError(f"'{url}' has no host")
-    check_host(host, policy.allowed_hosts)
+    return check_host(host, policy.allowed_hosts)
 
 
-def check_git_url(url: str, policy: Policy) -> None:
-    """Whether an address may be cloned."""
+def check_git_url(url: str, policy: Policy) -> list[str]:
+    """The addresses of an address that may be cloned."""
     if url.startswith("git@"):
         check_host(url[4:].split(":")[0], policy.allowed_hosts)
-        return
+        return []
     parsed = urlparse(url)
     scheme = parsed.scheme.lower()
     if scheme not in ("https", "http", "ssh", "git") or (scheme == "http" and not policy.allow_insecure):
         raise SkillError(f"'{url}' may not be cloned: only https and ssh are allowed")
     if parsed.hostname:
-        check_host(parsed.hostname, policy.allowed_hosts)
+        return check_host(parsed.hostname, policy.allowed_hosts)
+    return []
 
 
-def check_host(host: str, allowed_hosts: tuple[str, ...]) -> None:
-    """Whether a host may be reached. A host inside the network may not."""
+def check_host(host: str, allowed_hosts: tuple[str, ...]) -> list[str]:
+    """The addresses of a host, when the host may be reached.
+
+    A host inside the network may not. The addresses that were checked are
+    returned: the connection is pinned to them, so a host that answers with
+    one address and connects with another does not get inside.
+    """
     if host in allowed_hosts:
-        return
+        return []
     try:
         addresses = socket.getaddrinfo(host, None)
     except socket.gaierror:
         raise SkillError(f"the host '{host}' cannot be found") from None
+    public = []
     for address in addresses:
         ip = ipaddress.ip_address(address[4][0])
         if any(ip in network for network in PRIVATE):
             raise SkillError(f"the host '{host}' is inside the network, it is not allowed")
+        public.append(str(ip))
+    return public
+
+
+@contextmanager
+def pinned(host: str, addresses: list[str]):
+    """The name of a host resolves to the address that was checked.
+
+    A malicious server can answer with one address and connect with another.
+    The name of the host is held to the addresses that were checked while the
+    connection is made.
+    """
+    if not addresses:
+        yield
+        return
+    original = socket.getaddrinfo
+
+    def resolve(name, port, *args, **kwargs):
+        if name == host:
+            return original(addresses[0], port, *args, **kwargs)
+        return original(name, port, *args, **kwargs)
+
+    socket.getaddrinfo = resolve
+    try:
+        yield
+    finally:
+        socket.getaddrinfo = original
+
+
+def _headers_for(target: str, origin: str, headers: dict[str, str]) -> dict[str, str]:
+    """The headers of one hop. The token of one host is not the token of another."""
+    if _place(target) == _place(origin):
+        return headers
+    return {key: value for key, value in headers.items() if key.lower() != "authorization"}
+
+
+def _place(url: str) -> tuple[str, str, int]:
+    """The place of an address: the scheme, the host and the port."""
+    parsed = urlparse(url)
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    return parsed.scheme, parsed.hostname or "", port
+
+
+def _pinned_addresses(url: str, addresses: list[str]) -> list[str]:
+    """The addresses git may not resolve on its own."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("https", "http") or not parsed.hostname or not addresses:
+        return []
+    port = 443 if parsed.scheme == "https" else 80
+    return [f"{parsed.hostname}:{port}:{addresses[0]}"]
 
 
 def _parse(kind: str, text: str) -> Source:

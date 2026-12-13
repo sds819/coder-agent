@@ -2,6 +2,7 @@
 
 import io
 import json
+import socket
 import tarfile
 import threading
 from contextlib import contextmanager
@@ -155,7 +156,107 @@ def test_a_host_inside_the_network_is_refused():
 
 
 def test_a_host_that_is_allowed_is_not_refused():
-    assert check_host("127.0.0.1", ("127.0.0.1",)) is None
+    assert check_host("127.0.0.1", ("127.0.0.1",)) == []
+
+
+def test_the_name_of_the_host_is_held_to_the_address_that_was_checked():
+    """A host that answers with one address and connects with another does not get inside."""
+    with source.pinned("localhost", ["127.0.0.1"]):
+        assert socket.getaddrinfo("localhost", 80)[0][4][0] == "127.0.0.1"
+    assert socket.getaddrinfo("localhost", 80)[0][4][0] in ("127.0.0.1", "::1")
+
+
+def test_the_token_of_one_host_is_not_given_to_another(tmp_path):
+    """A redirect to another host does not carry the token along."""
+    record = tmp_path / "token.txt"
+
+    class Recorder(_Quiet):
+        def do_GET(self):
+            record.write_text(self.headers.get("Authorization", ""), encoding="utf-8")
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+    class Redirector(_Quiet):
+        target = ""
+
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header("Location", type(self).target)
+            self.end_headers()
+
+    with serve(tmp_path, Recorder) as target_base:
+        Redirector.target = f"{target_base}/file.txt".replace("127.0.0.1", "localhost")
+        with serve(tmp_path, Redirector) as base:
+            source.download(
+                f"{base}/file.txt",
+                source.Policy(allow_insecure=True, allowed_hosts=("127.0.0.1", "localhost")),
+                {"Authorization": "Bearer secret"},
+            )
+
+    assert record.read_text(encoding="utf-8") == ""
+
+
+def test_the_token_of_one_port_is_not_given_to_another(tmp_path):
+    """A redirect to another port of the same host does not carry the token along."""
+    record = tmp_path / "token.txt"
+
+    class Recorder(_Quiet):
+        def do_GET(self):
+            record.write_text(self.headers.get("Authorization", ""), encoding="utf-8")
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+    class Redirector(_Quiet):
+        target = ""
+
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header("Location", type(self).target)
+            self.end_headers()
+
+    with serve(tmp_path, Recorder) as target_base:
+        Redirector.target = f"{target_base}/file.txt"
+        with serve(tmp_path, Redirector) as base:
+            source.download(
+                f"{base}/file.txt",
+                source.Policy(allow_insecure=True, allowed_hosts=("127.0.0.1",)),
+                {"Authorization": "Bearer secret"},
+            )
+
+    assert record.read_text(encoding="utf-8") == ""
+
+
+def test_the_token_of_the_host_itself_is_sent(tmp_path):
+    """The token of a host is its own."""
+    record = tmp_path / "token.txt"
+
+    class Recorder(_Quiet):
+        def do_GET(self):
+            record.write_text(self.headers.get("Authorization", ""), encoding="utf-8")
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+    with serve(tmp_path, Recorder) as base:
+        source.download(f"{base}/file.txt", POLICY, {"Authorization": "Bearer secret"})
+
+    assert record.read_text(encoding="utf-8") == "Bearer secret"
+
+
+def test_a_server_that_redirects_too_often_is_refused(tmp_path):
+    """A server that sends the download around in circles does not get an endless download."""
+
+    class Redirector(_Quiet):
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header("Location", f"{self.path}?again=1")
+            self.end_headers()
+
+    with serve(tmp_path, Redirector) as base:
+        with pytest.raises(SkillError, match="too many redirects"):
+            source.download(f"{base}/file.txt", POLICY)
 
 
 def test_a_download_that_is_not_there_is_refused(tmp_path):
