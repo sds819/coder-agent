@@ -5,9 +5,18 @@ sidebar: a long title in the list of the sessions must not widen the column,
 or the button above it grows with it and its label leaves the column.
 """
 
+import re
 from pathlib import Path
 
 CSS = Path(__file__).parents[3] / "src" / "coderagent" / "web" / "static" / "app.css"
+JS = Path(__file__).parents[3] / "src" / "coderagent" / "web" / "static" / "app.js"
+
+
+def test_a_function_of_the_page_is_defined_once():
+    """A function that is defined twice: the second one wins and the first is dead code."""
+    names = re.findall(r"^(?:async )?function (\w+)\(", JS.read_text(encoding="utf-8"), re.MULTILINE)
+
+    assert not {name for name in names if names.count(name) > 1}
 
 
 def test_the_column_of_the_sidebar_is_pinned():

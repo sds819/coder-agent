@@ -1132,18 +1132,6 @@ async function downloadSkill(skill) {
   }
 }
 
-async function downloadSkill(skill) {
-  const message = document.getElementById("skills-message");
-  message.textContent = t("skills_downloading");
-  try {
-    const preview = await api("/api/skills/preview", { method: "POST", body: { source: skill.source_text } });
-    message.textContent = "";
-    openPreview(preview, false);
-  } catch (error) {
-    message.textContent = t("error", { message: error.message });
-  }
-}
-
 // -- the images ------------------------------------------------------------
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
