@@ -168,6 +168,9 @@ NETWORK_COMMANDS = {
 NETWORK_SUBCOMMANDS = {"git": ("clone", "fetch", "pull", "push")}
 """The subcommands of a command that reach the network."""
 
+ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+"""The assignment of a shell, like `GIT_DIR=/tmp`."""
+
 EMBEDDED_PATH = re.compile(r"""['"(]\s*(/[^\s'"()]+)""")
 """An absolute path inside a quoted word, like the file of a small script."""
 
@@ -300,6 +303,20 @@ def classify(command: str) -> tuple[str, str]:
     return "unknown", ""
 
 
+def _program(parts: list[str]) -> tuple[int, str]:
+    """The program of a command and where it stands: the assignments in front of it are skipped.
+
+    The name of a program of a path is its last part: `/usr/bin/curl` is curl.
+    """
+    for index, part in enumerate(parts):
+        name = part.strip("\"'")
+        if ASSIGNMENT.match(name):
+            continue
+        name = name.replace("\\", "/").rsplit("/", 1)[-1]
+        return index, name[:-4] if name.lower().endswith(".exe") else name
+    return 0, ""
+
+
 def needs_network(segment: str) -> str:
     """Why a part of a command reaches the network, empty when it does not.
 
@@ -309,16 +326,13 @@ def needs_network(segment: str) -> str:
     parts = tokens(segment)
     if not parts:
         return ""
-    program = parts[0].strip("\"'")
-    if "/" in program:
-        """A program of a path is not one of the known ones."""
-        return ""
+    index, program = _program(parts)
     if program in NETWORK_COMMANDS:
         return f"'{program}' reaches the network"
     subcommands = NETWORK_SUBCOMMANDS.get(program)
     if subcommands:
         """Every word is looked at: `git -C /tmp push` is a push."""
-        for argument in parts[1:]:
+        for argument in parts[index + 1 :]:
             value = argument.strip("\"'")
             if value in subcommands:
                 return f"'{program} {value}' reaches the network"

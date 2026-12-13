@@ -300,6 +300,7 @@ def test_a_closed_network_refuses_the_commands_that_reach_it(tmp_path):
     assert policy.check("bash", {"command": "curl http://example.com"}) == "deny"
     assert policy.check("bash", {"command": "pip install requests"}) == "deny"
     assert policy.check("bash", {"command": "git push origin main"}) == "deny"
+    assert policy.check("bash", {"command": "GIT_DIR=x git push origin main"}) == "deny"
 
 
 def test_a_closed_network_leaves_the_commands_that_stay_at_home(tmp_path):

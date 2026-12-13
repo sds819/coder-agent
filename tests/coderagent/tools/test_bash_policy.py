@@ -157,6 +157,16 @@ def test_a_flag_between_git_and_its_subcommand_does_not_hide_it():
     assert "push" in bash_policy.needs_network("git -C /tmp push")
 
 
+def test_an_assignment_in_front_of_a_command_does_not_hide_it():
+    assert "push" in bash_policy.needs_network("GIT_DIR=x git push")
+    assert "curl" in bash_policy.needs_network("https_proxy=http://x curl http://example.com")
+
+
+def test_a_program_of_a_path_is_the_program_of_its_name():
+    assert "curl" in bash_policy.needs_network("/usr/bin/curl http://example.com")
+    assert "curl" in bash_policy.needs_network(r"C:\Windows\System32\curl.exe http://example.com")
+
+
 def test_the_paths_a_command_names_are_found():
     assert bash_policy.named_paths("cat .env", Path("/repo")) == [".env"]
     assert bash_policy.named_paths("cat sub/dir/file.txt", Path("/repo")) == ["sub/dir/file.txt"]
