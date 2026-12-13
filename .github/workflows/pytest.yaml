@@ -67,9 +67,6 @@ jobs:
       - name: Run ruff
         run: uv run --locked --extra full ruff check .
       - name: Run pytest
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: uv run --locked --extra full pytest -v --cov --cov-branch --cov-report=xml -n auto -m "not slow"
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v7
