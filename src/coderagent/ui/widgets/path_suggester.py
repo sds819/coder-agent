@@ -68,7 +68,7 @@ class PathSuggester(Suggester):
                     break
             if len(found) >= self.max_files:
                 break
-        self._paths = sorted(found, key=lambda path: (path.count("/"), path))
+        self._paths = sorted(found, key=lambda path: (len(Path(path).parts), path))
         self._listed = time.time()
         return self._paths
 

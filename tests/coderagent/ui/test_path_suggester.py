@@ -1,6 +1,7 @@
 """The completion of a file path after an `@`."""
 
 import asyncio
+from pathlib import Path
 
 from coderagent.ui.widgets.path_suggester import PathSuggester
 
@@ -61,6 +62,17 @@ def test_the_walk_stops_at_the_number_of_files(tmp_path):
     for index in range(10):
         (tmp_path / f"file{index}.py").write_text("x = 1\n", encoding="utf-8")
     assert len(PathSuggester(tmp_path, max_files=4).paths()) == 4
+
+
+def test_the_shallow_files_come_first(tmp_path):
+    """The files of the working directory are offered before the ones in a directory."""
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "deep.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "zzz.py").write_text("x = 1\n", encoding="utf-8")
+
+    paths = PathSuggester(tmp_path).paths()
+
+    assert paths.index("zzz.py") < paths.index(str(Path("sub") / "deep.py"))
 
 
 def test_the_list_of_the_files_does_not_hold_the_interface(tmp_path):
