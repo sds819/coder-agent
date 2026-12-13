@@ -106,7 +106,12 @@ class TUIAprover:
                 payload={"id": key, "tool": tool, "params": params, "reason": reason},
             )
         )
-        event.wait(self.timeout or None)
+        if not event.wait(self.timeout or None):
+            """No answer in time: the tool is denied, and the interface is told."""
+            self._events.pop(key, None)
+            self._decisions.pop(key, None)
+            self._respond(key, timed_out=True)
+            return ApprovalDecision.DENY
         self._events.pop(key, None)
         return self._decisions.pop(key, ApprovalDecision.DENY)
 
@@ -116,6 +121,17 @@ class TUIAprover:
         event = self._events.get(key)
         if event is not None:
             event.set()
+
+    def _respond(self, key: str, timed_out: bool = False) -> None:
+        """Tell the interface what the answer was."""
+        self.bus.publish(
+            Event(
+                type=EventType.APPROVAL_RESPONSE,
+                session_id="",
+                timestamp=time.time(),
+                payload={"id": key, "decision": "deny", "timed_out": timed_out},
+            )
+        )
 
 
 class CoderApp(App):
@@ -283,6 +299,7 @@ class CoderApp(App):
         bus.subscribe(EventType.TOOL_CALL, self._on_tool_call)
         bus.subscribe(EventType.TOOL_RESULT, self._on_tool_result)
         bus.subscribe(EventType.APPROVAL_REQUEST, self._on_approval_request)
+        bus.subscribe(EventType.APPROVAL_RESPONSE, self._on_approval_response)
         bus.subscribe(EventType.STATE_CHANGE, self._on_state_change)
         bus.subscribe(EventType.ERROR, self._on_error)
 
@@ -313,6 +330,14 @@ class CoderApp(App):
 
     def _on_approval_request(self, event: Event) -> None:
         self._ui(self._show_approval, event.payload)
+
+    def _on_approval_response(self, event: Event) -> None:
+        """The tool was denied without an answer: the question goes away.
+
+        Without this the prompt stays on the screen and the input stays closed,
+        and the user is left in front of a question nobody will answer.
+        """
+        self._ui(self._clear_approval, event.payload.get("id", ""), bool(event.payload.get("timed_out")))
 
     def _on_state_change(self, event: Event) -> None:
         payload = event.payload
@@ -640,13 +665,22 @@ class CoderApp(App):
     def _decide(self, key: str) -> None:
         """Give the answer of the user to the waiting tool."""
         decision = {"y": ApprovalDecision.ALLOW, "n": ApprovalDecision.DENY, "a": ApprovalDecision.ALWAYS}[key]
-        self.pending_approval.remove()
-        self.pending_approval = None
-        self.query_one("#prompt").display = False
+        self._clear_approval(self.approval_id)
         self.approver.answer(self.approval_id, decision)
+
+    def _clear_approval(self, key: str, timed_out: bool = False) -> None:
+        """Take the question away and give the input back."""
+        if key != self.approval_id:
+            return
+        if self.pending_approval is not None:
+            self.pending_approval.remove()
+            self.pending_approval = None
+        self.query_one("#prompt").display = False
         input_widget = self.query_one("#input", Input)
         input_widget.disabled = False
         input_widget.focus()
+        if timed_out:
+            self._add_message("notice", "No answer in time: the tool was not run.")
 
     def action_interrupt(self) -> None:
         """Stop the turn that is running; a second press leaves.

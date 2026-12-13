@@ -970,6 +970,42 @@ def test_the_question_goes_away_after_the_answer(tmp_path):
     asyncio.run(go())
 
 
+def test_the_question_goes_away_when_the_answer_is_too_late(tmp_path):
+    """A tool that is denied for want of an answer leaves no question behind."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test(size=(100, 24)) as pilot:
+            await pilot.pause()
+            app._show_approval({"id": "1", "tool": "bash", "params": {"command": "ls"}, "reason": ""})
+            await pilot.pause()
+            assert app.query_one("#input", Input).disabled
+            app.bus.publish(
+                Event(
+                    type=EventType.APPROVAL_RESPONSE,
+                    session_id="",
+                    timestamp=0.0,
+                    payload={"id": "1", "decision": "deny", "timed_out": True},
+                )
+            )
+            await pilot.pause()
+            assert not app.query_one("#prompt").display
+            assert not app.query_one("#input", Input).disabled
+
+    asyncio.run(go())
+
+
+def test_the_answer_that_is_too_late_is_told_to_the_interface():
+    """The interface has to know that nobody answered, or the question stays."""
+    bus = EventBus()
+    approver = TUIAprover(bus, timeout=1)
+    seen = []
+    bus.subscribe(EventType.APPROVAL_RESPONSE, seen.append)
+
+    assert approver.request("bash", {"command": "ls"}, "") is ApprovalDecision.DENY
+    assert seen[0].payload["timed_out"] is True
+
+
 def test_ctrl_c_leaves_the_interface(tmp_path):
     """One ctrl+c and the interface is gone."""
     app = _app(tmp_path)
