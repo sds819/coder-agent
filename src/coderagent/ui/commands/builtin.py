@@ -314,7 +314,12 @@ def _rewind(context: CommandContext, argument: str) -> None:
             or "No checkpoints yet."
         )
         return
-    changed, skipped = rewind(context.loop.context, context.checkpoints, argument, context.cwd)
+    try:
+        changed, skipped = rewind(context.loop.context, context.checkpoints, argument, context.cwd)
+    except ValueError as error:
+        """The checkpoint cannot be reached: the user has to know why."""
+        context.say(str(error))
+        return
     context.say(f"Restored {len(changed)} file(s): {', '.join(changed) or 'nothing changed'}")
     if skipped:
         context.say(f"Not restored, they hold a secret: {', '.join(skipped)}")

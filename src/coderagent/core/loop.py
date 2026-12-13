@@ -394,7 +394,7 @@ class AgentLoop:
                 if failure:
                     """The work does not pass the check: the agent gets to try again."""
                     verify_rounds += 1
-                    self.context.append({"role": "user", "content": failure})
+                    self.context.append({"role": "user", "content": failure}, injected=True)
                     turn_messages.append({"role": "user", "content": failure})
                     if exhausted:
                         stop_reason = "verify_failed"
@@ -409,7 +409,7 @@ class AgentLoop:
                         message = "[schema] The answer does not fit the schema.\n" + "\n".join(
                             f"- {problem}" for problem in problems
                         )
-                        self.context.append({"role": "user", "content": message})
+                        self.context.append({"role": "user", "content": message}, injected=True)
                         turn_messages.append({"role": "user", "content": message})
                         if schema_attempts >= MAX_SCHEMA_ATTEMPTS:
                             stop_reason = "schema_invalid"
@@ -648,7 +648,7 @@ class AgentLoop:
         hook = self.hooks.apply("Stop", {"last_message": response.get("content", "")})
         if not hook.blocked:
             return False
-        self.context.append({"role": "user", "content": f"[hook] {hook.reason}"})
+        self.context.append({"role": "user", "content": f"[hook] {hook.reason}"}, injected=True)
         return True
 
     def _session_start(self) -> None:

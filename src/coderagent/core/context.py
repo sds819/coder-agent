@@ -169,7 +169,7 @@ class ContextEngine:
         self.history = History(messages)
         self.summaries = summaries
 
-    def append(self, message: dict, original: str = "", ephemeral: str = "") -> None:
+    def append(self, message: dict, original: str = "", ephemeral: str = "", injected: bool = False) -> None:
         """Add a message to the history and record it in the event log.
 
         `original` is what the user typed, when a hook rewrote the prompt. The
@@ -178,9 +178,12 @@ class ContextEngine:
 
         `ephemeral` is a note that takes the place of the message when the turn
         is over: a diff that is read once does not have to stay in the context.
+
+        `injected` says that the agent wrote the message to itself, and not the
+        user: it does not make a turn.
         """
         self.history.append(message)
-        self._record(message, original, ephemeral)
+        self._record(message, original, ephemeral, injected)
         if ephemeral:
             self.ephemeral.append((message, ephemeral))
 
@@ -200,7 +203,7 @@ class ContextEngine:
         for message in messages:
             self._record(message)
 
-    def _record(self, message: dict, original: str = "", ephemeral: str = "") -> None:
+    def _record(self, message: dict, original: str = "", ephemeral: str = "", injected: bool = False) -> None:
         """The event log is the source of truth, so every message goes into it."""
         role = message.get("role")
         if role == "user":
@@ -208,6 +211,9 @@ class ContextEngine:
             payload = {"content": ephemeral or message.get("content", "")}
             if original:
                 payload["original"] = original
+            if injected:
+                """The agent told itself to try again: the user did not send a turn."""
+                payload["injected"] = True
         elif role == "assistant":
             event_type = EventType.ASSISTANT_MESSAGE
             payload = {"message": message, "cost": message.get("extra", {}).get("cost", 0.0)}
@@ -560,7 +566,14 @@ class ContextEngine:
         return max(1000, window - self.config.reserved_output - SUMMARY_OVERHEAD)
 
     def rewind_to(self, messages: int) -> int:
-        """Drop the messages after a checkpoint. Returns how many were dropped."""
+        """Drop the messages after a checkpoint. Returns how many were dropped.
+
+        A checkpoint that is older than the last compaction cannot be rewound
+        to: the history it counted is not the history there is, and the model
+        would go on believing that it made the change.
+        """
+        if messages > len(self.history.messages):
+            raise ValueError("this checkpoint is older than the last compaction: the conversation cannot be rolled back")
         messages = max(0, min(messages, len(self.history.messages)))
         dropped = len(self.history.messages) - messages
         self.history.messages = self.history.messages[:messages]

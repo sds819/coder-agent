@@ -383,6 +383,16 @@ def test_rewind_says_when_there_are_no_checkpoints_at_all(tmp_path):
     assert "not available" in _run(context, output, "/rewind")
 
 
+def test_rewind_says_when_the_checkpoint_cannot_be_reached(tmp_path):
+    context, output = _context(tmp_path)
+    context.checkpoints = CheckpointStore(root=tmp_path / "checkpoints")
+    context.loop.context.append({"role": "user", "content": "change it"})
+    checkpoint = context.checkpoints.create(context.session.id, 1, "file_diff", {"a.py": "old"})
+    context.loop.context.last_compact_turn = 2
+    """The compaction came after the checkpoint."""
+    assert "older than the last compaction" in _run(context, output, f"/rewind {checkpoint.id}")
+
+
 def test_diff_says_when_it_is_not_a_repository(tmp_path):
     context, output = _context(tmp_path)
     assert "Not a git repository" in _run(context, output, "/diff")

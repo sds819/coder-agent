@@ -90,6 +90,40 @@ def test_rewinding_restores_the_files_and_the_conversation(tmp_path):
     assert [message["role"] for message in context.history.messages] == ["user"]
 
 
+def test_a_checkpoint_that_is_older_than_a_compaction_cannot_be_rewound(tmp_path):
+    """The history it counted is not the history there is.
+
+    The model would go on believing that it made the change, and the file would
+    be back to where it was.
+    """
+    target = tmp_path / "a.py"
+    target.write_text("old", encoding="utf-8")
+    context = _context(tmp_path)
+    context.append({"role": "user", "content": "change it"})
+    store = _store(tmp_path)
+    checkpoint = create_file_checkpoint(store, context.session.id, 1, tmp_path, "a.py", len(context.history.messages))
+    target.write_text("new", encoding="utf-8")
+    context.append({"role": "assistant", "content": "done"})
+    context.last_compact_turn = 2
+    """The compaction came after the checkpoint."""
+
+    with pytest.raises(ValueError):
+        rewind(context, store, checkpoint.id, tmp_path)
+    assert target.read_text(encoding="utf-8") == "new"
+    assert len(context.history.messages) == 2
+
+
+def test_a_checkpoint_that_counts_more_messages_than_there_are_cannot_be_rewound(tmp_path):
+    """The compaction took the messages away, so the place of the checkpoint is lost."""
+    context = _context(tmp_path)
+    context.append({"role": "user", "content": "change it"})
+    store = _store(tmp_path)
+    checkpoint = create_file_checkpoint(store, context.session.id, 1, tmp_path, "a.py", 10)
+
+    with pytest.raises(ValueError):
+        rewind(context, store, checkpoint.id, tmp_path)
+
+
 def test_a_file_that_holds_a_secret_is_stored_without_it(tmp_path):
     (tmp_path / ".env").write_text("API_KEY=sk-abcdefghijklmnopqrstuvwxyz\n", encoding="utf-8")
     store = _store(tmp_path)

@@ -23,6 +23,9 @@ def rewind(
     checkpoint = checkpoints.get(context.session.id, checkpoint_id)
     if checkpoint is None:
         raise ValueError(f"no checkpoint '{checkpoint_id}' in this session")
-    changed = restore_files(checkpoint, cwd)
+    if checkpoint.turn < context.last_compact_turn:
+        raise ValueError("this checkpoint is older than the last compaction: the conversation cannot be rolled back")
     context.rewind_to(checkpoint.messages)
+    """The conversation goes back first: when it cannot, the files stay as they are."""
+    changed = restore_files(checkpoint, cwd)
     return changed, list(getattr(checkpoint, "redacted", []))

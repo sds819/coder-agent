@@ -190,10 +190,12 @@ class SessionStore:
                 if "parent" in payload:
                     session.metadata["parent"] = payload["parent"]
             elif event.type == EventType.USER_MESSAGE:
-                session.turn_count += 1
-                if not session.summary:
-                    """The first question of the session is what the list shows."""
-                    session.summary = summarize(payload.get("original") or payload.get("content", ""))
+                if not payload.get("injected"):
+                    """The agent told itself to try again: the user did not send a turn."""
+                    session.turn_count += 1
+                    if not session.summary:
+                        """The first question of the session is what the list shows."""
+                        session.summary = summarize(payload.get("original") or payload.get("content", ""))
             elif event.type == EventType.TOOL_RESULT and payload.get("todos"):
                 session.metadata["todos"] = payload["todos"]
             elif event.type == EventType.TURN_END:

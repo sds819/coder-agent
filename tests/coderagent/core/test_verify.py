@@ -103,3 +103,16 @@ def test_without_commands_nothing_is_verified(tmp_path):
     result = loop.run_turn("do it")
     assert result.stop_reason == "end_turn"
     assert not [event for event in store.events(session.id) if event.type == EventType.VERIFY]
+
+
+def test_a_retry_of_the_agent_is_not_a_turn_of_the_user(tmp_path):
+    """The agent that tries again does not send a turn of its own to the user."""
+    (tmp_path / "a.py").write_text("ok\n", encoding="utf-8")
+    loop, store, session = _loop(
+        tmp_path,
+        [_assistant(content="done"), _assistant(content="done again")],
+        VerifyConfig(commands=["grep -q fixed a.py"], max_rounds=1),
+    )
+    result = loop.run_turn("do it")
+    assert result.turn_count == 1
+    assert store.rebuild(session.id).turn_count == 1
