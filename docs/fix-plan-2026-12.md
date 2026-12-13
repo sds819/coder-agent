@@ -5,7 +5,7 @@
 - **本文件是计划，不是实施。** 任何代码改动需另行执行。
 - 每一条都可独立追溯：编号与审查报告的 `P0-x / P1-x / P2-x / 卫生-x / 文档-x / 测试-x` 一一对应。
 
-**当前进度**：已完成 16 组 —— L3-15（删除 `src/models_access/`、`tests/models_access/` 遗留目录）、L0-1（许可证与安全策略署名）、L0-2 / L0-3（bash 分段器认 `&` 与反斜杠转义）、L0-4 / L1-B3（Windows 绝对路径参与边界判定）、L0-6（三个写路由补 `require_client`）、L1-G3 / L1-G4（注册表条目与路由键在读配置时校验）、L0-5（Web 加 Host 校验与一次性 token）、L1-C1 ~ C4（订阅队列有界、注册表加锁、会话列表与变更文件守边界）、L1-D1 ~ D8（侧会话不掏空主上下文、无日志时也有花费、压缩后的 checkpoint 明说不可回退、注入消息不算一轮、fork 不继承父会话花费、checkpoint 随会话删除、`build_loop` 不改调用方的配置、MCP 服务随 loop 停止）、L1-E1（MCP 命令按平台切分，Windows 上 14 个用例转绿）、L1-E2 ~ E5（命令输出有上限、Windows 杀进程树、bubblewrap 参数、容器随进程清理）、L1-F1 ~ F7（技能地址钉住已校验的 IP、重定向不带走 token、安装前复核摘要、stage 名与 id 校验、hook 失败不终止整轮且超时杀进程树、模型写的记忆被标注、复制技能不带 `.git`）、L1-G1 / G2 / G5 / G6 / G7 / G8（配置错误说人话且 Web 回 400、失败的轮次退出码非零、写模型时给出的路径是真正写了的文件、路由器不再自称回退、路由规则只管主循环、`.env` 优先级与层一致）、L1-H1 ~ H5（自定义命令的模型轮次在后台线程、审批超时后界面恢复、路径补全的遍历在线程里且有深度与数量上限、文件树在 worker 里读取、轮次在开线程之前就置位）。其余全部待办。
+**当前进度**：已完成 23 组 —— L3-15（删除 `src/models_access/`、`tests/models_access/` 遗留目录）、L0-1（许可证与安全策略署名）、L0-2 / L0-3（bash 分段器认 `&` 与反斜杠转义）、L0-4 / L1-B3（Windows 绝对路径参与边界判定）、L0-6（三个写路由补 `require_client`）、L1-G3 / L1-G4（注册表条目与路由键在读配置时校验）、L0-5（Web 加 Host 校验与一次性 token）、L1-C1 ~ C4（订阅队列有界、注册表加锁、会话列表与变更文件守边界）、L1-D1 ~ D8（侧会话不掏空主上下文、无日志时也有花费、压缩后的 checkpoint 明说不可回退、注入消息不算一轮、fork 不继承父会话花费、checkpoint 随会话删除、`build_loop` 不改调用方的配置、MCP 服务随 loop 停止）、L1-E1（MCP 命令按平台切分，Windows 上 14 个用例转绿）、L1-E2 ~ E5（命令输出有上限、Windows 杀进程树、bubblewrap 参数、容器随进程清理）、L1-F1 ~ F7（技能地址钉住已校验的 IP、重定向不带走 token、安装前复核摘要、stage 名与 id 校验、hook 失败不终止整轮且超时杀进程树、模型写的记忆被标注、复制技能不带 `.git`）、L1-G1 / G2 / G5 / G6 / G7 / G8（配置错误说人话且 Web 回 400、失败的轮次退出码非零、写模型时给出的路径是真正写了的文件、路由器不再自称回退、路由规则只管主循环、`.env` 优先级与层一致）、L1-H1 ~ H5（自定义命令的模型轮次在后台线程、审批超时后界面恢复、路径补全的遍历在线程里且有深度与数量上限、文件树在 worker 里读取、轮次在开线程之前就置位）、L2-I1 ~ I6（杀进程树与日志清理只有一份、编辑与多编辑共用一次写入、搜索不读太大的文件、`httpx2` 显式声明、`deny_paths` 大小写只记录一次）、L2-J1 ~ J8（状态面板给模型命名、页面不定义两个同名函数、模板合成一套、两处 approver 合成基类、`/export` 守边界、路径补全按深浅排、界面记着自己的线程）、L2-K1 ~ K5（`keep=0` 时不留 checkpoint、后缀的 token 只算一次、工具输出在日志里只写一遍、图片在日志里是占位符、摘要的 token 与花费一起计入）。其余全部待办。
 
 **Windows 基线**：修复前 63 个用例失败，L1-E1 之后为 49 个，L1-E2 ~ E5 之后为 48 个（`test_bash_kills_a_command_that_runs_too_long` 随子进程树的修复转绿），L1-F、L1-G 与 L1-H 之后仍是 48 个；每次改动都对比失败集合，必须与基线一致。
 
@@ -437,35 +437,35 @@
 
 | 编号 | 对应 | 位置 | 修复要点 |
 |---|---|---|---|
-| L2-I1 | P2 | `tools/builtin/shell.py:92-108`、`:317-327`、`:119-120` | 「杀进程及其子进程」逻辑存在三份 → `BashKillTool` 调用 `_kill(process)` |
-| L2-I2 | P2 | `tools/builtin/fs.py:197-223` vs `:250-283` | `EditTool`/`MultiEditTool` 重复同一套流程 → 抽公共 apply（一次编辑 = 长度为 1 的列表） |
-| L2-I3 | P2 | `tools/builtin/search.py:153`、`:162`、`:168` | `grep` 整文件读入内存且切分两遍 → 加大小上限、切分只算一次 |
-| L2-I4 | P2 | `tools/builtin/shell.py:236-273`、`:299-329` | 被 kill 的后台任务临时目录不清理 → `BashKillTool.run` 里一并删 |
-| L2-I5 | P2 | `tools/mcp.py:195` | `httpx2` 未声明在 `mcp` extra，靠传递依赖 → 显式声明 |
-| L2-I6 | P2 | `tools/permissions.py:393-398` | `deny_paths` 大小写（与 L1-B1 同条，此处仅记录，不重复实现） |
+| L2-I1 | P2 | `tools/builtin/shell.py:92-108`、`:317-327`、`:119-120` | 「杀进程及其子进程」逻辑存在三份 → `BashKillTool` 调用 `_kill(process)` —— **已完成** |
+| L2-I2 | P2 | `tools/builtin/fs.py:197-223` vs `:250-283` | `EditTool`/`MultiEditTool` 重复同一套流程 → 抽公共 apply（一次编辑 = 长度为 1 的列表）—— **已完成** |
+| L2-I3 | P2 | `tools/builtin/search.py:153`、`:162`、`:168` | `grep` 整文件读入内存且切分两遍 → 加大小上限、切分只算一次 —— **已完成** |
+| L2-I4 | P2 | `tools/builtin/shell.py:236-273`、`:299-329` | 被 kill 的后台任务临时目录不清理 → `BashKillTool.run` 里一并删 —— **已完成** |
+| L2-I5 | P2 | `tools/mcp.py:195` | `httpx2` 未声明在 `mcp` extra，靠传递依赖 → 显式声明 —— **已完成**（`mcp` extra 加 `httpx2>=2.14.0`，锁文件同步） |
+| L2-I6 | P2 | `tools/permissions.py:393-398` | `deny_paths` 大小写（与 L1-B1 同条，此处仅记录，不重复实现）—— **已记录**（实现见 L1-B1） |
 
 ## 批次 J：Web / TUI 细节
 
 | 编号 | 对应 | 位置 | 修复要点 |
 |---|---|---|---|
-| L2-J1 | P2 | `web/i18n.py:114-124` | 缺 `field_model` 键，状态面板显示字面量 `field_model` → en/zh 各补一 |
-| L2-J2 | P2 | `web/static/app.js:1119-1129`、`:1131-1141` | `downloadSkill` 重复定义 → 删一份 |
-| L2-J3 | P2 | `web/templates/{en,zh}/*.html` | 6 个模板两两重复，`STRINGS` 机制已存在 → 合并为一套模板 + `STRINGS` 驱动文案 |
-| L2-J4 | P2 | `web/templates/{en,zh}/base.html:23` | 中文页仍留英文 tooltip → 移入 `STRINGS` |
-| L2-J5 | P2 | `ui/commands/builtin.py:622-635` | `/export` 可写任意绝对路径 → 复用 `:300` 的 `within_bounds` 检查 |
-| L2-J6 | P2 | `ui/widgets/path_suggester.py:51` | 深度排序按 `count("/")`，Windows 下 `\` 使其退化为字母序 → 按 `Path(path).parts` 长度 |
-| L2-J7 | P2 | `ui/tui.py:461` | 用 Textual 私有属性 `self._thread_id` → 改用自有的 `self._ui_thread`（`on_mount` 里记录） |
-| L2-J8 | P2 | `ui/tui.py:85-118` vs `web/approver.py:13-72` | 两套 approver 已分叉（TUI 无锁、`timeout=0` 语义相反） → 抽公共基类，显式 `timeout: int \| None` + 锁 |
+| L2-J1 | P2 | `web/i18n.py:114-124` | 缺 `field_model` 键，状态面板显示字面量 `field_model` → en/zh 各补一 —— **已完成**（en/zh 各补 `field_model`） |
+| L2-J2 | P2 | `web/static/app.js:1119-1129`、`:1131-1141` | `downloadSkill` 重复定义 → 删一份 —— **已完成**（`downloadSkill` 只留一份） |
+| L2-J3 | P2 | `web/templates/{en,zh}/*.html` | 6 个模板两两重复，`STRINGS` 机制已存在 → 合并为一套模板 + `STRINGS` 驱动文案 —— **已完成**（模板合成一套，文案走 `STRINGS`） |
+| L2-J4 | P2 | `web/templates/{en,zh}/base.html:23` | 中文页仍留英文 tooltip → 移入 `STRINGS` —— **已完成**（语言框的提示语进了 `STRINGS`） |
+| L2-J5 | P2 | `ui/commands/builtin.py:622-635` | `/export` 可写任意绝对路径 → 复用 `:300` 的 `within_bounds` 检查 —— **已完成**（`/export` 复用 `within_bounds`） |
+| L2-J6 | P2 | `ui/widgets/path_suggester.py:51` | 深度排序按 `count("/")`，Windows 下 `\` 使其退化为字母序 → 按 `Path(path).parts` 长度 —— **已完成**（按 `Path(path).parts` 排深浅） |
+| L2-J7 | P2 | `ui/tui.py:461` | 用 Textual 私有属性 `self._thread_id` → 改用自有的 `self._ui_thread`（`on_mount` 里记录） —— **已完成**（自有的 `_ui_thread` 取代 textual 的私有属性） |
+| L2-J8 | P2 | `ui/tui.py:85-118` vs `web/approver.py:13-72` | 两套 approver 已分叉（TUI 无锁、`timeout=0` 语义相反） → 抽公共基类，显式 `timeout: int \| None` + 锁 —— **已完成**（`core/approver.py` 的 `EventApprover` 是共同基类） |
 
 ## 批次 K：核心循环细节
 
 | 编号 | 对应 | 位置 | 修复要点 |
 |---|---|---|---|
-| L2-K1 | P2 | `core/checkpoint.py:83` | `keep: 0` 保留**全部** checkpoint（`checkpoints[-0:]` 是整个列表）→ `checkpoints[-self.keep:] if self.keep else []` |
-| L2-K2 | P2 | `core/context.py:483-493` | `_cut_index` 二次复杂度且在轮次热路径 → 复用已有的 `_suffix_sizes` |
-| L2-K3 | P2 | `tools/executor.py:207-220` + `core/context.py:213-215` | 工具输出被写进日志两遍 → 二选一，JSONL 体积减半 |
-| L2-K4 | P2 | `core/context.py:207` | 图片 base64 原样写进 JSONL（≤5MB/张），会话标题变成 `repr(list)` → 日志里存占位符 |
-| L2-K5 | P2 | `core/context.py:383-385` | 摘要只计花费不计 token → `total_tokens` 与 `cost_limit` 口径统一 |
+| L2-K1 | P2 | `core/checkpoint.py:83` | `keep: 0` 保留**全部** checkpoint（`checkpoints[-0:]` 是整个列表）→ `checkpoints[-self.keep:] if self.keep else []` | —— **已完成**（`keep=0` 时不留 checkpoint）
+| L2-K2 | P2 | `core/context.py:483-493` | `_cut_index` 二次复杂度且在轮次热路径 → 复用已有的 `_suffix_sizes` | —— **已完成**（后缀的 token 只算一次）
+| L2-K3 | P2 | `tools/executor.py:207-220` + `core/context.py:213-215` | 工具输出被写进日志两遍 → 二选一，JSONL 体积减半 | —— **已完成**（日志里工具输出只写一遍）
+| L2-K4 | P2 | `core/context.py:207` | 图片 base64 原样写进 JSONL（≤5MB/张），会话标题变成 `repr(list)` → 日志里存占位符 | —— **已完成**（日志里图片存成占位符）
+| L2-K5 | P2 | `core/context.py:383-385` | 摘要只计花费不计 token → `total_tokens` 与 `cost_limit` 口径统一 | —— **已完成**（摘要的 token 与花费一起计入）
 | L2-K6 | P2 | `core/loop.py:270-282`、`:295-310` | 早退分支跳过 `_session_end()` 与 `_export_trace()` → 被拦提示/拒答的轮次也要收尾 |
 | L2-K7 | P2 | `core/loop.py:542` | verify 命令缺 `returncode` 时默认 0（通过）→ 视为失败 |
 | L2-K8 | P2 | `core/context.py:321-329` | 指令文件每轮重读磁盘 → 按 mtime 缓存或每轮读一次 |
