@@ -418,6 +418,15 @@ def test_export_writes_the_conversation(tmp_path):
     assert "hello there" in (tmp_path / "conversation.md").read_text(encoding="utf-8")
 
 
+def test_export_does_not_write_outside_the_working_directory(tmp_path):
+    """The conversation of the session does not go outside the working directory."""
+    context, output = _context(tmp_path)
+    outside = tmp_path.parent / f"outside-{tmp_path.name}.md"
+
+    assert "outside the working directory" in _run(context, output, f"/export {outside}")
+    assert not outside.exists()
+
+
 def test_the_permissions_are_shown(tmp_path):
     context, output = _context(tmp_path)
     assert "mode: default" in _run(context, output, "/permissions")

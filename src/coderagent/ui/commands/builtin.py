@@ -628,6 +628,12 @@ def _export(context: CommandContext, argument: str) -> None:
     from coderagent.core.content import describe_message
 
     target = Path(argument) if argument else context.cwd / "conversation.md"
+    if not target.is_absolute():
+        target = context.cwd / target
+    if not context.policy.within_bounds(str(target)):
+        """The conversation does not go outside the working directory."""
+        context.say(f"'{target}' is outside the working directory {context.cwd}.")
+        return
     lines = ["# Conversation", ""]
     for message in context.loop.context.history.messages:
         role = message.get("role", "")
