@@ -55,6 +55,22 @@ def test_the_environment_of_the_shell_wins(tmp_path, monkeypatch):
     assert os.environ["SOME_MODEL_KEY"] == "from-the-shell"
 
 
+def test_the_file_of_the_layer_wins_over_the_file_of_the_coder(tmp_path, monkeypatch):
+    """The layer reads its own file first: the two files may not disagree."""
+    monkeypatch.setenv("MSWEA_MODEL_HOME", str(tmp_path / "layer"))
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "coder"))
+    monkeypatch.setenv("MSWEA_GLOBAL_CONFIG_DIR", str(tmp_path / "mini"))
+    monkeypatch.delenv("SOME_MODEL_KEY", raising=False)
+    (tmp_path / "layer").mkdir()
+    (tmp_path / "coder").mkdir()
+    (tmp_path / "layer" / ".env").write_text("SOME_MODEL_KEY=from-the-layer\n")
+    (tmp_path / "coder" / ".env").write_text("SOME_MODEL_KEY=from-the-coder\n")
+
+    load_global_env()
+
+    assert os.environ["SOME_MODEL_KEY"] == "from-the-layer"
+
+
 def test_a_missing_file_is_not_an_error(tmp_path, monkeypatch):
     """A user without keys has no file: the agent still starts."""
     monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "coder"))
