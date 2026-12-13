@@ -355,21 +355,23 @@ pip install coder-agent
 coder web
 ```
 
-The chat page is the terminal interface with a window around it, and the
-settings page writes the model configuration — including the API key — for
-you. The permissions are there too: the settings page writes the mode that the
-new sessions get, the chat page switches the mode of the session that is
-running. The pages, the API and the security model are in
-[The web interface](coderagent_web.md).
+The chat page is the terminal interface with a window around it. The settings
+page shows the state of the model layer and writes the permissions: the mode
+that the new sessions get. The chat page switches the mode of the session that
+is running. The settings of a model are not written there — the model layer
+keeps them in its own file (`~/.model-access/settings.yaml`), and the page of
+the layer writes them (`model-access web`). The pages, the API and the security
+model are in [The web interface](coderagent_web.md).
 
 ## The configuration
 
-Four layers, the later ones win:
+Five layers, the later ones win:
 
 1. the built-in defaults,
 2. `.coderagent/config.yaml` of the project,
 3. `~/.coderagent/config.yaml` of the user,
-4. the `-c key=value` overrides of the command line.
+4. `~/.model-access/settings.yaml` of the model layer,
+5. the `-c key=value` overrides of the command line.
 
 A full example:
 
@@ -440,12 +442,14 @@ session (`agent.max_turns` and the like), never raise them.
 
 ### The model
 
-The model can be written down from the terminal, from the terminal interface and
-from the browser: `coder model`, `/model --save` and the settings page write the
-same file, the user level one (`~/.coderagent/config.yaml`). The project level
-file is never written.
+The model can be written down from the terminal and from the terminal interface:
+`coder model` and `/model --save` write the same file, the one of the model
+layer (`~/.model-access/settings.yaml`). The project level file is never
+written. The settings page of the browser does not write the model: it shows
+the state of the layer, and the page of the layer (`model-access web`) writes
+it.
 
-The try-out is a step of its own in all three: it says whether the settings work
+The try-out is a step of its own in both: it says whether the settings work
 and it writes nothing. A configuration that does not work yet is worth writing
 down, to be fixed later.
 
