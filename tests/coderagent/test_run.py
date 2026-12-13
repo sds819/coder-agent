@@ -64,8 +64,7 @@ def test_the_agent_does_not_change_the_configuration_of_the_caller(tmp_path):
     plugin = tmp_path / ".coderagent" / "plugins" / "hello"
     plugin.mkdir(parents=True)
     (plugin / "plugin.py").write_text(
-        "def register(registry):\n"
-        "    registry.hooks.events.setdefault('PreToolUse', []).append('echo hi')\n",
+        "def register(registry):\n    registry.hooks.events.setdefault('PreToolUse', []).append('echo hi')\n",
         encoding="utf-8",
     )
     (home / "trusted-plugins.json").write_text('{"hello": "trusted"}', encoding="utf-8")

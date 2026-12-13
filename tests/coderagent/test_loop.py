@@ -388,6 +388,8 @@ def test_the_turn_is_stopped_while_the_model_answers(tmp_path):
     assert result.stop_reason == "interrupted"
     assert not any(message.get("role") == "assistant" for message in result.messages)
     """The half answer is not kept: the model has to answer again."""
+
+
 def _hook_command(tmp_path, name: str, source: str) -> str:
     """A hook command that runs the given python source under a name of its own."""
     path = tmp_path / f"{name}.py"

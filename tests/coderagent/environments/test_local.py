@@ -200,9 +200,7 @@ def _process_exited(pid: int) -> bool:
     """
     if os.name == "nt":
         for _ in range(20):
-            listed = subprocess.run(
-                ["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True, check=False
-            )
+            listed = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True, check=False)
             if str(pid) not in listed.stdout:
                 return True
             time.sleep(0.1)

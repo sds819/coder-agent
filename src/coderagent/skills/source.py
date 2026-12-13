@@ -425,7 +425,9 @@ def _fetch_github(source: Source, workdir: Path, policy: Policy, token: str) -> 
     if token:
         headers["Authorization"] = f"Bearer {token}"
     archive = workdir / "repo.tar.gz"
-    archive.write_bytes(download(url, replace(policy, redirect_hosts=policy.redirect_hosts + (GITHUB_ARCHIVE,)), headers))
+    archive.write_bytes(
+        download(url, replace(policy, redirect_hosts=policy.redirect_hosts + (GITHUB_ARCHIVE,)), headers)
+    )
     root = workdir / "repo"
     entries = unpack_tar(archive, root, policy, prefix=source.path)
     if source.path and not entries:

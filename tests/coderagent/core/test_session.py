@@ -95,7 +95,12 @@ def test_the_title_of_a_session_with_an_image_is_the_text(tmp_path):
             type=EventType.USER_MESSAGE,
             session_id=session.id,
             timestamp=1.0,
-            payload={"content": [{"type": "text", "text": "what is this?"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}]},
+            payload={
+                "content": [
+                    {"type": "text", "text": "what is this?"},
+                    {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}},
+                ]
+            },
         ),
     )
 

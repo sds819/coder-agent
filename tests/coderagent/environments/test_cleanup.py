@@ -70,6 +70,7 @@ def test_the_cleanup_of_a_container_does_not_go_through_a_shell(tmp_path):
     assert "stop\nabc; echo owned" in calls
     assert "rm\n-f\nabc; echo owned" in calls
 
+
 def test_the_cleanup_of_a_container_happens_only_once(tmp_path):
     """A container that is gone is not stopped again."""
     from coderagent.environments import docker

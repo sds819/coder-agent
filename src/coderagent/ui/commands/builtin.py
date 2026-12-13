@@ -550,8 +550,7 @@ def _plugins(context: CommandContext, argument: str) -> None:
         return
     context.say(
         "\n".join(
-            f"{plugin.name:<16} {trust_decision(plugin, home) or 'not trusted'}"
-            f"  {plugin.source}  {plugin.key}"
+            f"{plugin.name:<16} {trust_decision(plugin, home) or 'not trusted'}  {plugin.source}  {plugin.key}"
             for plugin in plugins
         )
     )

@@ -326,7 +326,9 @@ def _split_command(command: str) -> tuple[str, list[str]]:
     """
     parts = shlex.split(command, posix=os.name != "nt")
     if os.name == "nt":
-        parts = [part[1:-1] if part.startswith('"') and part.endswith('"') and len(part) > 1 else part for part in parts]
+        parts = [
+            part[1:-1] if part.startswith('"') and part.endswith('"') and len(part) > 1 else part for part in parts
+        ]
     if not parts:
         raise ValueError("the MCP server has no command")
     return parts[0], parts[1:]

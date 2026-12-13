@@ -121,7 +121,9 @@ class HookRunner:
             start_new_session=os.name == "posix",
         )
         try:
-            stdout, stderr = process.communicate(json.dumps(payload), timeout=hook.timeout if hook.timeout > 0 else None)
+            stdout, stderr = process.communicate(
+                json.dumps(payload), timeout=hook.timeout if hook.timeout > 0 else None
+            )
         except subprocess.TimeoutExpired:
             kill_tree(process)
             stdout, stderr = process.communicate()

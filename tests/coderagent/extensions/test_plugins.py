@@ -102,9 +102,7 @@ def test_the_trust_list_is_written_to_the_home(tmp_path):
     plugin = _plugin(tmp_path)
     path = remember(plugin, "trusted", tmp_path / "home")
     assert path == trust_path(tmp_path / "home")
-    assert trust_decisions(tmp_path / "home") == {
-        plugin.key: {"decision": "trusted", "sha256": plugin.digest}
-    }
+    assert trust_decisions(tmp_path / "home") == {plugin.key: {"decision": "trusted", "sha256": plugin.digest}}
 
 
 def test_a_plugin_without_a_register_function_is_not_used(tmp_path):

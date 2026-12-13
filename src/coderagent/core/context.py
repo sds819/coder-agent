@@ -618,7 +618,9 @@ class ContextEngine:
         would go on believing that it made the change.
         """
         if messages > len(self.history.messages):
-            raise ValueError("this checkpoint is older than the last compaction: the conversation cannot be rolled back")
+            raise ValueError(
+                "this checkpoint is older than the last compaction: the conversation cannot be rolled back"
+            )
         messages = max(0, min(messages, len(self.history.messages)))
         dropped = len(self.history.messages) - messages
         self.history.messages = self.history.messages[:messages]

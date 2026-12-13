@@ -70,7 +70,9 @@ def test_a_rule_on_a_key_the_session_does_not_have_is_refused(tmp_path, monkeypa
 
 def test_a_model_of_the_registry_with_a_reserved_parameter_is_refused(tmp_path, monkeypatch):
     """The entry of a model is used as it is: the parameter would break the call."""
-    _user_config(tmp_path, monkeypatch, "model:\n  models:\n    cheap:\n      model_kwargs:\n        model: other/model\n")
+    _user_config(
+        tmp_path, monkeypatch, "model:\n  models:\n    cheap:\n      model_kwargs:\n        model: other/model\n"
+    )
     with pytest.raises(ValidationError, match="must not have 'model'"):
         load_config([], cwd=tmp_path)
 

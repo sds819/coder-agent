@@ -222,7 +222,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "column_state": "State",
         "permissions_note": (
             "The permissions go to the user level configuration file "
-            "(<code id=\"config-path\">~/.coderagent/config.yaml</code>). A new session "
+            '(<code id="config-path">~/.coderagent/config.yaml</code>). A new session '
             "picks the mode up; the running session keeps the mode it has. The mode of a "
             "running session is in the chat page."
         ),
@@ -242,10 +242,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "installed": "Installed",
         "builtin": "Built in",
-        "builtin_note": (
-            "These skills come with the agent. A skill of yours with the same name "
-            "replaces one of them."
-        ),
+        "builtin_note": ("These skills come with the agent. A skill of yours with the same name replaces one of them."),
         "install_network": "Install from the network",
         "install_network_note": (
             "A source is a GitHub repository (<code>owner/repo</code>, <code>owner/repo@v1.2.0</code>, "
@@ -407,17 +404,14 @@ STRINGS: dict[str, dict[str, str]] = {
         "layer_aliases": "别名文件：",
         "layer_keys": "key：",
         "layer_models": "这一层认识的模型",
-        "layer_models_note": (
-            "这一层知道的模型：先是会话的那一个，然后是注册表里的那些。"
-            "这里同样不显示 key。"
-        ),
+        "layer_models_note": ("这一层知道的模型：先是会话的那一个，然后是注册表里的那些。这里同样不显示 key。"),
         "column_name": "名字",
         "column_model": "模型",
         "column_address": "地址",
         "column_key": "key",
         "column_state": "状态",
         "permissions_note": (
-            "权限写进用户级配置文件（<code id=\"config-path\">~/.coderagent/config.yaml</code>）。"
+            '权限写进用户级配置文件（<code id="config-path">~/.coderagent/config.yaml</code>）。'
             "新会话读新的模式；跑着的会话还是它原来的模式。"
             "跑着的会话在聊天页里切。"
         ),

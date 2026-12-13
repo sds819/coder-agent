@@ -29,6 +29,7 @@ class _TreeApp(App):
 
 def _read(tree: FileTree) -> FileTree:
     """Let the tree read the directories, the way the interface does."""
+
     async def go():
         async with _TreeApp(tree).run_test() as pilot:
             await pilot.pause()

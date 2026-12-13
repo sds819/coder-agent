@@ -105,6 +105,7 @@ def run(context: CommandContext, line: str) -> bool:
     name, _, argument = line[1:].partition(" ")
     custom = find_custom(context.cwd, name)
     if custom is not None:
+
         def work() -> None:
             run_custom(context, custom, argument.strip())
 
