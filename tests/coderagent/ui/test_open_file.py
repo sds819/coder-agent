@@ -15,17 +15,21 @@ Path(sys.argv[1]).write_text(sys.argv[2], encoding="utf-8")
 
 
 def test_the_editors_the_user_may_name():
-    assert opener_command("vscode", Path("/x/a.py")) == ["code", "-g", "/x/a.py"]
-    assert opener_command("cursor", Path("/x/a.py")) == ["cursor", "-g", "/x/a.py"]
-    assert opener_command("windsurf", Path("/x/a.py")) == ["windsurf", "-g", "/x/a.py"]
+    """The path is written the way of the machine."""
+    file = str(Path("/x/a.py"))
+    assert opener_command("vscode", Path("/x/a.py")) == ["code", "-g", file]
+    assert opener_command("cursor", Path("/x/a.py")) == ["cursor", "-g", file]
+    assert opener_command("windsurf", Path("/x/a.py")) == ["windsurf", "-g", file]
 
 
 def test_a_command_of_the_user_may_take_the_file():
-    assert opener_command("my-editor {file} --wait", Path("/x/a.py")) == ["my-editor", "/x/a.py", "--wait"]
+    file = str(Path("/x/a.py"))
+    assert opener_command("my-editor {file} --wait", Path("/x/a.py")) == ["my-editor", file, "--wait"]
 
 
 def test_a_command_without_a_placeholder_gets_the_file_at_the_end():
-    assert opener_command("my-editor --wait", Path("/x/a.py")) == ["my-editor", "--wait", "/x/a.py"]
+    file = str(Path("/x/a.py"))
+    assert opener_command("my-editor --wait", Path("/x/a.py")) == ["my-editor", "--wait", file]
 
 
 def test_without_an_opener_there_is_no_command():

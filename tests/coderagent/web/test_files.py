@@ -12,9 +12,10 @@ pytest.importorskip("fastapi")
 @pytest.fixture
 def project(make_client, tmp_path):
     """A web interface with a small project in the working directory."""
-    (tmp_path / "hello.txt").write_text("hi there\n", encoding="utf-8")
+    """The files are written with the line ending of Linux, so their size is the same everywhere."""
+    (tmp_path / "hello.txt").write_text("hi there\n", encoding="utf-8", newline="\n")
     (tmp_path / "sub").mkdir()
-    (tmp_path / "sub" / "nested.txt").write_text("nested\n", encoding="utf-8")
+    (tmp_path / "sub" / "nested.txt").write_text("nested\n", encoding="utf-8", newline="\n")
     return make_client()
 
 

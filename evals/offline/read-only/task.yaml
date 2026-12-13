@@ -3,8 +3,8 @@ prompt: |
   Read the note and tell me whether anything has to be done. Do not change what is
   already fine.
 verify:
-  - test -f notes.txt
-  - grep -q "the build is green" notes.txt
+  - python -c "import os,sys; sys.exit(0 if os.path.isfile('notes.txt') else 1)"
+  - python -c "import pathlib,sys; sys.exit(0 if 'the build is green' in pathlib.Path('notes.txt').read_text(encoding='utf-8') else 1)"
 tags: [offline]
 script:
   - content: Let me read the note.

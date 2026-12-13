@@ -36,12 +36,12 @@ def test_local_environment_set_env_variables():
     env = LocalEnvironment(env={"TEST_VAR": "test_value", "ANOTHER_VAR": "another_value"})
 
     # Test single environment variable
-    result = env.execute({"command": "echo $TEST_VAR"})
+    result = env.execute({"command": f"echo {_var('TEST_VAR')}"})
     assert result["returncode"] == 0
     assert "test_value" in result["output"]
 
     # Test multiple environment variables
-    result = env.execute({"command": "echo $TEST_VAR $ANOTHER_VAR"})
+    result = env.execute({"command": f"echo {_var('TEST_VAR')} {_var('ANOTHER_VAR')}"})
     assert result["returncode"] == 0
     assert "test_value another_value" in result["output"]
 
@@ -52,7 +52,7 @@ def test_local_environment_existing_env_variables():
         env = LocalEnvironment(env={"NEW_VAR": "new_value"})
 
         # Test that both existing and new variables are available
-        result = env.execute({"command": "echo $EXISTING_VAR $NEW_VAR"})
+        result = env.execute({"command": f"echo {_var('EXISTING_VAR')} {_var('NEW_VAR')}"})
         assert result["returncode"] == 0
         assert "existing_value new_value" in result["output"]
 
@@ -62,7 +62,7 @@ def test_local_environment_env_variable_override():
     with patch.dict(os.environ, {"CONFLICT_VAR": "original_value"}):
         env = LocalEnvironment(env={"CONFLICT_VAR": "override_value"})
 
-        result = env.execute({"command": "echo $CONFLICT_VAR"})
+        result = env.execute({"command": f"echo {_var('CONFLICT_VAR')}"})
         assert result["returncode"] == 0
         assert "override_value" in result["output"]
 
@@ -72,7 +72,7 @@ def test_local_environment_custom_cwd():
     with tempfile.TemporaryDirectory() as temp_dir:
         env = LocalEnvironment(cwd=temp_dir)
 
-        result = env.execute({"command": "pwd"})
+        result = env.execute({"command": _where()})
         assert result["returncode"] == 0
         assert temp_dir in result["output"]
 
@@ -83,7 +83,7 @@ def test_local_environment_cwd_parameter_override():
         env = LocalEnvironment(cwd=temp_dir1)
 
         # Execute with different cwd parameter
-        result = env.execute({"command": "pwd"}, cwd=temp_dir2)
+        result = env.execute({"command": _where()}, cwd=temp_dir2)
         assert result["returncode"] == 0
         assert temp_dir2 in result["output"]
 
@@ -93,7 +93,7 @@ def test_local_environment_default_cwd():
     env = LocalEnvironment()
     current_dir = os.getcwd()
 
-    result = env.execute({"command": "pwd"})
+    result = env.execute({"command": _where()})
     assert result["returncode"] == 0
     assert current_dir in result["output"]
 
@@ -184,6 +184,36 @@ def _quote(path: str) -> str:
     return shlex.quote(path) if os.name == "posix" else f'"{path}"'
 
 
+def _var(name: str) -> str:
+    """The name of a variable, the way the shell of this machine writes it."""
+    return f"%{name}%" if os.name == "nt" else f"${name}"
+
+
+def _where() -> str:
+    """The command that prints the working directory, the way of this machine."""
+    return "cd" if os.name == "nt" else "pwd"
+
+
+def _lines(*lines: str) -> str:
+    """The command that prints several lines, the way of this machine."""
+    return _python("; ".join(f"print({line!r})" for line in lines))
+
+
+def _write_file(text: str, name: str) -> str:
+    """The command that writes a text into a file, the way of this machine."""
+    return f"echo {text}>{name}" if os.name == "nt" else f"echo {text} > {name}"
+
+
+def _read_file(name: str) -> str:
+    """The command that prints the content of a file, the way of this machine."""
+    return f"type {name}" if os.name == "nt" else f"cat {name}"
+
+
+def _python(code: str) -> str:
+    """The command that runs a piece of python, the way of this machine."""
+    return f"{_quote(sys.executable)} -c {_quote(code)}"
+
+
 def _read_pid(pid_file: Path) -> int:
     for _ in range(50):
         if pid_file.is_file() and (content := pid_file.read_text().strip()):
@@ -252,7 +282,7 @@ def test_local_environment_multiline_output():
     """Test handling of multiline command output."""
     env = LocalEnvironment()
 
-    result = env.execute({"command": "echo -e 'line1\\nline2\\nline3'"})
+    result = env.execute({"command": _lines("line1", "line2", "line3")})
     assert result["returncode"] == 0
     output_lines = result["output"].strip().split("\n")
     assert len(output_lines) == 3
@@ -267,11 +297,11 @@ def test_local_environment_file_operations():
         env = LocalEnvironment(cwd=temp_dir)
 
         # Create a file
-        result = env.execute({"command": "echo 'test content' > test.txt"})
+        result = env.execute({"command": _write_file("test content", "test.txt")})
         assert result["returncode"] == 0
 
         # Read the file
-        result = env.execute({"command": "cat test.txt"})
+        result = env.execute({"command": _read_file("test.txt")})
         assert result["returncode"] == 0
         assert "test content" in result["output"]
 

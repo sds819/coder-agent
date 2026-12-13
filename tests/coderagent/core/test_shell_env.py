@@ -1,9 +1,24 @@
 """The environment that the commands of the agent see."""
 
+import os
+import sys
+
 import pytest
 
 from coderagent.config.schema import Config
 from coderagent.core.shell_env import CORE, build
+
+
+def _var(name: str) -> str:
+    """The command that prints the value of a variable, the way of this machine.
+
+    The shell of Windows does not write a variable the way the shell of Linux
+    does, so the value is read by python: the test is about the environment of
+    the command, not about the shell that runs it.
+    """
+    code = f"import os; print(os.environ.get({name!r}, ''))"
+    path = f'"{sys.executable}"' if os.name == "nt" else sys.executable
+    return f'{path} -c "{code}"'
 
 
 def test_the_keys_of_the_user_stay_out_of_the_shell():
@@ -78,8 +93,9 @@ def test_the_commands_of_the_agent_do_not_see_the_keys(tmp_path, monkeypatch):
 
     monkeypatch.setenv("OPENAI_API_KEY", "secret")
     loop = build_loop(Config(), tmp_path)
-    result = BashTool().run({"command": "echo [$OPENAI_API_KEY]"}, loop.executor.ctx_factory())
-    assert result.content.strip() == "[]"
+    result = BashTool().run({"command": _var("OPENAI_API_KEY")}, loop.executor.ctx_factory())
+    assert result.content.strip() == ""
+    """The command sees no key: the value of the variable is empty."""
 
 
 def test_the_commands_of_the_agent_see_what_the_user_sets(tmp_path):
@@ -88,5 +104,5 @@ def test_the_commands_of_the_agent_see_what_the_user_sets(tmp_path):
 
     config = Config(shell_environment={"set": {"MY_FLAG": "on"}})
     loop = build_loop(config, tmp_path)
-    result = BashTool().run({"command": "echo $MY_FLAG"}, loop.executor.ctx_factory())
+    result = BashTool().run({"command": _var("MY_FLAG")}, loop.executor.ctx_factory())
     assert result.content.strip() == "on"

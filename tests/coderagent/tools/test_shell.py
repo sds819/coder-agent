@@ -58,8 +58,11 @@ def test_bash_kills_a_command_that_runs_too_long(ctx):
     assert "timed out" in result.content.lower() or "timeout" in result.content.lower()
 
 
-def test_bash_trims_long_output(ctx):
-    result = BashTool().run({"command": "for i in $(seq 1 20000); do echo 0123456789; done"}, ctx)
+def test_bash_trims_long_output(ctx, tmp_path):
+    """A command that prints a lot is trimmed, the way of the machine."""
+    script = tmp_path / "loud.py"
+    script.write_text("print('0123456789' * 20000)\n", encoding="utf-8")
+    result = BashTool().run({"command": f'"{sys.executable}" "{script}"'}, ctx)
     assert "tokens elided" in result.content
 
 
@@ -171,10 +174,21 @@ def test_a_background_task_runs_with_the_environment_of_the_session(ctx, tmp_pat
     env = CodingEnvironment(cwd=str(tmp_path))
     env.env_override = {key: value for key, value in os.environ.items() if key != "CODERAGENT_SECRET"}
     ctx.env = env
-    started = BashTool().run({"command": "echo [$CODERAGENT_SECRET]", "run_in_background": True}, ctx)
-    time.sleep(0.5)
-    output = BashOutputTool().run({"task_id": started.metadata["task_id"]}, ctx).content
-    assert "[]" in output
+    seen = tmp_path / "seen.txt"
+    script = tmp_path / "show.py"
+    script.write_text(
+        "import os, pathlib, sys\npathlib.Path(sys.argv[1]).write_text(os.environ.get('CODERAGENT_SECRET', ''))\n",
+        encoding="utf-8",
+    )
+    started = BashTool().run({"command": f'"{sys.executable}" "{script}" "{seen}"', "run_in_background": True}, ctx)
+    assert started.metadata["task_id"]
+    for _ in range(100):
+        if seen.exists():
+            break
+        time.sleep(0.05)
+    assert seen.exists(), "the background task did not write its file"
+    assert seen.read_text(encoding="utf-8") == ""
+    """The secret of the user is not in the environment of the task."""
 
 
 def test_a_running_command_is_stopped_when_the_turn_is_interrupted(ctx):

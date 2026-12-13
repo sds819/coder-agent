@@ -27,6 +27,18 @@ def _run(confinement: Confinement, cwd, command: str) -> str:
     return str(environment.execute({"command": confinement.wrap(command)})["output"])
 
 
+def _confinement(mode: str, cwd, *args, **kwargs) -> Confinement:
+    """The confinement of this machine.
+
+    The sandbox of the operating system is not there on Windows: a test that
+    needs one is skipped there, not failed.
+    """
+    try:
+        return Confinement(mode, cwd, *args, **kwargs)
+    except UnsupportedSandbox:
+        pytest.skip("the sandbox of the operating system is not supported on this machine")
+
+
 def _sandbox_works(confinement: Confinement, cwd) -> bool:
     """Whether the sandbox of this machine runs at all."""
     try:
@@ -48,7 +60,7 @@ def test_the_full_access_mode_leaves_the_command_alone(tmp_path):
 
 
 def test_the_commands_go_into_the_sandbox_of_the_operating_system(tmp_path):
-    wrapped = Confinement(WORKSPACE_WRITE, tmp_path).wrap("ls -la")
+    wrapped = _confinement(WORKSPACE_WRITE, tmp_path).wrap("ls -la")
     assert "sandbox-exec" in wrapped or "bwrap" in wrapped
     assert "/bin/sh -c" in wrapped
 
@@ -56,11 +68,11 @@ def test_the_commands_go_into_the_sandbox_of_the_operating_system(tmp_path):
 def test_the_command_goes_to_the_sandbox_as_one_argument(tmp_path):
     """A pipeline that was parsed outside the sandbox would run half of it outside."""
     command = "cat a | cat > b"
-    assert Confinement(WORKSPACE_WRITE, tmp_path).wrap(command).endswith(f"/bin/sh -c {shlex.quote(command)}")
+    assert _confinement(WORKSPACE_WRITE, tmp_path).wrap(command).endswith(f"/bin/sh -c {shlex.quote(command)}")
 
 
 def test_the_working_directory_may_be_written(work):
-    confinement = Confinement(WORKSPACE_WRITE, work / "work", scratch=work / "scratch")
+    confinement = _confinement(WORKSPACE_WRITE, work / "work", scratch=work / "scratch")
     if not _sandbox_works(confinement, work / "work"):
         pytest.skip("the sandbox of this machine does not run")
     _run(confinement, work / "work", "echo hello > file.txt")
@@ -68,7 +80,7 @@ def test_the_working_directory_may_be_written(work):
 
 
 def test_a_write_outside_the_working_directory_is_refused(work):
-    confinement = Confinement(WORKSPACE_WRITE, work / "work", scratch=work / "scratch")
+    confinement = _confinement(WORKSPACE_WRITE, work / "work", scratch=work / "scratch")
     if not _sandbox_works(confinement, work / "work"):
         pytest.skip("the sandbox of this machine does not run")
     output = _run(confinement, work / "work", "echo hello > ../outside.txt")
@@ -77,7 +89,7 @@ def test_a_write_outside_the_working_directory_is_refused(work):
 
 
 def test_the_read_only_mode_refuses_to_write(work):
-    confinement = Confinement(READ_ONLY, work / "work", scratch=work / "scratch")
+    confinement = _confinement(READ_ONLY, work / "work", scratch=work / "scratch")
     if not _sandbox_works(confinement, work / "work"):
         pytest.skip("the sandbox of this machine does not run")
     _run(confinement, work / "work", "echo hello > file.txt")
@@ -85,7 +97,7 @@ def test_the_read_only_mode_refuses_to_write(work):
 
 
 def test_the_read_only_mode_may_still_use_the_scratch_directory(work):
-    confinement = Confinement(READ_ONLY, work / "work", scratch=work / "scratch")
+    confinement = _confinement(READ_ONLY, work / "work", scratch=work / "scratch")
     if not _sandbox_works(confinement, work / "work"):
         pytest.skip("the sandbox of this machine does not run")
     _run(confinement, work / "work", "echo hello > ../scratch/file.txt")
@@ -94,7 +106,7 @@ def test_the_read_only_mode_may_still_use_the_scratch_directory(work):
 
 def test_the_extra_directory_may_be_written(work):
     (work / "extra").mkdir()
-    confinement = Confinement(WORKSPACE_WRITE, work / "work", [str(work / "extra")], scratch=work / "scratch")
+    confinement = _confinement(WORKSPACE_WRITE, work / "work", [str(work / "extra")], scratch=work / "scratch")
     if not _sandbox_works(confinement, work / "work"):
         pytest.skip("the sandbox of this machine does not run")
     _run(confinement, work / "work", "echo hello > ../extra/file.txt")
@@ -104,7 +116,7 @@ def test_the_extra_directory_may_be_written(work):
 def test_the_bash_tool_runs_the_commands_in_the_sandbox(work):
     from coderagent.testing.factory import build_context
 
-    confinement = Confinement(WORKSPACE_WRITE, work / "work", scratch=work / "scratch")
+    confinement = _confinement(WORKSPACE_WRITE, work / "work", scratch=work / "scratch")
     if not _sandbox_works(confinement, work / "work"):
         pytest.skip("the sandbox of this machine does not run")
     context = build_context(work / "work")
@@ -121,7 +133,7 @@ def test_the_bubblewrap_arguments_hold_the_processes_of_the_host(tmp_path):
     """
     if platform.system() != "Linux":
         pytest.skip("bubblewrap is the sandbox of Linux")
-    wrapped = Confinement(WORKSPACE_WRITE, tmp_path).wrap("ls -la")
+    wrapped = _confinement(WORKSPACE_WRITE, tmp_path).wrap("ls -la")
     assert "--unshare-pid" in wrapped
     assert "--unshare-ipc" in wrapped
     assert "--unshare-uts" in wrapped

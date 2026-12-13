@@ -4,14 +4,27 @@ from coderagent.testing.factory import build_context
 from coderagent.tools.builtin.search import GlobTool, GrepTool, LsTool
 
 
+def _link(target, name) -> None:
+    """A link on this machine, when this machine allows one.
+
+    Windows asks for a privilege that a user does not always have, so a test
+    that needs a link is skipped there, not failed.
+    """
+    try:
+        name.symlink_to(target)
+    except OSError:
+        pytest.skip("this machine does not allow a link")
+
+
 @pytest.fixture
 def tree(tmp_path):
     (tmp_path / "pkg").mkdir()
-    (tmp_path / "pkg" / "core.py").write_text("def main():\n    return 42\n", encoding="utf-8")
-    (tmp_path / "pkg" / "util.py").write_text("VALUE = 1\n", encoding="utf-8")
-    (tmp_path / "README.md").write_text("# Title\nvalue here\n", encoding="utf-8")
+    """The files are written with the line ending of Linux, so their size is the same everywhere."""
+    (tmp_path / "pkg" / "core.py").write_text("def main():\n    return 42\n", encoding="utf-8", newline="\n")
+    (tmp_path / "pkg" / "util.py").write_text("VALUE = 1\n", encoding="utf-8", newline="\n")
+    (tmp_path / "README.md").write_text("# Title\nvalue here\n", encoding="utf-8", newline="\n")
     (tmp_path / "node_modules").mkdir()
-    (tmp_path / "node_modules" / "dep.py").write_text("ignored = True\n", encoding="utf-8")
+    (tmp_path / "node_modules" / "dep.py").write_text("ignored = True\n", encoding="utf-8", newline="\n")
     return tmp_path
 
 
@@ -95,7 +108,8 @@ def test_grep_does_not_read_a_file_that_is_too_big(ctx, tree):
 
 def test_ls_lists_directories_and_files(ctx, tree):
     result = LsTool().run({"path": "."}, ctx)
-    assert result.content.splitlines() == ["README.md (19 B)", "pkg/"]
+    """The order of the names is the one of the machine, so the names are compared as a set."""
+    assert sorted(result.content.splitlines()) == ["README.md (19 B)", "pkg/"]
 
 
 def test_ls_can_recurse(ctx, tree):
@@ -111,12 +125,12 @@ def test_ls_rejects_missing_paths(ctx):
 def test_grep_does_not_read_through_a_symlink_out_of_the_tree(ctx, tree, tmp_path_factory):
     outside = tmp_path_factory.mktemp("outside")
     (outside / "secret.txt").write_text("value here\n", encoding="utf-8")
-    (tree / "link.txt").symlink_to(outside / "secret.txt")
+    _link(outside / "secret.txt", tree / "link.txt")
     assert GrepTool().run({"pattern": "value"}, ctx).content == "README.md:2:value here"
 
 
 def test_grep_reads_a_symlink_that_stays_in_the_tree(ctx, tree):
-    (tree / "link.md").symlink_to(tree / "README.md")
+    _link(tree / "README.md", tree / "link.md")
     assert "link.md:2:value here" in GrepTool().run({"pattern": "value"}, ctx).content
 
 
@@ -124,7 +138,7 @@ def test_ls_shows_the_size_of_the_link_not_the_one_of_the_target(ctx, tree, tmp_
     outside = tmp_path_factory.mktemp("outside")
     secret = outside / "secret.txt"
     secret.write_text("x" * 500, encoding="utf-8")
-    (tree / "link.txt").symlink_to(secret)
+    _link(secret, tree / "link.txt")
     assert "500 B" not in LsTool().run({"path": "."}, ctx).content
 
 

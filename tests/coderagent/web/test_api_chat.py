@@ -107,7 +107,7 @@ def test_a_rewritten_prompt_keeps_what_the_user_typed(make_client, send, wait_fo
             "    UserPromptSubmit:\n"
             "      - hooks:\n"
             "          - type: command\n"
-            f'            command: "{command}"\n'
+            f"            command: {json.dumps(command)}\n"
         ),
     )
     session_id = client.post("/api/sessions").json()["id"]
@@ -129,6 +129,7 @@ def test_a_hook_of_the_project_that_is_not_trusted_does_not_run(make_client, sen
         "print(json.dumps({'updatedInput': data['prompt'] + ' (rewritten)'}))\n",
         encoding="utf-8",
     )
+    command = f"{sys.executable} {script}"
     client = make_client(
         responses=[assistant("all done")],
         project_config=(
@@ -137,7 +138,7 @@ def test_a_hook_of_the_project_that_is_not_trusted_does_not_run(make_client, sen
             "    UserPromptSubmit:\n"
             "      - hooks:\n"
             "          - type: command\n"
-            f'            command: "{sys.executable} {script}"\n'
+            f"            command: {json.dumps(command)}\n"
         ),
     )
     session_id = client.post("/api/sessions").json()["id"]

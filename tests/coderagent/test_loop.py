@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import sys
 
 import pytest
@@ -339,10 +340,12 @@ def test_a_command_that_is_interrupted_ends_the_turn(tmp_path):
     from coderagent.run import build_loop
 
     marker = tmp_path / "started"
+    """The command runs for a while and leaves a mark that it has started."""
+    command = "echo x > started & ping -n 31 127.0.0.1 > nul" if os.name == "nt" else "touch started; sleep 30"
     loop = build_loop(
         Config(),
         tmp_path,
-        model=ScriptedModel([_assistant(tool_calls=[_bash_call(f"touch {marker}; sleep 30")])]),
+        model=ScriptedModel([_assistant(tool_calls=[_bash_call(command)])]),
         permission_mode="bypass",
     )
 

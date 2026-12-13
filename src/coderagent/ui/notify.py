@@ -1,8 +1,9 @@
 """Tell the terminal that something happened, in the way a terminal understands."""
 
 import logging
-import shlex
 import subprocess
+
+from coderagent.ui.command import split_command
 
 logger = logging.getLogger("coderagent.ui.notify")
 
@@ -27,7 +28,7 @@ def run_notifier(command: str, title: str, body: str) -> None:
     The program gets the title and the body as its two arguments. A program
     that fails is a warning, never a broken session.
     """
-    parts = shlex.split(command)
+    parts = split_command(command)
     if not parts:
         return
     try:

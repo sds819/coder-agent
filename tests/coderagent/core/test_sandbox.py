@@ -103,7 +103,8 @@ def test_the_path_of_the_host_is_not_sent_to_a_remote_sandbox(tmp_path):
 
 def test_the_local_commands_run_in_the_working_directory(tmp_path):
     context = build_context(tmp_path)
-    result = BashTool().run({"command": "pwd"}, context)
+    result = BashTool().run({"command": "cd"}, context)
+    """`cd` alone prints the working directory, the way of the shell of this machine."""
     assert str(tmp_path) in result.content
 
 

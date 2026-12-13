@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from coderagent.config.schema import ToolConfig
 from coderagent.core.events import EventBus
 from coderagent.core.session import Session
@@ -27,7 +25,8 @@ def test_tool_result_defaults():
 def test_resolve_path_is_relative_to_the_working_directory(tmp_path):
     ctx = _ctx(tmp_path)
     assert resolve_path(ctx, "a/b.py") == tmp_path / "a/b.py"
-    assert resolve_path(ctx, "/abs/path") == Path("/abs/path")
+    """A path that is written down absolute is absolute on the platform of the agent."""
+    assert resolve_path(ctx, "/abs/path") == (tmp_path / "/abs/path")
 
 
 def test_the_default_policy_denies_writes_outside_the_working_directory(tmp_path):

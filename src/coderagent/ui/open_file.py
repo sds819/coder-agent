@@ -5,9 +5,10 @@ The editor is the one the user named in `ui.file_opener`: `vscode`, `cursor`,
 agent does not wait for the editor to close.
 """
 
-import shlex
 import subprocess
 from pathlib import Path
+
+from coderagent.ui.command import split_command
 
 OPENERS = {
     "vscode": "code -g {file}",
@@ -21,7 +22,7 @@ def opener_command(opener: str, path: Path) -> list[str]:
     """The command that opens the file. Empty when there is no opener."""
     if not opener:
         return []
-    parts = shlex.split(OPENERS.get(opener, opener))
+    parts = split_command(OPENERS.get(opener, opener))
     if not parts:
         return []
     if "{file}" in parts:

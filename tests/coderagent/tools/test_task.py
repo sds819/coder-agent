@@ -1,6 +1,7 @@
 """The `task` tool: a job that runs in its own context."""
 
 import json
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -348,11 +349,14 @@ def test_a_broken_sub_agent_is_reported_as_an_error(tmp_path):
 
 def test_the_sub_agent_goes_through_the_hooks(tmp_path):
     """A hook of the session also holds the sub agent."""
+    """The hook answers with JSON, and the shell of the machine writes it."""
+    script = tmp_path / "deny.py"
+    script.write_text('print(\'{"decision": "deny"}\')\n', encoding="utf-8")
     hooks = HookRunner(
         HookConfig(
             events={
                 "PreToolUse": [
-                    HookMatcher(matcher="write", hooks=[HookCommand(command='echo \'{"decision": "deny"}\'')])
+                    HookMatcher(matcher="write", hooks=[HookCommand(command=f'"{sys.executable}" "{script}"')])
                 ]
             }
         ),

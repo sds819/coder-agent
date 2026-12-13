@@ -14,6 +14,9 @@ DEFAULT_READ_LIMIT = 2000
 
 def _read_text(path: Path) -> tuple[str, str]:
     """Return (content, error message)."""
+    if path.is_dir():
+        """Windows says a directory may not be opened, Linux says it is one."""
+        return "", f"Error: '{path.name}' is a directory. Use `ls` to list it."
     try:
         data = path.read_bytes()
     except IsADirectoryError:

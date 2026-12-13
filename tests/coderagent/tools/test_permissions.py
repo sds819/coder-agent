@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from coderagent.tools.permissions import (
@@ -278,8 +280,10 @@ def test_the_bounds_of_the_disk_hold_in_bypass(tmp_path):
 
 
 def test_a_program_of_the_system_may_be_run(tmp_path):
+    """The programs of the system live where the environment says they do."""
+    program = "ls" if os.name != "nt" else rf"{os.environ.get('SystemRoot', 'C:/Windows')}\System32\cmd.exe"
     policy = PermissionPolicy(PermissionMode.DEFAULT, [], cwd=tmp_path)
-    assert policy.check("bash", {"command": "/bin/ls"}) != "deny"
+    assert policy.check("bash", {"command": f'"{program}"'}) != "deny"
 
 
 def test_a_command_that_writes_with_a_redirection_asks(tmp_path):

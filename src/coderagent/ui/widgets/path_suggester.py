@@ -63,7 +63,7 @@ class PathSuggester(Suggester):
             if len(Path(root).relative_to(self.cwd).parts) >= self.max_depth:
                 directories[:] = []
             for name in names:
-                found.append(str(Path(root, name).relative_to(self.cwd)))
+                found.append(Path(root, name).relative_to(self.cwd).as_posix())
                 if len(found) >= self.max_files:
                     break
             if len(found) >= self.max_files:

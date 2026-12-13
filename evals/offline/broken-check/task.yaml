@@ -3,8 +3,8 @@ prompt: |
   Write the word `done` into the file `report.txt`.
 expect: fail
 verify:
-  - test -f report.txt
-  - grep -qx done report.txt
+  - python -c "import os,sys; sys.exit(0 if os.path.isfile('report.txt') else 1)"
+  - python -c "import pathlib,sys; p=pathlib.Path('report.txt'); sys.exit(0 if p.read_text(encoding='utf-8').strip()=='done' else 1)"
 tags: [offline]
 script:
   - content: I do not write the file, the check has to fail.

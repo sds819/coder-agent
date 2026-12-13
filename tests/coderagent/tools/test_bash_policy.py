@@ -104,7 +104,9 @@ def test_a_posix_path_outside_the_working_directory_is_found(tmp_path):
 
 
 def test_a_program_of_the_system_may_be_named():
-    assert bash_policy.outside_paths("/bin/ls", Path("/tmp/work"), []) == []
+    """The programs of the system live where the environment says they do."""
+    program = "ls" if os.name != "nt" else rf"{os.environ.get('SystemRoot', 'C:/Windows')}\System32\cmd.exe"
+    assert bash_policy.outside_paths(f'"{program}"', Path("/tmp/work"), []) == []
 
 
 def test_a_program_that_is_a_path_outside_the_system_is_outside(tmp_path):
@@ -196,7 +198,8 @@ def test_a_word_that_is_not_a_path_is_not_one():
 
 
 def test_the_path_a_command_names_is_relative_to_the_working_directory():
-    assert bash_policy.named_paths("cat /opt/secret", Path("/repo")) == ["/opt/secret"]
+    """The path is written the way of the machine."""
+    assert bash_policy.named_paths("cat /opt/secret", Path("/repo")) == [Path("/opt/secret").resolve().as_posix()]
 
 
 def test_a_word_that_names_something_on_the_disk_is_a_path(tmp_path):

@@ -9,6 +9,7 @@ second tab is not a second wait.
 """
 
 import shutil
+import stat
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -141,15 +142,27 @@ def _checkout(site: Site, policy: Policy, refresh: bool = False) -> Path:
     directory = config_home() / CACHE / site.id
     if not refresh and _is_fresh(directory):
         return directory
-    shutil.rmtree(directory, ignore_errors=True)
+    _remove(directory)
     directory.parent.mkdir(parents=True, exist_ok=True)
     try:
         clone_repository(f"{site.url}.git", directory, policy)
     except SkillError:
-        shutil.rmtree(directory, ignore_errors=True)
+        _remove(directory)
         raise
     (directory / ".fetched").write_text(str(time.time()), encoding="utf-8")
     return directory
+
+
+def _remove(directory: Path) -> None:
+    """A directory goes away, even when the files in it are read-only.
+
+    Git writes its objects read-only, so the clone of a site stays on the disk
+    of Windows until the mark is taken away from the files.
+    """
+    for path in directory.rglob("*"):
+        if path.is_file():
+            path.chmod(stat.S_IWRITE)
+    shutil.rmtree(directory, ignore_errors=True)
 
 
 def _is_fresh(directory: Path) -> bool:

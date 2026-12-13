@@ -72,7 +72,7 @@ def test_the_shallow_files_come_first(tmp_path):
 
     paths = PathSuggester(tmp_path).paths()
 
-    assert paths.index("zzz.py") < paths.index(str(Path("sub") / "deep.py"))
+    assert paths.index("zzz.py") < paths.index(Path("sub/deep.py").as_posix())
 
 
 def test_the_list_of_the_files_does_not_hold_the_interface(tmp_path):

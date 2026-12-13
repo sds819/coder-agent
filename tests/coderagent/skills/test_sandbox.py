@@ -131,7 +131,10 @@ def test_a_link_of_a_repository_is_refused(tmp_path):
     source = tmp_path / "repo"
     (source / "sub").mkdir(parents=True)
     (source / "sub" / "SKILL.md").write_text("hi")
-    (source / "passwd").symlink_to("/etc/passwd")
+    try:
+        (source / "passwd").symlink_to("/etc/passwd")
+    except OSError:
+        pytest.skip("this machine does not allow a link")
     with pytest.raises(SkillError, match="is a link"):
         copy_tree(source, tmp_path / "out", POLICY)
 

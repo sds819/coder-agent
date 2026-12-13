@@ -2,8 +2,8 @@ id: write-file
 prompt: |
   Create the file `hello.txt` with the single line `hello world`.
 verify:
-  - test -f hello.txt
-  - grep -qx "hello world" hello.txt
+  - python -c "import os,sys; sys.exit(0 if os.path.isfile('hello.txt') else 1)"
+  - python -c "import pathlib,sys; p=pathlib.Path('hello.txt'); sys.exit(0 if p.read_text(encoding='utf-8').strip()=='hello world' else 1)"
 tags: [offline]
 script:
   - content: I write the file.
