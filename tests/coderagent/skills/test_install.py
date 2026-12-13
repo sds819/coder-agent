@@ -90,7 +90,7 @@ def test_a_staged_skill_is_still_there_afterwards(tmp_path):
 
 def test_a_stage_that_is_gone_is_refused(tmp_path):
     with pytest.raises(SkillError, match="the preview is gone"):
-        read_stage("nothing", tmp_path)
+        read_stage("a" * 32, tmp_path)
 
 
 def test_a_skill_without_a_front_matter_is_refused(tmp_path):
@@ -225,3 +225,35 @@ def test_an_update_replaces_the_old_one(tmp_path):
         install(update, tmp_path)
     install(update, tmp_path, force=True)
     assert "papers" in (tmp_path / "skills" / "pdf-report" / "SKILL.md").read_text()
+
+
+def test_a_skill_that_changed_after_the_preview_is_not_installed(tmp_path):
+    """What is installed is what the user was shown."""
+    served = _skill_dir(tmp_path)
+    with serve(served) as base:
+        staged = stage(source.Source(kind="direct", url=f"{base}/SKILL.md"), POLICY, tmp_path)
+    (staged.directory / "SKILL.md").write_text("changed")
+
+    with pytest.raises(SkillError, match="changed after the preview"):
+        install(staged, tmp_path)
+    assert not (tmp_path / "skills" / "pdf-report").exists()
+
+
+def test_a_stage_that_is_not_a_stage_is_refused(tmp_path):
+    """The id of a stage is a part of a path: it may not be anything."""
+    with pytest.raises(SkillError, match="not the id of a preview"):
+        read_stage("../../secrets", tmp_path)
+
+
+def test_a_stage_with_a_name_that_may_not_be_used_is_refused(tmp_path):
+    """The name of a stage is a directory name: it may not leave the skills."""
+    served = _skill_dir(tmp_path)
+    with serve(served) as base:
+        staged = stage(source.Source(kind="direct", url=f"{base}/SKILL.md"), POLICY, tmp_path)
+    path = tmp_path / "cache" / "skills" / staged.stage_id / "stage.json"
+    data = json.loads(path.read_text())
+    data["name"] = "../escape"
+    path.write_text(json.dumps(data))
+
+    with pytest.raises(SkillError, match="not a name a skill can have"):
+        read_stage(staged.stage_id, tmp_path)

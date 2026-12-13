@@ -7,6 +7,7 @@ came from, is written into a lock file.
 """
 
 import json
+import re
 import shutil
 import time
 import uuid
@@ -37,6 +38,9 @@ CACHE_DIR = "cache/skills"
 
 STAGE_FILE = "stage.json"
 """What is known about a staged skill."""
+
+STAGE_ID = re.compile(r"[0-9a-f]{32}")
+"""The name of a stage. It is a part of a path, so it has to be one."""
 
 STAGE_LIFE = 30 * 60
 """The seconds a staged skill waits. After that it is of no use to anybody."""
@@ -118,6 +122,8 @@ def stage(source: Source, policy: Policy, user_home: Path | None = None, token: 
 
 def read_stage(stage_id: str, user_home: Path | None = None) -> Staged:
     """A staged skill that is still waiting."""
+    if not STAGE_ID.match(stage_id):
+        raise SkillError("that is not the id of a preview")
     home = Path(user_home) if user_home else config_home()
     workdir = home / CACHE_DIR / stage_id
     path = workdir / STAGE_FILE
@@ -129,7 +135,7 @@ def read_stage(stage_id: str, user_home: Path | None = None) -> Staged:
     return Staged(
         stage_id=stage_id,
         source=source_of(data.get("source") or {}),
-        name=str(data.get("name") or ""),
+        name=check_name(str(data.get("name") or "")),
         description=str(data.get("description") or ""),
         body=skill.body if skill else "",
         files=[
@@ -150,6 +156,10 @@ def install(staged: Staged, user_home: Path | None = None, force: bool = False) 
     """
     home = Path(user_home) if user_home else config_home()
     skills = home / SKILLS_DIR
+    check_name(staged.name)
+    if digest(entries_of(staged.directory)) != staged.sha256:
+        """The skill was changed after the user saw it: what is installed is not what was shown."""
+        raise SkillError("the skill was changed after the preview: download it again")
     target = skills / staged.name
     if target.exists():
         if not force:

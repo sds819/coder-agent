@@ -188,6 +188,8 @@ def copy_tree(source: Path, dest: Path, policy: Policy) -> list[FileEntry]:
     entries: list[FileEntry] = []
     total = 0
     for directory, dirnames, filenames in os.walk(source, followlinks=False):
+        dirnames[:] = [name for name in dirnames if not name.startswith(".")]
+        """The directories of a repository are not part of a skill: `.git` and the like stay out."""
         base = Path(directory)
         for name in dirnames:
             if (base / name).is_symlink():

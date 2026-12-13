@@ -183,3 +183,16 @@ def test_a_path_of_a_windows_reserved_name_is_refused(tmp_path):
 def test_a_path_of_a_drive_is_refused(tmp_path):
     with pytest.raises(SkillError, match="not allowed"):
         check_path(tmp_path, "C:/windows/system32")
+
+
+def test_the_history_of_a_repository_stays_out_of_the_skill(tmp_path):
+    """The objects and the hooks of a repository are not part of a skill."""
+    source = tmp_path / "repo"
+    (source / ".git").mkdir(parents=True)
+    (source / ".git" / "config").write_text("[remote]")
+    (source / "SKILL.md").write_text("hi")
+
+    entries = copy_tree(source, tmp_path / "out", POLICY)
+
+    assert [entry.path for entry in entries] == ["SKILL.md"]
+    assert not (tmp_path / "out" / ".git").exists()

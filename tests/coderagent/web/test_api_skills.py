@@ -237,10 +237,20 @@ def test_the_install_puts_the_skill_where_the_agent_looks(make_client, home, ser
 def test_a_preview_that_is_gone_is_refused(make_client, home):
     client = make_client(project_config=NETWORK)
 
-    answer = client.post("/api/skills/install", json={"stage_id": "nothing"})
+    answer = client.post("/api/skills/install", json={"stage_id": "a" * 32})
 
     assert answer.status_code == 400
     assert "the preview is gone" in answer.json()["detail"]
+
+
+def test_a_preview_that_is_not_the_id_of_a_preview_is_refused(make_client, home):
+    """The id of a preview is a part of a path: it may not be anything."""
+    client = make_client(project_config=NETWORK)
+
+    answer = client.post("/api/skills/install", json={"stage_id": "../../secrets"})
+
+    assert answer.status_code == 400
+    assert "not the id of a preview" in answer.json()["detail"]
 
 
 def test_a_skill_that_is_installed_already_is_refused(make_client, home, served):
