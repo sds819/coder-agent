@@ -39,6 +39,14 @@ UNLIMITED = {"max_turns", "cost_limit", "token_limit", "subagent_max_turns", "su
 """The ceilings where zero means: no ceiling at all."""
 
 
+class ConfigError(ValueError):
+    """The configuration is wrong in a way that a person can read.
+
+    It is a `ValueError`, so that the code that does not care about the reason
+    still catches it, and the interface that does care can say it in words.
+    """
+
+
 def config_layers(cwd: Path | None = None) -> list[tuple[str, dict]]:
     """The configuration layers, from the lowest to the highest priority.
 
@@ -55,7 +63,7 @@ def config_layers(cwd: Path | None = None) -> list[tuple[str, dict]]:
     user = config_home() / "config.yaml"
     if user.exists():
         layers.append(("user", _read(user)))
-    layers.append(("model-access", {"model": read_layer()}))
+    layers.append(("model-access", {"model": _read_layer()}))
     """The settings of the model layer. They are the ones of the layer: it keeps them."""
     return layers
 
@@ -187,7 +195,7 @@ def _profile(merged: dict) -> dict:
         return {}
     chosen = tables.get(name)
     if not isinstance(chosen, dict):
-        raise ValueError(f"unknown profile '{name}'. Use one of: {', '.join(sorted(tables)) or 'none'}.")
+        raise ConfigError(f"unknown profile '{name}'. Use one of: {', '.join(sorted(tables)) or 'none'}.")
     return chosen
 
 
@@ -259,8 +267,23 @@ def _put(merged: dict, path: tuple[str, ...], value: list) -> None:
 
 def _read(path: Path) -> dict:
     """A configuration file as a mapping. A file that is not there is empty."""
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as error:
+        raise ConfigError(f"{path} is not valid YAML: {error}") from error
     return data if isinstance(data, dict) else {}
+
+
+def _read_layer() -> dict:
+    """The settings of the model layer, as a mapping.
+
+    A file that cannot be read is a mistake of the user: it is said in words
+    and not as a traceback.
+    """
+    try:
+        return read_layer()
+    except yaml.YAMLError as error:
+        raise ConfigError(f"the settings of the model layer are not valid YAML: {error}") from error
 
 
 def _project_config_path(cwd: Path | None = None) -> Path:

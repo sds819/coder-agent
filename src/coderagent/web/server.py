@@ -8,7 +8,7 @@ from pathlib import Path
 from models_access.litellm import warm_up_litellm
 from models_access.protocols import ModelBackend
 
-from coderagent.config.loader import load_config
+from coderagent.config.loader import ConfigError, load_config
 from coderagent.web.app import LOOPBACK_HOSTS
 
 logger = logging.getLogger("coderagent.web")
@@ -68,7 +68,11 @@ def serve(
 
     warm_up_litellm()
     """litellm loads in the background, and its banners must not reach the event stream."""
-    config = load_config(config_spec or [], cwd=cwd)
+    try:
+        config = load_config(config_spec or [], cwd=cwd)
+    except ConfigError as error:
+        print(f"coder web: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
     app = create_app(
         config,
         cwd,

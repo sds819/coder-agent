@@ -69,6 +69,19 @@ def test_a_configuration_that_is_not_understood_is_reported(make_client):
     assert "unknown permission mode 'dffault'" in response.json()["detail"]
 
 
+def test_a_profile_that_does_not_exist_is_reported(make_client):
+    """A profile that is not there is said in words, and the server keeps running."""
+    client = make_client()
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("profile: nosuch\n", encoding="utf-8")
+
+    response = client.get("/api/skills")
+
+    assert response.status_code == 400
+    assert "unknown profile" in response.json()["detail"]
+
+
 # -- the model form is gone -------------------------------------------------
 
 

@@ -176,10 +176,20 @@ def test_a_schema_file_that_cannot_be_read_is_reported(tmp_path, monkeypatch):
 
 
 def test_a_profile_that_does_not_exist_is_reported(tmp_path, monkeypatch):
+    """A mistake of the user is said in words, not in a traceback."""
     monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "home"))
     result = CliRunner().invoke(app, ["--profile", "nope", "--cwd", str(tmp_path)])
-    assert result.exit_code == 1
-    assert "unknown profile" in str(result.exception)
+    assert result.exit_code == 2
+    assert "unknown profile" in result.output
+
+
+def test_a_configuration_file_that_is_not_yaml_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "home"))
+    (tmp_path / "home").mkdir()
+    (tmp_path / "home" / "config.yaml").write_text("model: [\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["--task", "hi", "--cwd", str(tmp_path)])
+    assert result.exit_code == 2
+    assert "not valid YAML" in result.output
 
 
 def test_a_configuration_that_is_not_understood_is_reported(tmp_path, monkeypatch):

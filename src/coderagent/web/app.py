@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from models_access.protocols import ModelBackend
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from coderagent.config.loader import load_config
+from coderagent.config.loader import ConfigError, load_config
 from coderagent.config.schema import Config
 from coderagent.core.session import SessionStore
 from coderagent.ui.spinner import FRAMES
@@ -72,6 +72,15 @@ def create_app(
     app.state.config_of = lambda: load_config(app.state.config_spec, cwd=cwd)
     app.include_router(router)
     app.include_router(skills_router)
+
+    @app.exception_handler(ConfigError)
+    async def bad_config(request: Request, error: ConfigError) -> JSONResponse:
+        """A configuration that is wrong is the mistake of the user, not a fault of the server.
+
+        Every page reads the configuration files again, so one broken file would
+        make the whole interface fail with a traceback.
+        """
+        return JSONResponse(status_code=400, content={"detail": str(error)})
 
     @app.middleware("http")
     async def fresh_static(request: Request, call_next):

@@ -30,6 +30,9 @@ def read_config(specs: list[str], cwd: Path) -> Config:
         return load_config(specs, cwd=cwd)
     except ValidationError as error:
         raise typer.BadParameter(f"the configuration is not understood: {problems(error)}") from None
+    except ValueError as error:
+        """A profile that is not there, a file that cannot be read: a mistake of the user."""
+        raise typer.BadParameter(str(error)) from None
 
 
 def main_impl(
