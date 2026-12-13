@@ -13,6 +13,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from models_access.backends import has_price, priced_name
+from models_access.protocols import ModelBackend
+
 from coderagent.config.loader import load_config
 from coderagent.config.schema import Config
 from coderagent.core.content import parts
@@ -24,11 +27,23 @@ from coderagent.tools.permissions import PermissionMode
 from coderagent.version import __version__
 from coderagent.web.approver import WebApprover
 from coderagent.web.events import TRANSIENT_KINDS, normalize
-from models_access.backends import has_price, priced_name
-from models_access.protocols import ModelBackend
 
 BUFFER_SIZE = 1000
 """How many items a session keeps for the browsers that come late."""
+
+SUBSCRIBER_SIZE = 512
+"""How many items a browser may be behind before the oldest ones are dropped."""
+
+
+def _put(subscriber: asyncio.Queue, item: dict) -> None:
+    """Put an item into the queue of a subscriber, dropping the oldest one if it is full.
+
+    A browser that is throttled must not make the server grow: the items are in
+    the buffer of the session, and the browser may ask for them again.
+    """
+    if subscriber.full():
+        subscriber.get_nowait()
+    subscriber.put_nowait(item)
 
 
 class SessionBusy(RuntimeError):
@@ -105,7 +120,7 @@ class SessionRuntime:
             subscribers = list(self._subscribers)
         for loop, subscriber in subscribers:
             try:
-                loop.call_soon_threadsafe(subscriber.put_nowait, item)
+                loop.call_soon_threadsafe(_put, subscriber, item)
             except RuntimeError:  # pragma: no cover - the loop is gone
                 pass
         return item
@@ -115,13 +130,19 @@ class SessionRuntime:
         with self._lock:
             return [item for item in self.buffer if item["seq"] > since]
 
-    def attach(self, loop: asyncio.AbstractEventLoop, subscriber: asyncio.Queue, since: int = 0) -> None:
-        """Add a subscriber and give it what it missed."""
+    def attach(self, loop: asyncio.AbstractEventLoop, since: int = 0) -> asyncio.Queue:
+        """Add a subscriber and give it what it missed.
+
+        The queue is bounded: a browser that is throttled must not make the
+        server grow, and the items are in the buffer of the session anyway.
+        """
+        subscriber: asyncio.Queue = asyncio.Queue(maxsize=SUBSCRIBER_SIZE)
         with self._lock:
             for item in self.buffer:
                 if item["seq"] > since:
-                    subscriber.put_nowait(item)
+                    _put(subscriber, item)
             self._subscribers.append((loop, subscriber))
+        return subscriber
 
     def detach(self, subscriber: asyncio.Queue) -> None:
         with self._lock:
@@ -138,7 +159,7 @@ class SessionRuntime:
             subscribers = list(self._subscribers)
         for loop, subscriber in subscribers:
             try:
-                loop.call_soon_threadsafe(subscriber.put_nowait, {"kind": "stream_end"})
+                loop.call_soon_threadsafe(_put, subscriber, {"kind": "stream_end"})
             except RuntimeError:  # pragma: no cover - the loop is gone
                 pass
 
@@ -375,6 +396,8 @@ class SessionRegistry:
         self.config_spec = list(config_spec or [])
         """The command line overrides. The files are read again for every session."""
         self._runtimes: dict[str, SessionRuntime] = {}
+        self._lock = threading.Lock()
+        """The registry is written by the workers and read by the requests."""
 
     def create(self, session: Session | None = None) -> SessionRuntime:
         config = load_config(self.config_spec, cwd=self.cwd)
@@ -388,19 +411,23 @@ class SessionRegistry:
             permission_mode=self.permission_mode,
             registry=self,
         )
-        self._runtimes[runtime.session.id] = runtime
+        with self._lock:
+            self._runtimes[runtime.session.id] = runtime
         return runtime
 
     def get(self, session_id: str) -> SessionRuntime | None:
-        return self._runtimes.get(session_id)
+        with self._lock:
+            return self._runtimes.get(session_id)
 
     def runtimes(self) -> list[SessionRuntime]:
-        return list(self._runtimes.values())
+        with self._lock:
+            return list(self._runtimes.values())
 
     def rekey(self, runtime: SessionRuntime, old_id: str, new_id: str) -> None:
         """The session of a runtime changed; the registry follows."""
-        self._runtimes.pop(old_id, None)
-        self._runtimes[new_id] = runtime
+        with self._lock:
+            self._runtimes.pop(old_id, None)
+            self._runtimes[new_id] = runtime
 
     def list(self) -> list[Session]:
         return self.store.list(self.cwd)

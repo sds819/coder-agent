@@ -101,8 +101,15 @@ def _server_mode(request: Request) -> str:
 
 @router.get("/sessions")
 def list_sessions(request: Request, cwd: str = "") -> dict[str, Any]:
-    """The sessions of a directory, newest first."""
-    directory = Path(cwd) if cwd else request.app.state.cwd
+    """The sessions of a directory, newest first.
+
+    Only the directories the user opened to the agent are listed: the sessions
+    of another project say what it does and what it costs.
+    """
+    root = request.app.state.cwd
+    directory = (Path(cwd) if cwd else root).resolve()
+    if not files.policy_for(_config(request), root).within_bounds(str(directory)):
+        raise HTTPException(status_code=403, detail=f"'{cwd}' is outside the working directory {root}")
     sessions = request.app.state.registry.store.list(directory)
     model = _config(request).model
     """A session that has not called a model yet belongs to the model of the server."""
@@ -172,9 +179,8 @@ def items(session_id: str, request: Request, since: int = 0) -> dict[str, Any]:
 async def stream(session_id: str, request: Request, since: int = 0) -> StreamingResponse:
     """The events of the session, as they happen."""
     runtime = _runtime(request, session_id)
-    queue: asyncio.Queue = asyncio.Queue()
     loop = asyncio.get_running_loop()
-    runtime.attach(loop, queue, since)
+    queue = runtime.attach(loop, since)
 
     async def events():
         try:
@@ -219,8 +225,12 @@ def changes(session_id: str, request: Request) -> dict[str, Any]:
         for name, before in checkpoint.payload.items():
             seen.setdefault(name, before or "")
     result = []
+    policy = files.policy_for(config, runtime.cwd)
     for name, before in seen.items():
-        path = runtime.cwd / name
+        try:
+            path = files.resolve(runtime.cwd, name, policy)
+        except files.OutsideBounds as error:
+            raise HTTPException(status_code=403, detail=str(error)) from None
         after = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
         result.append({"path": name, "diff": make_diff(before, after, name)})
     return {"changes": result}

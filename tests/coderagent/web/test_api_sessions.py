@@ -4,6 +4,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 
+from coderagent.core.checkpoint import CheckpointStore  # noqa: E402
 from coderagent.core.telemetry import collect  # noqa: E402
 from coderagent.testing.scripted_model import ScriptedModel  # noqa: E402
 from coderagent.version import __version__  # noqa: E402
@@ -141,6 +142,36 @@ def test_a_write_without_the_client_header_is_refused(make_client):
     assert client.post("/api/sessions", headers=refused).status_code == 403
     assert client.post(f"/api/sessions/{session_id}/resume", headers=refused).status_code == 403
     assert client.post(f"/api/sessions/{session_id}/fork", headers=refused).status_code == 403
+
+
+def test_the_sessions_of_another_directory_are_not_listed(make_client, tmp_path):
+    """The sessions of another project say what it does and what it costs."""
+    client = make_client()
+
+    response = client.get("/api/sessions", params={"cwd": str(tmp_path.parent)})
+
+    assert response.status_code == 403
+
+
+def test_a_change_outside_the_working_directory_is_refused(make_client):
+    """A checkpoint may not name a file outside the working directory."""
+    client = make_client()
+    session_id = client.post("/api/sessions").json()["id"]
+    CheckpointStore().create(session_id, 1, "file_diff", {"../secret.txt": "old", "inside.txt": "old"})
+
+    response = client.get(f"/api/sessions/{session_id}/changes")
+
+    assert response.status_code == 403
+
+
+def test_a_change_of_the_working_directory_is_shown(make_client):
+    client = make_client()
+    session_id = client.post("/api/sessions").json()["id"]
+    CheckpointStore().create(session_id, 1, "file_diff", {"inside.txt": "old"})
+
+    changes = client.get(f"/api/sessions/{session_id}/changes").json()["changes"]
+
+    assert [change["path"] for change in changes] == ["inside.txt"]
 
 
 def test_a_session_that_is_running_refuses_a_second_message(make_client):
