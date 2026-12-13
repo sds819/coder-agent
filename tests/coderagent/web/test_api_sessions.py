@@ -132,6 +132,17 @@ def test_a_resumed_session_keeps_its_history(make_client, send, wait_for):
     assert client.get(f"/api/sessions/{session_id}").json()["turns"] == 1
 
 
+def test_a_write_without_the_client_header_is_refused(make_client):
+    """A page somewhere else cannot drive the agent: every write asks for the header."""
+    client = make_client()
+    session_id = client.post("/api/sessions").json()["id"]
+    refused = {"X-Coder-Client": ""}
+
+    assert client.post("/api/sessions", headers=refused).status_code == 403
+    assert client.post(f"/api/sessions/{session_id}/resume", headers=refused).status_code == 403
+    assert client.post(f"/api/sessions/{session_id}/fork", headers=refused).status_code == 403
+
+
 def test_a_session_that_is_running_refuses_a_second_message(make_client):
     client = make_client(responses=[{"role": "assistant", "content": "hi", "extra": {"cost": 0.1}}])
     session_id = client.post("/api/sessions").json()["id"]

@@ -11,6 +11,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
+from models_access.backends import priced_name
 from pydantic import BaseModel, ValidationError
 
 from coderagent.config import writer
@@ -27,7 +28,6 @@ from coderagent.ui.widgets.diff_view import make_diff
 from coderagent.web import config_api, files
 from coderagent.web.events import normalize
 from coderagent.web.sessions import SessionBusy, SessionRuntime
-from models_access.backends import priced_name
 
 router = APIRouter(prefix="/api")
 
@@ -112,7 +112,7 @@ def list_sessions(request: Request, cwd: str = "") -> dict[str, Any]:
 
 
 @router.post("/sessions", status_code=201)
-def create_session(request: Request) -> dict[str, Any]:
+def create_session(request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
     """Start a new session."""
     runtime = request.app.state.registry.create()
     return {"id": runtime.session.id, "cwd": str(runtime.cwd)}
@@ -211,7 +211,7 @@ def changes(session_id: str, request: Request) -> dict[str, Any]:
 
 
 @router.post("/sessions/{session_id}/resume")
-def resume(session_id: str, request: Request) -> dict[str, Any]:
+def resume(session_id: str, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
     """Continue a session of the log."""
     runtime = _runtime(request, session_id)
     session = runtime.resume()
@@ -219,7 +219,7 @@ def resume(session_id: str, request: Request) -> dict[str, Any]:
 
 
 @router.post("/sessions/{session_id}/fork")
-def fork(session_id: str, request: Request) -> dict[str, Any]:
+def fork(session_id: str, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
     """Copy a session into a new one."""
     runtime = _runtime(request, session_id)
     forked = runtime.store.fork(session_id)
