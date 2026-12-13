@@ -60,7 +60,7 @@ class ModelRouter:
         self.override = ""
         """The model the user picked. It wins over every rule."""
         self.main_model = config.model_name
-        """The model of the main loop. The one the agent falls back to."""
+        """The model of the main loop. The one that answers when no rule says otherwise."""
 
     def resolve(self, purpose: str, context: dict | None = None) -> str:
         """The name of the model to use for this purpose. Empty means: keep the current one."""
