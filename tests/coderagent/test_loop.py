@@ -1,5 +1,6 @@
 import json
 import logging
+import sys
 
 import pytest
 from models_access.gateway import ModelGateway
@@ -387,3 +388,76 @@ def test_the_turn_is_stopped_while_the_model_answers(tmp_path):
     assert result.stop_reason == "interrupted"
     assert not any(message.get("role") == "assistant" for message in result.messages)
     """The half answer is not kept: the model has to answer again."""
+def _hook_command(tmp_path, name: str, source: str) -> str:
+    """A hook command that runs the given python source under a name of its own."""
+    path = tmp_path / f"{name}.py"
+    path.write_text(source, encoding="utf-8")
+    return f"{sys.executable} {path}"
+
+
+def _hooks(tmp_path, events: dict[str, str]):
+    """The hooks of the session, one command per event."""
+    from coderagent.config.schema import HookCommand, HookConfig, HookMatcher
+    from coderagent.extensions.hooks import HookRunner
+
+    return HookRunner(
+        HookConfig(
+            events={
+                event: [HookMatcher(hooks=[HookCommand(command=_hook_command(tmp_path, event, source))])]
+                for event, source in events.items()
+            }
+        ),
+        tmp_path,
+    )
+
+
+class _Backend:
+    """A backend that keeps what it was sent."""
+
+    def __init__(self) -> None:
+        self.payloads: list[dict] = []
+
+    def export(self, payload: dict) -> bool:
+        self.payloads.append(payload)
+        return True
+
+
+def test_a_refused_turn_ends_the_session_as_well(tmp_path):
+    """A turn that was refused is a turn: the session ends and the trace goes out."""
+    from coderagent.core.content import parts
+
+    backend = _Backend()
+    loop, _, _, _ = _loop(
+        tmp_path,
+        [_assistant(content="a red square")],
+        capabilities={"scripted": {"image": False}},
+        hooks=_hooks(tmp_path, {"SessionEnd": "import sys\nopen('end.txt', 'w').write(sys.stdin.read())"}),
+        exporter=backend,
+    )
+
+    result = loop.run_turn(parts("what is this?", ["data:image/png;base64,AAAA"]))
+
+    assert result.stop_reason == "error"
+    assert (tmp_path / "end.txt").exists()
+    assert backend.payloads, "the trace of the refused turn goes out as well"
+
+
+def test_a_blocked_prompt_ends_the_session_as_well(tmp_path):
+    """The prompt was blocked, so the session ends: the hook of the end runs."""
+    loop, _, _, _ = _loop(
+        tmp_path,
+        [_assistant(content="never used")],
+        hooks=_hooks(
+            tmp_path,
+            {
+                "UserPromptSubmit": "import json\nprint(json.dumps({'decision': 'block', 'reason': 'not today'}))",
+                "SessionEnd": "import sys\nopen('end.txt', 'w').write(sys.stdin.read())",
+            },
+        ),
+    )
+
+    result = loop.run_turn("do something")
+
+    assert result.stop_reason == "error"
+    assert "not today" in result.error
+    assert (tmp_path / "end.txt").exists()

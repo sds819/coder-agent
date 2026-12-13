@@ -292,15 +292,7 @@ class AgentLoop:
             hook = self.hooks.apply("UserPromptSubmit", {"prompt": text_of(prompt)})
             if hook.blocked:
                 reason = hook.reason or "the prompt was blocked"
-                self._publish(EventType.ERROR, {"error": reason})
-                self._publish(EventType.TURN_END, {"stop_reason": "error", "error": reason, "calls": 0, "cost": 0.0})
-                return TurnResult(
-                    session_id=self.session.id,
-                    turn_count=self.session.turn_count,
-                    cost=0.0,
-                    stop_reason="error",
-                    error=reason,
-                )
+                return self._end_early(reason, 0.0)
             if isinstance(hook.updated_input, str):
                 """The hook rewrote the prompt. What the user typed is kept aside."""
                 prompt = with_text(prompt, hook.updated_input)
@@ -318,17 +310,8 @@ class AgentLoop:
             """The model cannot take what the user sent. It would answer anyway, and make it up."""
             self.context.append({"role": "user", "content": describe_message(prompt)}, original=original)
             self.session.turn_count += 1
-            self._set_state(SessionState.ERROR)
             cost = self.session.total_cost - base
-            self._publish(EventType.ERROR, {"error": refusal})
-            self._publish(EventType.TURN_END, {"stop_reason": "error", "error": refusal, "calls": 0, "cost": cost})
-            return TurnResult(
-                session_id=self.session.id,
-                turn_count=self.session.turn_count,
-                cost=cost,
-                stop_reason="error",
-                error=refusal,
-            )
+            return self._end_early(refusal, cost)
         ephemeral = REVIEW_NOTE if self.purpose == "review" else ""
         """The diff of a review is read once. It does not have to stay in the context."""
         self.context.append({"role": "user", "content": prompt}, original=original, ephemeral=ephemeral)
@@ -445,6 +428,25 @@ class AgentLoop:
             messages=turn_messages,
             error=error,
             output=output,
+        )
+
+    def _end_early(self, reason: str, cost: float) -> TurnResult:
+        """The turn ends before the model is asked.
+
+        The session is closed all the same: a turn that was refused is a turn,
+        and the hook that ends the session and the trace of the turn belong to it.
+        """
+        self._set_state(SessionState.ERROR)
+        self._publish(EventType.ERROR, {"error": reason})
+        self._publish(EventType.TURN_END, {"stop_reason": "error", "error": reason, "calls": 0, "cost": cost})
+        self._session_end()
+        self._export_trace()
+        return TurnResult(
+            session_id=self.session.id,
+            turn_count=self.session.turn_count,
+            cost=cost,
+            stop_reason="error",
+            error=reason,
         )
 
     def _refuses(self, prompt) -> str:
