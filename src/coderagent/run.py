@@ -166,6 +166,12 @@ def build_loop(
     enforce_ceilings: bool = False,
     remember: Callable[[str, str, bool], None] | None = None,
 ) -> AgentLoop:
+    config = config.model_copy(deep=True)
+    """The loop works on its own copy of the configuration.
+
+    The hooks of the plugins are registered in it, and a configuration that is
+    shared would run every hook twice.
+    """
     store = store or build_store(config)
     session = session or store.create(cwd)
     user_home = user_home or config_home()
@@ -446,6 +452,10 @@ def run_turn(
     if result.stop_reason not in ("error", "cost_exceeded"):
         """A turn that failed or ran out of budget has nothing to remember, and no money to do it."""
         settle(loop, config, cwd)
-    result.session_cost = collect(loop.store.events(loop.session.id)).total_cost
-    """What the whole session cost, read from the event log."""
+    result.session_cost = collect(loop.store.events(loop.session.id)).total_cost or loop.session.total_cost
+    """What the whole session cost, read from the event log.
+
+    A session whose history is not written to the disk has no log to read:
+    the cost of the session is then the cost of its turns.
+    """
     return result
