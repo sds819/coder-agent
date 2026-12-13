@@ -50,6 +50,25 @@ MISSING_RESULT = "Error: the tool call was not finished: the session ended befor
 """What a tool call that never came back says."""
 
 
+def _spend(model) -> tuple[float, int, int]:
+    """What a model has spent so far: the money, the tokens in and the tokens out.
+
+    The tokens count as much as the money: a session that is limited by tokens
+    has to know what the summary took.
+    """
+    return (
+        getattr(model, "total_cost", 0.0),
+        getattr(model, "total_tokens_in", 0),
+        getattr(model, "total_tokens_out", 0),
+    )
+
+
+def _since(before: tuple[float, int, int], model) -> tuple[float, int, int]:
+    """What a model spent since a measurement of it."""
+    now = _spend(model)
+    return (now[0] - before[0], now[1] - before[1], now[2] - before[2])
+
+
 def repair_tool_calls(messages: list[dict]) -> list[dict]:
     """Give every tool call a result, even the ones that never came back.
 
@@ -395,12 +414,14 @@ class ContextEngine:
         if self.hooks:
             """The hooks see what is about to be compressed, and then the summary."""
             self.hooks.apply("PreCompact", {"messages": compacted, "turn": self.session.turn_count})
-        before = getattr(self.summary_model, "total_cost", 0.0)
+        before = _spend(self.summary_model)
         summary = self._summarize(compacted)
-        cost = getattr(self.summary_model, "total_cost", 0.0) - before
+        cost, tokens_in, tokens_out = _since(before, self.summary_model)
         if self.summary_model is not self.model:
-            """The summary ran on its own model, so its cost is booked on the main one."""
+            """The summary ran on its own model, so its cost and its tokens are booked on the main one."""
             self.model.total_cost = getattr(self.model, "total_cost", 0.0) + cost
+            self.model.total_tokens_in = getattr(self.model, "total_tokens_in", 0) + tokens_in
+            self.model.total_tokens_out = getattr(self.model, "total_tokens_out", 0) + tokens_out
         self.summaries = [summary]
         self.history.messages = self.history.messages[cut:]
         self.last_compact_turn = self.session.turn_count
@@ -427,6 +448,8 @@ class ContextEngine:
                 "summary_tokens": summary_tokens,
                 "summary_ratio": round(summary_tokens / source_tokens, 4) if source_tokens else 0.0,
                 "cost": cost,
+                "tokens_in": tokens_in,
+                "tokens_out": tokens_out,
                 "summary": summary.to_dict(),
                 "summaries": [item.to_dict() for item in self.summaries],
             },
@@ -445,12 +468,14 @@ class ContextEngine:
         messages = self.history.messages
         if not messages:
             return None
-        before = getattr(self.summary_model, "total_cost", 0.0)
+        before = _spend(self.summary_model)
         summary = self._summarize(messages, compacted=False)
-        cost = getattr(self.summary_model, "total_cost", 0.0) - before
+        cost, tokens_in, tokens_out = _since(before, self.summary_model)
         if self.summary_model is not self.model:
-            """The summary ran on its own model, so its cost is booked on the main one."""
+            """The summary ran on its own model, so its cost and its tokens are booked on the main one."""
             self.model.total_cost = getattr(self.model, "total_cost", 0.0) + cost
+            self.model.total_tokens_in = getattr(self.model, "total_tokens_in", 0) + tokens_in
+            self.model.total_tokens_out = getattr(self.model, "total_tokens_out", 0) + tokens_out
         self.session.total_cost += cost
         """The recap is not part of a turn, so its cost is added to the session here."""
         event = Event(
@@ -462,6 +487,8 @@ class ContextEngine:
                 "text": summary.to_text(),
                 "tokens": estimate_tokens(messages),
                 "cost": cost,
+                "tokens_in": tokens_in,
+                "tokens_out": tokens_out,
             },
         )
         self.bus.publish(event)

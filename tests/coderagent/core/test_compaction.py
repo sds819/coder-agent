@@ -369,6 +369,50 @@ def test_the_cost_of_the_summary_is_recorded_and_booked(tmp_path):
     assert [event.payload["cost"] for event in events if event.type == EventType.COMPACTION] == [0.05]
 
 
+class CostlyModel(FakeModel):
+    """A model that counts the money and the tokens of every call it makes."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.total_cost = 0.0
+        self.total_tokens_in = 0
+        self.total_tokens_out = 0
+
+    def complete(self, messages, **kwargs) -> str:
+        self.total_cost += 0.05
+        self.total_tokens_in += 100
+        self.total_tokens_out += 20
+        return super().complete(messages, **kwargs)
+
+
+def test_the_tokens_of_the_summary_are_counted_as_well_as_the_money(tmp_path):
+    """A session that is limited by tokens has to know what the summary took."""
+    model = CostlyModel()
+    config = ContextConfig(keep_recent_turns=1, keep_recent_token_ratio=0.0)
+    engine = make_engine(tmp_path, model=model, config=config)
+    fill(engine, 4)
+    assert engine.compact()
+
+    events = engine.store.events(engine.session.id)
+    event = next(event for event in events if event.type == EventType.COMPACTION)
+    assert (event.payload["tokens_in"], event.payload["tokens_out"]) == (100, 20)
+    """The summary is a model call: it costs tokens as well as money."""
+    assert engine.store.rebuild(engine.session.id).total_tokens == 120
+
+
+def test_the_tokens_of_a_summary_of_another_model_are_booked_on_the_main_one(tmp_path):
+    """The budget of the session does not care which model did the work."""
+    main = CostlyModel()
+    summarizer = CostlyModel()
+    config = ContextConfig(keep_recent_turns=1, keep_recent_token_ratio=0.0)
+    engine = make_engine(tmp_path, model=main, summary_model=summarizer, config=config)
+    fill(engine, 4)
+    assert engine.compact()
+
+    assert (main.total_tokens_in, main.total_tokens_out) == (100, 20)
+    assert main.total_cost == 0.05
+
+
 def test_the_event_says_how_much_of_the_history_the_summary_kept(tmp_path):
     """The ratio is the size of the summary against the size of what it replaces."""
     config = ContextConfig(keep_recent_turns=1, keep_recent_token_ratio=0.0)

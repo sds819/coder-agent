@@ -106,12 +106,16 @@ def collect(events: list[Event]) -> Metrics:
             cost = float(payload.get("cost") or 0.0)
             metrics.total_cost += cost
             metrics.per_purpose_cost["summarize"] = metrics.per_purpose_cost.get("summarize", 0.0) + cost
+            metrics.total_tokens_in += int(payload.get("tokens_in") or 0)
+            metrics.total_tokens_out += int(payload.get("tokens_out") or 0)
             if "summary_ratio" in payload:
                 metrics.summary_ratios.append(float(payload.get("summary_ratio") or 0.0))
         elif event.type == EventType.RECAP:
             cost = float(payload.get("cost") or 0.0)
             metrics.total_cost += cost
             metrics.per_purpose_cost["recap"] = metrics.per_purpose_cost.get("recap", 0.0) + cost
+            metrics.total_tokens_in += int(payload.get("tokens_in") or 0)
+            metrics.total_tokens_out += int(payload.get("tokens_out") or 0)
         elif event.type == EventType.SIDE_CONVERSATION:
             cost = float(payload.get("cost") or 0.0)
             metrics.total_cost += cost
