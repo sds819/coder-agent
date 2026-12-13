@@ -7,7 +7,7 @@ from models_access.cache_control import CACHE_BREAKPOINT
 
 from coderagent.config.schema import ContextConfig, MemoryConfig
 from coderagent.core.context import MISSING_RESULT, ContextEngine
-from coderagent.core.events import EventBus
+from coderagent.core.events import EventBus, EventType
 from coderagent.core.session import SessionStore
 from coderagent.tools.permissions import PermissionMode, PermissionPolicy
 
@@ -370,3 +370,33 @@ def test_the_mark_of_the_turn_does_not_move_while_the_turn_runs(tmp_path):
     engine.append({"role": "tool", "tool_call_id": "1", "content": "the result"})
     grown = [message["content"] for message in engine.build_messages() if message.get(CACHE_BREAKPOINT)]
     assert marked[0] == grown[0] == "a0"
+
+
+def test_the_note_of_the_model_does_not_change_the_log(tmp_path):
+    """The log says what was said: the note that takes the place of the message
+    does not rewrite the message that was published."""
+    seen: list[dict] = []
+    store = SessionStore(tmp_path / "sessions")
+    session = store.create(tmp_path)
+    bus = EventBus()
+    bus.subscribe(EventType.ASSISTANT_MESSAGE, lambda event: seen.append(event.payload["message"]))
+    engine = ContextEngine(
+        session,
+        store,
+        bus,
+        ContextConfig(),
+        FakeModel(),
+        cwd=tmp_path,
+        user_home=tmp_path / "home",
+    )
+
+    message = {"role": "assistant", "content": "the diff of the changes"}
+    engine.append(message, ephemeral="the changes are not in the context anymore")
+    engine.forget_ephemeral()
+
+    assert seen[0]["content"] == "the diff of the changes"
+    """What the listeners saw is what the model said."""
+    assert message["content"] == "the diff of the changes"
+    """The message of the caller is not touched."""
+    assert engine.history.messages[0]["content"] == "the changes are not in the context anymore"
+    """The context keeps the note, so that the bulk of the message is gone."""

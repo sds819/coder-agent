@@ -211,10 +211,15 @@ class ContextEngine:
         """The ephemeral messages are replaced by their note.
 
         The message itself stays in the history: the turn that follows it still
-        knows that it happened, only its bulk is gone.
+        knows that it happened, only its bulk is gone. The copy that takes its
+        place leaves the message of the log alone: the log says what was said.
         """
+        messages = self.history.messages
         for message, note in self.ephemeral:
-            message["content"] = note
+            for index, entry in enumerate(messages):
+                if entry is message:
+                    messages[index] = {**message, "content": note}
+                    break
         self.ephemeral.clear()
 
     def extend(self, messages: list[dict]) -> None:
