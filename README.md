@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.2.11`. To follow the
+The package is on PyPI, the current version is `0.2.15`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,15 +56,18 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.2.11
+### What's new in 0.2.15
 
-- **The screen says that the agent waits for an answer** — the status bar keeps the state of
-  the session and says it in words (`waiting for you`), and the dots stay for the whole turn.
-  Before, a turn that stopped on a question looked exactly like a turn that hung.
-- **The agent knows which model it is** — it is in the prompt, so the answer to "which model
-  are you" is one line instead of a hunt through the configuration.
+- **The model layer is a package of its own** — the layer that knows which vendor a model is,
+  where its key is and how it is called moved into its own repository (`sds819/model-access`)
+  and is published as `model-access`. The agent depends on it (`model-access>=0.5`) and does
+  not carry it along: nobody ends up with two copies of it. The command comes from the layer
+  itself: `model-access check` diagnoses it and `model-access web` writes the settings of
+  the models.
+- **The dependency has no ceiling** — the version of the layer says what may change, so the
+  agent does not cap it.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.11) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.15) have the rest.
 
 ## What it does
 

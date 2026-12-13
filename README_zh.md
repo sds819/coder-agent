@@ -30,7 +30,7 @@ pip install coder-agent
 `uv tool install coder-agent` 和 `pipx install coder-agent` 一步就装好，
 `coder` 直接在 path 上。
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.11`。想跟着仓库走（那样要装 `git`）：
+这个包已经发到 PyPI 上，现在的版本是 `0.2.15`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ### 升级
@@ -50,14 +50,15 @@ pipx upgrade coder-agent                # pipx 装的
 **检查更新**按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。
 
-### 0.2.11 有什么新的
+### 0.2.15 有什么新的
 
-- **屏幕会说话：agent 在等回答**——状态栏留着会话的状态，写成人话（`waiting for you`），
-  转圈的点在整个回合里都在。以前一轮停在问题上，屏幕看起来跟卡死了一样。
-- **agent 知道自己是什么模型**——它写在提示里，问「当前模型」时一句话就答，不用满世界
-  找配置。
+- **模型层是一个自己的包**——知道模型是哪家的、key 在哪、怎么调用的那一层搬进了自己的
+  仓库（`sds819/model-access`），发布为 `model-access`。agent 依赖它（`model-access>=0.5`），
+  不再把它打包带走：没人会拿到两份。命令也来自层自己：`model-access check` 诊断这一层，
+  `model-access web` 写模型的设置。
+- **依赖没有上限**——层的版本自己说明什么会变，所以 agent 不再给它设上限。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.11)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.15)里有全部内容。
 
 ## 它能做什么
 
