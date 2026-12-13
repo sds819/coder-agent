@@ -45,6 +45,12 @@ class CommandContext:
     submit_side: Callable[[str, Session], None] | None = None
     """Run a turn in a session of its own, and come back. None when the
     interface cannot run one."""
+    background: Callable[[Callable[[], None]], None] | None = None
+    """Run something in a thread of its own. None when the interface cannot.
+
+    A command that waits for the model may not run in the thread of the
+    interface: the screen would not draw until the model is done.
+    """
     quit: Callable[[], None] | None = None
     """How to leave the interface. None when there is nothing to leave."""
 
@@ -99,7 +105,14 @@ def run(context: CommandContext, line: str) -> bool:
     name, _, argument = line[1:].partition(" ")
     custom = find_custom(context.cwd, name)
     if custom is not None:
-        run_custom(context, custom, argument.strip())
+        def work() -> None:
+            run_custom(context, custom, argument.strip())
+
+        if context.background is None:
+            work()
+        else:
+            """The command waits for the model: it may not hold the interface."""
+            context.background(work)
         return True
     command = find(name)
     if command is None:

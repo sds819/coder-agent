@@ -612,12 +612,23 @@ class CoderApp(App):
             policy=self.loop.executor.policy,
             checkpoints=self.loop.checkpoints,
             mcp=self.loop.mcp,
-            output=self._add_command,
+            output=lambda text: self._ui(self._add_command, text),
             submit=self._submit_turn,
             submit_side=self._submit_side,
+            background=self._run_custom,
             quit=self.action_quit,
         )
         run_command(context, line)
+
+    def _run_custom(self, work) -> None:
+        """A custom command runs a turn: it goes to the thread of the turn.
+
+        The interface keeps drawing while the model is thinking, and ctrl+c
+        still stops the turn.
+        """
+        self.interrupted.clear()
+        self.loop.cancel = self.interrupted.is_set
+        self._start_turn(work)
 
     def _submit_turn(self, text: str | list[dict], purpose: str = "") -> None:
         """Run a turn for a command that needs the model."""

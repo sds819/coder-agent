@@ -33,7 +33,7 @@ from coderagent.ui.widgets import (  # noqa: E402
 )
 
 
-def _app(tmp_path, responses=None, mode="default", markdown=True, include_dirs=None):
+def _app(tmp_path, responses=None, mode="default", markdown=True, include_dirs=None, model=None):
     config = Config()
     config.permissions.mode = mode
     config.permissions.include_dirs = include_dirs or []
@@ -42,7 +42,7 @@ def _app(tmp_path, responses=None, mode="default", markdown=True, include_dirs=N
     """The model of the tests looks at pictures."""
     bus = EventBus()
     approver = TUIAprover(bus)
-    model = ScriptedModel(responses or [{"role": "assistant", "content": "hello", "extra": {"cost": 0.0}}])
+    model = model or ScriptedModel(responses or [{"role": "assistant", "content": "hello", "extra": {"cost": 0.0}}])
     loop = build_loop(config, tmp_path, bus=bus, approver=approver, model=model)
     return CoderApp(config, tmp_path, bus=bus, approver=approver, store=loop.store, session=loop.session, loop=loop)
 
@@ -369,6 +369,30 @@ def test_the_command_that_was_typed_is_shown(tmp_path):
 
     asyncio.run(go())
     assert typed == ["/help"]
+
+
+def test_a_custom_command_does_not_hold_the_interface(tmp_path):
+    """The turn of a custom command runs in a thread: the screen keeps drawing."""
+    commands = tmp_path / ".coderagent" / "commands"
+    commands.mkdir(parents=True)
+    (commands / "hi.md").write_text("---\ndescription: Say hi\n---\nSay hi.\n", encoding="utf-8")
+    threads = []
+
+    def answer(messages):
+        threads.append(threading.get_ident())
+        return {"role": "assistant", "content": "hi", "extra": {"cost": 0.0}}
+
+    app = _app(tmp_path, model=ScriptedModel(side_effect=answer))
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"/hi")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: bool(threads))
+            assert await _wait_for(lambda: _command_blocks(app))
+
+    asyncio.run(go())
+    assert threads[0] != app._thread_id
 
 
 def test_the_card_of_a_tool_call_is_shown(tmp_path):
