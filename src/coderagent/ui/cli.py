@@ -356,9 +356,9 @@ def web(
     """Run the agent in the browser.
 
     The server answers to the machine itself and to no other name: a page
-    somewhere else may not drive the agent through it. There is no
-    authentication, so everybody who reaches the address can drive the agent
-    in the working directory, and it is kept on 127.0.0.1 for that reason.
+    somewhere else may not drive the agent through it. Every write needs the
+    word that the address of the server carries, so a page that does not know
+    it may read but not write. It is kept on 127.0.0.1 for that reason.
     """
     from coderagent.web.server import serve
 
