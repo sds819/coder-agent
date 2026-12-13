@@ -165,6 +165,14 @@ def glob_to_regex(pattern: str) -> re.Pattern:
     return re.compile("".join(parts))
 
 
+def _touches(pattern: str, relative: str) -> bool:
+    """Whether a path lies inside a pattern. A pattern that ends in `/**` holds its directory too."""
+    if glob_to_regex(pattern).match(relative):
+        return True
+    directory = pattern[:-3] if pattern.endswith("/**") and "*" not in pattern[:-3] else ""
+    return bool(directory) and (relative == directory or relative.startswith(f"{directory}/"))
+
+
 class PermissionPolicy:
     """Decides whether a tool call is allowed, needs approval or is denied."""
 
@@ -310,12 +318,14 @@ class PermissionPolicy:
                     return f"the command may only run '{pattern}'"
             return ""
         if tool in PATH_TOOLS:
-            path = str(params.get("path", ""))
-            if not path:
-                return ""
-            if glob_to_regex(pattern).match(self._relative(path)):
-                return ""
-            return f"the command may only touch '{pattern}'"
+            paths = self._paths(tool, params)
+            if not paths and tool in ("glob", "grep"):
+                """A search without a path searches the whole working directory."""
+                paths = ["."]
+            for path in paths:
+                if not _touches(pattern, self._relative(path)):
+                    return f"the command may only touch '{pattern}'"
+            return ""
         return "" if pattern in ("*", tool) else f"the command may only use '{pattern}'"
 
     def _bash_rule(self, segment: str) -> Rule | None:

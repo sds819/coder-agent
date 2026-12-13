@@ -399,3 +399,21 @@ def test_a_denied_directory_is_denied_with_the_files_below_it(tmp_path):
     assert policy.check("read", {"path": "secrets"}) == "deny"
     assert policy.check("grep", {"path": "secrets", "pattern": "x"}) == "deny"
     assert policy.check("bash", {"command": "grep -r x secrets"}) == "deny"
+
+
+def test_the_restriction_of_a_command_holds_for_the_tools_without_a_path(tmp_path):
+    """A search without a path searches the whole tree: the restriction has to hold for it."""
+    policy = PermissionPolicy(PermissionMode.BYPASS, [], cwd=tmp_path)
+    policy.restriction = {"glob": "src/**", "grep": "src/**", "apply_patch": "src/**"}
+    assert policy.check("glob", {"pattern": "*.py", "path": "src"}) == "allow"
+    assert policy.check("glob", {"pattern": "*.py"}) == "deny"
+    assert policy.check("grep", {"pattern": "x", "path": "src"}) == "allow"
+    assert policy.check("grep", {"pattern": "x"}) == "deny"
+
+
+def test_the_restriction_of_a_command_holds_for_the_files_of_a_patch(tmp_path):
+    policy = PermissionPolicy(PermissionMode.BYPASS, [], cwd=tmp_path)
+    policy.restriction = {"apply_patch": "src/**"}
+    patch = "*** Begin Patch\n*** Update File: {}\n@@\n-a\n+b\n*** End Patch"
+    assert policy.check("apply_patch", {"patch": patch.format("src/app.py")}) == "allow"
+    assert policy.check("apply_patch", {"patch": patch.format("app.py")}) == "deny"
