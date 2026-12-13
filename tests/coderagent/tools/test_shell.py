@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 import time
 
 import pytest
@@ -10,6 +12,7 @@ from coderagent.tools.builtin.shell import (
     BashTool,
     CodingEnvironment,
     _reap_at_exit,
+    _write_log,
     reap_background,
     trim_output,
 )
@@ -177,3 +180,14 @@ def test_only_the_ends_of_the_log_of_a_background_task_are_read(ctx):
     assert "TAIL" in output
     assert "the middle of the log is not shown" in output
     assert len(output) < 40000
+
+
+def test_the_log_of_a_background_task_is_cut_off(tmp_path):
+    """A command that prints without end must not fill the disk of the user."""
+    process = subprocess.Popen([sys.executable, "-c", "print('x' * 1000)"], stdout=subprocess.PIPE)
+    log = tmp_path / "output.log"
+    with log.open("w", encoding="utf-8") as handle:
+        _write_log(process, handle, limit=100)
+    text = log.read_text(encoding="utf-8")
+    assert "cut off" in text
+    assert len(text) < 500

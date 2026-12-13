@@ -1,6 +1,7 @@
 import os
 import shlex
 import signal
+import subprocess
 import sys
 import tempfile
 import time
@@ -134,7 +135,6 @@ def test_local_environment_timeout():
     assert result["extra"]["exception_type"] == "TimeoutExpired"
 
 
-@pytest.mark.skipif(os.name == "nt", reason="process groups are POSIX-specific")
 def test_local_environment_timeout_kills_child_process():
     """Test that timeout kills shell-spawned child processes."""
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -155,9 +155,7 @@ def test_local_environment_timeout_kills_child_process():
         )
 
         env = LocalEnvironment(timeout=1)
-        result = env.execute(
-            {"command": f"{shlex.quote(sys.executable)} {shlex.quote(str(script))} {shlex.quote(str(pid_file))}"}
-        )
+        result = env.execute({"command": f"{_quote(sys.executable)} {_quote(str(script))} {_quote(str(pid_file))}"})
 
         assert result["returncode"] == -1
         child_pid = _read_pid(pid_file)
@@ -165,6 +163,25 @@ def test_local_environment_timeout_kills_child_process():
             assert _process_exited(child_pid)
         finally:
             _kill_process_if_running(child_pid)
+
+
+def test_the_output_of_a_command_that_prints_too_much_is_bounded():
+    """A command that prints more than the memory of the machine must not take the agent down."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        script = Path(temp_dir) / "loud.py"
+        script.write_text("print('x' * 12000000)")
+
+        env = LocalEnvironment(timeout=120)
+        result = env.execute({"command": f"{_quote(sys.executable)} {_quote(str(script))}"})
+
+    assert result["returncode"] == 0
+    assert len(result["output"]) < 12000000
+    assert "the middle of the output is not shown" in result["output"]
+
+
+def _quote(path: str) -> str:
+    """A path that the shell of this machine understands."""
+    return shlex.quote(path) if os.name == "posix" else f'"{path}"'
 
 
 def _read_pid(pid_file: Path) -> int:
@@ -176,6 +193,20 @@ def _read_pid(pid_file: Path) -> int:
 
 
 def _process_exited(pid: int) -> bool:
+    """Whether a process is gone.
+
+    On Windows `os.kill` ends the process instead of asking about it, so the
+    list of the tasks is the way to ask.
+    """
+    if os.name == "nt":
+        for _ in range(20):
+            listed = subprocess.run(
+                ["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True, check=False
+            )
+            if str(pid) not in listed.stdout:
+                return True
+            time.sleep(0.1)
+        return False
     for _ in range(20):
         try:
             os.kill(pid, 0)
@@ -186,6 +217,9 @@ def _process_exited(pid: int) -> bool:
 
 
 def _kill_process_if_running(pid: int) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True, check=False)
+        return
     try:
         os.kill(pid, signal.SIGKILL)
     except ProcessLookupError:

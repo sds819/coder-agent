@@ -14,6 +14,7 @@ from typing import Any
 
 from coderagent.core.tokens import trim_text
 from coderagent.environments import LocalEnvironment, is_local
+from coderagent.environments.process import CHUNK, MAX_OUTPUT, BoundedOutput, drain, kill_tree
 from coderagent.tools.base import ToolContext, ToolResult
 
 CHARS_PER_TOKEN = 3.5
@@ -47,11 +48,8 @@ class CodingEnvironment(LocalEnvironment):
         process = subprocess.Popen(  # noqa: S602
             command,
             shell=True,
-            text=True,
             cwd=cwd,
             env=self.environment(),
-            encoding="utf-8",
-            errors="replace",
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             start_new_session=os.name == "posix",
@@ -69,8 +67,8 @@ class CodingEnvironment(LocalEnvironment):
 
     def _drain(self, process, timeout: int, cancel) -> tuple[str, bool, bool]:
         """Read the output of a command until it ends, is interrupted or times out."""
-        collected: list[str] = []
-        reader = threading.Thread(target=lambda: collected.append(process.stdout.read() or ""), daemon=True)
+        output = BoundedOutput()
+        reader = threading.Thread(target=drain, args=(process, output), daemon=True)
         reader.start()
         deadline = time.time() + timeout
         interrupted = False
@@ -86,26 +84,16 @@ class CodingEnvironment(LocalEnvironment):
                 break
             time.sleep(POLL_SECONDS)
         reader.join(timeout=2)
-        return "".join(collected), interrupted, timed_out
+        return output.text(), interrupted, timed_out
 
 
 def _kill(process) -> None:
     """Stop a command and the children it started."""
-    try:
-        if os.name == "posix":
-            os.killpg(os.getpgid(process.pid), signal.SIGTERM)
-        else:
-            process.terminate()
-    except ProcessLookupError:
-        """The command ended by itself between the check and the kill."""
-        return
+    kill_tree(process, force=False)
     try:
         process.wait(timeout=5)
     except subprocess.TimeoutExpired:
-        if os.name == "posix":
-            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
-        else:
-            process.kill()
+        kill_tree(process)
 
 
 def reap_background(tasks: list[dict]) -> None:
@@ -136,6 +124,33 @@ def _reap_at_exit() -> None:
 def trim_output(text: str, max_output_tokens: int) -> str:
     """Keep the head and the tail of long output, elide the middle."""
     return trim_text(text, max_output_tokens)[0]
+
+
+def _write_log(process, handle, limit: int = MAX_OUTPUT) -> None:
+    """Write what a background command prints into the log of the task.
+
+    The log is as long as it may be: a command that prints without end must not
+    fill the disk of the user.
+    """
+    read = getattr(process.stdout, "read1", process.stdout.read)
+    size = 0
+    noted = False
+    while True:
+        chunk = read(CHUNK)
+        if not chunk:
+            return
+        if size >= limit:
+            if not noted:
+                handle.write("\n... [the output of the task was cut off] ...\n")
+                noted = True
+            continue
+        if len(chunk) > limit - size:
+            chunk = chunk[: limit - size]
+            if not noted:
+                handle.write("\n... [the output of the task was cut off] ...\n")
+                noted = True
+        handle.write(chunk.decode("utf-8", "replace"))
+        size += len(chunk)
 
 
 def read_head_and_tail(path: Path, limit: int) -> str:
@@ -255,15 +270,14 @@ class BashTool:
         process = subprocess.Popen(  # noqa: S602
             _confined(command, ctx),
             shell=True,
-            text=True,
             cwd=str(ctx.cwd),
             env=env.environment(),
-            encoding="utf-8",
-            errors="replace",
-            stdout=handle,
+            stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             start_new_session=os.name == "posix",
         )
+        writer = threading.Thread(target=_write_log, args=(process, handle), daemon=True)
+        writer.start()
         task = {"process": process, "handle": handle, "log": log_path, "command": command}
         ctx.background[task_id] = task
         _TASKS.append(task)

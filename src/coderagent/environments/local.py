@@ -2,14 +2,15 @@
 
 import os
 import platform
-import signal
 import subprocess
+import threading
 from typing import Any
 
 from pydantic import BaseModel
 
 from coderagent.compat.exceptions import Submitted
 from coderagent.compat.serialize import recursive_merge
+from coderagent.environments.process import BoundedOutput, drain, kill_tree
 
 
 class LocalEnvironmentConfig(BaseModel):
@@ -79,26 +80,32 @@ class LocalEnvironment:
 
 
 def _run(command: str, cwd: str, env: dict[str, str], timeout: int) -> subprocess.CompletedProcess[str]:
-    """Like subprocess.run, but kills the whole process group on timeout so no children are orphaned."""
+    """Like subprocess.run, but kills the whole process group on timeout so no children are orphaned.
+
+    The output is read while the command runs, and only the head and the tail
+    of it are kept: a command that prints more than the memory of the machine
+    must not take the agent down with it.
+    """
     process = subprocess.Popen(
         command,
         shell=True,
-        text=True,
         cwd=cwd,
         env=env,
-        encoding="utf-8",
-        errors="replace",
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         start_new_session=os.name == "posix",
     )
+    output = BoundedOutput()
+    reader = threading.Thread(target=drain, args=(process, output), daemon=True)
+    reader.start()
     try:
-        stdout, _ = process.communicate(timeout=timeout)
+        process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
-        os.killpg(process.pid, signal.SIGKILL) if os.name == "posix" else process.kill()
-        stdout, _ = process.communicate()
-        raise subprocess.TimeoutExpired(command, timeout, output=stdout)
-    return subprocess.CompletedProcess(command, process.returncode, stdout=stdout)
+        kill_tree(process)
+        reader.join(timeout=5)
+        raise subprocess.TimeoutExpired(command, timeout, output=output.text())
+    reader.join(timeout=5)
+    return subprocess.CompletedProcess(command, process.returncode, stdout=output.text())
 
 
 def is_local(environment: Any) -> bool:
