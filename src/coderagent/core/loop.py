@@ -617,6 +617,14 @@ class AgentLoop:
             },
         )
 
+    def close(self) -> None:
+        """Stop what the loop has started: the servers of the tools.
+
+        A loop that is left behind keeps a process and a thread alive.
+        """
+        if self.mcp is not None:
+            self.mcp.stop()
+
     def _routing_context(self) -> dict:
         """What the router knows about the session."""
         return {

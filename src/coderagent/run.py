@@ -450,15 +450,19 @@ def run_turn(
         output_schema=output_schema,
         remember=remember,
     )
-    result = loop.run_turn(task)
-    """A session that ends is settled in the memory, the same way as in the interface."""
-    if result.stop_reason not in ("error", "cost_exceeded"):
-        """A turn that failed or ran out of budget has nothing to remember, and no money to do it."""
-        settle(loop, config, cwd)
-    result.session_cost = collect(loop.store.events(loop.session.id)).total_cost or loop.session.total_cost
-    """What the whole session cost, read from the event log.
+    try:
+        result = loop.run_turn(task)
+        """A session that ends is settled in the memory, the same way as in the interface."""
+        if result.stop_reason not in ("error", "cost_exceeded"):
+            """A turn that failed or ran out of budget has nothing to remember, and no money to do it."""
+            settle(loop, config, cwd)
+        result.session_cost = collect(loop.store.events(loop.session.id)).total_cost or loop.session.total_cost
+        """What the whole session cost, read from the event log.
 
-    A session whose history is not written to the disk has no log to read:
-    the cost of the session is then the cost of its turns.
-    """
-    return result
+        A session whose history is not written to the disk has no log to read:
+        the cost of the session is then the cost of its turns.
+        """
+        return result
+    finally:
+        loop.close()
+        """The servers of the tools go with the loop: a program that calls this does not keep them."""

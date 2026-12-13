@@ -7,6 +7,7 @@ thread with its own event loop; the tools call into it and wait for the answer.
 import asyncio
 import json
 import logging
+import os
 import shlex
 import threading
 from contextlib import AsyncExitStack
@@ -290,7 +291,15 @@ def _describe(error: BaseException) -> str:
 
 
 def _split_command(command: str) -> tuple[str, list[str]]:
-    parts = shlex.split(command)
+    """The program of a server and the arguments it is called with.
+
+    On Windows the path of the program holds backslashes, and the shell of
+    another system would eat them: the command is split the way the platform
+    of the machine splits it.
+    """
+    parts = shlex.split(command, posix=os.name != "nt")
+    if os.name == "nt":
+        parts = [part[1:-1] if part.startswith('"') and part.endswith('"') and len(part) > 1 else part for part in parts]
     if not parts:
         raise ValueError("the MCP server has no command")
     return parts[0], parts[1:]

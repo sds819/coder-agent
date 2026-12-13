@@ -1,8 +1,29 @@
 """The entry point into the agent from another program."""
 
+import sys
+import threading
+import time
+
+import pytest
+
 from coderagent.config.schema import Config
 from coderagent.run import build_loop, run_turn
 from coderagent.testing.scripted_model import ScriptedModel
+
+SERVER = """
+from mcp.server.mcpserver import MCPServer
+
+server = MCPServer("echo")
+
+
+@server.tool()
+def echo(text: str) -> str:
+    "Echo the text back."
+    return f"echo: {text}"
+
+
+server.run()
+"""
 
 
 def test_the_cost_of_a_session_that_is_not_saved_is_still_known(tmp_path):
@@ -51,3 +72,29 @@ def test_the_agent_does_not_change_the_configuration_of_the_caller(tmp_path):
     config = Config()
     build_loop(config, tmp_path, model=ScriptedModel([]), user_home=home)
     assert config.hooks.events.get("PreToolUse") in (None, [])
+
+
+def test_the_servers_of_the_tools_go_with_the_turn(tmp_path):
+    """A program that calls the agent does not keep the servers of the tools alive."""
+    pytest.importorskip("mcp")
+    server = tmp_path / "server.py"
+    server.write_text(SERVER, encoding="utf-8")
+    config = Config(
+        memory={"enabled": False},
+        mcp={"servers": [{"name": "echo", "command": f'"{sys.executable}" "{server}"'}]},
+    )
+    run_turn(
+        "what does this do?",
+        config,
+        cwd=tmp_path,
+        model=ScriptedModel([{"role": "assistant", "content": "the answer"}]),
+    )
+    deadline = time.time() + 30
+    while time.time() < deadline and _mcp_threads():
+        time.sleep(0.1)
+    assert _mcp_threads() == []
+
+
+def _mcp_threads() -> list[str]:
+    """The threads of the servers of the tools that are still alive."""
+    return [thread.name for thread in threading.enumerate() if thread.name.startswith("mcp-")]
