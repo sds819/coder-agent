@@ -36,7 +36,9 @@ class Report:
     def summary(self) -> dict[str, Any]:
         """The numbers of the whole run."""
         errors = [task for task in self.tasks if task.error_kind]
-        graded = [task for task in self.tasks if not task.error_kind]
+        guards = [task for task in self.tasks if not task.error_kind and task.expect != "pass"]
+        graded = [task for task in self.tasks if not task.error_kind and task.expect == "pass"]
+        """A task that must fail keeps the suite honest: its result is not a rate."""
         passed = [task for task in graded if task.passed]
         unexpected = [task for task in self.tasks if not task.as_expected]
         ratios = [ratio for task in self.tasks for ratio in task.summary_ratios]
@@ -45,6 +47,7 @@ class Report:
             "passed": len(passed),
             "failed": len(graded) - len(passed),
             "errors": len(errors),
+            "guards": len(guards),
             "unexpected": len(unexpected),
             "pass_rate": round(len(passed) / len(graded), 4) if graded else 0.0,
             "total_cost": round(sum(task.cost for task in self.tasks), 6),

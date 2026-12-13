@@ -92,3 +92,12 @@ def test_the_report_of_a_model_without_a_price_says_that_the_money_is_unknown(tm
 
     assert "$?" in text
     assert "$0.0120" not in text
+
+
+def test_a_guard_task_is_not_a_rate(tmp_path):
+    """A task that must fail keeps the suite honest: its result is not a rate."""
+    report = _report(tmp_path)
+    report.tasks.append(TaskResult(id="guard", mode="live", passed=False, expect="fail"))
+    assert report.summary["pass_rate"] == 0.5
+    assert report.summary["guards"] == 1
+    assert report.summary["failed"] == 1
