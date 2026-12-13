@@ -103,6 +103,22 @@ def test_the_routing_stays_in_the_file_of_the_user():
     assert "routing" not in _layer_file()
 
 
+def test_the_path_that_is_given_is_the_file_of_the_layer():
+    """Two files are written: the path that is given is the one of the model."""
+    path = writer.write_user_model({"model_name": "deepseek/deepseek-flash", "routing": {"cheap": "other/model"}})
+
+    assert path == model_home() / "settings.yaml"
+    assert _user_file()["model"]["routing"] == {"cheap": "other/model"}
+
+
+def test_the_path_that_is_given_is_the_file_of_the_user():
+    """A setting of the agent alone is written to the file of the user."""
+    path = writer.write_user_model({"routing": {"cheap": "other/model"}})
+
+    assert path == config_home() / "config.yaml"
+    assert _user_file()["model"]["routing"] == {"cheap": "other/model"}
+
+
 def test_what_a_model_takes_is_written_to_the_user_file():
     writer.write_user_capability("openai/MiniMax-M3", "image", True)
 

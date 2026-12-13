@@ -151,7 +151,13 @@ def write_user_model(payload: dict) -> Path:
     layer = {key: value for key, value in payload.items() if key in LAYER_FIELDS}
     agent = {key: value for key, value in payload.items() if key in AGENT_FIELDS}
     path = layer_config.write(layer) if layer else layer_config.settings_path()
-    return _write_agent_model(agent) if agent else path
+    """The path of the file the settings of the model are in."""
+    if agent:
+        """The routing of the agent goes to the file of the user."""
+        agent_path = _write_agent_model(agent)
+        if not layer:
+            path = agent_path
+    return path
 
 
 def _write_agent_model(payload: dict) -> Path:
