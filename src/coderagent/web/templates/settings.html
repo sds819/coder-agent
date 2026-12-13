@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros with context %}
+{% block title %}coder — {{ strings.title_settings }}{% endblock %}
+{% block content %}
+<main class="page" id="settings-page">
+  <h1>{{ strings.settings_heading }}</h1>
+  <p class="note">{{ strings.settings_model_note | safe }}</p>
+
+  <h2>{{ strings.model_layer }}</h2>
+  <p class="note">{{ strings.model_layer_note | safe }}</p>
+  <p class="note">{{ strings.layer_package }} <span id="layer-package"></span></p>
+  <p class="note">{{ strings.layer_litellm }} <span id="layer-litellm"></span></p>
+  <p class="note">{{ strings.layer_python }} <span id="layer-python"></span></p>
+  <p class="note">{{ strings.layer_aliases }} <span id="layer-aliases"></span></p>
+  <p class="note">{{ strings.layer_keys }} <span id="layer-keys"></span></p>
+
+  <h3>{{ strings.layer_models }}</h3>
+  <p class="note">{{ strings.layer_models_note | safe }}</p>
+  <table class="models">
+    <thead>
+      <tr><th>{{ strings.column_name }}</th><th>{{ strings.column_model }}</th><th>{{ strings.column_address }}</th><th>{{ strings.column_key }}</th><th>{{ strings.column_state }}</th></tr>
+    </thead>
+    <tbody id="layer-models"></tbody>
+  </table>
+
+  <h2>{{ strings.permissions }}</h2>
+  <p class="note">{{ strings.permissions_note | safe }}</p>
+
+  <form id="permissions-form">
+    <label>{{ strings.mode }}
+      {{ macros.permission_modes("permission-mode") }}
+      <small id="source-mode" class="source"></small>
+    </label>
+    <label>{{ strings.denied_paths }}
+      <textarea id="deny-paths" rows="3" placeholder="secrets/"></textarea>
+      <small class="source">{{ strings.denied_paths_note }}</small>
+    </label>
+    <label>{{ strings.extra_dirs }}
+      <textarea id="include-dirs" rows="3" placeholder="/path/to/other/project"></textarea>
+      <small class="source">{{ strings.extra_dirs_note }}</small>
+    </label>
+    <label>{{ strings.network }}
+      <select id="network">
+        <option value="allow" title="{{ strings.network_allow }}">allow</option>
+        <option value="deny" title="{{ strings.network_deny }}">deny</option>
+      </select>
+      <small id="source-network" class="source"></small>
+    </label>
+    <div class="row">
+      <button type="submit" class="primary">{{ strings.save }}</button>
+      <span id="permissions-message" class="note"></span>
+    </div>
+    <p class="note" id="server-mode-note"></p>
+  </form>
+</main>
+{% endblock %}

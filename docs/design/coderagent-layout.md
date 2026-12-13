@@ -3,7 +3,7 @@
 > 一句话：**输入框有自己的行，不压着对话区。**界面上不再有浮在内容上面的部件。
 
 > 相关代码：`src/coderagent/ui/tui.py`、`src/coderagent/web/static/app.css`、
-> `src/coderagent/web/templates/{en,zh}/chat.html`。
+> `src/coderagent/web/templates/chat.html`。
 > 测试：`tests/coderagent/ui/test_tui.py`、`tests/coderagent/web/test_static.py`。
 > 改动：提交 `126921ec`（分支 `perf/fast-start`）。
 

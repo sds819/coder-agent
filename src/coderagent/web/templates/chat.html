@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% import "macros.html" as macros %}
-{% block title %}coder — 聊天{% endblock %}
+{% import "macros.html" as macros with context %}
+{% block title %}coder — {{ strings.title_chat }}{% endblock %}
 {% block content %}
 <div class="layout">
   <aside class="sidebar">
     <section>
-      <h2>会话</h2>
-      <button id="new-session" class="primary">新会话</button>
+      <h2>{{ strings.sessions }}</h2>
+      <button id="new-session" class="primary">{{ strings.new_session }}</button>
       <ul id="sessions" class="list"></ul>
     </section>
     <section>
       <div class="row heading">
-        <h2>文件</h2>
-        <button id="list-files">列出</button>
-        <button id="files-home" title="回到默认目录">默认目录</button>
+        <h2>{{ strings.files }}</h2>
+        <button id="list-files">{{ strings.list_files }}</button>
+        <button id="files-home" title="{{ strings.files_home_title }}">{{ strings.files_home }}</button>
       </div>
       <div class="row">
-        <input id="file-path" placeholder="路径" value=".">
+        <input id="file-path" placeholder="{{ strings.path_placeholder }}" value=".">
       </div>
       <ul id="files" class="list"></ul>
     </section>
@@ -25,7 +25,7 @@
   <main class="conversation">
     <div class="stream">
       <div id="messages" class="messages"></div>
-      <button id="to-latest" class="to-latest" hidden>跳到最新</button>
+      <button id="to-latest" class="to-latest" hidden>{{ strings.to_latest }}</button>
     </div>
     <form id="composer" class="composer">
       <div id="attachments" class="attachments"></div>
@@ -35,30 +35,30 @@
             <path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" />
           </svg>
         </button>
-        <textarea id="input" rows="2" placeholder="跟 agent 说点什么，或者一条 /help 这样的命令"></textarea>
+        <textarea id="input" rows="2" placeholder="{{ strings.input_placeholder }}"></textarea>
         <input type="file" id="attach" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
-        <button type="submit" class="primary">发送</button>
+        <button type="submit" class="primary">{{ strings.send }}</button>
       </div>
     </form>
     <div class="row commands">
       <select id="command-list"></select>
-      <button id="run-command">运行</button>
-      <button id="review">评审改动</button>
-      <button id="interrupt">打断</button>
+      <button id="run-command">{{ strings.run }}</button>
+      <button id="review">{{ strings.review }}</button>
+      <button id="interrupt">{{ strings.interrupt }}</button>
     </div>
   </main>
 
   <aside class="inspector">
-    <h2>权限</h2>
-    <label>模式 {{ macros.permission_modes("permission-mode") }}</label>
+    <h2>{{ strings.permissions }}</h2>
+    <label>{{ strings.mode }} {{ macros.permission_modes("permission-mode") }}</label>
     <p class="note" id="mode-note"></p>
-    <h2>状态</h2>
+    <h2>{{ strings.status }}</h2>
     <dl id="status-fields"></dl>
-    <h2>子 agent</h2>
+    <h2>{{ strings.sub_agents }}</h2>
     <div id="agents"></div>
-    <h2>改动</h2>
+    <h2>{{ strings.changes }}</h2>
     <div id="changes"></div>
-    <h2>文件</h2>
+    <h2>{{ strings.file }}</h2>
     <pre id="file-view"></pre>
   </aside>
 </div>

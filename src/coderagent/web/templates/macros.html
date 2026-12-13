@@ -1,0 +1,9 @@
+{% macro permission_modes(element_id) %}
+<select id="{{ element_id }}">
+  <option value="default" title="{{ strings.mode_default }}">default</option>
+  <option value="acceptEdits" title="{{ strings.mode_acceptEdits }}">acceptEdits</option>
+  <option value="plan" title="{{ strings.mode_plan }}">plan</option>
+  <option value="readonly" title="{{ strings.mode_readonly }}">readonly</option>
+  <option value="bypass" title="{{ strings.mode_bypass }}">bypass</option>
+</select>
+{% endmacro %}

@@ -1,5 +1,7 @@
 """The language of the pages: the region of the visitor and the choice of the visitor."""
 
+import re
+
 import pytest
 
 pytest.importorskip("fastapi")
@@ -137,10 +139,24 @@ def test_the_browser_asks_for_a_language_that_is_not_offered(make_client):
     assert 'lang="en"' in answer.text
 
 
-def test_a_language_is_only_served_when_its_templates_are_there():
+def test_a_language_that_is_offered_has_its_strings():
     for language in available_languages():
-        assert (TEMPLATES / language.code).is_dir()
         assert language.code in STRINGS
+
+
+def test_the_pages_are_written_once_for_every_language():
+    """The words of a language come from its strings: the pages themselves are not copied."""
+    assert not (TEMPLATES / "en").exists()
+    assert not (TEMPLATES / "zh").exists()
+
+
+def test_every_word_of_a_page_is_in_the_strings_of_every_language():
+    used = set()
+    for template in TEMPLATES.glob("*.html"):
+        used.update(re.findall(r"strings\.(\w+)", template.read_text(encoding="utf-8")))
+
+    for language, strings in STRINGS.items():
+        assert not used - strings.keys(), f"the {language} pages are missing {sorted(used - strings.keys())}"
 
 
 def test_the_strings_of_a_language_are_handed_to_the_browser(make_client):

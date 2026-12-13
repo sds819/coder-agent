@@ -4,9 +4,9 @@ The region of the visitor comes from the proxy in front of the server, or from
 a geoip database. The visitor can always say which language they want: with
 `?lang=zh` or with the box in the top bar, which remembers it in a cookie.
 
-A language is added in three places: its templates in `templates/<code>/`, its
-strings in `STRINGS` and its entry in `LANGUAGES`. A language that has no
-templates is not offered.
+A language is added in two places: its strings in `STRINGS` and its entry in
+`LANGUAGES`. A language that has no strings is not offered. The pages
+themselves are written once: the words of a language come from its strings.
 """
 
 import os
@@ -36,7 +36,7 @@ LANGUAGES: tuple[Language, ...] = (
     Language("en", "English", "English"),
     Language("zh", "中文", "Chinese"),
 )
-"""The languages of the pages. One is only offered when its templates are there."""
+"""The languages of the pages. One is only offered when its strings are there."""
 
 REGION_LANGUAGES = {
     "CN": "zh",
@@ -164,6 +164,104 @@ STRINGS: dict[str, dict[str, str]] = {
         "theme_glass": "Glass",
         "theme_light": "Day",
         "theme_dark": "Night",
+        "nav_chat": "Chat",
+        "nav_skills": "Skills",
+        "nav_settings": "Settings",
+        "language_title": "the language you pick here wins over the region of your address",
+        "no_session": "no session",
+        "title_chat": "chat",
+        "title_settings": "settings",
+        "title_skills": "skills",
+        "sessions": "Sessions",
+        "new_session": "New session",
+        "files": "Files",
+        "list_files": "List",
+        "files_home": "Default",
+        "files_home_title": "Back to the default directory",
+        "path_placeholder": "path",
+        "to_latest": "Jump to the newest",
+        "input_placeholder": "Message the agent, or a command like /help",
+        "send": "Send",
+        "run": "Run",
+        "review": "Review the changes",
+        "interrupt": "Interrupt",
+        "permissions": "Permissions",
+        "mode": "Mode",
+        "status": "Status",
+        "sub_agents": "Sub agents",
+        "changes": "Changes",
+        "file": "File",
+        "settings_heading": "Settings",
+        "settings_model_note": (
+            "The settings of the model are not written here: the model layer keeps them "
+            "in a file of its own (<code>~/.model-access/settings.yaml</code>). The page "
+            "of the layer writes them — <code>model-access web</code> — and the agent "
+            "reads them from there."
+        ),
+        "model_layer": "The model layer",
+        "model_layer_note": (
+            "The model layer knows which vendor a model belongs to, where its key comes "
+            "from and how it is called. It stands on its own: <code>model-access</code> "
+            "on PyPI, <code>models_access</code> when it is imported. A key is never "
+            "shown here: only whether there is one, and where it comes from."
+        ),
+        "layer_package": "package:",
+        "layer_litellm": "litellm:",
+        "layer_python": "python:",
+        "layer_aliases": "aliases:",
+        "layer_keys": "keys:",
+        "layer_models": "The models of the layer",
+        "layer_models_note": (
+            "The models the layer knows: the one of the session first, then the ones of "
+            "the registry. A key is never shown here either."
+        ),
+        "column_name": "Name",
+        "column_model": "Model",
+        "column_address": "Address",
+        "column_key": "Key",
+        "column_state": "State",
+        "permissions_note": (
+            "The permissions go to the user level configuration file "
+            "(<code id=\"config-path\">~/.coderagent/config.yaml</code>). A new session "
+            "picks the mode up; the running session keeps the mode it has. The mode of a "
+            "running session is in the chat page."
+        ),
+        "denied_paths": "Denied paths",
+        "denied_paths_note": "one path per line: the agent may not touch them",
+        "extra_dirs": "Extra directories",
+        "extra_dirs_note": "one path per line: directories outside the working directory the agent may still touch",
+        "network": "Network",
+        "network_allow": "The commands that reach the network ask for approval.",
+        "network_deny": "The commands that reach the network are refused.",
+        "save": "Save",
+        "skills_heading": "Skills",
+        "skills_note": (
+            "A skill is a package of instructions the model may load when a task fits it. "
+            "The ones below are in <code>~/.coderagent/skills/</code>. The ones with a source "
+            "came from the network, the others are yours."
+        ),
+        "installed": "Installed",
+        "builtin": "Built in",
+        "builtin_note": (
+            "These skills come with the agent. A skill of yours with the same name "
+            "replaces one of them."
+        ),
+        "install_network": "Install from the network",
+        "install_network_note": (
+            "A source is a GitHub repository (<code>owner/repo</code>, <code>owner/repo@v1.2.0</code>, "
+            "<code>owner/repo/skills/pdf-report@v1</code>), the address of one <code>SKILL.md</code>, "
+            "or a git URL. Nothing is installed before you have read it."
+        ),
+        "source": "Source",
+        "download_preview": "Download and preview",
+        "skill_sites": "Skill sites",
+        "skill_sites_note": (
+            "The three sites below are the repositories with the most stars that really "
+            "hold skills. A click on a skill downloads it and shows what is in it: "
+            "nothing is installed before you have read it."
+        ),
+        "cancel": "Cancel",
+        "install": "Install",
     },
     "zh": {
         "history": "之前的几轮",
@@ -264,9 +362,99 @@ STRINGS: dict[str, dict[str, str]] = {
         "theme_glass": "玻璃",
         "theme_light": "白天",
         "theme_dark": "黑夜",
+        "nav_chat": "聊天",
+        "nav_skills": "技能",
+        "nav_settings": "设置",
+        "language_title": "这里选的语言比地址所在的地区说了算",
+        "no_session": "没有会话",
+        "title_chat": "聊天",
+        "title_settings": "设置",
+        "title_skills": "技能",
+        "sessions": "会话",
+        "new_session": "新会话",
+        "files": "文件",
+        "list_files": "列出",
+        "files_home": "默认目录",
+        "files_home_title": "回到默认目录",
+        "path_placeholder": "路径",
+        "to_latest": "跳到最新",
+        "input_placeholder": "跟 agent 说点什么，或者一条 /help 这样的命令",
+        "send": "发送",
+        "run": "运行",
+        "review": "评审改动",
+        "interrupt": "打断",
+        "permissions": "权限",
+        "mode": "模式",
+        "status": "状态",
+        "sub_agents": "子 agent",
+        "changes": "改动",
+        "file": "文件",
+        "settings_heading": "设置",
+        "settings_model_note": (
+            "模型的设置不在这里写：模型层把它们放在自己的文件里"
+            "（<code>~/.model-access/settings.yaml</code>）。写它们的是模型层的那一页"
+            "—— <code>model-access web</code> —— agent 从那儿读。"
+        ),
+        "model_layer": "模型层",
+        "model_layer_note": (
+            "模型层知道一个模型是哪家的、key 从哪来、怎么把它叫起来。它自己站得住："
+            "PyPI 上叫 <code>model-access</code>，import 的时候叫 <code>models_access</code>。"
+            "这里永远不显示 key：只有有没有，以及从哪来。"
+        ),
+        "layer_package": "package：",
+        "layer_litellm": "litellm：",
+        "layer_python": "python：",
+        "layer_aliases": "别名文件：",
+        "layer_keys": "key：",
+        "layer_models": "这一层认识的模型",
+        "layer_models_note": (
+            "这一层知道的模型：先是会话的那一个，然后是注册表里的那些。"
+            "这里同样不显示 key。"
+        ),
+        "column_name": "名字",
+        "column_model": "模型",
+        "column_address": "地址",
+        "column_key": "key",
+        "column_state": "状态",
+        "permissions_note": (
+            "权限写进用户级配置文件（<code id=\"config-path\">~/.coderagent/config.yaml</code>）。"
+            "新会话读新的模式；跑着的会话还是它原来的模式。"
+            "跑着的会话在聊天页里切。"
+        ),
+        "denied_paths": "禁止的路径",
+        "denied_paths_note": "一行一个路径：agent 不许碰它们",
+        "extra_dirs": "额外的目录",
+        "extra_dirs_note": "一行一个目录：工作目录以外、agent 仍然可以碰的目录",
+        "network": "网络",
+        "network_allow": "要出网的命令会先问一次。",
+        "network_deny": "要出网的命令一律拒绝。",
+        "save": "保存",
+        "skills_heading": "技能",
+        "skills_note": (
+            "技能是一包说明，任务对得上的时候模型会加载它。下面这些在"
+            "<code>~/.coderagent/skills/</code> 里：标了来源的是从网上装来的，其余是你自己的。"
+        ),
+        "installed": "已安装",
+        "builtin": "自带",
+        "builtin_note": "这些技能随 agent 发布，你现在就能用。你自己同名的技能会盖掉它们。",
+        "install_network": "从网络安装",
+        "install_network_note": (
+            "来源可以是 GitHub 仓库（<code>owner/repo</code>、<code>owner/repo@v1.2.0</code>、"
+            "<code>owner/repo/skills/pdf-report@v1</code>），一个 <code>SKILL.md</code> 的地址，"
+            "或者一个 git 地址。没看过内容之前，什么都不会装上。"
+        ),
+        "source": "来源",
+        "download_preview": "下载并预览",
+        "skill_sites": "技能站点",
+        "skill_sites_note": (
+            "下面三个是 star 最多、又真的装着技能的仓库。点一个技能就把它下载下来，"
+            "先给你看里面的东西，看过之前什么都不会装上。"
+        ),
+        "cancel": "取消",
+        "install": "安装",
     },
 }
-"""The strings the browser shows. The templates have their own text."""
+"""The strings the browser shows, and the words of the pages."""
 
 
 def country_of(request: Any) -> str:

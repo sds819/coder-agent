@@ -28,10 +28,8 @@ LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 
 
 def available_languages() -> tuple[Language, ...]:
-    """The languages that can be served: templates and strings are both there."""
-    return tuple(
-        language for language in LANGUAGES if (TEMPLATES / language.code).is_dir() and language.code in STRINGS
-    )
+    """The languages that can be served: the strings of a language are there."""
+    return tuple(language for language in LANGUAGES if language.code in STRINGS)
 
 
 def create_app(
@@ -98,13 +96,13 @@ def create_app(
 
     languages = available_languages()
     codes = [language.code for language in languages]
-    templates = {language.code: Jinja2Templates(directory=str(TEMPLATES / language.code)) for language in languages}
+    templates = Jinja2Templates(directory=str(TEMPLATES))
     app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 
     def page(request: Request, name: str) -> Any:
         """A page in the language of the visitor."""
         language = locale_of(request, codes)
-        response = templates[language].TemplateResponse(
+        response = templates.TemplateResponse(
             request,
             name,
             {

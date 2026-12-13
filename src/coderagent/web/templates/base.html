@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh" data-theme="{{ theme }}">
+<html lang="{{ language }}" data-theme="{{ theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,9 +10,9 @@
   <header class="topbar">
     <a class="brand{% if path == '/' %} active{% endif %}" href="/">coder</a>
     <nav>
-      <a href="/" class="{% if path == '/' %}active{% endif %}">聊天</a>
-      <a href="/skills" class="{% if path.startswith('/skills') %}active{% endif %}">技能</a>
-      <a href="/settings" class="{% if path.startswith('/settings') %}active{% endif %}">设置</a>
+      <a href="/" class="{% if path == '/' %}active{% endif %}">{{ strings.nav_chat }}</a>
+      <a href="/skills" class="{% if path.startswith('/skills') %}active{% endif %}">{{ strings.nav_skills }}</a>
+      <a href="/settings" class="{% if path.startswith('/settings') %}active{% endif %}">{{ strings.nav_settings }}</a>
     </nav>
     <span class="spacer"></span>
     <select class="theme" title="{{ strings.theme }}" onchange="chooseTheme(this.value)">
@@ -20,13 +20,13 @@
       <option value="light"{% if theme == 'light' %} selected{% endif %}>{{ strings.theme_light }}</option>
       <option value="dark"{% if theme == 'dark' %} selected{% endif %}>{{ strings.theme_dark }}</option>
     </select>
-    <select class="language" title="这里选的语言比地址所在的地区说了算"
+    <select class="language" title="{{ strings.language_title }}"
             onchange="chooseLanguage(this.value)">
       {% for option in languages %}
       <option value="{{ option.code }}"{% if option.code == language %} selected{% endif %}>{{ option.name }}</option>
       {% endfor %}
     </select>
-    <span class="status" id="status">没有会话</span>
+    <span class="status" id="status">{{ strings.no_session }}</span>
   </header>
   {% block content %}{% endblock %}
   <script>window.STRINGS = {{ strings | tojson }};</script>
