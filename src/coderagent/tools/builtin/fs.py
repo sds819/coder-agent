@@ -47,14 +47,14 @@ def _apply_edit(content: str, path: str, old_string: str, new_string: str, repla
             return (
                 content,
                 0,
-                f"Error: old_string is not unique in {path}: it appears {count} times (lines {', '.join(lines)}). "
+                f"old_string is not unique in {path}: it appears {count} times (lines {', '.join(lines)}). "
                 "Include more surrounding context to make it unique, or set replace_all=true.",
             )
         return content.replace(old_variant, new_variant, -1 if replace_all else 1), count, ""
     return (
         content,
         0,
-        f"Error: old_string not found in {path}. Use `read` to see the exact content, then retry with more context.",
+        f"old_string not found in {path}. Use `read` to see the exact content, then retry with more context.",
     )
 
 
@@ -270,7 +270,8 @@ def _apply_edits(ctx: ToolContext, path: str, edits: list[Any], summary: Callabl
             return ToolResult(f"Error: edit #{index + 1} needs a string `new_string`.", is_error=True)
         updated, count, error = _apply_edit(updated, path, old_string, new_string, bool(edit.get("replace_all")))
         if error:
-            return ToolResult(f"Edit #{index + 1} failed, no changes were written. {error}", is_error=True)
+            """The error of a tool starts with `Error:`: the other layers read it that way."""
+            return ToolResult(f"Error: edit #{index + 1} failed, no changes were written. {error}", is_error=True)
         replacements += count
 
     _write_text(target, updated)
