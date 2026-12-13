@@ -44,6 +44,8 @@ class Policy:
     """Whether `http://` may be fetched. `https://` is the rule."""
     allowed_hosts: tuple[str, ...] = ()
     """The hosts that may point inside the network."""
+    redirect_hosts: tuple[str, ...] = ()
+    """The hosts a download may be sent to by a redirect."""
 
     @classmethod
     def from_config(cls, config) -> "Policy":
@@ -56,6 +58,7 @@ class Policy:
             timeout=config.timeout,
             allow_insecure=config.allow_insecure,
             allowed_hosts=tuple(config.allowed_hosts),
+            redirect_hosts=tuple(config.redirect_hosts),
         )
 
 

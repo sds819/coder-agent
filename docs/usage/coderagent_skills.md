@@ -265,6 +265,7 @@ skills:
   github_token: ""
   allow_insecure: false
   allowed_hosts: []
+  redirect_hosts: ["codeload.github.com"]
 ```
 
 | Key | What it does |
@@ -274,6 +275,7 @@ skills:
 | `github_token` | The token of GitHub, to get past the rate limit of the anonymous requests. It only goes into the headers of a request, and it is never written into the lock file — keep it out of the project file |
 | `allow_insecure` | `true` lets `http://` be fetched. The rule is `https://` |
 | `allowed_hosts` | The hosts that may point inside the network. The others may not |
+| `redirect_hosts` | The hosts a download may be sent to by a redirect. The others may not |
 
 The network switch of the session (`permissions.network`) is **not** used for
 these downloads: it is about the commands the model runs, and a download is your

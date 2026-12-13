@@ -21,7 +21,7 @@ import shutil
 import socket
 import subprocess
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -47,6 +47,9 @@ GITHUB = "https://github.com"
 
 GITHUB_API = "https://api.github.com"
 """Where the repositories of GitHub are fetched from."""
+
+GITHUB_ARCHIVE = "codeload.github.com"
+"""Where the archives of GitHub are fetched from: the API sends the download there."""
 
 PRIVATE = (
     ipaddress.ip_network("127.0.0.0/8"),
@@ -185,8 +188,13 @@ def fetch_registry(url: str, policy: Policy) -> list[Entry]:
 
 
 def download(url: str, policy: Policy, headers: dict[str, str] | None = None) -> bytes:
-    """The bytes of an address. Refuses what is too big or points inward."""
+    """The bytes of an address. Refuses what is too big or points inward.
+
+    A redirect may only send the download to the host it came from, or to a
+    host the policy allows: a server may not lead the download anywhere.
+    """
     current = url
+    origin = urlparse(url).hostname or ""
     sent = dict(headers or {})
     for _ in range(HOPS + 1):
         addresses = check_url(current, policy)
@@ -208,6 +216,9 @@ def download(url: str, policy: Policy, headers: dict[str, str] | None = None) ->
                 if not location:
                     raise SkillError("the server sent a redirect without a place to go")
                 current = urljoin(current, location)
+                host = urlparse(current).hostname or ""
+                if host != origin and host not in policy.redirect_hosts:
+                    raise SkillError(f"the download was sent to '{host}', which may not be fetched")
                 continue
             if response.status_code >= 400:
                 raise SkillError(f"the download failed: the server said {response.status_code}")
@@ -414,7 +425,7 @@ def _fetch_github(source: Source, workdir: Path, policy: Policy, token: str) -> 
     if token:
         headers["Authorization"] = f"Bearer {token}"
     archive = workdir / "repo.tar.gz"
-    archive.write_bytes(download(url, policy, headers))
+    archive.write_bytes(download(url, replace(policy, redirect_hosts=policy.redirect_hosts + (GITHUB_ARCHIVE,)), headers))
     root = workdir / "repo"
     entries = unpack_tar(archive, root, policy, prefix=source.path)
     if source.path and not entries:

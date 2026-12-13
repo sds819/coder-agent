@@ -579,6 +579,8 @@ class SkillsConfig(BaseModel):
     """Whether `http://` may be fetched. `https://` is the rule."""
     allowed_hosts: list[str] = Field(default_factory=list)
     """The hosts that may point inside the network. The others may not."""
+    redirect_hosts: list[str] = Field(default_factory=lambda: ["codeload.github.com"])
+    """The hosts a download may be sent to by a redirect. The others may not."""
 
 
 class Config(BaseModel):

@@ -190,7 +190,11 @@ def test_the_token_of_one_host_is_not_given_to_another(tmp_path):
         with serve(tmp_path, Redirector) as base:
             source.download(
                 f"{base}/file.txt",
-                source.Policy(allow_insecure=True, allowed_hosts=("127.0.0.1", "localhost")),
+                source.Policy(
+                    allow_insecure=True,
+                    allowed_hosts=("127.0.0.1", "localhost"),
+                    redirect_hosts=("localhost",),
+                ),
                 {"Authorization": "Bearer secret"},
             )
 
@@ -328,3 +332,35 @@ def test_only_the_directory_of_the_skill_is_taken(tmp_path, monkeypatch):
             source.Source(kind="github", repo="owner/repo", path="skills/pdf", ref="v1"), tmp_path / "work", POLICY
         )
     assert [path.name for path in fetched.iterdir()] == ["SKILL.md"]
+
+
+def test_a_redirect_to_a_host_that_may_not_be_fetched_is_refused(tmp_path):
+    """A server may not lead the download to a host of its own choosing."""
+    record = tmp_path / "reached.txt"
+
+    class Recorder(_Quiet):
+        def do_GET(self):
+            record.write_text("reached", encoding="utf-8")
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+    class Redirector(_Quiet):
+        target = ""
+
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header("Location", type(self).target)
+            self.end_headers()
+
+    with serve(tmp_path, Recorder) as target_base:
+        Redirector.target = f"{target_base}/file.txt".replace("127.0.0.1", "localhost")
+        with serve(tmp_path, Redirector) as base:
+            with pytest.raises(SkillError, match="may not be fetched"):
+                source.download(
+                    f"{base}/file.txt",
+                    source.Policy(allow_insecure=True, allowed_hosts=("127.0.0.1", "localhost")),
+                )
+
+    assert not record.exists()
+    """The other host was never reached."""

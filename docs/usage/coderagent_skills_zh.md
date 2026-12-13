@@ -232,6 +232,7 @@ skills:
   github_token: ""
   allow_insecure: false
   allowed_hosts: []
+  redirect_hosts: ["codeload.github.com"]
 ```
 
 | 键 | 作用 |
@@ -241,6 +242,7 @@ skills:
 | `github_token` | GitHub 的令牌，用来绕开匿名请求的配额。它只进请求头，**不写进锁文件**——别把它放在项目文件里 |
 | `allow_insecure` | `true` 才允许 `http://`。规矩是 `https://` |
 | `allowed_hosts` | 可以指向内网的主机。其余的不行 |
+| `redirect_hosts` | 下载可以跟随重定向去的主机。其余的不行 |
 
 会话的网络开关（`permissions.network`）**不**管这些下载：它管的是模型跑的命令，而下载是
 你自己在页面上做的动作。
