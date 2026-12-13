@@ -295,6 +295,14 @@ def test_the_rule_of_an_always_allow_matches_the_command_again(tmp_path):
     assert policy.check("bash", {"command": "pytest -q && echo done"}) == "allow"
 
 
+def test_the_rule_of_an_always_allow_does_not_allow_a_longer_command(tmp_path):
+    pattern = pattern_for("bash", {"command": "git push --force"})
+    policy = PermissionPolicy(
+        PermissionMode.DEFAULT, [Rule(tool="bash", pattern=pattern, decision="allow")], cwd=tmp_path
+    )
+    assert policy.check("bash", {"command": "git push --force-with-lease"}) == "ask"
+
+
 def test_a_closed_network_refuses_the_commands_that_reach_it(tmp_path):
     policy = PermissionPolicy(PermissionMode.DEFAULT, [], cwd=tmp_path, network="deny")
     assert policy.check("bash", {"command": "curl http://example.com"}) == "deny"

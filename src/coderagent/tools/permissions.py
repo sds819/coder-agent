@@ -438,9 +438,13 @@ def pattern_for(tool: str, params: dict[str, Any]) -> str:
     if tool in PATH_TOOLS:
         return str(params.get("path", "*"))
     if tool == "bash":
-        """A rule is matched against a part of the command, so the rule names the first one."""
+        """A rule is matched against a part of the command, so the rule names the first one.
+
+        The rule of an 'always allow' is the part that was allowed and not its
+        beginning: `git push --force` does not allow `git push --force-with-lease`.
+        """
         parts = bash_policy.segments(str(params.get("command", "")))
-        return re.escape(parts[0]) if parts else "*"
+        return re.escape(parts[0]) + "$" if parts else "*"
     return tool
 
 
