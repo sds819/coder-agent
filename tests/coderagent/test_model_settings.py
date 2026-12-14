@@ -96,6 +96,41 @@ def test_what_a_model_takes_is_added_to_the_settings_that_are_there():
     assert _layer_file()["model_name"] == "openai/MiniMax-M3"
 
 
+def test_the_routing_is_written_to_the_file_of_the_user():
+    """The routing is the business of the agent: it stays in the file of the user."""
+    writer.write_user_routing({"cheap": "deepseek/deepseek-chat"}, "deepseek/deepseek-chat", ["deepseek/deepseek-chat"])
+
+    assert _user_file()["model"]["routing"] == {"cheap": "deepseek/deepseek-chat"}
+    assert _user_file()["model"]["review_model"] == "deepseek/deepseek-chat"
+
+
+def test_a_model_that_the_layer_does_not_know_is_refused():
+    """The routing is a choice among the configurations of the layer."""
+    with pytest.raises(ValueError, match="not a configuration of the model layer"):
+        writer.write_user_routing({"cheap": "other/model"}, "", ["deepseek/deepseek-chat"])
+
+
+def test_a_purpose_that_the_agent_does_not_know_is_refused():
+    with pytest.raises(ValueError, match="unknown purpose 'nope'"):
+        writer.write_user_routing({"nope": "deepseek/deepseek-chat"}, "", ["deepseek/deepseek-chat"])
+
+
+def test_an_empty_routing_is_not_written():
+    writer.write_user_routing({}, "", [])
+
+    assert "model" not in _user_file()
+
+
+def test_the_routing_keeps_the_capabilities_of_the_models():
+    writer.write_user_capability("openai/MiniMax-M3", "image", True)
+
+    writer.write_user_routing({"cheap": "deepseek/deepseek-chat"}, "", ["deepseek/deepseek-chat"])
+
+    model = _user_file()["model"]
+    assert model["capabilities"] == {"openai/MiniMax-M3": {"image": True}}
+    assert model["routing"] == {"cheap": "deepseek/deepseek-chat"}
+
+
 def test_the_view_shows_the_settings_of_the_page(tmp_path):
     view = settings.model_view(tmp_path)
 

@@ -127,9 +127,11 @@ agent 把那个文件当成自己配置里的一层来读，
 所以那儿写了什么，下一个会话就用什么。
 
 模型的其他设置——思考预算（`model.reasoning_effort`）、啰嗦程度（`model.verbosity`）、
-评审模型（`model.review_model`）、路由（`model.routing` 和 `model.routing_rules`）、
 附加参数（`model.model_kwargs`）——也是模型层的事：agent 一个都不写。
 它们都住在模型层那一个文件里。
+
+路由（`model.routing`）和评审模型（`model.review_model`）是 agent 自己的事，不是
+模型层的：它们写进用户级的文件，在模型页上写（见下面）。
 
 **模型层**。这一节说的是底下这一层怎么样：包的版本（PyPI 上叫 `model-access`）、
 底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
@@ -172,6 +174,20 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 
 第二行直接通到这一页。服务在跑的时候，终端里（`coder models`、`/models`）
 说的也是这个地址。
+
+### 模型页上的路由 {#routing}
+
+表格下面是路由：agent 的每个用途各用哪个模型。用途有 `main`、`cheap`、
+`strong`、`summarize`、`reflect`、`review`。每一行是一个下拉框，能选的只有
+模型层的那些配置——**只有模型层知道的模型才是 agent 能调用的模型**。手工写
+进去的、模型层不知道的模型也会显示出来，标成"不是这一层的配置"，这样它就
+不会悄悄地丢掉。
+
+最后一行是评审用的模型：读 agent 干出来的东西的那个模型。用途 `review`
+的路由比它管用；两个都没有的时候，就由会话的那一个模型来评审。
+
+路由是 agent 自己的事，所以写进用户级的文件（`~/.coderagent/config.yaml`），
+不写进模型层的文件。下一个会话读它。
 
 ## 技能页 {#skills}
 
@@ -297,6 +313,8 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | GET | `/api/config/model/status` | 模型层的状态：版本、key、文件 |
 | GET | `/api/config/models` | 模型层的那些配置，还有生效的那一个 |
 | PUT | `/api/config/model/active` | 让某一个配置生效 |
+| GET | `/api/config/routing` | 用途的路由，以及它能选的模型 |
+| PUT | `/api/config/routing` | 把用途的路由写进用户级文件 |
 | GET | `/lang/{language}` | 换个语言，记在 cookie 里 |
 | GET | `/api/i18n/{language}` | 一种语言的文案，给不想刷新页面的浏览器用 |
 | PUT | `/api/config/permissions` | 把权限设置写进用户级文件 |

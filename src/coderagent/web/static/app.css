@@ -386,6 +386,11 @@ button.primary:hover { filter: brightness(1.06); border-color: transparent; }
 #settings-page form { max-width: 560px; }
 /* The page of the models holds a table as well: it wants the width too. */
 #models-page { width: 80%; max-width: none; }
+/* The routing of the purposes: a row of the purpose, a row of the model. */
+#models-page h2 { font-size: 15px; margin: 24px 0 6px; }
+table.routing { max-width: 520px; }
+table.routing td:first-child { width: 140px; }
+table.routing select { min-width: 220px; }
 /* The state of a model: the answer of the last try-out of it. */
 td.state { text-align: center; width: 56px; font-size: 15px; }
 td.state.ok { color: var(--ok); }

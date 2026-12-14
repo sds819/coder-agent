@@ -12,5 +12,19 @@
     <tbody id="models-list"></tbody>
   </table>
   <p class="note" id="models-message"></p>
+  <form id="routing-form">
+    <h2>{{ strings.routing_heading }}</h2>
+    <p class="note">{{ strings.routing_note | safe }}</p>
+    <table class="routing">
+      <thead>
+        <tr><th>{{ strings.column_purpose }}</th><th>{{ strings.column_model }}</th></tr>
+      </thead>
+      <tbody id="routing-list"></tbody>
+    </table>
+    <p class="row">
+      <button type="submit">{{ strings.save }}</button>
+    </p>
+    <p class="note" id="routing-message"></p>
+  </form>
 </main>
 {% endblock %}

@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-from coderagent.config.schema import PermissionConfig
+from coderagent.config.schema import PURPOSES, PermissionConfig
 from coderagent.paths import config_home
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode
 
@@ -60,6 +60,42 @@ def write_user_capability(model: str, modality: str, supported: bool) -> Path:
     capabilities[model] = {**takes, modality: bool(supported)}
     section["capabilities"] = capabilities
     data["model"] = section
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return path
+
+
+def write_user_routing(routing: dict, review_model: str, known: list[str]) -> Path:
+    """The routing of the purposes and the model of the review, written down.
+
+    The routing is a choice among the configurations of the model layer: a name
+    the layer does not know is refused, because a model the layer does not know
+    is not one the agent may call.
+
+    The other sections of the file are kept as they are: the capabilities of a
+    model and the permissions live there too.
+    """
+    for purpose, name in routing.items():
+        if purpose not in PURPOSES:
+            raise ValueError(f"unknown purpose '{purpose}'. Use one of: {', '.join(PURPOSES)}.")
+        if name and name not in known:
+            raise ValueError(f"'{name}' is not a configuration of the model layer.")
+    if review_model and review_model not in known:
+        raise ValueError(f"'{review_model}' is not a configuration of the model layer.")
+
+    path = user_config_path()
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not isinstance(data, dict):
+        data = {}
+    model = data.get("model")
+    if not isinstance(model, dict):
+        model = {}
+    _keep(model, "routing", {str(purpose): str(name) for purpose, name in routing.items() if name}, {})
+    _keep(model, "review_model", review_model.strip(), "")
+    if model:
+        data["model"] = model
+    else:
+        data.pop("model", None)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
     return path

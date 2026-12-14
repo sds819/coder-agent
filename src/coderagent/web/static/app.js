@@ -1476,6 +1476,62 @@ async function activateModel(name) {
 
 async function startModels() {
   showModels(await api("/api/config/models"));
+  showRouting(await api("/api/config/routing"));
+  document.getElementById("routing-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const note = document.getElementById("routing-message");
+    const routing = {};
+    for (const purpose of purposes) {
+      const select = document.getElementById(`purpose-${purpose}`);
+      if (select && select.value) routing[purpose] = select.value;
+    }
+    const review = document.getElementById("review-model");
+    try {
+      const answer = await api("/api/config/routing", {
+        method: "PUT",
+        body: { routing, review_model: review ? review.value : "" },
+      });
+      note.textContent = t("saved", { path: answer.path });
+      showRouting(answer);
+    } catch (error) {
+      note.textContent = t("error", { message: error.message });
+    }
+  };
+}
+
+let purposes = [];
+// The purposes the routing knows. The page fills them in.
+
+function modelSelect(models, unknown, selected) {
+  // Only the configurations of the layer may be chosen: a model the layer does
+  // not know is not one the agent may call. A name that is in the routing but
+  // not in the layer is shown all the same, so that it is not lost silently.
+  const select = el("select", "");
+  select.appendChild(el("option", "", t("model_default")));
+  for (const name of models) select.appendChild(el("option", "", name));
+  for (const name of unknown) select.appendChild(el("option", "", t("model_unknown", { name })));
+  select.value = selected || "";
+  return select;
+}
+
+function showRouting(data) {
+  // The purposes of the routing, and the model of the review below them.
+  const body = document.getElementById("routing-list");
+  if (!body) return;
+  purposes = data.purposes || [];
+  body.textContent = "";
+  for (const purpose of purposes) {
+    const row = body.insertRow();
+    row.insertCell().textContent = purpose;
+    const select = modelSelect(data.models || [], data.unknown || [], (data.routing || {})[purpose]);
+    select.id = `purpose-${purpose}`;
+    row.insertCell().appendChild(select);
+  }
+  const row = body.insertRow();
+  row.insertCell().textContent = t("review_model");
+  const review = modelSelect(data.models || [], data.unknown || [], data.review_model);
+  review.id = "review-model";
+  row.insertCell().appendChild(review);
 }
 
 async function start() {

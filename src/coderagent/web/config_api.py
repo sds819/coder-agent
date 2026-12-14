@@ -58,6 +58,32 @@ def models_view(cwd: Path) -> dict[str, Any]:
     }
 
 
+def routing_view(cwd: Path) -> dict[str, Any]:
+    """The routing of the purposes, and the models it may choose from.
+
+    The routing is the business of the agent, and it lives in the file of the
+    user. The models it may choose from are the configurations of the model
+    layer: only those the layer knows are models the agent may call.
+    """
+    from coderagent.config.schema import PURPOSES
+    from coderagent.config.writer import user_config_path
+    from coderagent.models import layer
+
+    model = load_config([], cwd=cwd).model
+    known = [entry["name"] for entry in layer.configurations(model)]
+    used = {str(name) for name in model.routing.values()}
+    if model.review_model:
+        used.add(model.review_model)
+    return {
+        "purposes": list(PURPOSES),
+        "routing": dict(model.routing),
+        "review_model": model.review_model,
+        "models": known,
+        "unknown": sorted(name for name in used if name not in known),
+        "path": str(user_config_path()),
+    }
+
+
 def permissions_view(cwd: Path, *, server_mode: str = "") -> dict[str, Any]:
     """The permission settings, as the browser sees them.
 

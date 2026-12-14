@@ -227,6 +227,17 @@ STRINGS: dict[str, dict[str, str]] = {
         "model_use": "use this one",
         "model_in_effect": "in effect",
         "model_chosen": "{name} is the model in effect now.",
+        "routing_heading": "The routing of the purposes",
+        "routing_note": (
+            "Which model answers which purpose. Only the configurations of the model "
+            "layer may be chosen: a model the layer does not know is not one the agent "
+            "may call. The <code>review</code> of the routing wins over the model of the "
+            "review below it."
+        ),
+        "column_purpose": "Purpose",
+        "review_model": "The model of the review",
+        "model_default": "the model of the session",
+        "model_unknown": "{name} (not a configuration of the layer)",
         "column_name": "Name",
         "column_model": "Model",
         "column_address": "Address",
@@ -428,6 +439,15 @@ STRINGS: dict[str, dict[str, str]] = {
         "model_use": "用这个",
         "model_in_effect": "生效中",
         "model_chosen": "{name} 现在是生效的模型。",
+        "routing_heading": "按用途路由",
+        "routing_note": (
+            "哪个用途用哪个模型。只能选模型层有的那些配置：层不知道的模型，"
+            "agent 调不了。路由里的 <code>review</code> 比下面那个评审模型管用。"
+        ),
+        "column_purpose": "用途",
+        "review_model": "评审用的模型",
+        "model_default": "会话的那个模型",
+        "model_unknown": "{name}（不是这一层的配置）",
         "column_name": "名字",
         "column_model": "模型",
         "column_address": "地址",

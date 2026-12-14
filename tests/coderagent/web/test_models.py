@@ -1,6 +1,9 @@
 """The page of the models: the list of the layer, and the choice of one."""
 
+import yaml
 from models_access import config as layer_config
+
+from coderagent.config import writer
 
 
 def test_the_configurations_of_the_layer_are_listed(make_client):
@@ -70,3 +73,102 @@ def test_the_page_shows_the_list(make_client):
 
     assert "models-list" in page
     assert "/api/config/models" in client.get("/static/app.js").text
+
+
+# -- the routing of the purposes --------------------------------------------
+
+
+def test_the_routing_offers_the_models_of_the_layer(make_client):
+    """Only the configurations of the layer may be chosen: the layer knows them."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    answer = make_client().get("/api/config/routing").json()
+
+    assert answer["models"] == ["deepseek/deepseek-flash", "cheap"]
+    assert answer["purposes"] == ["main", "cheap", "strong", "summarize", "reflect", "review"]
+    assert answer["routing"] == {}
+    assert answer["review_model"] == ""
+
+
+def test_a_model_of_the_layer_becomes_the_model_of_a_purpose(make_client):
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    client = make_client()
+
+    answer = client.put("/api/config/routing", json={"routing": {"cheap": "cheap"}}).json()
+
+    assert answer["routing"] == {"cheap": "cheap"}
+    assert writer.user_config_path().exists()
+
+
+def test_a_model_that_the_layer_does_not_know_is_refused(make_client):
+    """A model the layer does not know is not one the agent may call."""
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    client = make_client()
+
+    response = client.put("/api/config/routing", json={"routing": {"cheap": "other/model"}})
+
+    assert response.status_code == 400
+    assert "other/model" in response.json()["detail"]
+
+
+def test_a_model_that_the_layer_does_not_know_is_refused_for_the_review(make_client):
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    client = make_client()
+
+    response = client.put("/api/config/routing", json={"review_model": "other/model"})
+
+    assert response.status_code == 400
+
+
+def test_a_purpose_that_the_agent_does_not_know_is_refused(make_client):
+    client = make_client()
+
+    response = client.put("/api/config/routing", json={"routing": {"nope": "cheap"}})
+
+    assert response.status_code == 400
+    assert "nope" in response.json()["detail"]
+
+
+def test_the_routing_is_written_to_the_file_of_the_user(make_client):
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    client = make_client()
+
+    client.put("/api/config/routing", json={"routing": {"cheap": "cheap"}, "review_model": "cheap"})
+
+    data = yaml.safe_load(writer.user_config_path().read_text(encoding="utf-8"))
+    assert data["model"]["routing"] == {"cheap": "cheap"}
+    assert data["model"]["review_model"] == "cheap"
+
+
+def test_the_routing_keeps_the_other_sections_of_the_file(make_client):
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    writer.write_user_capability("deepseek/deepseek-chat", "image", True)
+    client = make_client()
+
+    client.put("/api/config/routing", json={"routing": {"cheap": "cheap"}})
+
+    data = yaml.safe_load(writer.user_config_path().read_text(encoding="utf-8"))
+    assert data["model"]["capabilities"] == {"deepseek/deepseek-chat": {"image": True}}
+
+
+def test_the_routing_needs_the_client_of_the_server(make_client):
+    client = make_client()
+    client.headers.pop("X-Coder-Client", None)
+
+    response = client.put("/api/config/routing", json={"routing": {}})
+
+    assert response.status_code == 403
+
+
+def test_the_routing_is_read_from_the_file_of_the_user(make_client):
+    """The routing the user wrote by hand is what the page shows."""
+    path = writer.user_config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("model:\n  routing:\n    cheap: other/model\n", encoding="utf-8")
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    answer = make_client().get("/api/config/routing").json()
+
+    assert answer["routing"] == {"cheap": "other/model"}
+    assert answer["unknown"] == ["other/model"]

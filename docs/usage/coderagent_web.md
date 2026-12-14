@@ -146,10 +146,13 @@ reads that file as one more layer of its own configuration, so what is written
 there is what the next session uses.
 
 The rest of the model — the thinking budget (`model.reasoning_effort`), the
-verbosity (`model.verbosity`), the review model (`model.review_model`), the
-routing (`model.routing` and `model.routing_rules`) and the extra parameters
+verbosity (`model.verbosity`) and the extra parameters
 (`model.model_kwargs`) — belongs to the model layer as well: the agent writes
 none of them. The file of the layer is the one place they live in.
+
+The routing (`model.routing`) and the review model (`model.review_model`) are
+the business of the agent, not of the layer: they are written to the file of
+the user, on the models page (see below).
 
 **The model layer.** The page says how the layer under it is doing: the
 version of the package (`model-access` on PyPI), the version of litellm under
@@ -206,6 +209,24 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 
 The second line goes straight to this page, and the terminal (`coder models`,
 `/models`) says the same address while the server runs.
+
+### The routing on the models page
+
+Below the table of the models is the routing: which model each purpose of the
+agent uses. The purposes are `main`, `cheap`, `strong`, `summarize`, `reflect`
+and `review`. Every row is a dropdown, and the choices are the configurations
+of the model layer — **only those may be chosen**, because a model the layer
+does not know is not one the agent may call. A routing that was written by
+hand to another model is still shown, marked as not a configuration of the
+layer, so that it is not lost silently.
+
+The last row is the model of the review: the model that reads the work of the
+agent. The routing of the purpose `review` wins over it; without both, the
+model of the session reviews.
+
+The routing is the business of the agent, so it is written to the file of the
+user (`~/.coderagent/config.yaml`), not to the file of the layer. The next
+session reads it.
 
 ### The skills page (`/skills`)
 
@@ -402,6 +423,8 @@ do not ask for the header — they start nothing.
 | GET | `/api/config/model/status` | The state of the model layer: the versions, the keys, the files |
 | GET | `/api/config/models` | The configurations of the model layer, and the one in effect |
 | PUT | `/api/config/model/active` | Make one of the configurations the one in effect |
+| GET | `/api/config/routing` | The routing of the purposes, and the models it may choose from |
+| PUT | `/api/config/routing` | Write the routing of the purposes to the user file |
 | GET | `/lang/{language}` | The language of the pages, remembered in a cookie |
 | GET | `/api/i18n/{language}` | The strings of a language, for a browser that switches without a reload |
 | PUT | `/api/config/permissions` | Write the permission settings to the user file |

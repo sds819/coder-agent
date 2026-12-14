@@ -413,6 +413,30 @@ def put_active_model(body: dict, request: Request, _: None = Depends(require_cli
     return config_api.models_view(request.app.state.cwd)
 
 
+@router.get("/config/routing")
+def get_routing(request: Request) -> dict[str, Any]:
+    """The routing of the purposes, and the models it may choose from."""
+    return config_api.routing_view(request.app.state.cwd)
+
+
+@router.put("/config/routing")
+def put_routing(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
+    """The routing of the purposes, written to the user level configuration file.
+
+    Only the configurations of the model layer may be chosen: a model the layer
+    does not know is not one the agent may call.
+    """
+    cwd = request.app.state.cwd
+    view = config_api.routing_view(cwd)
+    routing = body.get("routing")
+    routing = routing if isinstance(routing, dict) else {}
+    try:
+        writer.write_user_routing(routing, str(body.get("review_model") or ""), view["models"])
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    return config_api.routing_view(cwd)
+
+
 @router.put("/config/permissions")
 def put_permissions(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
     """Write the permission settings to the user level configuration file."""
