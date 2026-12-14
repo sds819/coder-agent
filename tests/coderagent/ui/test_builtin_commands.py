@@ -203,34 +203,24 @@ def test_the_thinking_budget_is_shown_and_survives_a_switch_of_the_model(tmp_pat
     assert context.loop.model.backend.model_kwargs["reasoning_effort"] == "high"
 
 
-def test_the_settings_of_the_model_are_set(tmp_path):
+def test_the_settings_of_the_model_are_the_business_of_the_layer(tmp_path):
+    """The settings of a model are written by the model layer, not by the terminal."""
     context, output = _context(tmp_path)
 
     _run(context, output, "/model name=other/model base=https://api.example.com/v1 key=sk-secret retries=4")
 
-    assert context.config.model.model_name == "other/model"
-    assert context.config.model.api_base == "https://api.example.com/v1"
-    assert context.config.model.api_key == "sk-secret"
-    assert context.config.model.max_retries == 4
-    assert context.loop.model.backend.model_name == "other/model"
-    """The backend of the session is built again: the model changed."""
-
-
-def test_a_setting_that_does_not_exist_is_refused(tmp_path):
-    context, output = _context(tmp_path)
-
-    assert "Unknown setting 'colour'" in _run(context, output, "/model colour=blue")
     assert context.config.model.model_name == ""
+    assert "model-access web" in _run(context, output, "/model name=other/model")
 
 
-def test_the_model_is_written_to_the_file_of_the_layer(tmp_path):
-    """The settings of a model live in the file of the layer, not in the file of the user."""
+def test_the_model_is_not_written_to_the_file_of_the_layer(tmp_path):
+    """The agent writes no settings of a model: the file of the layer stays as it is."""
     context, output = _context(tmp_path)
     context.config.model.model_name = "other/model"
 
     _run(context, output, "/model --save")
 
-    assert "other/model" in settings_path().read_text(encoding="utf-8")
+    assert not settings_path().exists()
 
 
 def test_the_model_of_the_session_is_tried_out(tmp_path):

@@ -248,13 +248,12 @@ def test_the_response_has_no_layers_of_the_configuration(make_client):
 # -- the writing of the settings --------------------------------------------
 
 
-def test_the_settings_of_the_model_are_written_to_the_file_of_the_layer(make_client):
-    """The command line and the terminal interface write to the file of the layer."""
+def test_the_agent_writes_no_settings_of_a_model(make_client):
+    """The layer writes the settings of a model: the agent writes none of them."""
     writer.write_user_model({"model_name": "deepseek/deepseek-flash", "api_key": "sk-secret-value"})
 
-    assert _layer_file()["model_name"] == "deepseek/deepseek-flash"
-    assert _layer_file()["api_key"] == "sk-secret-value"
-    assert "model" not in _user_file()
+    assert _layer_file() == {}
+    assert "model_name" not in _user_file().get("model", {})
 
 
 def test_the_settings_of_the_agent_are_written_to_the_file_of_the_user(make_client):

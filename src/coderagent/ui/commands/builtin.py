@@ -71,15 +71,10 @@ def _line(name: str, description: str, usage: str) -> str:
     return f"{line}  {usage}" if usage else line
 
 
-MODEL_SETTINGS = ("name", "base", "key", "retries")
-"""The settings of the model that `/model` can set."""
-
-
 def _model(context: CommandContext, argument: str) -> None:
     from models_access import settings
     from models_access.config import settings_path
 
-    from coderagent.config import writer
     from coderagent.models import check
 
     argument = argument.strip()
@@ -94,58 +89,15 @@ def _model(context: CommandContext, argument: str) -> None:
         )
         return
     if argument == "--test":
-        """The try-out and the saving are two steps: the try-out writes nothing."""
+        """The try-out writes nothing: it only says whether the model answers."""
         report = check.test_connection(settings.effective_of(context.config.model, {}))
         context.say(check.report_text(report))
         return
-    if argument == "--save":
-        path = writer.write_user_model(_model_payload(context.config.model))
-        context.say(f"Wrote {path}")
-        return
     if "=" in argument:
-        _set_model(context, argument)
+        """The settings of a model are the business of the model layer."""
+        context.say("The settings of a model are written by the model layer: `model-access web`.")
         return
     context.config.model.model_name = argument
-    _rebuild_model(context)
-    context.say(f"model: {context.loop.model.backend.model_name}")
-
-
-def _model_payload(model) -> dict:
-    """The settings of the session, as they are written down."""
-    payload = {
-        "model_name": model.model_name,
-        "api_base": model.api_base,
-        "max_retries": model.max_retries,
-    }
-    if model.api_key:
-        payload["api_key"] = model.api_key
-    return payload
-
-
-def _set_model(context: CommandContext, argument: str) -> None:
-    """Set the settings of the session: `/model name=gpt-4o base=https://… key=sk-… retries=3`."""
-    from models_access.settings import api_base_of
-
-    values = {}
-    for part in argument.split():
-        key, _, value = part.partition("=")
-        values[key.strip()] = value.strip()
-    unknown = [key for key in values if key not in MODEL_SETTINGS]
-    if unknown:
-        context.say(f"Unknown setting '{unknown[0]}'. Use one of: {', '.join(MODEL_SETTINGS)}.")
-        return
-    if "retries" in values and not values["retries"].isdigit():
-        context.say(f"'{values['retries']}' is not a number of retries.")
-        return
-    model = context.config.model
-    if "name" in values:
-        model.model_name = values["name"]
-    if "base" in values:
-        model.api_base = api_base_of(values["base"])
-    if "key" in values:
-        model.api_key = values["key"]
-    if "retries" in values:
-        model.max_retries = int(values["retries"])
     _rebuild_model(context)
     context.say(f"model: {context.loop.model.backend.model_name}")
 

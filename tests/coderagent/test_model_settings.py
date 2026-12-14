@@ -33,24 +33,22 @@ def _layer_file() -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def test_the_settings_are_written_to_the_file_of_the_layer(tmp_path):
-    (tmp_path / ".coderagent").mkdir()
-    (tmp_path / ".coderagent" / "config.yaml").write_text("model:\n  model_name: other/model\n", encoding="utf-8")
+def test_the_agent_writes_no_settings_of_a_model():
+    """The settings of a model belong to the layer: the agent writes none of them."""
+    layer_config.write({"model_name": "other/model"})
 
-    path = writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
+    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
 
-    assert path == model_home() / "settings.yaml"
-    assert _layer_file()["model_name"] == "deepseek/deepseek-flash"
-    assert "deepseek" not in (tmp_path / ".coderagent" / "config.yaml").read_text(encoding="utf-8")
-    """The project level file is never written: it is in the repository."""
+    assert _layer_file()["model_name"] == "other/model"
+    assert "model_name" not in _user_file().get("model", {})
 
 
-def test_the_file_of_the_user_keeps_the_sections_that_are_not_about_the_model(tmp_path):
+def test_the_file_of_the_user_keeps_the_sections_that_are_not_about_the_model():
     user_file = config_home() / "config.yaml"
     user_file.parent.mkdir(parents=True, exist_ok=True)
     user_file.write_text("agent:\n  max_turns: 7\n", encoding="utf-8")
 
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
+    writer.write_user_model({"routing": {"cheap": "other/model"}})
 
     assert _user_file()["agent"]["max_turns"] == 7
 
@@ -60,55 +58,17 @@ def test_the_settings_of_the_layer_win_over_the_file_of_the_user(tmp_path):
     user_file.parent.mkdir(parents=True, exist_ok=True)
     user_file.write_text("model:\n  model_name: other/model\n", encoding="utf-8")
 
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
 
     assert settings.model_view(tmp_path)["model_name"] == "deepseek/deepseek-flash"
 
 
-def test_a_setting_that_is_the_default_is_not_written():
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash", "max_retries": 3, "set_cache_control": None})
-
-    assert _layer_file() == {"model_name": "deepseek/deepseek-flash"}
-    """The default may change: the user who never touched it must get the new one."""
-
-
-def test_an_empty_key_removes_the_key():
-    writer.write_user_model({"api_key": "sk-secret-value"})
-
-    writer.write_user_model({"api_key": ""})
-
-    assert "api_key" not in _layer_file()
-
-
-def test_a_key_that_is_not_given_keeps_the_one_that_is_set():
-    writer.write_user_model({"api_key": "sk-secret-value"})
-
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
-
-    assert _layer_file()["api_key"] == "sk-secret-value"
-
-
-def test_a_model_that_does_not_work_is_written_all_the_same():
-    """The write never calls the model: a setting to fix later is worth writing down."""
-    writer.write_user_model({"model_name": "not-a-real-provider/nope"})
-
-    assert _layer_file()["model_name"] == "not-a-real-provider/nope"
-
-
 def test_the_routing_stays_in_the_file_of_the_user():
     """The routing of the purposes belongs to the agent, not to the layer."""
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash", "routing": {"cheap": "other/model"}})
+    writer.write_user_model({"routing": {"cheap": "other/model"}})
 
     assert _user_file()["model"]["routing"] == {"cheap": "other/model"}
     assert "routing" not in _layer_file()
-
-
-def test_the_path_that_is_given_is_the_file_of_the_layer():
-    """Two files are written: the path that is given is the one of the model."""
-    path = writer.write_user_model({"model_name": "deepseek/deepseek-flash", "routing": {"cheap": "other/model"}})
-
-    assert path == model_home() / "settings.yaml"
-    assert _user_file()["model"]["routing"] == {"cheap": "other/model"}
 
 
 def test_the_path_that_is_given_is_the_file_of_the_user():
@@ -126,7 +86,7 @@ def test_what_a_model_takes_is_written_to_the_user_file():
 
 
 def test_what_a_model_takes_is_added_to_the_settings_that_are_there():
-    writer.write_user_model({"model_name": "openai/MiniMax-M3"})
+    layer_config.write({"model_name": "openai/MiniMax-M3"})
     writer.write_user_capability("openai/MiniMax-M3", "image", False)
 
     model = _user_file()["model"]
@@ -153,7 +113,7 @@ def test_the_view_shows_the_settings_of_the_page(tmp_path):
 
 
 def test_the_view_says_the_provider_that_is_written_in_the_name(tmp_path):
-    writer.write_user_model({"model_name": "openai/MiniMax-M2.7"})
+    layer_config.write({"model_name": "openai/MiniMax-M2.7"})
 
     view = settings.model_view(tmp_path)
 
@@ -164,43 +124,12 @@ def test_the_view_says_the_provider_that_is_written_in_the_name(tmp_path):
 
 
 def test_the_view_says_that_no_provider_is_written_in_the_name(tmp_path):
-    writer.write_user_model({"model_name": "MiniMax-M2.7"})
+    layer_config.write({"model_name": "MiniMax-M2.7"})
 
     view = settings.model_view(tmp_path)
 
     assert view["name_provider"] == ""
     assert view["model_part"] == "MiniMax-M2.7"
-
-
-def test_the_provider_and_the_model_are_put_together():
-    """The page has two fields: the backend joins them."""
-    writer.write_user_model({"provider": "openai", "model_name": "MiniMax-M2.7"})
-
-    assert _layer_file()["model_name"] == "openai/MiniMax-M2.7"
-
-
-def test_the_provider_that_is_chosen_wins_over_the_one_that_is_written():
-    writer.write_user_model({"provider": "anthropic", "model_name": "openai/MiniMax-M2.7"})
-
-    assert _layer_file()["model_name"] == "anthropic/MiniMax-M2.7"
-
-
-def test_a_name_without_a_provider_is_not_given_one():
-    writer.write_user_model({"provider": "", "model_name": "MiniMax-M2.7"})
-
-    assert _layer_file()["model_name"] == "MiniMax-M2.7"
-
-
-def test_an_alias_keeps_its_own_name(tmp_path):
-    """The file of the aliases knows the model by that name: the provider does not change it."""
-    aliases = tmp_path / "litellm_config.yaml"
-    aliases.write_text(
-        "model_list:\n  - model_name: my-alias\n    litellm_params:\n      model: openai/MiniMax-M2.7\n",
-        encoding="utf-8",
-    )
-    writer.write_user_model({"provider": "anthropic", "model_name": "my-alias", "litellm_config": str(aliases)})
-
-    assert _layer_file()["model_name"] == "my-alias"
 
 
 def test_the_try_out_uses_the_provider_that_is_chosen(tmp_path):
@@ -211,7 +140,7 @@ def test_the_try_out_uses_the_provider_that_is_chosen(tmp_path):
 
 def test_the_view_says_the_provider_and_where_the_key_comes_from(tmp_path, monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-env-value")
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
 
     view = settings.model_view(tmp_path)
 

@@ -6,6 +6,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from models_access import config as layer_config
 from models_access.config import settings_path
 from typer.testing import CliRunner
 
@@ -117,24 +118,27 @@ def test_the_model_command_shows_the_settings(tmp_path, monkeypatch):
     """The settings of a model live in the file of the layer."""
 
 
-def test_the_model_command_writes_the_settings(tmp_path, monkeypatch):
+def test_the_model_command_writes_nothing(tmp_path, monkeypatch):
+    """The settings of a model are the business of the model layer."""
     monkeypatch.delenv("MSWEA_MODEL_NAME", raising=False)
 
     result = _model("--name", "deepseek/deepseek-flash", tmp_path=tmp_path)
 
-    assert result.exit_code == 0
-    assert "deepseek/deepseek-flash" in settings_path().read_text(encoding="utf-8")
+    assert result.exit_code != 0
+    assert not settings_path().exists()
 
 
 def test_the_try_out_fails_and_writes_nothing(tmp_path, monkeypatch):
     """The try-out and the writing are two steps: the try-out writes nothing."""
     monkeypatch.delenv("MSWEA_MODEL_NAME", raising=False)
+    layer_config.write({"model_name": "not-a-real-provider/nope"})
+    before = settings_path().read_text(encoding="utf-8")
 
-    result = _model("--test", "--name", "not-a-real-provider/nope", tmp_path=tmp_path)
+    result = _model("--test", tmp_path=tmp_path)
 
     assert result.exit_code == 1
     assert "error" in result.output
-    assert not settings_path().exists()
+    assert settings_path().read_text(encoding="utf-8") == before
 
 
 def test_the_answer_fits_the_schema(tmp_path, monkeypatch):

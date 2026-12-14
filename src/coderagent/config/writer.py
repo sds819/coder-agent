@@ -5,15 +5,15 @@ never calls the model: a configuration that does not work yet is worth writing
 down, to be fixed later.
 
 The settings of a model do not live here: the model layer keeps them in a
-file of its own. What is written here is what the agent does with a model —
-the routing of the purposes — and the permissions.
+file of its own, and the agent writes none of them. What is written here is
+what the agent does with a model — the routing of the purposes — and the
+permissions.
 """
 
 from pathlib import Path
 from typing import Any
 
 import yaml
-from models_access import config as layer_config
 
 from coderagent.config.loader import DEFAULTS_PATH
 from coderagent.config.schema import PURPOSES, ModelConfig, PermissionConfig, check_routing_rule
@@ -25,20 +25,6 @@ PERMISSION_MODES = [mode.value for mode in PermissionMode]
 
 PERMISSION_FIELDS = ("mode", "deny_paths", "include_dirs", "network")
 """The permission settings that live directly under `permissions:`."""
-
-LAYER_FIELDS = (
-    "provider",
-    "model_name",
-    "litellm_config",
-    "api_base",
-    "api_key",
-    "max_retries",
-    "set_cache_control",
-    "reasoning_effort",
-    "verbosity",
-    "model_kwargs",
-)
-"""The settings of the model that belong to the layer: they are written to its file."""
 
 AGENT_FIELDS = ("review_model", "routing", "routing_rules")
 """The settings of the model that belong to the agent: they stay in the file of the user."""
@@ -137,27 +123,17 @@ def write_user_permissions(payload: dict) -> Path:
 
 
 def write_user_model(payload: dict) -> Path:
-    """The settings of the model, written down.
+    """The settings of the model that belong to the agent, written down.
 
-    The layer keeps the settings of a model in a file of its own: the name,
-    the address, the key and the parameters of the call. What the agent does
-    with a model — the routing of the purposes — is the agent's own business
-    and stays in the file of the user.
+    The settings of a model itself live in the file of the layer: the agent
+    writes none of them. What the agent does with a model — the routing of the
+    purposes — is the agent's own business and stays in the file of the user.
 
     The project level file is never written: it is in the repository. The
     sections of the file of the user that are not about the model are kept as
     they are.
     """
-    layer = {key: value for key, value in payload.items() if key in LAYER_FIELDS}
-    agent = {key: value for key, value in payload.items() if key in AGENT_FIELDS}
-    path = layer_config.write(layer) if layer else layer_config.settings_path()
-    """The path of the file the settings of the model are in."""
-    if agent:
-        """The routing of the agent goes to the file of the user."""
-        agent_path = _write_agent_model(agent)
-        if not layer:
-            path = agent_path
-    return path
+    return _write_agent_model({key: value for key, value in payload.items() if key in AGENT_FIELDS})
 
 
 def _write_agent_model(payload: dict) -> Path:
