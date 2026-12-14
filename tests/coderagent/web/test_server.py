@@ -90,3 +90,18 @@ def test_a_port_that_is_taken_is_reported(capsys):
             check_address("127.0.0.1", port)
 
     assert "cannot listen on 127.0.0.1:" in capsys.readouterr().err
+
+
+def test_the_page_says_how_a_turn_is_shown(make_client):
+    """The browser folds the steps of a turn into one line each."""
+    page = make_client().get("/")
+
+    assert "window.SETTINGS = { dense: true };" in page.text
+    assert "dense-toggle" in page.text
+
+
+def test_the_steps_of_a_turn_may_stay_whole(make_client):
+    """The configuration of the agent says it."""
+    page = make_client(project_config="ui:\n  dense: false\n").get("/")
+
+    assert "window.SETTINGS = { dense: false };" in page.text

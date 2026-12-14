@@ -29,3 +29,12 @@ def test_the_reason_a_turn_ended_is_an_item():
     items = normalize(_event(EventType.TURN_END, {"stop_reason": "max_turns", "calls": 100, "error": ""}))
 
     assert items[0] == {"kind": "turn_stopped", "stop_reason": "max_turns", "calls": 100, "error": ""}
+
+
+def test_a_message_of_the_user_is_not_one_the_agent_wrote_to_itself():
+    """The browser tells the two apart: one of them is a step of the turn."""
+    sent = normalize(_event(EventType.USER_MESSAGE, {"content": "fix it"}))
+    injected = normalize(_event(EventType.USER_MESSAGE, {"content": "try again", "injected": True}))
+
+    assert sent[0]["injected"] is False
+    assert injected[0]["injected"] is True

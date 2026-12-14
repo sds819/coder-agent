@@ -33,6 +33,8 @@ def normalize(event: Event) -> list[dict]:
                 "text": text_of(content),
                 "original": payload.get("original", ""),
                 "images": images_of(content),
+                # the agent told itself to try again: the user did not send a turn
+                "injected": bool(payload.get("injected")),
             }
         ]
     if event.type == EventType.ASSISTANT_MESSAGE:

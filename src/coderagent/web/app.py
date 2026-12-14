@@ -119,6 +119,8 @@ def create_app(
                 "strings": STRINGS[language],
                 "dots": list(FRAMES),
                 "theme": theme_of(request),
+                # the steps of a turn fold into one line each
+                "dense": config.ui.dense,
                 # the dots that say the agent is working: the same as in the terminal
             },
         )

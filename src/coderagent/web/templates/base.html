@@ -32,6 +32,7 @@
   {% block content %}{% endblock %}
   <script>window.STRINGS = {{ strings | tojson }};</script>
   <script>window.DOT_FRAMES = {{ dots | tojson }};</script>
+  <script>window.SETTINGS = { dense: {{ 'true' if dense else 'false' }} };</script>
   <script src="/static/app.js"></script>
 </body>
 </html>

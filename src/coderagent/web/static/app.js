@@ -44,6 +44,7 @@ const state = {
   stream: null,
   cards: {},
   assistant: null,
+  answer: null,
   current: null,
   stick: true,
   attention: null,
@@ -53,6 +54,7 @@ const state = {
   workingTimer: null,
   sessions: [],
   sessionsOpen: false,
+  dense: (window.SETTINGS || {}).dense !== false,
 };
 
 function el(tag, className, text) {
@@ -170,6 +172,80 @@ function bubble(className, text) {
   return node;
 }
 
+// -- the steps of a turn ----------------------------------------------------
+
+const DENSE_KEY = "coder_dense";
+/* The choice of the visitor: the steps of a turn are folded, or shown whole. */
+
+/* The first line of a text: the whole of it waits for the mouse. */
+function headOf(text) {
+  const row = (text || "").split("\n").find((line) => line.trim());
+  return row ? row.trim() : "";
+}
+
+/* A node that is a step of the turn keeps the whole of it, so that it can be
+   opened again. The class `step` says what it is: the answer of the agent is
+   not a step, and stays whole. */
+function markStep(node, full, folded) {
+  node.dataset.full = full;
+  node.dataset.folded = folded;
+  node.classList.add("step");
+  if (state.dense) foldStep(node);
+}
+
+function foldStep(node) {
+  if (!node.dataset.full) return;
+  node.textContent = node.dataset.folded;
+  node.classList.add("folded");
+}
+
+function unfoldStep(node) {
+  if (!node.dataset.full) return;
+  node.textContent = node.dataset.full;
+  node.classList.remove("folded");
+}
+
+/* A click opens what is folded. */
+function openOnClick(node) {
+  node.onclick = () => {
+    if (node.classList.contains("folded")) unfoldStep(node);
+  };
+}
+
+/* The output of a tool is folded into one line of it. */
+function foldedOutput(text) {
+  const rows = (text || "").replace(/\s+$/, "").split("\n");
+  if (rows.length <= 1) return rows[0] || "";
+  return `▸ ${t("lines", { count: rows.length })}`;
+}
+
+/* The last thing the agent said is a step as soon as it goes on with the turn:
+   a tool is called, the agent speaks again, or it tells itself to try again. */
+function foldAnswer() {
+  const node = state.answer;
+  if (!node) return;
+  const full = node.textContent || "";
+  if (!full.trim()) return;
+  markStep(node, full, `${headOf(full)}…`);
+}
+
+/* The steps of the conversation are folded, or shown whole. */
+function setDense(dense) {
+  state.dense = dense;
+  localStorage.setItem(DENSE_KEY, dense ? "1" : "0");
+  for (const node of document.querySelectorAll("#messages .step")) {
+    if (dense) foldStep(node);
+    else unfoldStep(node);
+  }
+  showDense();
+}
+
+function showDense() {
+  const button = document.getElementById("dense-toggle");
+  if (!button) return;
+  button.textContent = state.dense ? t("unfold_steps") : t("fold_steps");
+}
+
 /* The sign that the agent is still working: the dots grow and shrink. */
 function showWorking() {
   if (state.working) return;
@@ -199,6 +275,11 @@ function toolCard(item) {
   const body = el("div", "body", DOT_FRAMES[0]);
   card.appendChild(body);
   target().appendChild(card);
+  /* The output of the tool is a step of the turn: it opens with a click. */
+  openOnClick(body);
+  header.onclick = () => {
+    if (body.classList.contains("folded")) unfoldStep(body);
+  };
   let step = 0;
   /* The tool is running: the dots grow and shrink until it is done. */
   card.timer = setInterval(() => {
@@ -218,11 +299,14 @@ function fillTool(card, item) {
   const body = card.querySelector(".body");
   body.className = `body ${item.is_error ? "bad" : "ok"}`;
   if (item.diff) {
+    /* The diff of a change is always shown: it is what the tool was for. */
     body.innerHTML = "";
     body.appendChild(diffView(item.diff));
-  } else {
-    body.textContent = item.content || "";
+    return;
   }
+  const text = item.content || "";
+  body.textContent = text;
+  markStep(body, text, foldedOutput(text));
   /* the output of a tool can be long: the view follows it */
   scrollToBottom();
 }
@@ -288,6 +372,13 @@ function renderTodos(todos) {
 function render(item) {
   switch (item.kind) {
     case "user_message": {
+      if (item.injected) {
+        /* The agent told itself to try again: the turn goes on, and what it
+           said before is a step. */
+        foldAnswer();
+        bubble("separator", item.content || "");
+        break;
+      }
       foldTurn();
       const original = item.original || "";
       const node = bubble("user", original || item.text || item.content);
@@ -304,28 +395,33 @@ function render(item) {
         scrollToBottom();
       }
       state.assistant = null;
+      state.answer = null;
       break;
     }
     case "assistant_message": {
       const content = item.content || "";
       hideWorking();
-      if (state.assistant) {
+      let node = state.assistant;
+      if (node) {
         /* the answer was streamed into this bubble; the message is the whole of it */
-        state.assistant.textContent = content;
+        node.textContent = content;
         state.assistant = null;
-        scrollToBottom();
-        break;
+      } else {
+        node = bubble("assistant", content);
       }
-      bubble("assistant", content);
-      state.assistant = null;
+      openOnClick(node);
+      state.answer = node;
+      scrollToBottom();
       break;
     }
     case "text_delta": {
       hideWorking();
       if (!state.assistant) {
         state.assistant = bubble("assistant", "");
+        openOnClick(state.assistant);
       }
       state.assistant.textContent += item.content;
+      state.answer = state.assistant;
       scrollToBottom();
       break;
     }
@@ -334,6 +430,8 @@ function render(item) {
       break;
     case "tool_call":
       hideWorking();
+      /* the agent goes on with the turn: what it said before is a step */
+      foldAnswer();
       state.cards[item.tool_call_id] = toolCard(item);
       break;
     case "tool_result":
@@ -557,6 +655,7 @@ async function openSession(id) {
   state.seq = 0;
   state.cards = {};
   state.assistant = null;
+  state.answer = null;
   state.current = null;
   state.attention = null;
   state.stick = true;
@@ -1275,6 +1374,12 @@ function wire() {
     };
   }
 
+  const denseButton = document.getElementById("dense-toggle");
+  if (denseButton) {
+    denseButton.onclick = () => setDense(!state.dense);
+  }
+  showDense();
+
   const listButton = document.getElementById("list-files");
   if (listButton) {
     listButton.onclick = () => {
@@ -1561,6 +1666,10 @@ async function start() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  /* The choice of the visitor about the steps of a turn is remembered in the
+     browser: it wins over the one the configuration says. */
+  const savedDense = localStorage.getItem(DENSE_KEY);
+  if (savedDense !== null) state.dense = savedDense === "1";
   /* The language of the visitor is remembered in the browser: it wins over the
      one the server rendered, so a refresh does not change it back. */
   const saved = localStorage.getItem(LANGUAGE_KEY);
