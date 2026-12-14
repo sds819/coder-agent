@@ -150,6 +150,15 @@ def create_app(
         """The page where the skills are looked at and installed."""
         return page(request, "skills.html")
 
+    @app.get("/models")
+    def models(request: Request):
+        """The page where the configurations of the model layer are chosen.
+
+        The layer keeps them in a file of its own: this page says which one is
+        in effect, and writes the choice there.
+        """
+        return page(request, "models.html")
+
     @app.get("/api/i18n/{language}")
     def strings_of(language: str):
         """The strings of a language, for a browser that switches without a reload."""

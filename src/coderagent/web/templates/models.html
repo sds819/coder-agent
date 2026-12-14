@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}coder — {{ strings.title_models }}{% endblock %}
+{% block content %}
+<main class="page" id="models-page">
+  <h1>{{ strings.models_heading }}</h1>
+  <p class="note">{{ strings.models_note | safe }}</p>
+  <p class="note">{{ strings.models_file }} <span id="models-file"></span></p>
+  <table class="models">
+    <thead>
+      <tr><th>{{ strings.column_name }}</th><th>{{ strings.column_model }}</th><th>{{ strings.column_address }}</th><th>{{ strings.column_key }}</th><th>{{ strings.column_state }}</th><th></th></tr>
+    </thead>
+    <tbody id="models-list"></tbody>
+  </table>
+  <p class="note" id="models-message"></p>
+</main>
+{% endblock %}

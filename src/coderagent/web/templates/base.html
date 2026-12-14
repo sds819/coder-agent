@@ -12,6 +12,7 @@
     <nav>
       <a href="/" class="{% if path == '/' %}active{% endif %}">{{ strings.nav_chat }}</a>
       <a href="/skills" class="{% if path.startswith('/skills') %}active{% endif %}">{{ strings.nav_skills }}</a>
+      <a href="/models" class="{% if path.startswith('/models') %}active{% endif %}">{{ strings.nav_models }}</a>
       <a href="/settings" class="{% if path.startswith('/settings') %}active{% endif %}">{{ strings.nav_settings }}</a>
     </nav>
     <span class="spacer"></span>

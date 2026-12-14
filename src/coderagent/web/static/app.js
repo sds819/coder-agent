@@ -1431,6 +1431,53 @@ async function startSettings() {
   };
 }
 
+// -- the models ------------------------------------------------------------
+
+function showModels(data) {
+  // The configurations of the layer: the one in effect is marked.
+  const body = document.getElementById("models-list");
+  if (!body) return;
+  document.getElementById("models-file").textContent = data.path || "";
+  body.textContent = "";
+  for (const model of data.models || []) {
+    const row = body.insertRow();
+    for (const value of [model.name || "", model.model_name || "", model.api_base || "", layerKeyText(model)]) {
+      row.insertCell().textContent = value;
+    }
+    const cell = row.insertCell();
+    if (model.active) {
+      cell.className = "state ok";
+      cell.textContent = t("model_in_effect");
+    } else {
+      const [mark, kind] = layerStateText(model);
+      cell.className = `state ${kind}`;
+      cell.textContent = mark;
+    }
+    const action = row.insertCell();
+    if (!model.active) {
+      const button = el("button", "", t("model_use"));
+      button.onclick = () => activateModel(model.name);
+      action.appendChild(button);
+    }
+  }
+}
+
+async function activateModel(name) {
+  // The choice goes into the file of the layer: the next session reads it.
+  const note = document.getElementById("models-message");
+  try {
+    const data = await api("/api/config/model/active", { method: "PUT", body: { name } });
+    showModels(data);
+    note.textContent = t("model_chosen", { name });
+  } catch (error) {
+    note.textContent = t("error", { message: error.message });
+  }
+}
+
+async function startModels() {
+  showModels(await api("/api/config/models"));
+}
+
 async function start() {
   wire();
   await loadCommands().catch(() => {});
@@ -1454,4 +1501,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (document.getElementById("messages")) start();
   if (document.getElementById("permissions-form")) startSettings();
   if (document.getElementById("skills-page")) startSkills();
+  if (document.getElementById("models-page")) startModels();
 });

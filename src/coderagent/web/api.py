@@ -21,7 +21,7 @@ from coderagent.core.content import check_image
 from coderagent.core.session import session_priced
 from coderagent.core.subagent import effective_turns, load_subagents
 from coderagent.core.telemetry import collect
-from coderagent.models import settings
+from coderagent.models import layer, settings
 from coderagent.tools.permissions import ApprovalDecision, PermissionMode
 from coderagent.ui.commands import COMMANDS, load_builtins
 from coderagent.ui.widgets.diff_view import make_diff
@@ -395,6 +395,22 @@ def get_config(request: Request) -> dict[str, Any]:
 def get_model_status(request: Request) -> dict[str, Any]:
     """The state of the model layer: the versions, the keys, the files."""
     return config_api.model_status_view(request.app.state.cwd)
+
+
+@router.get("/config/models")
+def get_models(request: Request) -> dict[str, Any]:
+    """The configurations of the model layer: the ones there are, and the one in effect."""
+    return config_api.models_view(request.app.state.cwd)
+
+
+@router.put("/config/model/active")
+def put_active_model(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
+    """Make one of the configurations the one in effect: the file of the layer says so."""
+    try:
+        layer.activate(str(body.get("name") or ""))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    return config_api.models_view(request.app.state.cwd)
 
 
 @router.put("/config/permissions")

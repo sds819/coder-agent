@@ -8,6 +8,7 @@ tries them out. The state of that layer is `models_access.diagnose`.
 from pathlib import Path
 from typing import Any
 
+from models_access.config import settings_path
 from models_access.diagnose import status
 from models_access.provider import PROVIDERS
 
@@ -39,6 +40,22 @@ def model_status_view(cwd: Path) -> dict[str, Any]:
     the key of the model comes from. The key itself is not in there.
     """
     return status(load_config([], cwd=cwd).model)
+
+
+def models_view(cwd: Path) -> dict[str, Any]:
+    """The configurations of the model layer, as the browser sees them.
+
+    The layer keeps them in a file of its own: the model in effect, and the
+    ones of its registry. The key of a model is never in here.
+    """
+    from coderagent.models import layer
+
+    model = load_config([], cwd=cwd).model
+    return {
+        "models": layer.configurations(model),
+        "active": layer.active_of(model),
+        "path": str(settings_path()),
+    }
 
 
 def permissions_view(cwd: Path, *, server_mode: str = "") -> dict[str, Any]:

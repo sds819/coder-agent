@@ -166,12 +166,14 @@ STRINGS: dict[str, dict[str, str]] = {
         "theme_dark": "Night",
         "nav_chat": "Chat",
         "nav_skills": "Skills",
+        "nav_models": "Models",
         "nav_settings": "Settings",
         "language_title": "the language you pick here wins over the region of your address",
         "no_session": "no session",
         "title_chat": "chat",
         "title_settings": "settings",
         "title_skills": "skills",
+        "title_models": "models",
         "sessions": "Sessions",
         "new_session": "New session",
         "files": "Files",
@@ -215,6 +217,16 @@ STRINGS: dict[str, dict[str, str]] = {
             "The models the layer knows: the one of the session first, then the ones of "
             "the registry. A key is never shown here either."
         ),
+        "models_heading": "The models",
+        "models_note": (
+            "The configurations of the model layer: the model in effect first, then the "
+            "ones of the registry of the layer. Choosing one writes the choice into the "
+            "file of the layer, and a new session picks it up. A key is never shown here."
+        ),
+        "models_file": "file:",
+        "model_use": "use this one",
+        "model_in_effect": "in effect",
+        "model_chosen": "{name} is the model in effect now.",
         "column_name": "Name",
         "column_model": "Model",
         "column_address": "Address",
@@ -361,12 +373,14 @@ STRINGS: dict[str, dict[str, str]] = {
         "theme_dark": "黑夜",
         "nav_chat": "聊天",
         "nav_skills": "技能",
+        "nav_models": "模型",
         "nav_settings": "设置",
         "language_title": "这里选的语言比地址所在的地区说了算",
         "no_session": "没有会话",
         "title_chat": "聊天",
         "title_settings": "设置",
         "title_skills": "技能",
+        "title_models": "模型",
         "sessions": "会话",
         "new_session": "新会话",
         "files": "文件",
@@ -405,6 +419,15 @@ STRINGS: dict[str, dict[str, str]] = {
         "layer_keys": "key：",
         "layer_models": "这一层认识的模型",
         "layer_models_note": ("这一层知道的模型：先是会话的那一个，然后是注册表里的那些。这里同样不显示 key。"),
+        "models_heading": "模型",
+        "models_note": (
+            "模型层有的配置：先是生效的那一个，然后是这一层注册表里的那些。"
+            "选一个就是把选择写进模型层的文件里，新会话读它。这里不显示 key。"
+        ),
+        "models_file": "文件：",
+        "model_use": "用这个",
+        "model_in_effect": "生效中",
+        "model_chosen": "{name} 现在是生效的模型。",
         "column_name": "名字",
         "column_model": "模型",
         "column_address": "地址",
