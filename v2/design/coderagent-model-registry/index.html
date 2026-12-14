@@ -2642,6 +2642,9 @@ agent 那边 <code>ModelConfig</code> 也是同一组字段外加三样 agent �
 </code></pre></div>
 <p>同一层里，两个地方写同一个模型 → 逐字段合并，后来的赢。
 所以这一层的文件压过用户的 <code>config.yaml</code>，profile 和命令行压过一切。</p>
+<p>模型的名字是唯一的例外：这一层的 <code>model_name</code> 是这一层默认的那个模型，
+用户文件里的 <code>model.model_name</code> 是用户选的那个——它可以是这一层的一个配置的
+名字。用户选了，就用用户选的；这一层的文件仍然管地址、key 和参数。</p>
 <p>这一层单独用（<code>pip install model-access</code>，没有 agent）的时候，
 注册表就在它自己的文件里；agent 的那一份对它是看不见的。</p>
 <p>agent 那边只多一个字段、一个入口：</p>

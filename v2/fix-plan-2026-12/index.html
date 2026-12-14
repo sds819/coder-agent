@@ -3013,10 +3013,18 @@ uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </
 <td>模型页第一行（会话那个模型）也能选：它不是一个配置，是模型本身，选它就是把模型层的文件写上它；没有配置生效时，标的就是会话那个模型</td>
 <td>本次</td>
 </tr>
+<tr>
+<td>M-10</td>
+<td>agent 不再写模型层的文件：选中的配置只把<strong>名字</strong>写进 agent 自己的文件（<code>model.model_name</code>），用模型的时候模型层把这个名字解析成模型、地址和 key；agent 自己的文件里写的名字压过层文件里的名字</td>
+<td>本次</td>
+</tr>
 </tbody>
 </table>
 <p><strong>边界</strong>：依赖的方向没有变，还是 agent → 包。agent 调的是包给它的接口
 （<code>config.read</code> / <code>config.write</code> / <code>diagnose.models_view</code>），包的格式它不写死。</p>
+<p><strong>M-10 之后</strong>：agent 写模型层的文件这件事没有了。agent 只写自己文件里的一个
+名字，层只读自己的文件：<code>config.read</code> 是唯一的入口，<code>config.write</code> agent 不再调。
+名字怎么变成参数，是层的事（<code>effective_for</code>），agent 只是把名字递过去。</p>
 
 
 

@@ -2579,10 +2579,16 @@ coder<span class="w"> </span>-m<span class="w"> </span>deepseek/deepseek-flash<s
 <blockquote>
 <p>内置默认值**。没配置时默认用 <code>anthropic/claude-sonnet-4-5</code>。</p>
 </blockquote>
+<p>只有模型的名字是例外：用户级文件里的 <code>model.model_name</code> 是用户选的那个
+（可以是模型层的一个配置的名字），它压过模型层文件里的名字；
+其余的参数——地址、key、附加参数——还是模型层的文件说了算。</p>
 <h3 id="model-write">把模型写下来</h3>
 <p>模型的设置不由 agent 写：它们住在模型层自己的文件里
 （<code>~/.model-access/settings.yaml</code>），写它们的是模型层（<code>model-access web</code>）。
 agent 读那个文件，把它当成自己配置里的一层。</p>
+<p>agent 只写一个东西：模型的名字（<code>~/.coderagent/config.yaml</code> 的 <code>model.model_name</code>）。
+那个名字可以是模型层的一个配置的名字——用模型的时候，模型层把它解析成模型、
+地址和 key。模型层的文件自己一个字节都不动。</p>
 <p>终端里能看，也能试：</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>model<span class="w">          </span><span class="c1"># 看现在的设置</span>
 coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">   </span><span class="c1"># 试试这些设置好不好使</span>

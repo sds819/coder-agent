@@ -2611,14 +2611,16 @@ answer of the last try-out of that model — green when it answered, red when it
 did not, gray when nobody tried it out.</p>
 <p>The agent
 reads that file as one more layer of its own configuration, so what is written
-there is what the next session uses.</p>
+there is what the next session uses — the settings of the model, not its name:
+the name is the choice of the agent, and it is in the file of the agent.</p>
 <p>The rest of the model — the thinking budget (<code>model.reasoning_effort</code>), the
 verbosity (<code>model.verbosity</code>) and the extra parameters
 (<code>model.model_kwargs</code>) — belongs to the model layer as well: the agent writes
 none of them. The file of the layer is the one place they live in.</p>
-<p>The routing (<code>model.routing</code>) and the review model (<code>model.review_model</code>) are
-the business of the agent, not of the layer: they are written to the file of
-the user, on the models page (see below).</p>
+<p>The name of the model (<code>model.model_name</code>), the routing (<code>model.routing</code>) and
+the review model (<code>model.review_model</code>) are the business of the agent, not of
+the layer: they are written to the file of the user, on the models page (see
+below).</p>
 <p><strong>The model layer.</strong> The page says how the layer under it is doing: the
 version of the package (<code>model-access</code> on PyPI), the version of litellm under
 it, the version of python, the file of the aliases, and which providers have a
@@ -2644,20 +2646,21 @@ next session on. The session you are in keeps the mode it has; use <code>/model
 &lt;name&gt;</code> to switch the model right away.</p>
 <h3 id="the-models-page-models">The models page (<code>/models</code>)</h3>
 <p>The configurations the model layer knows, and the one that is in effect.</p>
-<p>The table holds the model of the session first, then the models of the
-registry of the layer, with the model name, the address, the key (never the
-key itself: only whether there is one and where it comes from) and the state.
-The configuration that is in effect is marked.</p>
-<p><strong>Use this one</strong> makes a configuration the one in effect: the choice is
-written to the file of the layer, and the next session reads it. The key of
-another vendor is not carried over: a key belongs to its vendor, and the key
-of the environment of the new one is used instead.</p>
-<p>The first row is the model of the session. It is not a configuration — it is
-the model itself — but it may be chosen all the same: the file of the layer
-then names it, and the next session uses it even when this one was started
-with another model. When no configuration of the registry is the one in
-effect, the model of the session is the one in effect, and it is marked as
-such.</p>
+<p>The table holds the model of the layer first, then the models of the registry
+of the layer, with the model name, the address, the key (never the key itself:
+only whether there is one and where it comes from) and the state. The
+configuration that is in effect is marked.</p>
+<p><strong>Use this one</strong> makes a configuration the one in effect: its name is written
+to the file of the agent (<code>~/.coderagent/config.yaml</code>), and the layer resolves
+that name into the model, the address and the key when the model is called.
+The file of the layer is never written: the settings of a model belong to the
+layer.</p>
+<p>The first row is the model of the layer. It is not a configuration of the
+registry — it is the model itself — but it may be chosen all the same: the
+name of it goes into the file of the agent, and the next session uses it even
+when this one was started with another model. A name that the layer does not
+know is shown all the same, marked as not a configuration of the layer: it is
+the model the agent calls, and it is not lost silently.</p>
 <p>The address of the page is printed when the server starts:</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>web
 </code></pre></div>
