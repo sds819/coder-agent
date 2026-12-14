@@ -29,7 +29,7 @@ from models_access.settings import (
 )
 
 from coderagent.config.loader import load_config
-from coderagent.config.schema import ModelConfig
+from coderagent.config.schema import ModelConfig, cache_mode
 
 __all__ = [
     "api_base_of",
@@ -60,7 +60,7 @@ def backend_of(config: ModelConfig, name: str) -> LiteLLMBackend:
         litellm_config=resolved["litellm_config"],
         reasoning_effort=resolved["reasoning_effort"],
         max_retries=resolved["max_retries"],
-        set_cache_control=entry["set_cache_control"] if "set_cache_control" in entry else config.set_cache_control,
+        set_cache_control=cache_mode(entry.get("set_cache_control", config.set_cache_control)),
     )
 
 

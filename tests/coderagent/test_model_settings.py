@@ -230,6 +230,22 @@ def test_the_try_out_never_writes():
     assert not (model_home() / "settings.yaml").exists()
 
 
+def test_the_cache_control_of_the_layer_is_read_as_the_layer_writes_it(tmp_path):
+    """The layer writes a yes: the agent asks for a mode."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash", "set_cache_control": True})
+
+    assert load_config([], cwd=tmp_path).model.set_cache_control == "default_end"
+
+
+def test_the_backend_of_a_model_takes_the_cache_control_of_the_registry(tmp_path):
+    """The registry of the layer holds the mode of the marks: the backend wants it."""
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat", "set_cache_control": "default_end"})
+
+    backend = settings.backend_of(load_config([], cwd=tmp_path).model, "cheap")
+
+    assert backend.set_cache_control == "default_end"
+
+
 def test_the_registry_of_the_layer_reaches_the_settings_of_the_agent(tmp_path):
     layer_config.write_model("cheap", {"api_key": "sk-cheap"})
 

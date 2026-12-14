@@ -124,6 +124,19 @@ def check_condition(when: str) -> None:
         raise ValueError(f"'{value}' is not a number.") from None
 
 
+def cache_mode(value: Any) -> str | None:
+    """The mode of the marks of the cache: what the layer writes, read as a mode.
+
+    The layer writes a yes or a no, and the agent asks for a mode: a yes is
+    the mode the layer knows, a no is no mode at all.
+    """
+    if value is True:
+        return "default_end"
+    if value is False:
+        return None
+    return value
+
+
 def check_routing_rule(rule: dict) -> None:
     """Whether a routing rule is one the router can read. It raises when it is not.
 
@@ -199,6 +212,7 @@ class ModelConfig(BaseModel):
     """The model of a purpose: `main`, `cheap`, `summarize`, `reflect`, `strong`."""
     routing_rules: list[RoutingRuleConfig] = Field(default_factory=list)
     set_cache_control: str | None = None
+    """The marks of the cache: the mode of the layer, or nothing at all."""
     reasoning_effort: str = ""
     """How much the model thinks: minimal, low, medium, high. Empty is the default of the model."""
     verbosity: str = ""
@@ -217,6 +231,12 @@ class ModelConfig(BaseModel):
         if value and value not in EFFORTS:
             raise ValueError(f"unknown reasoning effort '{value}'. Use one of: {', '.join(EFFORTS)}.")
         return value
+
+    @field_validator("set_cache_control", mode="before")
+    @classmethod
+    def _a_mode_of_the_layer(cls, value: Any) -> Any:
+        """The layer writes a yes or a no: the agent reads a mode."""
+        return cache_mode(value)
 
     @field_validator("model_kwargs")
     @classmethod
