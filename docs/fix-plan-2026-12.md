@@ -767,6 +767,7 @@ uv run --locked --extra full pytest tests/coderagent/test_no_cycle.py
 |---|---|---|
 | M-1 | 层写的缓存标记是「是」或「不是」，agent 要的是模式：`cache_mode()` 把「是」读成 `default_end`，「不是」读成没有模式 | `4cbe55e8` |
 | M-2 | agent 一个模型字段都不写：`write_user_model()` 只写 agent 自己的（`review_model` / `routing` / `routing_rules`） | `4753323d` |
+| M-7 | 那个写模型设置的口子整个删掉：`write_user_model()` 没有了，路由和评审模型由用户自己写 | 本次 |
 | M-3 | `coder model` 和 `/model` 只看设置、换会话的模型、试试好不好使；`k=v` 的写法回一句话：设置是模型层写的 | `4cbe55e8` 之后 |
 | M-4 | 模型层的配置能列出来，也能选一个生效（`coderagent/models/layer.py`）：走层自己的 `write`，key 是谁家的就跟着谁 | `371440cb` |
 | M-5 | 网页上多一页 `/models`：列出全部配置，标出生效的那一个，「用这个」把它写进模型层的文件 | `3ab76261` |

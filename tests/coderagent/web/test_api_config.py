@@ -250,15 +250,15 @@ def test_the_response_has_no_layers_of_the_configuration(make_client):
 
 def test_the_agent_writes_no_settings_of_a_model(make_client):
     """The layer writes the settings of a model: the agent writes none of them."""
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash", "api_key": "sk-secret-value"})
+    writer.write_user_capability("deepseek/deepseek-flash", "image", True)
 
     assert _layer_file() == {}
     assert "model_name" not in _user_file().get("model", {})
 
 
 def test_the_settings_of_the_agent_are_written_to_the_file_of_the_user(make_client):
-    """The routing is the business of the agent: it stays in the file of the user."""
-    writer.write_user_model({"review_model": "anthropic/claude-sonnet-4-5"})
+    """What the agent knows of a model is its own business: it stays in the file of the user."""
+    writer.write_user_capability("deepseek/deepseek-flash", "image", True)
 
-    assert _user_file()["model"]["review_model"] == "anthropic/claude-sonnet-4-5"
+    assert _user_file()["model"]["capabilities"] == {"deepseek/deepseek-flash": {"image": True}}
     assert "model_name" not in _layer_file()

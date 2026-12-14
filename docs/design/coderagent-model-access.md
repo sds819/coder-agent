@@ -201,8 +201,8 @@ agent 通过包读它：`coderagent/config/loader.py` 把它当成自己配置�
 **agent 自己的东西留在 agent 那边**：路由（`routing` / `routing_rules`）、
 评审模型（`review_model`）、模型能接什么（`capabilities`）是 agent 的概念，
 这一层不该知道，它们继续待在 `~/.coderagent/config.yaml`。
-`coderagent/config/writer.py::write_user_model` 按这个分家：层里的字段交给包，
-agent 的字段写进自己的文件。
+agent 一个模型字段都不写：路由和评审模型由用户自己写进那个文件，
+`coderagent/config/writer.py` 只写权限和 `capabilities`。
 
 **谁写**：模型层的那一页（`model-access web`）写的是这一层的文件。agent
 **一个模型参数都不写**：终端的 `coder model` 和 `/model` 只看设置、换会话的模型、

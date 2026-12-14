@@ -37,7 +37,7 @@ def test_the_agent_writes_no_settings_of_a_model():
     """The settings of a model belong to the layer: the agent writes none of them."""
     layer_config.write({"model_name": "other/model"})
 
-    writer.write_user_model({"model_name": "deepseek/deepseek-flash"})
+    writer.write_user_capability("deepseek/deepseek-flash", "image", True)
 
     assert _layer_file()["model_name"] == "other/model"
     assert "model_name" not in _user_file().get("model", {})
@@ -48,7 +48,7 @@ def test_the_file_of_the_user_keeps_the_sections_that_are_not_about_the_model():
     user_file.parent.mkdir(parents=True, exist_ok=True)
     user_file.write_text("agent:\n  max_turns: 7\n", encoding="utf-8")
 
-    writer.write_user_model({"routing": {"cheap": "other/model"}})
+    writer.write_user_capability("deepseek/deepseek-flash", "image", True)
 
     assert _user_file()["agent"]["max_turns"] == 7
 
@@ -63,20 +63,22 @@ def test_the_settings_of_the_layer_win_over_the_file_of_the_user(tmp_path):
     assert settings.model_view(tmp_path)["model_name"] == "deepseek/deepseek-flash"
 
 
-def test_the_routing_stays_in_the_file_of_the_user():
+def test_the_routing_stays_in_the_file_of_the_user(tmp_path):
     """The routing of the purposes belongs to the agent, not to the layer."""
-    writer.write_user_model({"routing": {"cheap": "other/model"}})
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("model:\n  routing:\n    cheap: other/model\n", encoding="utf-8")
 
-    assert _user_file()["model"]["routing"] == {"cheap": "other/model"}
+    assert load_config([], cwd=tmp_path).model.routing == {"cheap": "other/model"}
     assert "routing" not in _layer_file()
 
 
 def test_the_path_that_is_given_is_the_file_of_the_user():
     """A setting of the agent alone is written to the file of the user."""
-    path = writer.write_user_model({"routing": {"cheap": "other/model"}})
+    path = writer.write_user_capability("deepseek/deepseek-flash", "image", True)
 
     assert path == config_home() / "config.yaml"
-    assert _user_file()["model"]["routing"] == {"cheap": "other/model"}
+    assert _user_file()["model"]["capabilities"] == {"deepseek/deepseek-flash": {"image": True}}
 
 
 def test_what_a_model_takes_is_written_to_the_user_file():
