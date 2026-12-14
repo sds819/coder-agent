@@ -1535,7 +1535,7 @@ function showRouting(data) {
   body.textContent = "";
   for (const purpose of purposes) {
     const row = body.insertRow();
-    row.insertCell().textContent = purpose;
+    row.insertCell().textContent = t("purpose_label", { purpose, note: t("purpose_" + purpose) });
     const select = modelSelect(data.models || [], data.unknown || [], (data.routing || {})[purpose]);
     select.id = `purpose-${purpose}`;
     row.insertCell().appendChild(select);

@@ -6,6 +6,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 
+from coderagent.config.schema import PURPOSES  # noqa: E402
 from coderagent.web.app import TEMPLATES, available_languages  # noqa: E402
 from coderagent.web.i18n import COOKIE, STRINGS  # noqa: E402
 
@@ -157,6 +158,13 @@ def test_every_word_of_a_page_is_in_the_strings_of_every_language():
 
     for language, strings in STRINGS.items():
         assert not used - strings.keys(), f"the {language} pages are missing {sorted(used - strings.keys())}"
+
+
+def test_every_purpose_says_what_it_is_for():
+    """The name of a purpose says nothing: the page tells what the job is."""
+    for language, strings in STRINGS.items():
+        for purpose in PURPOSES:
+            assert f"purpose_{purpose}" in strings, f"the {language} pages do not say what {purpose} is for"
 
 
 def test_the_strings_of_a_language_are_handed_to_the_browser(make_client):

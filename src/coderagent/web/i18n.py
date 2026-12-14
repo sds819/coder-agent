@@ -229,12 +229,19 @@ STRINGS: dict[str, dict[str, str]] = {
         "model_chosen": "{name} is the model in effect now.",
         "routing_heading": "The routing of the purposes",
         "routing_note": (
-            "Which model answers which purpose. Only the configurations of the model "
-            "layer may be chosen: a model the layer does not know is not one the agent "
-            "may call. The <code>review</code> of the routing wins over the model of the "
-            "review below it."
+            "Which model answers which purpose. The page offers the configurations of the "
+            "model layer; a name that is not one of them is marked, and the layer resolves "
+            "it when the model is called. The <code>review</code> of the routing wins over "
+            "the model of the review below it."
         ),
         "column_purpose": "Purpose",
+        "purpose_label": "{purpose} ({note})",
+        "purpose_main": "the agent itself",
+        "purpose_cheap": "the small jobs: the sub agents, and the budget nearly gone",
+        "purpose_strong": "a stronger model, when the job is big",
+        "purpose_summarize": "the summary of a compacted context",
+        "purpose_reflect": "what the session writes into the memory",
+        "purpose_review": "the review of the changes",
         "review_model": "The model of the review",
         "model_default": "the model of the session (none of its own)",
         "model_unknown": "{name} (not a configuration of the layer)",
@@ -442,10 +449,17 @@ STRINGS: dict[str, dict[str, str]] = {
         "model_chosen": "{name} 现在是生效的模型。",
         "routing_heading": "按用途路由",
         "routing_note": (
-            "哪个用途用哪个模型。只能选模型层有的那些配置：层不知道的模型，"
-            "agent 调不了。路由里的 <code>review</code> 比下面那个评审模型管用。"
+            "哪个用途用哪个模型。页面上给的是模型层有的那些配置；不是它们的名字会标出来，"
+            "模型层在用模型的时候把那个名字解析出来。路由里的 <code>review</code> 比下面那个评审模型管用。"
         ),
         "column_purpose": "用途",
+        "purpose_label": "{purpose}（{note}）",
+        "purpose_main": "agent 自己",
+        "purpose_cheap": "小活儿：子 agent，预算快用完时也用它",
+        "purpose_strong": "大活儿：更强的那个",
+        "purpose_summarize": "上下文压缩后的总结",
+        "purpose_reflect": "会话结束时写进记忆的东西",
+        "purpose_review": "评审改动（/review）",
         "review_model": "评审用的模型",
         "model_default": "会话的那个模型（不另指定）",
         "model_unknown": "{name}（不是这一层的配置）",
