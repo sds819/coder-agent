@@ -2673,10 +2673,10 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 <p>Below the table of the models is the routing: which model each purpose of the
 agent uses. The purposes are <code>main</code>, <code>cheap</code>, <code>strong</code>, <code>summarize</code>, <code>reflect</code>
 and <code>review</code>. Every row is a dropdown, and the choices are the configurations
-of the model layer — <strong>only those may be chosen</strong>, because a model the layer
-does not know is not one the agent may call. A routing that was written by
-hand to another model is still shown, marked as not a configuration of the
-layer, so that it is not lost silently.</p>
+of the model layer. A routing that was written by hand to another model is
+still shown, marked as not a configuration of the layer, so that it is not lost
+silently: a name is a configuration of the layer, or the name of a model, and
+the layer resolves it when the model is called.</p>
 <p>The last row is the model of the review: the model that reads the work of the
 agent. The routing of the purpose <code>review</code> wins over it; without both, the
 model of the session reviews.</p>
