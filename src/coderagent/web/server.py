@@ -9,6 +9,7 @@ from models_access.litellm import warm_up_litellm
 from models_access.protocols import ModelBackend
 
 from coderagent.config.loader import ConfigError, load_config
+from coderagent.web import address
 from coderagent.web.app import LOOPBACK_HOSTS
 
 logger = logging.getLogger("coderagent.web")
@@ -89,6 +90,9 @@ def serve(
     check_address(host, port)
     print(f"coder web: http://{host}:{port}/?token={app.state.token}", flush=True)
     """The address of the browser carries the token: the browser may write."""
+    address.remember(host, port, app.state.token)
+    print(f"coder web: models at http://{host}:{port}/models?token={app.state.token}", flush=True)
+    """The page of the models: the terminal points at it while the server runs."""
     config = uvicorn.Config(
         app,
         host=host,
@@ -121,4 +125,8 @@ def serve(
                 runtime.end_streams()
             super().handle_exit(sig, frame)
 
-    Server(config=config).run()
+    try:
+        Server(config=config).run()
+    finally:
+        address.forget()
+        """The server is gone: the link to it is gone too."""

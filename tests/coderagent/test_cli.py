@@ -155,6 +155,26 @@ def test_the_models_command_lists_the_configurations(tmp_path, monkeypatch):
     assert "in effect:" in result.output
 
 
+def test_the_models_command_points_at_the_page_of_the_server(tmp_path, monkeypatch):
+    """The terminal says where the page is: the browser goes there directly."""
+    monkeypatch.delenv("MSWEA_MODEL_NAME", raising=False)
+    from coderagent.web import address
+
+    address.remember("127.0.0.1", 8765, "secret")
+
+    result = CliRunner().invoke(app, ["models", "--cwd", str(tmp_path)])
+
+    assert "http://127.0.0.1:8765/models?token=secret" in result.output
+
+
+def test_the_models_command_says_when_no_server_runs(tmp_path, monkeypatch):
+    monkeypatch.delenv("MSWEA_MODEL_NAME", raising=False)
+
+    result = CliRunner().invoke(app, ["models", "--cwd", str(tmp_path)])
+
+    assert "no web interface is running" in result.output
+
+
 def test_the_answer_fits_the_schema(tmp_path, monkeypatch):
     config = _config(tmp_path, monkeypatch)
     model = ScriptedModel(

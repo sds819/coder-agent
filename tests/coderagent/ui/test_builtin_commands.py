@@ -245,6 +245,18 @@ def test_the_configurations_of_the_layer_are_listed(tmp_path):
     assert "in effect:" in answer
 
 
+def test_the_models_command_points_at_the_page_of_the_server(tmp_path):
+    """The terminal says where the page is: the browser goes there directly."""
+    from coderagent.web import address
+
+    address.remember("127.0.0.1", 8765, "secret")
+    context, output = _context(tmp_path)
+
+    answer = _run(context, output, "/models")
+
+    assert "http://127.0.0.1:8765/models?token=secret" in answer
+
+
 def test_the_todos_are_shown(tmp_path):
     context, output = _context(tmp_path)
     context.session.metadata["todos"] = [{"content": "write the code", "status": "in_progress"}]

@@ -107,11 +107,14 @@ def _models(context: CommandContext, argument: str) -> None:
     from models_access.diagnose import models_text
 
     from coderagent.models import layer
+    from coderagent.web import address
 
     model = context.config.model
     configurations = layer.configurations(model)
     context.say(models_text(configurations))
     context.say(f"in effect: {layer.active_of(model) or configurations[0]['name']}")
+    page = address.models_page()
+    context.say(f"page: {page}" if page else "page: no web interface is running")
 
 
 def _rebuild_model(context: CommandContext) -> None:

@@ -337,11 +337,14 @@ def models_command(
 
     from coderagent.config.loader import load_config
     from coderagent.models import layer
+    from coderagent.web import address
 
     model = load_config([], cwd=cwd).model
     configurations = layer.configurations(model)
     typer.echo(models_text(configurations))
     typer.echo(f"in effect: {layer.active_of(model) or configurations[0]['name']}")
+    page = address.models_page()
+    typer.echo(f"page: {page}" if page else "page: no web interface is running")
 
 
 @app.command()
