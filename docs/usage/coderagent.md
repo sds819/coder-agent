@@ -152,6 +152,8 @@ The name of the model is `model.model_name` in the configuration, or
 | `--output-format` | `text` (the default) or `json` |
 | `--output-schema` | A file with the JSON schema the answer has to fit |
 | `--output-last-message` | Write the last answer of the agent to this file |
+| `--verbose` | Show every step of the turn, not only the answer |
+| `--quiet` | Show the answer of the agent alone |
 | `--resume <id>` | Continue the session with this id |
 | `--continue` | Continue the last session of this directory |
 | `--fork <id>` | Copy the session with this id and continue in the copy |
@@ -201,6 +203,36 @@ The text output is the conversation and one line about the turn:
 ```
 [stop_reason=end_turn cost=0.0016 session_cost=0.0019 session=20261106-a1b2c3]
 ```
+
+#### How a turn is shown
+
+The last thing the model says in a turn is the answer of the agent. Everything
+before it is a step on the way there: what the model said before it called a
+tool, and what the tool returned.
+
+By default the steps of a turn are one line each, and the answer is whole:
+
+```
+[user] fix the bug in calc.py
+Agent: I look at the file first.
+read src/calc.py ✓ 12ms
+The bug is fixed: item["count"] was read with [] and is now read with .get().
+[stop_reason=end_turn cost=0.0016 session_cost=0.0019 session=20261106-a1b2c3]
+```
+
+`--verbose` shows every step as it was, `--quiet` shows the answer alone. The
+two say opposite things, and asking for both is refused.
+
+The setting `ui.dense` says how a turn is shown when no switch says otherwise:
+
+```yaml
+ui:
+  dense: false
+```
+
+With `dense: false` every step is written as it was, and `--quiet` still shows
+the answer alone. The json output does not change: it holds the whole of the
+turn in any case.
 
 `cost` is what this turn cost, `session_cost` is what the whole session cost.
 The json output has the same numbers in fields:
@@ -259,6 +291,7 @@ The card of a tool that is running shows the same dots until the tool is done.
 | `ctrl+c` | Stop the turn that is running — and the tool that is running with it. A second time leaves. |
 | `ctrl+q` | Leave. The session is settled in the memory first. |
 | `ctrl+o` | Open the panel of the sessions. `enter` continues the one that is picked. |
+| `ctrl+e` | Open every step of the turn, and fold it again. |
 | `↑` / `↓` | Walk through the messages you sent, the way a shell does. |
 | `@` | Complete the path of a file under the working directory; `→` takes it. |
 
@@ -283,6 +316,12 @@ answer, and `enter` confirms it.
 The answer of the agent is rendered as Markdown: the code blocks, the tables
 and the lists look the way they look in the README of a project. The text is
 plain while it arrives, and rendered when it is complete.
+
+The steps of a turn fold into one line each: what the agent said before it
+called a tool, and the output of the tool. The answer of the agent stays
+whole, and the diff of a change is always shown — it is what the tool was
+for. A click opens what is folded, and `ctrl+e` opens every step of the turn
+at once. With `ui.dense: false` nothing folds.
 
 When the turn is over the terminal shows a notification. A program of your own
 may say it in the way you want it:

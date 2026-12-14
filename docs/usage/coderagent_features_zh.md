@@ -24,6 +24,10 @@
 agent 在干活的时候，终端、终端界面和浏览器里都是同一串长长短短的点。那是
 「它在忙」的信号：它没说话，但它没卡住。
 
+一轮里模型说的最后一条是 agent 的回答，之前每一条都是路上的一步。中间过程压成一行：
+工具调用一行，回答整段。`--verbose` 把每一步原样写出来，`--quiet` 只留回答，
+`ui.dense: false` 把折叠关掉。
+
 ### 用法例子
 
 ```bash
@@ -1094,6 +1098,9 @@ $ python -m pytest -q
 - **工具卡片**——这次调用、输出、以及这次改动的 diff。
 - **审批**——`y`、`n`、`a`，或者方向键在带编号的列表上选。
 - **长输出折起来**——有意思的那部分留在眼前。
+- **一轮里的中间过程折成一行**——agent 调工具之前说的话，和工具的输出。回答整段留着，
+  改动的 diff 一直展开。折起来的部分点一下展开，`ctrl+e` 一次全展开。`ui.dense: false`
+  什么都不折。
 - **todo 面板**——这一轮要做的事。
 - **命令有自己的位置**——你敲的那一行和命令的回答各自是一条消息，agent 的回答
   还在。
@@ -1163,6 +1170,9 @@ todo 面板用 `◉`（完成）、`◐`（进行中）、`○`（待办）标�
 - **文件面板能回来**——面板里的路径是绝对路径，**默认目录**那个按钮把它带回
   agent 干活的那个目录。
 - **答案是流式到的**——走 SSE，中途才打开页面的浏览器看到的是整段回答。
+- **一轮里的中间过程折成一行**——agent 调工具之前说的话，和工具的输出。回答整段留着，
+  改动的 diff 一直展开。折起来的部分点一下展开，输入框下面那排按钮里的按钮把对话里的
+  中间过程一起折起，或者一起展开。
 - **设置页**——权限写成表单，外加模型层的状态。模型本身在模型层的那一页
   （`model-access web`）里配：一张这一层认识的模型的表，加上表单里的厂商、模型名、
   接口地址、API key、最多重试，写进模型层自己的文件。**Add** 开始写一个新的模型，
@@ -1360,7 +1370,7 @@ profile: fast
 | `checkpoint` | `enabled`、`keep` |
 | `mcp` | `servers`、`timeout` |
 | `hooks` | `events` |
-| `ui` | `approval_timeout`、`notifications`、`notify_command`、`markdown`、`file_opener` |
+| `ui` | `approval_timeout`、`notifications`、`notify_command`、`markdown`、`file_opener`、`dense` |
 | `shell_environment` | `inherit`、`exclude`、`include`、`set` |
 | `sandbox` | `type`、`mode` 和环境的那些选项 |
 | `verify` | `commands`、`max_rounds`、`timeout` |

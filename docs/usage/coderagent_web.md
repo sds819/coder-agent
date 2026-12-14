@@ -76,6 +76,15 @@ Three columns:
 
   The card of a tool that is running shows the same dots until the tool is done.
 
+  The steps of a turn fold into one line each: what the agent said before it
+  called a tool, and the output of the tool. The answer of the agent stays
+  whole, and the diff of a change is always shown — it is what the tool was
+  for. A click opens what is folded. The button in the row of the commands
+  under the box (`Fold the steps` / `Show every step`) folds every step of the
+  conversation, or opens all of them. The setting `ui.dense` says how a turn
+  comes up; the button of the page wins over it, and the browser remembers
+  the choice.
+
   When you scroll up, a button (`Jump to the newest`) appears above the
   composer and takes you back to the end of the conversation.
 

@@ -28,6 +28,12 @@ While the agent works, the terminal, the terminal interface and the browser
 all show the same dots growing and shrinking. That is the sign that the agent
 is busy: it says nothing, but it is not stuck.
 
+The last thing the model says in a turn is the answer of the agent. Everything
+before it is a step on the way there, and the steps are one line each: the
+tool calls are one line, and the answer is whole. `--verbose` shows every step
+as it was, `--quiet` shows the answer alone, and `ui.dense: false` turns the
+folding off.
+
 ### Example
 
 ```bash
@@ -1221,6 +1227,10 @@ $ python -m pytest -q
 - **The tool cards** — the call, the output and the diff of the change.
 - **The approval** — `y`, `n` and `a`, or the arrow keys on a numbered list.
 - **Long output is folded away** — the interesting part stays visible.
+- **The steps of a turn fold into one line each** — what the agent said before
+  it called a tool, and the output of the tool. The answer stays whole, and the
+  diff of a change is always shown. A click opens what is folded, and `ctrl+e`
+  opens every step at once. `ui.dense: false` folds nothing.
 - **The todo panel** — the task list of the current work.
 - **The commands have a place of their own** — the line you typed and the answer
   of the command are messages of their own; the answer of the agent stays.
@@ -1301,6 +1311,10 @@ and `○` (pending).
   **Default** button brings it back to the directory the agent works in.
 - **The answer streams in** — over a server sent event stream, and a browser
   that comes late reads the whole answer.
+- **The steps of a turn fold into one line each** — what the agent said before
+  it called a tool, and the output of the tool. The answer stays whole, and the
+  diff of a change is always shown. A click opens what is folded, and the
+  button in the row of the commands folds every step, or opens all of them.
 - **The settings page** — the permissions as a form, and the state of the
   model layer. The model itself is configured in the page of the layer
   (`model-access web`): a table of the models the layer knows, and a form
@@ -1521,7 +1535,7 @@ The sections and what they hold:
 | `checkpoint` | `enabled`, `keep` |
 | `mcp` | `servers`, `timeout` |
 | `hooks` | `events` |
-| `ui` | `approval_timeout`, `notifications`, `notify_command`, `markdown`, `file_opener` |
+| `ui` | `approval_timeout`, `notifications`, `notify_command`, `markdown`, `file_opener`, `dense` |
 | `shell_environment` | `inherit`, `exclude`, `include`, `set` |
 | `sandbox` | `type`, `mode` and the options of the environment |
 | `verify` | `commands`, `max_rounds`, `timeout` |
