@@ -2675,6 +2675,10 @@
 </ul>
 <p>这是<strong>有意的</strong>：层在没有 agent 的机器上也认这些路径，用户不用改配置。
 所以新仓库不是「跟 agent 无关」，是「不需要 agent 就能用」。</p>
+<p>不过层后来把这条路收窄了（层 0.8.0）：层只读自己的家
+（<code>~/.model-access</code>），agent 的家它一个文件也不读——<code>config_home()</code> 只剩下
+「路径是谁的」这一层意思。这两条软耦合是<strong>已经断开的</strong>：层知道那些路径，
+是为了不认错，不是为了去读。</p>
 <h3 id="34-git">3.4 git 历史怎么搬</h3>
 <p>用 <code>git subtree split</code>，历史不断：</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># 层自己的历史（只含有 src/models_access 变化的提交）</span>

@@ -599,10 +599,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-0215" class="md-nav__link">
+  <a href="#whats-new-in-030" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.2.15
+        What's new in 0.3.0
       
     </span>
   </a>
@@ -2051,10 +2051,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-0215" class="md-nav__link">
+  <a href="#whats-new-in-030" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.2.15
+        What's new in 0.3.0
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> and <code>pipx install coder-agent</code> do the same in one
 step and put <code>coder</code> on the path.</p>
-<p>The package is on PyPI, the current version is <code>0.2.15</code>. To follow the
+<p>The package is on PyPI, the current version is <code>0.3.0</code>. To follow the
 repository instead (<code>git</code> is needed for that):
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>.</p>
 <h3 id="upgrading">Upgrading</h3>
@@ -2207,18 +2207,24 @@ with the package, the ones that were installed from a registry are updated by
 the <strong>Check for an update</strong> button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.</p>
-<h3 id="whats-new-in-0215">What's new in 0.2.15</h3>
+<h3 id="whats-new-in-030">What's new in 0.3.0</h3>
 <ul>
-<li><strong>The model layer is a package of its own</strong> — the layer that knows which vendor a model is,
-  where its key is and how it is called moved into its own repository (<code>sds819/model-access</code>)
-  and is published as <code>model-access</code>. The agent depends on it (<code>model-access&gt;=0.5</code>) and does
-  not carry it along: nobody ends up with two copies of it. The command comes from the layer
-  itself: <code>model-access check</code> diagnoses it and <code>model-access web</code> writes the settings of
-  the models.</li>
-<li><strong>The dependency has no ceiling</strong> — the version of the layer says what may change, so the
-  agent does not cap it.</li>
+<li><strong>The settings of a model belong to the model layer</strong> — the agent names the model, the layer
+  resolves the name into the model, the address and the key. The agent writes no settings of a
+  model any more: the page of the models of the browser chooses the configuration in effect, and
+  the terminal points at that page.</li>
+<li><strong>The routing of the purposes is written down</strong> — the page of the models says which model
+  serves which purpose (<code>main</code>, <code>cheap</code>, <code>strong</code>, <code>summarize</code>, <code>reflect</code>, <code>review</code>), and the
+  rules of the routing are the rules of the main loop.</li>
+<li><strong>The layer has a home of its own</strong> — <code>~/.model-access</code>, which <code>MSWEA_MODEL_HOME</code> names. The
+  home of the coder (<code>MSWEA_CODER_HOME</code>) does not move it any more: the layer reads nothing in
+  the home of the coder.</li>
+<li><strong>The tools hold their own bounds</strong> — the bounds of the disk, the denied paths and the network
+  are held by the tool itself, and the shell that hides a command behind an operator is parsed.</li>
+<li><strong>The agent is quicker</strong> — the output of a tool is written to the log once, the tokens of the
+  history are counted once, and the pages of the browser are written once for every language.</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.2.15">The release notes</a> have the rest.</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.3.0">The release notes</a> have the rest.</p>
 <h2 id="what-it-does">What it does</h2>
 <p><strong>Tools.</strong> Fourteen built-ins: <code>read</code>, <code>write</code>, <code>edit</code>, <code>multi_edit</code> and <code>apply_patch</code> to change
 files; <code>glob</code>, <code>grep</code> and <code>ls</code> to find code; <code>bash</code>, <code>bash_output</code> and <code>bash_kill</code> to run commands
