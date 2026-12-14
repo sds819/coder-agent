@@ -1511,7 +1511,11 @@ function modelSelect(models, unknown, selected) {
   // so that it is not lost silently: the layer resolves the name when the
   // model is called.
   const select = el("select", "");
-  select.appendChild(el("option", "", t("model_default")));
+  const fallback = el("option", "", t("model_default"));
+  fallback.value = "";
+  /* An option without a value of its own takes its text as its value: the
+     label of this one would go to the server instead of no name at all. */
+  select.appendChild(fallback);
   for (const name of models) select.appendChild(el("option", "", name));
   for (const name of unknown) {
     const option = el("option", "", t("model_unknown", { name }));

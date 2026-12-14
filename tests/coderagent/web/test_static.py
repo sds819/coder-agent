@@ -6,10 +6,52 @@ or the button above it grows with it and its label leaves the column.
 """
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 CSS = Path(__file__).parents[3] / "src" / "coderagent" / "web" / "static" / "app.css"
 JS = Path(__file__).parents[3] / "src" / "coderagent" / "web" / "static" / "app.js"
+
+OPTIONS = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const start = src.indexOf("function modelSelect(");
+const rest = src.slice(start);
+const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+const code = rest.slice(0, stop.index + stop[0].length);
+const el = (tag, className, text) => ({
+  tag, textContent: text, value: text, kids: [],
+  appendChild(child) { this.kids.push(child); return child; },
+});
+const t = (key, args = {}) =>
+  key === "model_default" ? "the model of the session" : `${args.name} (not a configuration of the layer)`;
+const build = eval(code + "; modelSelect");
+const select = build(["a/model"], ["other/model"], "other/model");
+const values = select.kids.map((option) => option.value);
+const fail = (what) => { throw new Error(what); };
+if (values[0] !== "") fail("the first option names a model: " + values[0]);
+if (values[1] !== "a/model") fail("a configuration lost its name: " + values[1]);
+if (values[2] !== "other/model") fail("the mark went into the value: " + values[2]);
+if (select.value !== "other/model") fail("the selection is not the name: " + select.value);
+"""
+"""The dropdown of the routing, read as the browser reads it."""
+
+
+def test_the_options_of_the_routing_carry_names_and_not_labels():
+    """An option without a value of its own takes its text as its value.
+
+    The first option names no model at all, and a name that is marked as
+    unknown still carries its name: a label would go to the server instead.
+    """
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", OPTIONS, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
 
 
 def test_a_function_of_the_page_is_defined_once():
