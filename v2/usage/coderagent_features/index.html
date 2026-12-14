@@ -3445,6 +3445,11 @@ the end of each section.</p>
 <p>While the agent works, the terminal, the terminal interface and the browser
 all show the same dots growing and shrinking. That is the sign that the agent
 is busy: it says nothing, but it is not stuck.</p>
+<p>The last thing the model says in a turn is the answer of the agent. Everything
+before it is a step on the way there, and the steps are one line each: the
+tool calls are one line, and the answer is whole. <code>--verbose</code> shows every step
+as it was, <code>--quiet</code> shows the answer alone, and <code>ui.dense: false</code> turns the
+folding off.</p>
 <h3 id="example">Example</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># One turn, the answer as text.</span>
 coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"add a docstring to src/app.py"</span>
@@ -5049,6 +5054,10 @@ $ python -m pytest -q
 <li><strong>The tool cards</strong> — the call, the output and the diff of the change.</li>
 <li><strong>The approval</strong> — <code>y</code>, <code>n</code> and <code>a</code>, or the arrow keys on a numbered list.</li>
 <li><strong>Long output is folded away</strong> — the interesting part stays visible.</li>
+<li><strong>The steps of a turn fold into one line each</strong> — what the agent said before
+  it called a tool, and the output of the tool. The answer stays whole, and the
+  diff of a change is always shown. A click opens what is folded, and <code>ctrl+e</code>
+  opens every step at once. <code>ui.dense: false</code> folds nothing.</li>
 <li><strong>The todo panel</strong> — the task list of the current work.</li>
 <li><strong>The commands have a place of their own</strong> — the line you typed and the answer
   of the command are messages of their own; the answer of the agent stays.</li>
@@ -5147,6 +5156,10 @@ and <code>○</code> (pending).</p>
   <strong>Default</strong> button brings it back to the directory the agent works in.</li>
 <li><strong>The answer streams in</strong> — over a server sent event stream, and a browser
   that comes late reads the whole answer.</li>
+<li><strong>The steps of a turn fold into one line each</strong> — what the agent said before
+  it called a tool, and the output of the tool. The answer stays whole, and the
+  diff of a change is always shown. A click opens what is folded, and the
+  button in the row of the commands folds every step, or opens all of them.</li>
 <li><strong>The settings page</strong> — the permissions as a form, and the state of the
   model layer. The model itself is configured in the page of the layer
   (<code>model-access web</code>): a table of the models the layer knows, and a form
@@ -5505,7 +5518,7 @@ configuration of a project.</p>
 </tr>
 <tr>
 <td><code>ui</code></td>
-<td><code>approval_timeout</code>, <code>notifications</code>, <code>notify_command</code>, <code>markdown</code>, <code>file_opener</code></td>
+<td><code>approval_timeout</code>, <code>notifications</code>, <code>notify_command</code>, <code>markdown</code>, <code>file_opener</code>, <code>dense</code></td>
 </tr>
 <tr>
 <td><code>shell_environment</code></td>

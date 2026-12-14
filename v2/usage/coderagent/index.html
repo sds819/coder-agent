@@ -635,6 +635,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The output">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-turn-is-shown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a turn is shown
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2492,6 +2509,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The output">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-turn-is-shown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a turn is shown
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -3063,6 +3097,14 @@ The name of the model is <code>model.model_name</code> in the configuration, or
 <td>Write the last answer of the agent to this file</td>
 </tr>
 <tr>
+<td><code>--verbose</code></td>
+<td>Show every step of the turn, not only the answer</td>
+</tr>
+<tr>
+<td><code>--quiet</code></td>
+<td>Show the answer of the agent alone</td>
+</tr>
+<tr>
 <td><code>--resume &lt;id&gt;</code></td>
 <td>Continue the session with this id</td>
 </tr>
@@ -3115,6 +3157,26 @@ dots are for a terminal, and the json output is never mixed with them.</p>
 <p>The text output is the conversation and one line about the turn:</p>
 <div class="highlight"><pre><span></span><code>[stop_reason=end_turn cost=0.0016 session_cost=0.0019 session=20261106-a1b2c3]
 </code></pre></div>
+<h4 id="how-a-turn-is-shown">How a turn is shown</h4>
+<p>The last thing the model says in a turn is the answer of the agent. Everything
+before it is a step on the way there: what the model said before it called a
+tool, and what the tool returned.</p>
+<p>By default the steps of a turn are one line each, and the answer is whole:</p>
+<div class="highlight"><pre><span></span><code>[user] fix the bug in calc.py
+Agent: I look at the file first.
+read src/calc.py ✓ 12ms
+The bug is fixed: item["count"] was read with [] and is now read with .get().
+[stop_reason=end_turn cost=0.0016 session_cost=0.0019 session=20261106-a1b2c3]
+</code></pre></div>
+<p><code>--verbose</code> shows every step as it was, <code>--quiet</code> shows the answer alone. The
+two say opposite things, and asking for both is refused.</p>
+<p>The setting <code>ui.dense</code> says how a turn is shown when no switch says otherwise:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">ui</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">dense</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<p>With <code>dense: false</code> every step is written as it was, and <code>--quiet</code> still shows
+the answer alone. The json output does not change: it holds the whole of the
+turn in any case.</p>
 <p><code>cost</code> is what this turn cost, <code>session_cost</code> is what the whole session cost.
 The json output has the same numbers in fields:</p>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>--task<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span>--output-format<span class="w"> </span>json
@@ -3171,6 +3233,10 @@ in the browser.</p>
 <td>Open the panel of the sessions. <code>enter</code> continues the one that is picked.</td>
 </tr>
 <tr>
+<td><code>ctrl+e</code></td>
+<td>Open every step of the turn, and fold it again.</td>
+</tr>
+<tr>
 <td><code>↑</code> / <code>↓</code></td>
 <td>Walk through the messages you sent, the way a shell does.</td>
 </tr>
@@ -3196,6 +3262,11 @@ answer, and <code>enter</code> confirms it.</p>
 <p>The answer of the agent is rendered as Markdown: the code blocks, the tables
 and the lists look the way they look in the README of a project. The text is
 plain while it arrives, and rendered when it is complete.</p>
+<p>The steps of a turn fold into one line each: what the agent said before it
+called a tool, and the output of the tool. The answer of the agent stays
+whole, and the diff of a change is always shown — it is what the tool was
+for. A click opens what is folded, and <code>ctrl+e</code> opens every step of the turn
+at once. With <code>ui.dense: false</code> nothing folds.</p>
 <p>When the turn is over the terminal shows a notification. A program of your own
 may say it in the way you want it:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">ui</span><span class="p">:</span>
