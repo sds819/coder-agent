@@ -12,6 +12,7 @@ from pathlib import Path
 
 from models_access.litellm import warm_up_litellm
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Input, Tree
 
@@ -40,6 +41,7 @@ from coderagent.ui.widgets import (
     WorkingDots,
 )
 from coderagent.ui.widgets.diff_view import prospective_diff
+from coderagent.ui.widgets.foldable import Foldable
 from coderagent.ui.widgets.path_suggester import PathSuggester
 from coderagent.ui.widgets.session_picker import SessionPicker
 
@@ -146,7 +148,9 @@ class CoderApp(App):
         ("ctrl+q", "quit", "Quit"),
         ("ctrl+o", "sessions", "Sessions"),
         ("ctrl+t", "files", "Files"),
+        Binding("ctrl+e", "expand", "Expand", priority=True),
     ]
+    """The last one has the priority: the input takes ctrl+e for itself."""
 
     def __init__(
         self,
@@ -177,6 +181,12 @@ class CoderApp(App):
         self.cards: dict[str, ToolCard] = {}
         self.current: MessageBlock | None = None
         """The message the agent is writing right now."""
+        self.last_answer: MessageBlock | MarkdownMessage | None = None
+        """The last thing the agent said.
+
+        It is a step of the turn as soon as the agent goes on: then it folds
+        into one line, and the answer of the turn stays whole.
+        """
         self.pending_approval: ApprovalPrompt | None = None
         self.approval_id = ""
         self.working: WorkingDots | None = None
@@ -265,7 +275,14 @@ class CoderApp(App):
         bus.subscribe(EventType.ERROR, self._on_error)
 
     def _on_user_message(self, event: Event) -> None:
-        self._ui(self._add_message, "user", describe_message(event.payload.get("content", "")))
+        content = describe_message(event.payload.get("content", ""))
+        if event.payload.get("injected"):
+            """The agent told itself to try again: what it said before is a step of the way."""
+            self._ui(self._fold_last)
+        else:
+            """A turn of the user: what came before it belongs to the turn before."""
+            self._ui(self._forget_last_answer)
+        self._ui(self._add_message, "user", content)
 
     def _on_assistant_message(self, event: Event) -> None:
         message = event.payload.get("message") or {}
@@ -279,6 +296,8 @@ class CoderApp(App):
         self._ui(self._add_reasoning, event.payload.get("content", ""))
 
     def _on_tool_call(self, event: Event) -> None:
+        """The agent is going to work: what it said before is a step of the way."""
+        self._ui(self._fold_last)
         for action in event.payload.get("actions", []):
             self._ui(self._add_card, action)
 
@@ -325,11 +344,16 @@ class CoderApp(App):
             self.current.set_content(content)
             if reasoning:
                 self.current.add_reasoning(reasoning)
+            self.last_answer_widget = self.current
             return
+        if role == "assistant":
+            """The agent opens its mouth again: what it said before is a step of the way."""
+            self._fold_last()
         block = MessageBlock(role, content, reasoning)
         self.query_one("#conversation", VerticalScroll).mount(block)
         if role == "assistant":
             self.current = block
+            self.last_answer_widget = block
         elif role == "user":
             self.current = None
             """The next answer of the agent is a message of its own."""
@@ -353,6 +377,11 @@ class CoderApp(App):
             """The user asked for plain text, so the text that arrived stays."""
             self._add_message("assistant", content, reasoning)
             return
+        self._fold_last()
+        """The model says something new: what it said before is a step of the way."""
+        if not content and not reasoning and self.current is None:
+            """The model said nothing in this round: there is nothing to show."""
+            return
         block = MarkdownMessage(content, reasoning)
         conversation = self.query_one("#conversation", VerticalScroll)
         if self.current is not None:
@@ -362,7 +391,18 @@ class CoderApp(App):
         else:
             conversation.mount(block)
         self.current = None
+        self.last_answer_widget = block
         block.scroll_visible()
+
+    def _fold_last(self) -> None:
+        """The step that is done folds into one line: the answer of the turn stays whole."""
+        if not self.config.ui.dense or self.last_answer_widget is None:
+            return
+        self.last_answer_widget.fold()
+
+    def _forget_last_answer(self) -> None:
+        """The turn of the user starts here: the answer of the turn before stays whole."""
+        self.last_answer_widget = None
 
     def _append_text(self, text: str) -> None:
         self._hide_working()
@@ -380,7 +420,12 @@ class CoderApp(App):
     def _add_card(self, action: dict) -> None:
         self._hide_working()
         """The card of the tool says that the tool is running."""
-        card = ToolCard(action.get("tool", ""), action.get("args", {}), action.get("tool_call_id", ""))
+        card = ToolCard(
+            action.get("tool", ""),
+            action.get("args", {}),
+            action.get("tool_call_id", ""),
+            folded=self.config.ui.dense,
+        )
         self.cards[card.call_id] = card
         self.query_one("#conversation", VerticalScroll).mount(card)
         card.start()
@@ -724,15 +769,39 @@ class CoderApp(App):
         self.query_one("#conversation", VerticalScroll).remove_children()
         self.cards.clear()
         self.current = None
+        self.last_answer_widget = None
         self.working = None
         """The dots of the session that was left belong to it."""
         for event in self.store.events(session_id):
             if event.type == EventType.USER_MESSAGE:
+                self._forget_last_answer()
+                """A turn of the user: what came before it belongs to the turn before."""
                 self._add_message("user", describe_message(event.payload.get("content", "")))
             elif event.type == EventType.ASSISTANT_MESSAGE:
                 self.current = None
                 """Every message of the log is a message of its own."""
                 self._add_markdown((event.payload.get("message") or {}).get("content", ""))
+            elif event.type == EventType.TOOL_CALL:
+                """The agent was going to work: what it said before is a step of the way."""
+                self._fold_last()
+
+    def action_expand(self) -> None:
+        """Open what is folded, or fold it again.
+
+        The steps of the turn are folded by default: this is the way to see
+        them all at once, and the way to fold them again.
+        """
+        widgets = [
+            widget
+            for widget in self.query_one("#conversation", VerticalScroll).children
+            if isinstance(widget, Foldable)
+        ]
+        opening = any(widget.folded for widget in widgets)
+        for widget in widgets:
+            if widget is self.last_answer_widget and not opening:
+                """The answer of the turn stays whole."""
+                continue
+            widget.unfold() if opening else widget.fold()
 
     def action_quit(self) -> None:
         """Leave, after settling the session in the memory."""

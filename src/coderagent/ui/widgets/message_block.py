@@ -2,12 +2,13 @@
 
 from textual.widgets import Static
 
-from coderagent.ui.widgets.markup import literal
+from coderagent.ui.widgets.foldable import Foldable
+from coderagent.ui.widgets.markup import head, literal
 
 ROLE_LABEL = {"user": "You", "assistant": "Agent", "command": "Command", "error": "Error", "notice": "Notice"}
 
 
-class MessageBlock(Static):
+class MessageBlock(Foldable, Static):
     """One message. The reasoning of the agent is shown small and dim."""
 
     DEFAULT_CSS = """
@@ -38,12 +39,21 @@ class MessageBlock(Static):
         self.refresh(layout=True)
 
     def render(self) -> str:
-        lines = [f"[bold]{ROLE_LABEL.get(self.role, self.role)}[/bold]"]
+        label = f"[bold]{ROLE_LABEL.get(self.role, self.role)}[/bold]"
+        if self.folded:
+            """The step is over: one line of it is enough, until it is opened again."""
+            return f"{label}\n[dim]{literal(head(self.text))}[/dim]"
+        lines = [label]
         if self.reasoning:
             lines.append(f"[dim]{literal(self.reasoning)}[/dim]")
         if self.text:
             lines.append(literal(self.text))
         return "\n".join(lines)
+
+    def on_click(self) -> None:
+        """A click opens what is folded."""
+        if self.folded:
+            self.unfold()
 
     def append(self, text: str) -> None:
         """Add text to the message, while it is still arriving."""

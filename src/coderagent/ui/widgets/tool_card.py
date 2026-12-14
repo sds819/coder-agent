@@ -8,18 +8,11 @@ from textual.widgets import Static
 from coderagent.ui.spinner import INTERVAL, dots
 from coderagent.ui.summary import summarize
 from coderagent.ui.widgets.diff_view import colorize_diff
+from coderagent.ui.widgets.foldable import Foldable
 from coderagent.ui.widgets.markup import literal
 
 
-def _fold(text: str, lines: int = 8) -> str:
-    """The first lines of a long output; the rest is only counted."""
-    rows = text.splitlines()
-    if len(rows) <= lines:
-        return text
-    return "\n".join([*rows[:lines], f"▸ {len(rows) - lines} more lines"])
-
-
-class ToolCard(Static):
+class ToolCard(Foldable, Static):
     """One tool call, from the moment it starts until it is done."""
 
     DEFAULT_CSS = """
@@ -30,7 +23,7 @@ class ToolCard(Static):
     }
     """
 
-    def __init__(self, tool: str, args: dict[str, Any], call_id: str = "", **kwargs) -> None:
+    def __init__(self, tool: str, args: dict[str, Any], call_id: str = "", *, folded: bool = False, **kwargs) -> None:
         super().__init__(**kwargs)
         self.tool = tool
         self.args = args
@@ -43,6 +36,8 @@ class ToolCard(Static):
         self.diff = ""
         self.step = 0
         """The frame of the animation that says the tool is running."""
+        self.folded = folded
+        """The output of the tool is folded away until it is asked for."""
         self._timer = None
 
     @property
@@ -74,10 +69,24 @@ class ToolCard(Static):
         mark = "[red]✗[/red]" if self.is_error else "[green]✓[/green]"
         lines = [f"{title}  {mark} {self.duration * 1000:.0f}ms"]
         if self.diff:
+            """The diff of a change is always shown: it is what the tool was for."""
             lines.append(colorize_diff(self.diff))
+        elif self.folded:
+            """The output is folded away: one line of it is enough, until it is opened again."""
+            lines.append(f"[dim]{literal(self._folded_output())}[/dim]")
         else:
-            lines.append(f"[dim]{literal(_fold(self.text))}[/dim]")
+            lines.append(f"[dim]{literal(self.text)}[/dim]")
         return "\n".join(lines)
+
+    def _folded_output(self) -> str:
+        """One line of the output: the whole of it is counted, not shown."""
+        rows = self.text.splitlines()
+        return rows[0] if len(rows) == 1 else f"▸ {len(rows)} lines"
+
+    def on_click(self) -> None:
+        """A click opens what is folded."""
+        if self.folded:
+            self.unfold()
 
     def start(self) -> None:
         """The tool is running."""

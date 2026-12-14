@@ -1,6 +1,7 @@
 """The terminal interface: the widgets and the app."""
 
 import asyncio
+import json
 import subprocess
 import threading
 import time
@@ -33,11 +34,12 @@ from coderagent.ui.widgets import (  # noqa: E402
 )
 
 
-def _app(tmp_path, responses=None, mode="default", markdown=True, include_dirs=None, model=None):
+def _app(tmp_path, responses=None, mode="default", markdown=True, include_dirs=None, model=None, dense=True):
     config = Config()
     config.permissions.mode = mode
     config.permissions.include_dirs = include_dirs or []
     config.ui.markdown = markdown
+    config.ui.dense = dense
     config.model.capabilities = {"scripted": {"image": True}}
     """The model of the tests looks at pictures."""
     bus = EventBus()
@@ -1122,5 +1124,102 @@ def test_an_event_of_another_thread_reaches_the_interface(tmp_path):
             thread.start()
             assert await _wait_for(lambda: any(block.content == "from a thread" for block in app.query(MessageBlock)))
             thread.join()
+
+    asyncio.run(go())
+
+
+def _step_and_answer(tmp_path, dense=True):
+    """A turn with a step in it: the agent looks at a file, and then it answers."""
+    call = {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+            "name": "bash",
+            "arguments": json.dumps({"command": "sh -c 'printf \"one\\ntwo\\nthree\"'"}),
+        },
+    }
+    return _app(
+        tmp_path,
+        responses=[
+            {
+                "role": "assistant",
+                "content": "I look at the file first.",
+                "tool_calls": [call],
+                "extra": {"cost": 0.0},
+            },
+            {"role": "assistant", "content": "The bug is fixed.", "extra": {"cost": 0.0}},
+        ],
+        mode="bypass",
+        dense=dense,
+    )
+
+
+def test_the_step_of_a_turn_is_folded_and_the_answer_is_not(tmp_path):
+    """What the agent said before the tool is a step: one line of it is enough."""
+    app = _step_and_answer(tmp_path)
+    blocks = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"fix it")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: len(app.query(MarkdownMessage)) == 2)
+            blocks.extend(app.query(MarkdownMessage))
+
+    asyncio.run(go())
+    assert blocks[0].folded is True
+    assert blocks[1].folded is False
+
+
+def test_nothing_is_folded_when_the_user_asks_for_the_whole_turn(tmp_path):
+    """The user may ask for every step of the turn."""
+    app = _step_and_answer(tmp_path, dense=False)
+    blocks = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"fix it")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: len(app.query(MarkdownMessage)) == 2)
+            blocks.extend(app.query(MarkdownMessage))
+
+    asyncio.run(go())
+    assert all(block.folded is False for block in blocks)
+
+
+def test_the_output_of_a_tool_is_folded(tmp_path):
+    """The output of a tool is a step too: it opens with a click."""
+    app = _step_and_answer(tmp_path)
+    cards = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"fix it")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: app.query_one(ToolCard).content)
+            cards.extend(app.query(ToolCard))
+
+    asyncio.run(go())
+    assert cards[0].folded is True
+    assert "▸ 3 lines" in cards[0].render()
+    cards[0].unfold()
+    assert "one" in cards[0].render()
+
+
+def test_the_key_opens_what_is_folded(tmp_path):
+    """ctrl+e opens the steps of the turn, and folds them again."""
+    app = _step_and_answer(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"fix it")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: len(app.query(MarkdownMessage)) == 2)
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            assert all(not block.folded for block in app.query(MarkdownMessage))
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            assert all(block.folded for block in app.query(MarkdownMessage)[:-1])
 
     asyncio.run(go())
