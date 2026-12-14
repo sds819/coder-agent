@@ -10,7 +10,8 @@ from coderagent.paths import config_home, global_env_file, load_global_env
 
 def test_the_data_of_the_user_is_not_read(tmp_path):
     """The home of the user is a temporary one: a test reads no key and no relay."""
-    assert model_home() == tmp_path / "home"
+    assert model_home() == tmp_path / "layer"
+    """The layer has a home of its own: the coder never moves it."""
     assert config_home() == tmp_path / "home"
     assert not str(Path.home()).startswith(str(tmp_path))
     """The home of the user is outside the working directory of the test."""

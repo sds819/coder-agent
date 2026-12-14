@@ -179,8 +179,8 @@ from models_access.retry import retry
 这一层的家是它自己的：`~/.model-access`（`MSWEA_MODEL_HOME` 可以改）。
 它不是 `~/.coderagent`——那个目录是 agent 的（会话、技能、配置），一个只装了
 `model-access` 的系统不该在用户的家里造一个叫 coderagent 的目录。
-不过 `MSWEA_CODER_HOME` 一旦被点名，这一层就把文件放在那儿：一个开关把用户的东西
-挪到同一个地方，测试也是这么隔开的。
+`MSWEA_CODER_HOME` 点了名，这一层的文件也不挪：这一层只读自己的家，
+agent 的家是 agent 的。测试把两个家分别指到临时目录，各自隔开。
 
 别名文件（`litellm_config.yaml`）两边都找：先找 agent 的家（老用户在那儿有文件），
 再找这一层的家，最后找工作目录。

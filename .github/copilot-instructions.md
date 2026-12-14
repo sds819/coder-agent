@@ -34,11 +34,12 @@ coderagent/run.py  # The entry point into the agent from another program
 - The settings of a model live in the file of the layer (`~/.model-access/settings.yaml`).
   The layer owns that file and its page (`model-access web`) writes it; the agent reads it as
   one more layer of its own configuration. The agent's web settings page does not configure a
-  model any more. The layer has a home of its own (`MSWEA_MODEL_HOME`); when the home of the
-  coder is named (`MSWEA_CODER_HOME`), the layer keeps its files there too.
+  model any more. The layer has a home of its own (`MSWEA_MODEL_HOME`), and the home of the
+  coder (`MSWEA_CODER_HOME`) never moves it: the layer reads nothing in the home of the coder.
 - The keys of the models are in the environment, and the layer looks for them itself
-  (`models_access.env`): the shell of the user first, then `~/.model-access/.env` and
-  `~/.coderagent/.env`, and last cc-switch. A layer that stands on its own has to find the
+  (`models_access.env`): the shell of the user first, then `~/.model-access/.env` and last
+  cc-switch. The agent reads the file of the layer and its own one (`~/.coderagent/.env`) for
+  itself, the file of the layer first. A layer that stands on its own has to find the
   keys without the coding agent.
 
 - The project embraces polymorphism: Every individual class should be simple, but we offer alternatives
