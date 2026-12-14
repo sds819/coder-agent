@@ -2898,8 +2898,8 @@ coderagent.models            # 只剩 check.py / router.py / settings.py
 <p><strong>agent 自己的东西留在 agent 那边</strong>：路由（<code>routing</code> / <code>routing_rules</code>）、
 评审模型（<code>review_model</code>）、模型能接什么（<code>capabilities</code>）是 agent 的概念，
 这一层不该知道，它们继续待在 <code>~/.coderagent/config.yaml</code>。
-<code>coderagent/config/writer.py::write_user_model</code> 按这个分家：层里的字段交给包，
-agent 的字段写进自己的文件。</p>
+agent 一个模型字段都不写：路由和评审模型由用户自己写进那个文件，
+<code>coderagent/config/writer.py</code> 只写权限和 <code>capabilities</code>。</p>
 <p><strong>谁写</strong>：模型层的那一页（<code>model-access web</code>）写的是这一层的文件。agent
 <strong>一个模型参数都不写</strong>：终端的 <code>coder model</code> 和 <code>/model</code> 只看设置、换会话的模型、
 试试好不好使，网页设置页只留权限表单和「模型层」的状态那一节。</p>
