@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.2.15`. To follow the
+The package is on PyPI, the current version is `0.3.0`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,18 +56,24 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.2.15
+### What's new in 0.3.0
 
-- **The model layer is a package of its own** — the layer that knows which vendor a model is,
-  where its key is and how it is called moved into its own repository (`sds819/model-access`)
-  and is published as `model-access`. The agent depends on it (`model-access>=0.5`) and does
-  not carry it along: nobody ends up with two copies of it. The command comes from the layer
-  itself: `model-access check` diagnoses it and `model-access web` writes the settings of
-  the models.
-- **The dependency has no ceiling** — the version of the layer says what may change, so the
-  agent does not cap it.
+- **The settings of a model belong to the model layer** — the agent names the model, the layer
+  resolves the name into the model, the address and the key. The agent writes no settings of a
+  model any more: the page of the models of the browser chooses the configuration in effect, and
+  the terminal points at that page.
+- **The routing of the purposes is written down** — the page of the models says which model
+  serves which purpose (`main`, `cheap`, `strong`, `summarize`, `reflect`, `review`), and the
+  rules of the routing are the rules of the main loop.
+- **The layer has a home of its own** — `~/.model-access`, which `MSWEA_MODEL_HOME` names. The
+  home of the coder (`MSWEA_CODER_HOME`) does not move it any more: the layer reads nothing in
+  the home of the coder.
+- **The tools hold their own bounds** — the bounds of the disk, the denied paths and the network
+  are held by the tool itself, and the shell that hides a command behind an operator is parsed.
+- **The agent is quicker** — the output of a tool is written to the log once, the tokens of the
+  history are counted once, and the pages of the browser are written once for every language.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.2.15) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.3.0) have the rest.
 
 ## What it does
 

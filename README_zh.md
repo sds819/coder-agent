@@ -30,7 +30,7 @@ pip install coder-agent
 `uv tool install coder-agent` 和 `pipx install coder-agent` 一步就装好，
 `coder` 直接在 path 上。
 
-这个包已经发到 PyPI 上，现在的版本是 `0.2.15`。想跟着仓库走（那样要装 `git`）：
+这个包已经发到 PyPI 上，现在的版本是 `0.3.0`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ### 升级
@@ -50,15 +50,20 @@ pipx upgrade coder-agent                # pipx 装的
 **检查更新**按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。
 
-### 0.2.15 有什么新的
+### 0.3.0 有什么新的
 
-- **模型层是一个自己的包**——知道模型是哪家的、key 在哪、怎么调用的那一层搬进了自己的
-  仓库（`sds819/model-access`），发布为 `model-access`。agent 依赖它（`model-access>=0.5`），
-  不再把它打包带走：没人会拿到两份。命令也来自层自己：`model-access check` 诊断这一层，
-  `model-access web` 写模型的设置。
-- **依赖没有上限**——层的版本自己说明什么会变，所以 agent 不再给它设上限。
+- **模型的设置是模型层的事**——agent 只点名模型，层把名字解析成模型、地址和 key。agent 不再写
+  模型的任何设置：浏览器里的模型页挑生效的配置，终端指向那个页面。
+- **各个用途的路由写下来了**——模型页说哪个模型服务哪个用途（`main`、`cheap`、`strong`、
+  `summarize`、`reflect`、`review`），路由的规则就是主循环的规则。
+- **层有自己的家**——`~/.model-access`，`MSWEA_MODEL_HOME` 点它的名。coder 的家
+  （`MSWEA_CODER_HOME`）不再挪它：层在 coder 的家里一个文件也不读。
+- **工具自己守着自己的界**——磁盘的界、禁掉的路径和网，工具自己拿着；藏在算符后面的命令，
+  shell 也认得出来。
+- **agent 快了一些**——工具的输出写进日志只写一次，历史的 token 只数一次，浏览器的页面每种
+  语言只写一次。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.2.15)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.3.0)里有全部内容。
 
 ## 它能做什么
 
