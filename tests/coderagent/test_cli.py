@@ -94,6 +94,26 @@ def test_help_is_available():
     assert "--output-schema" in help_text
 
 
+def test_the_help_shows_the_switches_of_the_turn():
+    help_text = _help()
+    assert "--verbose" in help_text
+    assert "--quiet" in help_text
+
+
+def test_verbose_and_quiet_together_are_refused():
+    """The two switches say opposite things: one of them has to go."""
+    result = CliRunner().invoke(app, ["--verbose", "--quiet"])
+
+    assert result.exit_code != 0
+
+
+def test_the_quiet_way_shows_the_answer_of_the_agent_alone(tmp_path, monkeypatch):
+    config = _config(tmp_path, monkeypatch)
+    model = ScriptedModel([{"role": "assistant", "content": "hello", "tool_calls": [], "extra": {"cost": 0.0}}])
+    output = main_impl("hi", config, tmp_path, "text", model=model, store=SessionStore(tmp_path), mode="quiet")
+    assert output == "hello"
+
+
 def test_the_version_is_shown():
     result = CliRunner().invoke(app, ["--version"])
     assert result.exit_code == 0

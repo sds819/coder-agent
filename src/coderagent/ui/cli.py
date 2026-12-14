@@ -94,6 +94,7 @@ def main_impl(
     permission_mode: str | None = None,
     output_schema: dict | None = None,
     output_last_message: Path | None = None,
+    mode: str | None = None,
 ) -> str:
     """Run one turn and render the result."""
     return render(
@@ -110,7 +111,17 @@ def main_impl(
             output_last_message=output_last_message,
         ),
         output_format,
+        mode=mode or _mode(config),
     )
+
+
+def _mode(config) -> str:
+    """How much of the turn the command line shows.
+
+    The user says it in the configuration, and the switches of the command line
+    say it for one turn.
+    """
+    return "dense" if config.ui.dense else "full"
 
 
 def read_schema(path: Path | None) -> dict | None:
@@ -143,7 +154,13 @@ def pick_session(
 
 
 def run_command(
-    task: str, config, cwd: Path, store: SessionStore, session: Session | None, output_format: str = "text"
+    task: str,
+    config,
+    cwd: Path,
+    store: SessionStore,
+    session: Session | None,
+    output_format: str = "text",
+    mode: str = "dense",
 ) -> None:
     """Run a slash command instead of a turn."""
     from coderagent.ui.commands import CommandContext, run
@@ -160,14 +177,14 @@ def run_command(
         checkpoints=loop.checkpoints,
         mcp=loop.mcp,
         output=typer.echo,
-        submit=lambda text, purpose="": _turn(loop, text, purpose, output_format),
-        submit_side=lambda text, session: _turn(loop, text, "side", output_format, session),
+        submit=lambda text, purpose="": _turn(loop, text, purpose, output_format, mode),
+        submit_side=lambda text, session: _turn(loop, text, "side", output_format, mode, session),
         quit=lambda: None,
     )
     run(context, task)
 
 
-def _turn(loop, text: str, purpose: str, output_format: str, session=None) -> None:
+def _turn(loop, text: str, purpose: str, output_format: str, mode: str = "dense", session=None) -> None:
     """Run a turn and say what it said; the dots say that the agent is working."""
     dots = TerminalDots(enabled=output_format != "json")
     dots.start()
@@ -175,7 +192,7 @@ def _turn(loop, text: str, purpose: str, output_format: str, session=None) -> No
         result = loop.run_turn(text, purpose, session)
     finally:
         dots.stop()
-    typer.echo(render(result, output_format))
+    typer.echo(render(result, output_format, mode=mode))
 
 
 def render_sessions(sessions: list[Session], output_format: str = "text", model: str = "") -> str:
@@ -226,6 +243,8 @@ def main(
     output_last_message: Path | None = typer.Option(
         None, "--output-last-message", help="Write the last answer of the agent to this file"
     ),
+    verbose: bool = typer.Option(False, "--verbose", help="Show every message of the turn, not only its steps"),
+    quiet: bool = typer.Option(False, "--quiet", help="Show only the answer of the agent"),
     cwd: Path = typer.Option(Path("."), "--cwd", help="Working directory of the session"),
     permission_mode: str = typer.Option("", "--permission-mode", help="default|acceptEdits|plan|bypass|readonly"),
     resume: str = typer.Option("", "--resume", help="Continue the session with this id"),
@@ -242,6 +261,10 @@ def main(
     if ctx.invoked_subcommand is not None:
         return
     config = read_config(config_spec + ([f"profile={profile}"] if profile else []), cwd)
+    if verbose and quiet:
+        raise typer.BadParameter("--verbose and --quiet say opposite things: choose one")
+    mode = "full" if verbose else "quiet" if quiet else _mode(config)
+    """How much of the turn is shown: the switches say it, the configuration has the last word."""
     if model_name:
         config.model.model_name = model_name
     store = build_store(config)
@@ -264,7 +287,7 @@ def main(
         typer.echo(f"session {session.id}" if session else "no task given")
         return
     if task.startswith("/"):
-        run_command(task, config, cwd, store, session, output_format)
+        run_command(task, config, cwd, store, session, output_format, mode)
         return
     _warn_pending(cwd)
     result = one_turn(
@@ -278,7 +301,7 @@ def main(
         output_schema=read_schema(output_schema),
         output_last_message=output_last_message,
     )
-    typer.echo(render(result, output_format))
+    typer.echo(render(result, output_format, mode=mode))
     if result.stop_reason in FAILED:
         """A turn that failed is not a success: the program that runs the agent has to know."""
         raise typer.Exit(code=1)

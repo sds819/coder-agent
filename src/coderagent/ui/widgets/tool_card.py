@@ -6,16 +6,9 @@ from typing import Any
 from textual.widgets import Static
 
 from coderagent.ui.spinner import INTERVAL, dots
+from coderagent.ui.summary import summarize
 from coderagent.ui.widgets.diff_view import colorize_diff
 from coderagent.ui.widgets.markup import literal
-
-
-def summarize(args: dict[str, Any]) -> str:
-    """The part of the arguments that is worth showing."""
-    for key in ("path", "command", "pattern", "query", "url"):
-        if key in args:
-            return f"{key}={args[key]}"
-    return ", ".join(f"{key}={value}" for key, value in list(args.items())[:2])
 
 
 def _fold(text: str, lines: int = 8) -> str:

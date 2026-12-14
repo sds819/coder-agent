@@ -45,6 +45,18 @@ A turn that ends like this has not failed, but it has not finished either: the
 user has to know why the agent went quiet.
 """
 
+TURN_EVENTS = (
+    EventType.USER_MESSAGE,
+    EventType.ASSISTANT_MESSAGE,
+    EventType.TOOL_CALL,
+    EventType.TOOL_RESULT,
+)
+"""The events of a turn that say what happened in it.
+
+The interfaces read them to tell the steps of the turn from its result: the
+last thing the agent said is the answer, the rest is the way there.
+"""
+
 
 def stop_note(stop_reason: str, max_turns: int = 0) -> str:
     """The line that tells the user why the turn stopped. Empty when it ended well."""
@@ -81,6 +93,11 @@ class TurnResult:
     """What the whole session cost, the turns before this one and the reflection included."""
     output: Any = None
     """The answer of the agent, when a schema was asked for. None otherwise."""
+    events: list[Event] = field(default_factory=list)
+    """The events of this turn, in the order they came.
+
+    The interfaces read them to tell the steps of the turn from its result.
+    """
 
 
 class AgentLoop:
@@ -155,6 +172,10 @@ class AgentLoop:
         """Where the answer of a probe is written down. None means: it stays in this session."""
         self._asked: set[tuple[str, str]] = set()
         """The models that did not answer a probe. They are not asked again."""
+        self.turn_events: list[Event] = []
+        """The events of the turn that is running. The list is cleared, never replaced."""
+        for event_type in TURN_EVENTS:
+            bus.subscribe(event_type, self.turn_events.append)
         self._exported = 0
         """How many events of the session the backend has seen."""
         self.cancel = None
@@ -286,6 +307,8 @@ class AgentLoop:
     def _turn(self, user_input: str | list[dict], purpose: str = "") -> TurnResult:
         self.purpose = purpose or "main"
         turn_messages: list[dict] = []
+        self.turn_events.clear()
+        """The events of this turn start empty: the ones of the turn before it are done."""
         prompt = user_input
         original = ""
         if self.hooks:
@@ -428,6 +451,7 @@ class AgentLoop:
             messages=turn_messages,
             error=error,
             output=output,
+            events=list(self.turn_events),
         )
 
     def _end_early(self, reason: str, cost: float) -> TurnResult:
@@ -447,6 +471,7 @@ class AgentLoop:
             cost=cost,
             stop_reason="error",
             error=reason,
+            events=list(self.turn_events),
         )
 
     def _refuses(self, prompt) -> str:
