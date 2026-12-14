@@ -233,6 +233,18 @@ def test_the_model_of_the_session_is_tried_out(tmp_path):
     """The model does not exist, so the report says why."""
 
 
+def test_the_configurations_of_the_layer_are_listed(tmp_path):
+    """The terminal shows the configurations of the layer and the one in effect."""
+    context, output = _context(tmp_path)
+    context.config.model.models = {"cheap": {"model_name": "deepseek/deepseek-chat"}}
+
+    answer = _run(context, output, "/models")
+
+    assert "cheap" in answer
+    assert "deepseek/deepseek-chat" in answer
+    assert "in effect:" in answer
+
+
 def test_the_todos_are_shown(tmp_path):
     context, output = _context(tmp_path)
     context.session.metadata["todos"] = [{"content": "write the code", "status": "in_progress"}]

@@ -102,6 +102,18 @@ def _model(context: CommandContext, argument: str) -> None:
     context.say(f"model: {context.loop.model.backend.model_name}")
 
 
+def _models(context: CommandContext, argument: str) -> None:
+    """The configurations of the model layer, and the one that is in effect."""
+    from models_access.diagnose import models_text
+
+    from coderagent.models import layer
+
+    model = context.config.model
+    configurations = layer.configurations(model)
+    context.say(models_text(configurations))
+    context.say(f"in effect: {layer.active_of(model) or configurations[0]['name']}")
+
+
 def _rebuild_model(context: CommandContext) -> None:
     """Build the backend of the session again: the name, the address or the key changed."""
     model = context.config.model
@@ -622,9 +634,10 @@ register(
         description="Show or switch the model",
         handler=_model,
         aliases=["m"],
-        usage="[model-name|name=… base=… key=… retries=…|--test|--save]",
+        usage="[model-name|--test]",
     )
 )
+register(Command(name="models", description="List the configurations of the model layer", handler=_models))
 register(Command(name="mode", description="Show or switch the permission mode", handler=_mode, usage=f"[{MODES}]"))
 register(Command(name="plan", description="Switch to plan mode, where nothing is changed", handler=_plan))
 register(Command(name="compact", description="Compact the conversation now", handler=_compact))

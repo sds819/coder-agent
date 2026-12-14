@@ -141,6 +141,20 @@ def test_the_try_out_fails_and_writes_nothing(tmp_path, monkeypatch):
     assert settings_path().read_text(encoding="utf-8") == before
 
 
+def test_the_models_command_lists_the_configurations(tmp_path, monkeypatch):
+    """The configurations of the layer are listed, and the one in effect is named."""
+    monkeypatch.delenv("MSWEA_MODEL_NAME", raising=False)
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    result = CliRunner().invoke(app, ["models", "--cwd", str(tmp_path)])
+
+    assert result.exit_code == 0
+    assert "cheap" in result.output
+    assert "deepseek/deepseek-chat" in result.output
+    assert "in effect:" in result.output
+
+
 def test_the_answer_fits_the_schema(tmp_path, monkeypatch):
     config = _config(tmp_path, monkeypatch)
     model = ScriptedModel(

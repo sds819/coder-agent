@@ -324,6 +324,26 @@ def model_command(
     """The settings of a model live in the file of the layer."""
 
 
+@app.command("models")
+def models_command(
+    cwd: Path = typer.Option(Path("."), "--cwd", help="The directory the settings are read from"),
+) -> None:
+    """The configurations of the model layer, and the one that is in effect.
+
+    The layer keeps them in a file of its own: the choice of the one that is in
+    effect is written there, and a new session picks it up.
+    """
+    from models_access.diagnose import models_text
+
+    from coderagent.config.loader import load_config
+    from coderagent.models import layer
+
+    model = load_config([], cwd=cwd).model
+    configurations = layer.configurations(model)
+    typer.echo(models_text(configurations))
+    typer.echo(f"in effect: {layer.active_of(model) or configurations[0]['name']}")
+
+
 @app.command()
 def web(
     cwd: Path = typer.Option(Path("."), "--cwd", help="The directory the agent works in"),
