@@ -71,6 +71,7 @@ ui:
   notify_command: ""
   file_opener: ""
   markdown: true
+  dense: true
 
 history:
   persistence: save-all

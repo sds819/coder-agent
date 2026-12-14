@@ -503,6 +503,8 @@ class UIConfig(BaseModel):
     """The program that opens a file: vscode, cursor, windsurf, or a command with {file}."""
     markdown: bool = True
     """Render the answer of the agent as Markdown. The text stays plain while it arrives."""
+    dense: bool = True
+    """Fold the steps of a turn into one line each. The answer of the agent stays whole."""
 
 
 class HistoryConfig(BaseModel):

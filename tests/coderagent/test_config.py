@@ -200,6 +200,12 @@ def test_the_file_opener_is_read_from_the_configuration(tmp_path, monkeypatch):
     assert load_config(["ui.file_opener=vscode"], cwd=tmp_path).ui.file_opener == "vscode"
 
 
+def test_the_steps_of_a_turn_are_folded_by_default(tmp_path, monkeypatch):
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "home"))
+    assert load_config([], cwd=tmp_path).ui.dense is True
+    assert load_config(["ui.dense=false"], cwd=tmp_path).ui.dense is False
+
+
 def test_the_keys_that_nobody_reads_are_gone():
     """The settings that nothing reads are not settings any more."""
     assert not hasattr(Config().ui, "theme")
