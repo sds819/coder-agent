@@ -57,12 +57,13 @@ skills and custom slash commands.
 **Sandboxes.** The commands can run in `local`, `docker`, `singularity`, `bubblewrap`, `contree`
 or SWE-ReX (`swerex_docker`, `swerex_modal`).
 
-**35 slash commands** in the terminal (`/model`, `/mode`, `/plan`, `/review`, `/diff`, `/cost`,
-`/context`, `/compact`, `/resume`, `/fork`, `/agents`, `/permissions`, `/hooks`, `/sandbox`, …)
+**36 slash commands** in the terminal (`/model`, `/models`, `/mode`, `/plan`, `/review`, `/diff`,
+`/cost`, `/context`, `/compact`, `/resume`, `/fork`, `/agents`, `/permissions`, `/hooks`, `/sandbox`, …)
 — the same set in the browser.
 
 **The web interface.** `coder web` serves a chat page, a settings page (the state of the model
-layer and the permissions as a form), a file tree and the diffs of the session. Every action is
+layer and the permissions as a form), a models page (the configurations of the model layer, and
+the one that is in effect), a file tree and the diffs of the session. Every action is
 a plain HTTP call, so the browser can be driven by a script too; the API docs are at `/api/docs`.
 
 **Evaluation.** `coder eval <suite>` runs a task suite against the agent and reports what the

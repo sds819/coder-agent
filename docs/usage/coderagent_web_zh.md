@@ -128,8 +128,8 @@ agent 把那个文件当成自己配置里的一层来读，
 
 模型的其他设置——思考预算（`model.reasoning_effort`）、啰嗦程度（`model.verbosity`）、
 评审模型（`model.review_model`）、路由（`model.routing` 和 `model.routing_rules`）、
-附加参数（`model.model_kwargs`）——写在用户级配置文件里，终端界面（`/model --save`）
-或者命令行（`coder model`）来写。
+附加参数（`model.model_kwargs`）——也是模型层的事：agent 一个都不写。
+它们都住在模型层那一个文件里。
 
 **模型层**。这一节说的是底下这一层怎么样：包的版本（PyPI 上叫 `model-access`）、
 底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
@@ -148,6 +148,30 @@ agent 把那个文件当成自己配置里的一层来读，
   没动过这个设置的用户也能拿到新的默认值。
 - **对新会话生效**。跑着的服务保留启动时的配置，新会话建 loop 时重新读一遍文件。
   当前这个会话想立刻换模型，用 `/model <名字>`。
+
+## 模型页 {#models}
+
+模型层知道的那些配置，还有生效的是哪一个。
+
+表里先是会话的那一个，然后是模型层注册表里的那些：带着模型名、地址、key
+（从来不显示 key 本身：只有有没有、从哪来）和状态。生效的那一个标着。
+
+**用这个**让一个配置生效：选择写进模型层的文件，下一个会话读它。别的厂商的
+key 不会跟着过去——key 是它那家厂商的，换一家就用新那家的环境里的 key。
+
+服务启动的时候会把这一页的地址打印出来：
+
+```bash
+coder web
+```
+
+```
+coder web: http://127.0.0.1:8765/?token=…
+coder web: models at http://127.0.0.1:8765/models?token=…
+```
+
+第二行直接通到这一页。服务在跑的时候，终端里（`coder models`、`/models`）
+说的也是这个地址。
 
 ## 技能页 {#skills}
 
@@ -271,6 +295,8 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | GET | `/api/agents` | 有哪些子 agent，它们真正生效的轮数是多少 |
 | GET | `/api/config` | 模型和权限的配置，跟设置页看到的一样 |
 | GET | `/api/config/model/status` | 模型层的状态：版本、key、文件 |
+| GET | `/api/config/models` | 模型层的那些配置，还有生效的那一个 |
+| PUT | `/api/config/model/active` | 让某一个配置生效 |
 | GET | `/lang/{language}` | 换个语言，记在 cookie 里 |
 | GET | `/api/i18n/{language}` | 一种语言的文案，给不想刷新页面的浏览器用 |
 | PUT | `/api/config/permissions` | 把权限设置写进用户级文件 |

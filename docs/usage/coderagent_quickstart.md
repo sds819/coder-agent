@@ -157,24 +157,24 @@ coder -m deepseek/deepseek-flash --task "..."
 
 ### 把模型写下来 {#model-write}
 
-配置也可以直接从终端写进模型层的文件（`~/.model-access/settings.yaml`）：
+模型的设置不由 agent 写：它们住在模型层自己的文件里
+（`~/.model-access/settings.yaml`），写它们的是模型层（`model-access web`）。
+agent 读那个文件，把它当成自己配置里的一层。
+
+终端里能看，也能试：
 
 ```bash
-coder model                                                   # 看现在的设置
-coder model --name X --api-base Y --api-key Z --max-retries N # 写下来
-coder model --test                                            # 试试保存下来的设置
-coder model --test --name X                                   # 试试这些，什么都不写
+coder model          # 看现在的设置
+coder model --test   # 试试这些设置好不好使
+coder models         # 模型层知道的那些配置，还有生效的那一个
 ```
 
-试试和写下来是两件事：`--test` 什么也不写，写下来也不等试试的结果——暂时还
-不好使的设置也值得写下来，以后再修。试试失败时退出码是 1，脚本能看出来。
+试试什么也不写；试试失败时退出码是 1，脚本能看出来。`coder models` 还会给出
+选配置的那一页的地址（服务在跑的时候）。
 
-写的是模型层的那一份用户级文件，**项目级的文件永远不会被写**。命令行上的 key 会留在 shell
-的历史里，放在厂商的环境变量里更安全。
-
-终端界面里的 `/model` 有同样的三件事：`/model --test` 试试，`/model --save` 写下来，
-`/model name=… base=… key=… retries=…` 设会话的设置。网页上的设置页不写模型：那里只显示
-这一层的状态，写它的是层自己的那一页（`model-access web`）。
+终端界面里的 `/model` 有同样的两件事：看设置，`/model --test` 试试。
+`/models` 列出模型层的配置，还有生效的是哪一个。网页上的设置页不写模型：
+那里只显示这一层的状态；选生效哪一个，是模型页（`/models`）的事。
 
 ### 换别的厂商 {#providers}
 

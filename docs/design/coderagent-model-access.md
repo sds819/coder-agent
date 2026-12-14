@@ -204,9 +204,17 @@ agent 通过包读它：`coderagent/config/loader.py` 把它当成自己配置�
 `coderagent/config/writer.py::write_user_model` 按这个分家：层里的字段交给包，
 agent 的字段写进自己的文件。
 
-**谁写**：模型层的那一页（`model-access web`）和命令行（`coder model`、
-终端界面的 `/model --save`）写的是这一层的文件。agent 的网页设置页**不写**
-模型参数了：它只留权限表单和「模型层」的状态那一节。
+**谁写**：模型层的那一页（`model-access web`）写的是这一层的文件。agent
+**一个模型参数都不写**：终端的 `coder model` 和 `/model` 只看设置、换会话的模型、
+试试好不好使，网页设置页只留权限表单和「模型层」的状态那一节。
+
+**选哪个配置生效**：agent 有一页自己的（`/models`，网页上是 `/models`），
+它列出这一层知道的全部配置——先是会话的那一个，然后是注册表里的那些——
+并让用户选一个生效。选中的那个写进这一层的文件（通过这一层的 `write`），
+下一个会话读它。别人的 key 不跟着过去：key 是它那家厂商的。
+
+终端（`coder models`、`/models`）说同一件事，并给出这一页的地址：服务在跑的时候
+地址写在自己的 home 里（`~/.coderagent/web.json`），终端读它，浏览器直接过去。
 
 ### 3.7 路径怎么定的
 

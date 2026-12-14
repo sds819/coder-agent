@@ -170,25 +170,25 @@ coder -c model.model_name=deepseek/deepseek-flash -c permissions.mode=plan
 
 ### The model
 
-`coder model` is a command of its own: it shows the settings of the model, writes
-them down, or tries them out.
+`coder model` is a command of its own: it shows the settings of the model or
+tries them out.
 
 ```bash
-coder model                                                   # show the settings
-coder model --name X --api-base Y --api-key Z --max-retries N # write them down
-coder model --test                                            # try the saved ones out
-coder model --test --name X                                   # try these out, write nothing
+coder model          # show the settings
+coder model --test   # try them out
+coder models         # the configurations of the model layer, and the one in effect
 ```
 
-The try-out and the writing are two steps: `--test` never writes anything, and
-the writing never waits for the try-out. A configuration that does not work yet
-is worth writing down, to be fixed later. The exit code is 1 when the try-out
-fails, so a script can tell.
+The try-out writes nothing. The exit code is 1 when the try-out fails, so a
+script can tell.
 
-The settings are written to the user level file (`~/.coderagent/config.yaml`); the
-project level file is never written. The key on the command line stays in the
-history of the shell: the environment variable of the provider is the safer place
-for it.
+The settings of a model are not written by the agent: they live in the file of
+the model layer (`~/.model-access/settings.yaml`), and the layer writes them
+(`model-access web`). The agent reads that file as one more layer of its own
+configuration, so what is written there is what the next session uses.
+
+The key of a model is never written by the agent at all: it belongs to the
+layer, and the environment variable of the provider is the safer place for it.
 
 ### The output
 
@@ -442,16 +442,17 @@ session (`agent.max_turns` and the like), never raise them.
 
 ### The model
 
-The model can be written down from the terminal and from the terminal interface:
-`coder model` and `/model --save` write the same file, the one of the model
-layer (`~/.model-access/settings.yaml`). The project level file is never
-written. The settings page of the browser does not write the model: it shows
-the state of the layer, and the page of the layer (`model-access web`) writes
-it.
+The model is not written down by the agent: the settings of a model live in
+the file of the model layer (`~/.model-access/settings.yaml`), and the layer
+writes them (`model-access web`). The project level file is never written
+either. The settings page of the browser shows the state of the layer and
+writes nothing about the model.
 
-The try-out is a step of its own in both: it says whether the settings work
-and it writes nothing. A configuration that does not work yet is worth writing
-down, to be fixed later.
+What the agent does with a model — the routing, the review model — stays in
+its own file (`~/.coderagent/config.yaml`).
+
+The try-out is a step of its own: `coder model --test` and `/model --test` say
+whether the settings work, and they write nothing.
 
 `model.model_name` is the model of the agent. `model.api_key` and `model.api_base`
 are the key and the address of the provider; they have a field of their own, so

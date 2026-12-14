@@ -148,8 +148,8 @@ there is what the next session uses.
 The rest of the model — the thinking budget (`model.reasoning_effort`), the
 verbosity (`model.verbosity`), the review model (`model.review_model`), the
 routing (`model.routing` and `model.routing_rules`) and the extra parameters
-(`model.model_kwargs`) — is written in the configuration file of the user, by
-the terminal interface (`/model --save`) or by the command line (`coder model`).
+(`model.model_kwargs`) — belongs to the model layer as well: the agent writes
+none of them. The file of the layer is the one place they live in.
 
 **The model layer.** The page says how the layer under it is doing: the
 version of the package (`model-access` on PyPI), the version of litellm under
@@ -178,6 +178,34 @@ default reaches a user who never touched it.
 A **new** session reads the files again, so the new permissions apply from the
 next session on. The session you are in keeps the mode it has; use `/model
 <name>` to switch the model right away.
+
+### The models page (`/models`)
+
+The configurations the model layer knows, and the one that is in effect.
+
+The table holds the model of the session first, then the models of the
+registry of the layer, with the model name, the address, the key (never the
+key itself: only whether there is one and where it comes from) and the state.
+The configuration that is in effect is marked.
+
+**Use this one** makes a configuration the one in effect: the choice is
+written to the file of the layer, and the next session reads it. The key of
+another vendor is not carried over: a key belongs to its vendor, and the key
+of the environment of the new one is used instead.
+
+The address of the page is printed when the server starts:
+
+```bash
+coder web
+```
+
+```
+coder web: http://127.0.0.1:8765/?token=…
+coder web: models at http://127.0.0.1:8765/models?token=…
+```
+
+The second line goes straight to this page, and the terminal (`coder models`,
+`/models`) says the same address while the server runs.
 
 ### The skills page (`/skills`)
 
@@ -372,6 +400,8 @@ do not ask for the header — they start nothing.
 | GET | `/api/agents` | The sub agents, with the turns they may really make |
 | GET | `/api/config` | The model and the permission configuration, as the settings page sees them |
 | GET | `/api/config/model/status` | The state of the model layer: the versions, the keys, the files |
+| GET | `/api/config/models` | The configurations of the model layer, and the one in effect |
+| PUT | `/api/config/model/active` | Make one of the configurations the one in effect |
 | GET | `/lang/{language}` | The language of the pages, remembered in a cookie |
 | GET | `/api/i18n/{language}` | The strings of a language, for a browser that switches without a reload |
 | PUT | `/api/config/permissions` | Write the permission settings to the user file |

@@ -210,13 +210,13 @@ sessions keeps it.
   that model when the routing has no `review` of its own.
 - **Retries** — `max_retries`, three by default, the same in the terminal and in
   the browser.
-- **Configured from anywhere** — the terminal (`coder model`), the terminal
-  interface (`/model`) and the browser (the page of the model layer,
-  `model-access web`) write the same file of the layer, and each of them can
-  try the settings out.
-- **The test never decides the save** — the try-out says whether the settings
-  work and writes nothing; the writing does not wait for it, so a setting that
-  does not work yet is worth writing down, to be fixed later.
+- **Configured in the layer** — the settings of a model live in the file of the
+  model layer, and the layer writes them (`model-access web`). The agent reads
+  that file as one more layer of its own configuration and writes none of them.
+  The models page of the agent (`/models`) lists them and makes the choice of
+  the one in effect.
+- **The try-out writes nothing** — the try-out says whether the settings work
+  and writes nothing; the writing is the business of the layer.
 - **Routing by purpose** — a different model for `main`, `cheap`, `summarize`,
   `reflect`, `strong` and `review`.
 - **A model with its own address and key** — the registry: a model of the

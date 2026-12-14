@@ -251,7 +251,7 @@
 ### L1-C3　`GET /api/sessions?cwd=` 可列任意目录的会话
 **对应** `P1-18`
 - **位置**：`web/api.py:86-90`
-- **现象**：`cwd` 未做边界检查，可拿到别的项目���会话 id、标题（首条用户消息）、费用、路径。文件端点有 `within_bounds` 保护，此处没有。
+- **现象**：`cwd` 未做边界检查，可拿到别的项目的会话 id、标题（首条用户消息）、费用、路径。文件端点有 `within_bounds` 保护，此处没有。
 - **修复**：拒绝不在 `app.state.cwd` 与 `permissions.include_dirs` 内的 `cwd`。
 
 —— **已完成**：会话列表的 `cwd` 守边界，别处的目录列不出来
@@ -755,3 +755,22 @@ uv run --locked --extra full pytest tests/coderagent/test_no_cycle.py
 - [x] README / 快速上手 / 使用文档中关于「设置页配置模型」的表述已更正（L3-16 / L3-17）
 - [x] `src/models_access/`、`tests/models_access/` 已删除（L3-15，已授权并完成）
 - [x] `uv.lock` 已同步提交
+
+---
+
+# 后续：模型的配置归模型层（2026-12-13）
+
+上面的 107 组之后，agent 又做了一次分家：**agent 不再配置模型**。模型层
+（`model-access`）是模型的配置唯一的家。
+
+| 编号 | 做了什么 | 提交 |
+|---|---|---|
+| M-1 | 层写的缓存标记是「是」或「不是」，agent 要的是模式：`cache_mode()` 把「是」读成 `default_end`，「不是」读成没有模式 | `4cbe55e8` |
+| M-2 | agent 一个模型字段都不写：`write_user_model()` 只写 agent 自己的（`review_model` / `routing` / `routing_rules`） | `4753323d` |
+| M-3 | `coder model` 和 `/model` 只看设置、换会话的模型、试试好不好使；`k=v` 的写法回一句话：设置是模型层写的 | `4cbe55e8` 之后 |
+| M-4 | 模型层的配置能列出来，也能选一个生效（`coderagent/models/layer.py`）：走层自己的 `write`，key 是谁家的就跟着谁 | `371440cb` |
+| M-5 | 网页上多一页 `/models`：列出全部配置，标出生效的那一个，「用这个」把它写进模型层的文件 | `3ab76261` |
+| M-6 | 直达链接：服务把自己的地址写进 `~/.coderagent/web.json`，终端（`coder models`、`/models`）说出那一页的地址 | `512865d8` |
+
+**边界**：依赖的方向没有变，还是 agent → 包。agent 调的是包给它的接口
+（`config.read` / `config.write` / `diagnose.models_view`），包的格式它不写死。
