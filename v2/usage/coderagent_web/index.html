@@ -784,6 +784,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-routing-on-the-models-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The routing on the models page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-skills-page-skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2240,6 +2251,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-routing-on-the-models-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The routing on the models page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-skills-page-skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2591,10 +2613,12 @@ did not, gray when nobody tried it out.</p>
 reads that file as one more layer of its own configuration, so what is written
 there is what the next session uses.</p>
 <p>The rest of the model — the thinking budget (<code>model.reasoning_effort</code>), the
-verbosity (<code>model.verbosity</code>), the review model (<code>model.review_model</code>), the
-routing (<code>model.routing</code> and <code>model.routing_rules</code>) and the extra parameters
+verbosity (<code>model.verbosity</code>) and the extra parameters
 (<code>model.model_kwargs</code>) — belongs to the model layer as well: the agent writes
 none of them. The file of the layer is the one place they live in.</p>
+<p>The routing (<code>model.routing</code>) and the review model (<code>model.review_model</code>) are
+the business of the agent, not of the layer: they are written to the file of
+the user, on the models page (see below).</p>
 <p><strong>The model layer.</strong> The page says how the layer under it is doing: the
 version of the package (<code>model-access</code> on PyPI), the version of litellm under
 it, the version of python, the file of the aliases, and which providers have a
@@ -2636,6 +2660,20 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 </code></pre></div>
 <p>The second line goes straight to this page, and the terminal (<code>coder models</code>,
 <code>/models</code>) says the same address while the server runs.</p>
+<h3 id="the-routing-on-the-models-page">The routing on the models page</h3>
+<p>Below the table of the models is the routing: which model each purpose of the
+agent uses. The purposes are <code>main</code>, <code>cheap</code>, <code>strong</code>, <code>summarize</code>, <code>reflect</code>
+and <code>review</code>. Every row is a dropdown, and the choices are the configurations
+of the model layer — <strong>only those may be chosen</strong>, because a model the layer
+does not know is not one the agent may call. A routing that was written by
+hand to another model is still shown, marked as not a configuration of the
+layer, so that it is not lost silently.</p>
+<p>The last row is the model of the review: the model that reads the work of the
+agent. The routing of the purpose <code>review</code> wins over it; without both, the
+model of the session reviews.</p>
+<p>The routing is the business of the agent, so it is written to the file of the
+user (<code>~/.coderagent/config.yaml</code>), not to the file of the layer. The next
+session reads it.</p>
 <h3 id="the-skills-page-skills">The skills page (<code>/skills</code>)</h3>
 <p>The skills that are installed, and the way to install new ones from the network.</p>
 <ul>
@@ -2962,6 +3000,16 @@ do not ask for the header — they start nothing.</p>
 <td>PUT</td>
 <td><code>/api/config/model/active</code></td>
 <td>Make one of the configurations the one in effect</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/config/routing</code></td>
+<td>The routing of the purposes, and the models it may choose from</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/config/routing</code></td>
+<td>Write the routing of the purposes to the user file</td>
 </tr>
 <tr>
 <td>GET</td>

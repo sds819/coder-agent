@@ -808,6 +808,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="模型页">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#routing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型页上的路由
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2230,6 +2247,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="模型页">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#routing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型页上的路由
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2561,9 +2595,10 @@ slash 命令不能带图。</p>
 agent 把那个文件当成自己配置里的一层来读，
 所以那儿写了什么，下一个会话就用什么。</p>
 <p>模型的其他设置——思考预算（<code>model.reasoning_effort</code>）、啰嗦程度（<code>model.verbosity</code>）、
-评审模型（<code>model.review_model</code>）、路由（<code>model.routing</code> 和 <code>model.routing_rules</code>）、
 附加参数（<code>model.model_kwargs</code>）——也是模型层的事：agent 一个都不写。
 它们都住在模型层那一个文件里。</p>
+<p>路由（<code>model.routing</code>）和评审模型（<code>model.review_model</code>）是 agent 自己的事，不是
+模型层的：它们写进用户级的文件，在模型页上写（见下面）。</p>
 <p><strong>模型层</strong>。这一节说的是底下这一层怎么样：包的版本（PyPI 上叫 <code>model-access</code>）、
 底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
 这就是 <code>model-access check</code> 打印的那一份，里面永远没有 key：只有有没有、从哪来。
@@ -2594,6 +2629,16 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 </code></pre></div>
 <p>第二行直接通到这一页。服务在跑的时候，终端里（<code>coder models</code>、<code>/models</code>）
 说的也是这个地址。</p>
+<h3 id="routing">模型页上的路由</h3>
+<p>表格下面是路由：agent 的每个用途各用哪个模型。用途有 <code>main</code>、<code>cheap</code>、
+<code>strong</code>、<code>summarize</code>、<code>reflect</code>、<code>review</code>。每一行是一个下拉框，能选的只有
+模型层的那些配置——<strong>只有模型层知道的模型才是 agent 能调用的模型</strong>。手工写
+进去的、模型层不知道的模型也会显示出来，标成"不是这一层的配置"，这样它就
+不会悄悄地丢掉。</p>
+<p>最后一行是评审用的模型：读 agent 干出来的东西的那个模型。用途 <code>review</code>
+的路由比它管用；两个都没有的时候，就由会话的那一个模型来评审。</p>
+<p>路由是 agent 自己的事，所以写进用户级的文件（<code>~/.coderagent/config.yaml</code>），
+不写进模型层的文件。下一个会话读它。</p>
 <h2 id="skills">技能页</h2>
 <p>装好的技能，以及从网络装新技能的办法。</p>
 <ul>
@@ -2824,6 +2869,16 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <td>PUT</td>
 <td><code>/api/config/model/active</code></td>
 <td>让某一个配置生效</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/config/routing</code></td>
+<td>用途的路由，以及它能选的模型</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/config/routing</code></td>
+<td>把用途的路由写进用户级文件</td>
 </tr>
 <tr>
 <td>GET</td>
