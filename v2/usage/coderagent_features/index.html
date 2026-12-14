@@ -3685,13 +3685,13 @@ sessions keeps it.</p>
   that model when the routing has no <code>review</code> of its own.</li>
 <li><strong>Retries</strong> — <code>max_retries</code>, three by default, the same in the terminal and in
   the browser.</li>
-<li><strong>Configured from anywhere</strong> — the terminal (<code>coder model</code>), the terminal
-  interface (<code>/model</code>) and the browser (the page of the model layer,
-  <code>model-access web</code>) write the same file of the layer, and each of them can
-  try the settings out.</li>
-<li><strong>The test never decides the save</strong> — the try-out says whether the settings
-  work and writes nothing; the writing does not wait for it, so a setting that
-  does not work yet is worth writing down, to be fixed later.</li>
+<li><strong>Configured in the layer</strong> — the settings of a model live in the file of the
+  model layer, and the layer writes them (<code>model-access web</code>). The agent reads
+  that file as one more layer of its own configuration and writes none of them.
+  The models page of the agent (<code>/models</code>) lists them and makes the choice of
+  the one in effect.</li>
+<li><strong>The try-out writes nothing</strong> — the try-out says whether the settings work
+  and writes nothing; the writing is the business of the layer.</li>
 <li><strong>Routing by purpose</strong> — a different model for <code>main</code>, <code>cheap</code>, <code>summarize</code>,
   <code>reflect</code>, <code>strong</code> and <code>review</code>.</li>
 <li><strong>A model with its own address and key</strong> — the registry: a model of the

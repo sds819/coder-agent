@@ -2580,19 +2580,19 @@ coder<span class="w"> </span>-m<span class="w"> </span>deepseek/deepseek-flash<s
 <p>内置默认值**。没配置时默认用 <code>anthropic/claude-sonnet-4-5</code>。</p>
 </blockquote>
 <h3 id="model-write">把模型写下来</h3>
-<p>配置也可以直接从终端写进模型层的文件（<code>~/.model-access/settings.yaml</code>）：</p>
-<div class="highlight"><pre><span></span><code>coder<span class="w"> </span>model<span class="w">                                                   </span><span class="c1"># 看现在的设置</span>
-coder<span class="w"> </span>model<span class="w"> </span>--name<span class="w"> </span>X<span class="w"> </span>--api-base<span class="w"> </span>Y<span class="w"> </span>--api-key<span class="w"> </span>Z<span class="w"> </span>--max-retries<span class="w"> </span>N<span class="w"> </span><span class="c1"># 写下来</span>
-coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">                                            </span><span class="c1"># 试试保存下来的设置</span>
-coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w"> </span>--name<span class="w"> </span>X<span class="w">                                   </span><span class="c1"># 试试这些，什么都不写</span>
+<p>模型的设置不由 agent 写：它们住在模型层自己的文件里
+（<code>~/.model-access/settings.yaml</code>），写它们的是模型层（<code>model-access web</code>）。
+agent 读那个文件，把它当成自己配置里的一层。</p>
+<p>终端里能看，也能试：</p>
+<div class="highlight"><pre><span></span><code>coder<span class="w"> </span>model<span class="w">          </span><span class="c1"># 看现在的设置</span>
+coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">   </span><span class="c1"># 试试这些设置好不好使</span>
+coder<span class="w"> </span>models<span class="w">         </span><span class="c1"># 模型层知道的那些配置，还有生效的那一个</span>
 </code></pre></div>
-<p>试试和写下来是两件事：<code>--test</code> 什么也不写，写下来也不等试试的结果——暂时还
-不好使的设置也值得写下来，以后再修。试试失败时退出码是 1，脚本能看出来。</p>
-<p>写的是模型层的那一份用户级文件，<strong>项目级的文件永远不会被写</strong>。命令行上的 key 会留在 shell
-的历史里，放在厂商的环境变量里更安全。</p>
-<p>终端界面里的 <code>/model</code> 有同样的三件事：<code>/model --test</code> 试试，<code>/model --save</code> 写下来，
-<code>/model name=… base=… key=… retries=…</code> 设会话的设置。网页上的设置页不写模型：那里只显示
-这一层的状态，写它的是层自己的那一页（<code>model-access web</code>）。</p>
+<p>试试什么也不写；试试失败时退出码是 1，脚本能看出来。<code>coder models</code> 还会给出
+选配置的那一页的地址（服务在跑的时候）。</p>
+<p>终端界面里的 <code>/model</code> 有同样的两件事：看设置，<code>/model --test</code> 试试。
+<code>/models</code> 列出模型层的配置，还有生效的是哪一个。网页上的设置页不写模型：
+那里只显示这一层的状态；选生效哪一个，是模型页（<code>/models</code>）的事。</p>
 <h3 id="providers">换别的厂商</h3>
 <p>litellm 支持的模型都能用，key 从同名环境变量读：</p>
 <table>

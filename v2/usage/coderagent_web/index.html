@@ -773,6 +773,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-models-page-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The models page (/models)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-skills-page-skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2218,6 +2229,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-models-page-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The models page (/models)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-skills-page-skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2571,8 +2593,8 @@ there is what the next session uses.</p>
 <p>The rest of the model — the thinking budget (<code>model.reasoning_effort</code>), the
 verbosity (<code>model.verbosity</code>), the review model (<code>model.review_model</code>), the
 routing (<code>model.routing</code> and <code>model.routing_rules</code>) and the extra parameters
-(<code>model.model_kwargs</code>) — is written in the configuration file of the user, by
-the terminal interface (<code>/model --save</code>) or by the command line (<code>coder model</code>).</p>
+(<code>model.model_kwargs</code>) — belongs to the model layer as well: the agent writes
+none of them. The file of the layer is the one place they live in.</p>
 <p><strong>The model layer.</strong> The page says how the layer under it is doing: the
 version of the package (<code>model-access</code> on PyPI), the version of litellm under
 it, the version of python, the file of the aliases, and which providers have a
@@ -2596,6 +2618,24 @@ default reaches a user who never touched it.</p>
 A <strong>new</strong> session reads the files again, so the new permissions apply from the
 next session on. The session you are in keeps the mode it has; use <code>/model
 &lt;name&gt;</code> to switch the model right away.</p>
+<h3 id="the-models-page-models">The models page (<code>/models</code>)</h3>
+<p>The configurations the model layer knows, and the one that is in effect.</p>
+<p>The table holds the model of the session first, then the models of the
+registry of the layer, with the model name, the address, the key (never the
+key itself: only whether there is one and where it comes from) and the state.
+The configuration that is in effect is marked.</p>
+<p><strong>Use this one</strong> makes a configuration the one in effect: the choice is
+written to the file of the layer, and the next session reads it. The key of
+another vendor is not carried over: a key belongs to its vendor, and the key
+of the environment of the new one is used instead.</p>
+<p>The address of the page is printed when the server starts:</p>
+<div class="highlight"><pre><span></span><code>coder<span class="w"> </span>web
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>coder web: http://127.0.0.1:8765/?token=…
+coder web: models at http://127.0.0.1:8765/models?token=…
+</code></pre></div>
+<p>The second line goes straight to this page, and the terminal (<code>coder models</code>,
+<code>/models</code>) says the same address while the server runs.</p>
 <h3 id="the-skills-page-skills">The skills page (<code>/skills</code>)</h3>
 <p>The skills that are installed, and the way to install new ones from the network.</p>
 <ul>
@@ -2912,6 +2952,16 @@ do not ask for the header — they start nothing.</p>
 <td>GET</td>
 <td><code>/api/config/model/status</code></td>
 <td>The state of the model layer: the versions, the keys, the files</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/config/models</code></td>
+<td>The configurations of the model layer, and the one in effect</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/config/model/active</code></td>
+<td>Make one of the configurations the one in effect</td>
 </tr>
 <tr>
 <td>GET</td>

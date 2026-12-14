@@ -2137,8 +2137,13 @@ does not run. Wait for the turn to end, or press <code>ctrl+c</code> to stop the
 </tr>
 <tr>
 <td><code>/model</code> (<code>/m</code>)</td>
-<td>Show or switch the model, try the settings out, or write them down</td>
-<td><code>[model-name\|name=… base=… key=… retries=…\|--test\|--save]</code></td>
+<td>Show or switch the model, or try it out</td>
+<td><code>[model-name\|--test]</code></td>
+</tr>
+<tr>
+<td><code>/models</code></td>
+<td>List the configurations of the model layer, and the one in effect</td>
+<td></td>
 </tr>
 <tr>
 <td><code>/mode</code></td>
@@ -2316,13 +2321,16 @@ at zero, whatever the session before it spent.</p>
 <p><code>/mode bypass</code> takes the guards off, so it asks once: the command says what it
 would do and changes nothing. <code>/mode bypass --yes</code> switches the mode on.</p>
 <p><code>/model</code> has several forms: on its own it shows the settings of the model,
-<code>/model &lt;name&gt;</code> switches the model of the session, <code>/model name=… base=… key=…
-retries=…</code> sets the settings of the session, <code>/model --test</code> tries them out and
-<code>/model --save</code> writes them to the user level file (<code>~/.coderagent/config.yaml</code>).</p>
-<p>The try-out writes nothing, and the saving does not wait for the try-out: a
-setting that does not work yet is worth writing down, to be fixed later. The
-same two steps are in the terminal (<code>coder model</code>) and in the browser (the
-settings page).</p>
+<code>/model &lt;name&gt;</code> switches the model of the session, and <code>/model --test</code> tries it
+out. The try-out writes nothing.</p>
+<p>The settings of a model are not written by the agent: they live in the file of
+the model layer (<code>~/.model-access/settings.yaml</code>), and the layer writes them.
+The agent reads that file as one more layer of its own configuration, so what is
+in it is what the next session uses.</p>
+<p><code>/models</code> lists the configurations the model layer knows — the model in effect
+first, then the ones of its registry — and says which one is in effect. When a
+web interface is running it also says the address of the page where the choice
+is made: the browser goes there directly.</p>
 <p><code>/review</code> asks the model to look at the changes and say what is wrong with them.
 Without a range it reviews the working tree; with one (<code>/review main..HEAD</code>) it
 reviews that range. The files that are new and not in the diff yet are named, so

@@ -1989,11 +1989,12 @@ and your own). Different jobs can use different models: <code>main</code>, <code
 skills and custom slash commands.</p>
 <p><strong>Sandboxes.</strong> The commands can run in <code>local</code>, <code>docker</code>, <code>singularity</code>, <code>bubblewrap</code>, <code>contree</code>
 or SWE-ReX (<code>swerex_docker</code>, <code>swerex_modal</code>).</p>
-<p><strong>35 slash commands</strong> in the terminal (<code>/model</code>, <code>/mode</code>, <code>/plan</code>, <code>/review</code>, <code>/diff</code>, <code>/cost</code>,
-<code>/context</code>, <code>/compact</code>, <code>/resume</code>, <code>/fork</code>, <code>/agents</code>, <code>/permissions</code>, <code>/hooks</code>, <code>/sandbox</code>, …)
+<p><strong>36 slash commands</strong> in the terminal (<code>/model</code>, <code>/models</code>, <code>/mode</code>, <code>/plan</code>, <code>/review</code>, <code>/diff</code>,
+<code>/cost</code>, <code>/context</code>, <code>/compact</code>, <code>/resume</code>, <code>/fork</code>, <code>/agents</code>, <code>/permissions</code>, <code>/hooks</code>, <code>/sandbox</code>, …)
 — the same set in the browser.</p>
 <p><strong>The web interface.</strong> <code>coder web</code> serves a chat page, a settings page (the state of the model
-layer and the permissions as a form), a file tree and the diffs of the session. Every action is
+layer and the permissions as a form), a models page (the configurations of the model layer, and
+the one that is in effect), a file tree and the diffs of the session. Every action is
 a plain HTTP call, so the browser can be driven by a script too; the API docs are at <code>/api/docs</code>.</p>
 <p><strong>Evaluation.</strong> <code>coder eval &lt;suite&gt;</code> runs a task suite against the agent and reports what the
 agent did with every task; <code>coder eval-compare</code> diffs two reports and names the regressions.</p>

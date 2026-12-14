@@ -800,6 +800,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型页
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2211,6 +2222,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型页
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2540,8 +2562,8 @@ agent 把那个文件当成自己配置里的一层来读，
 所以那儿写了什么，下一个会话就用什么。</p>
 <p>模型的其他设置——思考预算（<code>model.reasoning_effort</code>）、啰嗦程度（<code>model.verbosity</code>）、
 评审模型（<code>model.review_model</code>）、路由（<code>model.routing</code> 和 <code>model.routing_rules</code>）、
-附加参数（<code>model.model_kwargs</code>）——写在用户级配置文件里，终端界面（<code>/model --save</code>）
-或者命令行（<code>coder model</code>）来写。</p>
+附加参数（<code>model.model_kwargs</code>）——也是模型层的事：agent 一个都不写。
+它们都住在模型层那一个文件里。</p>
 <p><strong>模型层</strong>。这一节说的是底下这一层怎么样：包的版本（PyPI 上叫 <code>model-access</code>）、
 底下 litellm 的版本、python 的版本、别名文件、环境里哪些厂商有 key。
 这就是 <code>model-access check</code> 打印的那一份，里面永远没有 key：只有有没有、从哪来。
@@ -2558,6 +2580,20 @@ agent 把那个文件当成自己配置里的一层来读，
 <li><strong>对新会话生效</strong>。跑着的服务保留启动时的配置，新会话建 loop 时重新读一遍文件。
   当前这个会话想立刻换模型，用 <code>/model &lt;名字&gt;</code>。</li>
 </ul>
+<h2 id="models">模型页</h2>
+<p>模型层知道的那些配置，还有生效的是哪一个。</p>
+<p>表里先是会话的那一个，然后是模型层注册表里的那些：带着模型名、地址、key
+（从来不显示 key 本身：只有有没有、从哪来）和状态。生效的那一个标着。</p>
+<p><strong>用这个</strong>让一个配置生效：选择写进模型层的文件，下一个会话读它。别的厂商的
+key 不会跟着过去——key 是它那家厂商的，换一家就用新那家的环境里的 key。</p>
+<p>服务启动的时候会把这一页的地址打印出来：</p>
+<div class="highlight"><pre><span></span><code>coder<span class="w"> </span>web
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>coder web: http://127.0.0.1:8765/?token=…
+coder web: models at http://127.0.0.1:8765/models?token=…
+</code></pre></div>
+<p>第二行直接通到这一页。服务在跑的时候，终端里（<code>coder models</code>、<code>/models</code>）
+说的也是这个地址。</p>
 <h2 id="skills">技能页</h2>
 <p>装好的技能，以及从网络装新技能的办法。</p>
 <ul>
@@ -2778,6 +2814,16 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <td>GET</td>
 <td><code>/api/config/model/status</code></td>
 <td>模型层的状态：版本、key、文件</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/config/models</code></td>
+<td>模型层的那些配置，还有生效的那一个</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/config/model/active</code></td>
+<td>让某一个配置生效</td>
 </tr>
 <tr>
 <td>GET</td>

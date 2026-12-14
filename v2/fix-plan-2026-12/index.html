@@ -2175,7 +2175,7 @@
 <h3 id="l1-c3-get-apisessionscwd">L1-C3　<code>GET /api/sessions?cwd=</code> 可列任意目录的会话</h3>
 <p><strong>对应</strong> <code>P1-18</code>
 - <strong>位置</strong>：<code>web/api.py:86-90</code>
-- <strong>现象</strong>：<code>cwd</code> 未做边界检查，可拿到别的项目���会话 id、标题（首条用户消息）、费用、路径。文件端点有 <code>within_bounds</code> 保护，此处没有。
+- <strong>现象</strong>：<code>cwd</code> 未做边界检查，可拿到别的项目的会话 id、标题（首条用户消息）、费用、路径。文件端点有 <code>within_bounds</code> 保护，此处没有。
 - <strong>修复</strong>：拒绝不在 <code>app.state.cwd</code> 与 <code>permissions.include_dirs</code> 内的 <code>cwd</code>。</p>
 <p>—— <strong>已完成</strong>：会话列表的 <code>cwd</code> 守边界，别处的目录列不出来</p>
 <h3 id="l1-c4-changes">L1-C4　<code>changes</code> 端点未走边界检查</h3>
@@ -2955,6 +2955,53 @@ uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </
 <li>[x] <code>src/models_access/</code>、<code>tests/models_access/</code> 已删除（L3-15，已授权并完成）</li>
 <li>[x] <code>uv.lock</code> 已同步提交</li>
 </ul>
+<hr>
+<h1 id="2026-12-13">后续：模型的配置归模型层（2026-12-13）</h1>
+<p>上面的 107 组之后，agent 又做了一次分家：<strong>agent 不再配置模型</strong>。模型层
+（<code>model-access</code>）是模型的配置唯一的家。</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>做了什么</th>
+<th>提交</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M-1</td>
+<td>层写的缓存标记是「是」或「不是」，agent 要的是模式：<code>cache_mode()</code> 把「是」读成 <code>default_end</code>，「不是」读成没有模式</td>
+<td><code>4cbe55e8</code></td>
+</tr>
+<tr>
+<td>M-2</td>
+<td>agent 一个模型字段都不写：<code>write_user_model()</code> 只写 agent 自己的（<code>review_model</code> / <code>routing</code> / <code>routing_rules</code>）</td>
+<td><code>4753323d</code></td>
+</tr>
+<tr>
+<td>M-3</td>
+<td><code>coder model</code> 和 <code>/model</code> 只看设置、换会话的模型、试试好不好使；<code>k=v</code> 的写法回一句话：设置是模型层写的</td>
+<td><code>4cbe55e8</code> 之后</td>
+</tr>
+<tr>
+<td>M-4</td>
+<td>模型层的配置能列出来，也能选一个生效（<code>coderagent/models/layer.py</code>）：走层自己的 <code>write</code>，key 是谁家的就跟着谁</td>
+<td><code>371440cb</code></td>
+</tr>
+<tr>
+<td>M-5</td>
+<td>网页上多一页 <code>/models</code>：列出全部配置，标出生效的那一个，「用这个」把它写进模型层的文件</td>
+<td><code>3ab76261</code></td>
+</tr>
+<tr>
+<td>M-6</td>
+<td>直达链接：服务把自己的地址写进 <code>~/.coderagent/web.json</code>，终端（<code>coder models</code>、<code>/models</code>）说出那一页的地址</td>
+<td><code>512865d8</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>边界</strong>：依赖的方向没有变，还是 agent → 包。agent 调的是包给它的接口
+（<code>config.read</code> / <code>config.write</code> / <code>diagnose.models_view</code>），包的格式它不写死。</p>
 
 
 
