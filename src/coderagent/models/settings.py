@@ -64,11 +64,33 @@ def backend_of(config: ModelConfig, name: str) -> LiteLLMBackend:
     )
 
 
+def resolved(config: ModelConfig) -> ModelConfig:
+    """The model as it is called: the configuration the file names, resolved.
+
+    The name in the file of the agent may be a configuration of the model
+    layer: the layer says what that configuration is. What it does not say,
+    the session says.
+    """
+    entry = config.models.get(config.model_name) or {}
+    if not entry:
+        return config
+    settings = effective_for(config.model_name, config, entry)
+    kwargs = settings["model_kwargs"]
+    return config.model_copy(
+        update={
+            "model_name": settings["model_name"],
+            "api_base": str(kwargs.get("api_base") or ""),
+            "api_key": str(kwargs.get("api_key") or ""),
+            "model_kwargs": {key: value for key, value in kwargs.items() if key not in ("api_key", "api_base")},
+        }
+    )
+
+
 def effective_model(cwd: Path, overrides: dict) -> dict:
     """The model of a run: the layers merged, with the overrides applied."""
-    return effective_of(load_config([], cwd=cwd).model, overrides)
+    return effective_of(resolved(load_config([], cwd=cwd).model), overrides)
 
 
 def model_view(cwd: Path) -> dict[str, Any]:
     """The settings of the model of a directory, with the secrets taken out."""
-    return model_view_of(load_config([], cwd=cwd).model)
+    return model_view_of(resolved(load_config([], cwd=cwd).model))

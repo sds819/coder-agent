@@ -85,14 +85,15 @@ def test_the_settings_of_the_model_layer_are_read(tmp_path, monkeypatch):
     assert load_config([], cwd=tmp_path).model.model_name == "openai/gpt-5"
 
 
-def test_the_settings_of_the_layer_win_over_the_file_of_the_user(tmp_path, monkeypatch):
+def test_the_name_of_the_model_comes_from_the_file_of_the_user(tmp_path, monkeypatch):
+    """The agent names the model: the layer keeps the settings of it."""
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("MSWEA_CODER_HOME", str(home))
     (home / "config.yaml").write_text("model:\n  model_name: other/model\n", encoding="utf-8")
     (home / "settings.yaml").write_text("model_name: openai/gpt-5\n", encoding="utf-8")
 
-    assert load_config([], cwd=tmp_path).model.model_name == "openai/gpt-5"
+    assert load_config([], cwd=tmp_path).model.model_name == "other/model"
 
 
 def test_the_command_line_wins_over_the_settings_of_the_layer(tmp_path, monkeypatch):

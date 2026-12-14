@@ -11,6 +11,7 @@ from coderagent.config import writer
 from coderagent.config.loader import load_config
 from coderagent.models import check, settings
 from coderagent.paths import config_home
+from coderagent.run import build_model
 
 
 @pytest.fixture(autouse=True)
@@ -53,14 +54,66 @@ def test_the_file_of_the_user_keeps_the_sections_that_are_not_about_the_model():
     assert _user_file()["agent"]["max_turns"] == 7
 
 
-def test_the_settings_of_the_layer_win_over_the_file_of_the_user(tmp_path):
+def test_the_name_of_the_model_comes_from_the_file_of_the_user(tmp_path):
+    """The agent names the model: the settings of it stay with the layer."""
     user_file = config_home() / "config.yaml"
     user_file.parent.mkdir(parents=True, exist_ok=True)
     user_file.write_text("model:\n  model_name: other/model\n", encoding="utf-8")
 
+    layer_config.write({"model_name": "deepseek/deepseek-flash", "api_key": "sk-layer"})
+
+    view = settings.model_view(tmp_path)
+    assert view["model_name"] == "other/model"
+    assert view["api_key_set"] is True
+
+
+def test_the_model_of_the_layer_is_the_one_in_effect_when_the_file_names_none(tmp_path):
     layer_config.write({"model_name": "deepseek/deepseek-flash"})
 
-    assert settings.model_view(tmp_path)["model_name"] == "deepseek/deepseek-flash"
+    assert load_config([], cwd=tmp_path).model.model_name == "deepseek/deepseek-flash"
+
+
+def test_a_configuration_of_the_layer_is_resolved_into_its_own_settings(tmp_path):
+    """The name in the file of the agent is a configuration: the layer says what it is."""
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("model:\n  model_name: cheap\n", encoding="utf-8")
+
+    layer_config.write({"model_name": "deepseek/deepseek-flash", "api_key": "sk-layer"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat", "api_key": "sk-cheap"})
+
+    view = settings.model_view(tmp_path)
+    assert view["model_name"] == "deepseek/deepseek-chat"
+    assert view["api_key_hint"] == "********heap"
+
+
+def test_the_model_the_agent_calls_is_the_configuration_the_file_names(tmp_path):
+    """The name in the file of the agent is resolved when the model is called."""
+    user_file = config_home() / "config.yaml"
+    user_file.parent.mkdir(parents=True, exist_ok=True)
+    user_file.write_text("model:\n  model_name: cheap\n", encoding="utf-8")
+
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    assert build_model(load_config([], cwd=tmp_path)).model_name == "deepseek/deepseek-chat"
+
+
+def test_a_project_does_not_name_the_model(tmp_path):
+    """A project does not say what the model of the user takes."""
+    project = tmp_path / ".coderagent" / "config.yaml"
+    project.parent.mkdir(parents=True, exist_ok=True)
+    project.write_text("model:\n  model_name: other/model\n", encoding="utf-8")
+
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+
+    assert load_config([], cwd=tmp_path).model.model_name == "deepseek/deepseek-flash"
+
+
+def test_the_command_line_names_the_model(tmp_path):
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+
+    assert load_config(["model.model_name=other/model"], cwd=tmp_path).model.model_name == "other/model"
 
 
 def test_the_routing_stays_in_the_file_of_the_user(tmp_path):

@@ -227,7 +227,9 @@ def build_loop(
         system_prompt = f"{system_prompt}\n\n{skill_index(skills)}"
     if subagent_index(specs):
         system_prompt = f"{system_prompt}\n\n{subagent_index(specs)}"
-    context_config = _context_config(config, config.model.model_name)
+    context_config = _context_config(config, gateway.get_template_vars().get("model_name", config.model.model_name))
+    """The window follows the model that is called: the configuration the file
+    names is a model of the layer, and the layer knows how big its window is."""
     budget = schema_budget(config, context_config.context_window)
     context = ContextEngine(
         session,

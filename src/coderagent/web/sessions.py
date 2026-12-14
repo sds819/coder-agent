@@ -22,6 +22,7 @@ from coderagent.core.content import parts
 from coderagent.core.events import Event, EventBus, EventType
 from coderagent.core.loop import AgentLoop
 from coderagent.core.session import Session, SessionStore
+from coderagent.models import settings
 from coderagent.run import build_loop, build_store, remember_capability, settle
 from coderagent.tools.permissions import PermissionMode
 from coderagent.version import __version__
@@ -336,7 +337,9 @@ class SessionRuntime:
         session = loop.session if loop else self.session
         return {
             "session_id": session.id,
-            "model": getattr(loop.model.backend, "model_name", "") if loop else self.config.model.model_name,
+            "model": getattr(loop.model.backend, "model_name", "")
+            if loop
+            else settings.resolved(self.config.model).model_name,
             "tokens": loop.context.estimated_tokens(loop.tools) if loop else 0,
             "window": loop.context.config.context_window if loop else self.config.context.context_window,
             "cost": session.total_cost,
@@ -357,7 +360,7 @@ class SessionRuntime:
 
     def _model_name(self) -> str:
         """The model of the server, with the alias of the config file resolved."""
-        model = self.config.model
+        model = settings.resolved(self.config.model)
         return priced_name(model.model_name, model.litellm_config)
 
     def set_mode(self, mode: PermissionMode) -> None:

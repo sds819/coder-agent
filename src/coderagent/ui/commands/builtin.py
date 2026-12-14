@@ -5,7 +5,7 @@ from pathlib import Path
 
 from coderagent.core.context import ContextEngine
 from coderagent.core.subagent import effective_turns
-from coderagent.models.settings import backend_of
+from coderagent.models.settings import backend_of, resolved
 from coderagent.tools.permissions import PermissionMode
 from coderagent.ui.commands import COMMANDS, Command, CommandContext, register
 from coderagent.ui.commands.compact import compact
@@ -79,7 +79,7 @@ def _model(context: CommandContext, argument: str) -> None:
 
     argument = argument.strip()
     if not argument:
-        model = context.config.model
+        model = resolved(context.config.model)
         routing = ", ".join(f"{name} -> {target}" for name, target in model.routing.items())
         context.say(
             settings.view_text(settings.model_view_of(model), str(settings_path()))
@@ -90,7 +90,7 @@ def _model(context: CommandContext, argument: str) -> None:
         return
     if argument == "--test":
         """The try-out writes nothing: it only says whether the model answers."""
-        report = check.test_connection(settings.effective_of(context.config.model, {}))
+        report = check.test_connection(settings.effective_of(resolved(context.config.model), {}))
         context.say(check.report_text(report))
         return
     if "=" in argument:
@@ -112,7 +112,7 @@ def _models(context: CommandContext, argument: str) -> None:
     model = context.config.model
     configurations = layer.configurations(model)
     context.say(models_text(configurations))
-    context.say(f"in effect: {layer.active_of(model) or configurations[0]['name']}")
+    context.say(f"in effect: {layer.active_of(model) or (configurations[0]['name'] if configurations else '')}")
     page = address.models_page()
     context.say(f"page: {page}" if page else "page: no web interface is running")
 

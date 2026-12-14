@@ -71,7 +71,9 @@ def routing_view(cwd: Path) -> dict[str, Any]:
     from coderagent.models import layer
 
     model = load_config([], cwd=cwd).model
-    known = [entry["name"] for entry in layer.configurations(model)]
+    known = [entry["name"] for entry in layer.configurations(model) if entry["source"] != "agent"]
+    """Only the configurations of the layer may be chosen: the name the agent
+    has for itself is not one of them."""
     used = {str(name) for name in model.routing.values()}
     if model.review_model:
         used.add(model.review_model)

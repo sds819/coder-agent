@@ -774,6 +774,11 @@ uv run --locked --extra full pytest tests/coderagent/test_no_cycle.py
 | M-6 | 直达链接：服务把自己的地址写进 `~/.coderagent/web.json`，终端（`coder models`、`/models`）说出那一页的地址 | `512865d8` |
 | M-8 | 路由和评审模型上了模型页：下拉框里只有模型层认识的那些配置，不认识的写不进去（400）；写进用户级文件 | 本次 |
 | M-9 | 模型页第一行（会话那个模型）也能选：它不是一个配置，是模型本身，选它就是把模型层的文件写上它；没有配置生效时，标的就是会话那个模型 | 本次 |
+| M-10 | agent 不再写模型层的文件：选中的配置只把**名字**写进 agent 自己的文件（`model.model_name`），用模型的时候模型层把这个名字解析成模型、地址和 key；agent 自己的文件里写的名字压过层文件里的名字 | 本次 |
 
 **边界**：依赖的方向没有变，还是 agent → 包。agent 调的是包给它的接口
 （`config.read` / `config.write` / `diagnose.models_view`），包的格式它不写死。
+
+**M-10 之后**：agent 写模型层的文件这件事没有了。agent 只写自己文件里的一个
+名字，层只读自己的文件：`config.read` 是唯一的入口，`config.write` agent 不再调。
+名字怎么变成参数，是层的事（`effective_for`），agent 只是把名字递过去。

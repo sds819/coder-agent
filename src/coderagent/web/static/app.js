@@ -1454,9 +1454,9 @@ function showModels(data) {
       cell.textContent = mark;
     }
     const action = row.insertCell();
-    if (model.name && (!model.active || model.source === "session")) {
-      // The model of the session is always offered: making it the one in effect
-      // writes it into the file of the layer, for the next session.
+    if (model.name && !model.active) {
+      // The choice is a name in the file of the agent: the layer resolves it
+      // when the model is called.
       const button = el("button", "", t("model_use"));
       button.onclick = () => activateModel(model.name);
       action.appendChild(button);
@@ -1465,7 +1465,8 @@ function showModels(data) {
 }
 
 async function activateModel(name) {
-  // The choice goes into the file of the layer: the next session reads it.
+  // The name goes into the file of the agent. The file of the layer is not
+  // written: the layer resolves the name when the model is called.
   const note = document.getElementById("models-message");
   try {
     const data = await api("/api/config/model/active", { method: "PUT", body: { name } });

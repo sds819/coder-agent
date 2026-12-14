@@ -109,8 +109,26 @@ def load_config(specs: list[str] | None = None, cwd: Path | None = None) -> Conf
         merged.setdefault("model", {})["capabilities"] = base.get("model", {}).get("capabilities", {})
         """A project does not say what the model of the user takes."""
     model = merged.setdefault("model", {})
-    model["model_name"] = model.get("model_name") or os.getenv("MSWEA_MODEL_NAME") or DEFAULT_MODEL_NAME
+    model["model_name"] = (
+        _own_model_name(layers, profile, spec_layers)
+        or model.get("model_name")
+        or os.getenv("MSWEA_MODEL_NAME")
+        or DEFAULT_MODEL_NAME
+    )
+    """The name of the model is the choice of the agent: the file of the layer
+    names the model of the layer, and the agent may name another one."""
     return Config(**merged)
+
+
+def _own_model_name(layers: list[tuple[str, dict]], profile: dict, spec_layers: list[dict]) -> str:
+    """The name of the model the agent's own files give.
+
+    The name may be a configuration of the model layer, or the name of a
+    model: the layer resolves it when the model is called. A project does not
+    say what the model of the user takes.
+    """
+    own = recursive_merge(*[data for name, data in layers if name == "user"], profile, *spec_layers)
+    return str((own.get("model") or {}).get("model_name") or "")
 
 
 def problems(error: ValidationError) -> str:

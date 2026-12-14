@@ -25,8 +25,9 @@ def test_the_list_never_holds_a_key(make_client):
 
 
 def test_the_configuration_that_is_in_effect_is_marked(make_client):
-    layer_config.write({"model_name": "deepseek/deepseek-chat"})
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
     layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    writer.write_user_model("cheap")
 
     answer = make_client().get("/api/config/models").json()
 
@@ -42,8 +43,9 @@ def test_a_configuration_becomes_the_one_in_effect(make_client):
     answer = client.put("/api/config/model/active", json={"name": "cheap"}).json()
 
     assert answer["active"] == "cheap"
-    assert layer_config.read()["model_name"] == "deepseek/deepseek-chat"
-    assert layer_config.read()["api_key"] == "sk-cheap"
+    assert yaml.safe_load(writer.user_config_path().read_text(encoding="utf-8"))["model"]["model_name"] == "cheap"
+    assert layer_config.read()["model_name"] == "deepseek/deepseek-flash"
+    """The file of the layer is not written: the agent names a configuration of it."""
 
 
 def test_a_configuration_that_is_not_there_is_refused(make_client):
@@ -55,21 +57,23 @@ def test_a_configuration_that_is_not_there_is_refused(make_client):
     assert "nope" in response.json()["detail"]
 
 
-def test_the_model_of_the_session_is_written_into_the_file_of_the_layer(make_client):
-    """The model of the session is not a configuration: choosing it writes it down."""
-    path = writer.user_config_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("model:\n  model_name: openai/gpt-4o\n", encoding="utf-8")
+def test_the_model_of_the_layer_is_written_into_the_file_of_the_agent(make_client):
+    """The model of the layer is not a configuration: choosing it names it."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
     client = make_client()
 
-    answer = client.put("/api/config/model/active", json={"name": "openai/gpt-4o"}).json()
+    answer = client.put("/api/config/model/active", json={"name": "deepseek/deepseek-flash"}).json()
 
-    assert answer["active"] == "openai/gpt-4o"
-    assert layer_config.read()["model_name"] == "openai/gpt-4o"
+    assert answer["active"] == "deepseek/deepseek-flash"
+    assert (
+        yaml.safe_load(writer.user_config_path().read_text(encoding="utf-8"))["model"]["model_name"]
+        == "deepseek/deepseek-flash"
+    )
+    assert layer_config.read()["model_name"] == "deepseek/deepseek-flash"
 
 
-def test_the_model_of_the_session_is_the_one_in_effect_when_no_configuration_is(make_client):
-    """No configuration names the model: the model of the session is the one in effect."""
+def test_the_model_of_the_layer_is_the_one_in_effect_when_no_configuration_is(make_client):
+    """No configuration names the model: the model of the layer is the one in effect."""
     layer_config.write({"model_name": "deepseek/deepseek-flash"})
     layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
 
@@ -79,7 +83,7 @@ def test_the_model_of_the_session_is_the_one_in_effect_when_no_configuration_is(
     assert [entry["active"] for entry in answer["models"]] == [True, False]
 
 
-def test_the_model_of_the_session_may_be_chosen_when_a_configuration_has_the_same_model(make_client):
+def test_the_model_of_the_layer_may_be_chosen_when_a_configuration_has_the_same_model(make_client):
     """The name of the model is not the name of a configuration: it may be chosen all the same."""
     layer_config.write({"model_name": "anthropic/MiniMax-M2.7"})
     layer_config.write_model("cheap", {"model_name": "anthropic/MiniMax-M2.7"})
@@ -88,7 +92,10 @@ def test_the_model_of_the_session_may_be_chosen_when_a_configuration_has_the_sam
     response = client.put("/api/config/model/active", json={"name": "anthropic/MiniMax-M2.7"})
 
     assert response.status_code == 200
-    assert layer_config.read()["model_name"] == "anthropic/MiniMax-M2.7"
+    assert (
+        yaml.safe_load(writer.user_config_path().read_text(encoding="utf-8"))["model"]["model_name"]
+        == "anthropic/MiniMax-M2.7"
+    )
 
 
 def test_the_choice_needs_the_client_of_the_server(make_client):
@@ -135,6 +142,16 @@ def test_a_model_of_the_layer_becomes_the_model_of_a_purpose(make_client):
 
     assert answer["routing"] == {"cheap": "cheap"}
     assert writer.user_config_path().exists()
+
+
+def test_the_name_of_the_agent_is_not_a_configuration_of_the_layer(make_client):
+    """The routing may only choose the configurations of the layer."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    writer.write_user_model("other/model")
+
+    answer = make_client().get("/api/config/routing").json()
+
+    assert answer["models"] == ["deepseek/deepseek-flash"]
 
 
 def test_a_model_that_the_layer_does_not_know_is_refused(make_client):

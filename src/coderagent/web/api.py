@@ -15,13 +15,13 @@ from models_access.backends import priced_name
 from pydantic import BaseModel, ValidationError
 
 from coderagent.config import writer
-from coderagent.config.loader import load_config, problems
+from coderagent.config.loader import problems
 from coderagent.core.checkpoint import CheckpointStore
 from coderagent.core.content import check_image
 from coderagent.core.session import session_priced
 from coderagent.core.subagent import effective_turns, load_subagents
 from coderagent.core.telemetry import collect
-from coderagent.models import layer, settings
+from coderagent.models import settings
 from coderagent.tools.permissions import ApprovalDecision, PermissionMode
 from coderagent.ui.commands import COMMANDS, load_builtins
 from coderagent.ui.widgets.diff_view import make_diff
@@ -109,7 +109,7 @@ def list_sessions(request: Request, cwd: str = "") -> dict[str, Any]:
     if not files.policy_for(_config(request), root).within_bounds(str(directory)):
         raise HTTPException(status_code=403, detail=f"'{cwd}' is outside the working directory {root}")
     sessions = request.app.state.registry.store.list(directory)
-    model = _config(request).model
+    model = settings.resolved(_config(request).model)
     """A session that has not called a model yet belongs to the model of the server."""
     name = priced_name(model.model_name, model.litellm_config)
     return {
@@ -143,7 +143,7 @@ def create_session(request: Request, _: None = Depends(require_client)) -> dict[
 def get_session(session_id: str, request: Request) -> dict[str, Any]:
     runtime = _runtime(request, session_id)
     session = runtime.session
-    model = _config(request).model
+    model = settings.resolved(_config(request).model)
     return {
         "id": session.id,
         "cwd": str(session.cwd),
@@ -405,12 +405,17 @@ def get_models(request: Request) -> dict[str, Any]:
 
 @router.put("/config/model/active")
 def put_active_model(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
-    """Make one of the configurations the one in effect: the file of the layer says so."""
+    """Make one of the configurations the one in effect: the file of the agent says so.
+
+    The file of the model layer is not written: the agent names a configuration
+    of the layer, and the layer resolves the name when the model is called.
+    """
     cwd = request.app.state.cwd
-    try:
-        layer.activate(str(body.get("name") or ""), load_config([], cwd=cwd).model)
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+    name = str(body.get("name") or "")
+    known = [entry["name"] for entry in config_api.models_view(cwd)["models"]]
+    if name not in known:
+        raise HTTPException(status_code=400, detail=f"there is no configuration named '{name}'")
+    writer.write_user_model(name)
     return config_api.models_view(cwd)
 
 

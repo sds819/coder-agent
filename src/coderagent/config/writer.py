@@ -6,7 +6,9 @@ down, to be fixed later.
 
 The settings of a model do not live here: the model layer keeps them in a
 file of its own, and the agent writes none of them. What is written here is
-what the agent knows of a model — what it takes — and the permissions.
+the name of the model the agent calls — a configuration of the layer, or the
+name of a model — what the agent knows of a model — what it takes — and the
+permissions.
 """
 
 from pathlib import Path
@@ -60,6 +62,28 @@ def write_user_capability(model: str, modality: str, supported: bool) -> Path:
     capabilities[model] = {**takes, modality: bool(supported)}
     section["capabilities"] = capabilities
     data["model"] = section
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return path
+
+
+def write_user_model(name: str) -> Path:
+    """The model of the session, named in the file of the user.
+
+    The name may be a configuration of the model layer, or the name of a
+    model: the layer resolves it when the model is called. The agent writes
+    the name and nothing else: the settings of a model belong to the layer,
+    and the file of the layer is never written here.
+    """
+    path = user_config_path()
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not isinstance(data, dict):
+        data = {}
+    model = data.get("model")
+    if not isinstance(model, dict):
+        model = {}
+    model["model_name"] = name.strip()
+    data["model"] = model
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
     return path

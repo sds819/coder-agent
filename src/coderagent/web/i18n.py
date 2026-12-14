@@ -219,9 +219,9 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "models_heading": "The models",
         "models_note": (
-            "The configurations of the model layer: the model in effect first, then the "
-            "ones of the registry of the layer. Choosing one writes the choice into the "
-            "file of the layer, and a new session picks it up. A key is never shown here."
+            "The configurations of the model layer: the model of the layer first, then the "
+            "ones of its registry. Choosing one writes its name into the file of the agent; "
+            "the layer resolves it when the model is called. A key is never shown here."
         ),
         "models_file": "file:",
         "model_use": "use this one",
@@ -432,8 +432,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "layer_models_note": ("这一层知道的模型：先是会话的那一个，然后是注册表里的那些。这里同样不显示 key。"),
         "models_heading": "模型",
         "models_note": (
-            "模型层有的配置：先是生效的那一个，然后是这一层注册表里的那些。"
-            "选一个就是把选择写进模型层的文件里，新会话读它。这里不显示 key。"
+            "模型层有的配置：先是这一层的那一个模型，然后是它注册表里的那些。"
+            "选一个就是把它的名字写进 agent 自己的文件里，模型层在用模型的时候把名字解析成参数。"
+            "这里不显示 key。"
         ),
         "models_file": "文件：",
         "model_use": "用这个",

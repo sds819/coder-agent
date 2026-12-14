@@ -17,6 +17,7 @@ from coderagent.config.loader import load_config, problems
 from coderagent.config.schema import Config
 from coderagent.core.loop import TurnResult
 from coderagent.core.session import Session, SessionStore, session_priced
+from coderagent.models.settings import resolved
 from coderagent.run import build_loop, build_store, remember_capability, run_turn
 from coderagent.ui.render import last_message, render
 from coderagent.ui.spinner import TerminalDots
@@ -249,7 +250,7 @@ def main(
             render_sessions(
                 store.list(cwd),
                 output_format,
-                priced_name(config.model.model_name, config.model.litellm_config),
+                priced_name(resolved(config.model).model_name, config.model.litellm_config),
             )
         )
         return
@@ -330,8 +331,9 @@ def models_command(
 ) -> None:
     """The configurations of the model layer, and the one that is in effect.
 
-    The layer keeps them in a file of its own: the choice of the one that is in
-    effect is written there, and a new session picks it up.
+    The layer keeps them in a file of its own: the agent writes none of them.
+    The choice of the one that is in effect is a name in the file of the agent,
+    and a new session picks it up.
     """
     from models_access.diagnose import models_text
 
@@ -342,7 +344,7 @@ def models_command(
     model = load_config([], cwd=cwd).model
     configurations = layer.configurations(model)
     typer.echo(models_text(configurations))
-    typer.echo(f"in effect: {layer.active_of(model) or configurations[0]['name']}")
+    typer.echo(f"in effect: {layer.active_of(model) or (configurations[0]['name'] if configurations else '')}")
     page = address.models_page()
     typer.echo(f"page: {page}" if page else "page: no web interface is running")
 

@@ -155,11 +155,19 @@ coder -m deepseek/deepseek-flash --task "..."
 `~/.coderagent/config.yaml` > 项目级的 `.coderagent/config.yaml` > 环境变量 `MSWEA_MODEL_NAME`
 > 内置默认值**。没配置时默认用 `anthropic/claude-sonnet-4-5`。
 
+只有模型的名字是例外：用户级文件里的 `model.model_name` 是用户选的那个
+（可以是模型层的一个配置的名字），它压过模型层文件里的名字；
+其余的参数——地址、key、附加参数——还是模型层的文件说了算。
+
 ### 把模型写下来 {#model-write}
 
 模型的设置不由 agent 写：它们住在模型层自己的文件里
 （`~/.model-access/settings.yaml`），写它们的是模型层（`model-access web`）。
 agent 读那个文件，把它当成自己配置里的一层。
+
+agent 只写一个东西：模型的名字（`~/.coderagent/config.yaml` 的 `model.model_name`）。
+那个名字可以是模型层的一个配置的名字——用模型的时候，模型层把它解析成模型、
+地址和 key。模型层的文件自己一个字节都不动。
 
 终端里能看，也能试：
 

@@ -143,16 +143,18 @@ did not, gray when nobody tried it out.
 
 The agent
 reads that file as one more layer of its own configuration, so what is written
-there is what the next session uses.
+there is what the next session uses — the settings of the model, not its name:
+the name is the choice of the agent, and it is in the file of the agent.
 
 The rest of the model — the thinking budget (`model.reasoning_effort`), the
 verbosity (`model.verbosity`) and the extra parameters
 (`model.model_kwargs`) — belongs to the model layer as well: the agent writes
 none of them. The file of the layer is the one place they live in.
 
-The routing (`model.routing`) and the review model (`model.review_model`) are
-the business of the agent, not of the layer: they are written to the file of
-the user, on the models page (see below).
+The name of the model (`model.model_name`), the routing (`model.routing`) and
+the review model (`model.review_model`) are the business of the agent, not of
+the layer: they are written to the file of the user, on the models page (see
+below).
 
 **The model layer.** The page says how the layer under it is doing: the
 version of the package (`model-access` on PyPI), the version of litellm under
@@ -186,22 +188,23 @@ next session on. The session you are in keeps the mode it has; use `/model
 
 The configurations the model layer knows, and the one that is in effect.
 
-The table holds the model of the session first, then the models of the
-registry of the layer, with the model name, the address, the key (never the
-key itself: only whether there is one and where it comes from) and the state.
-The configuration that is in effect is marked.
+The table holds the model of the layer first, then the models of the registry
+of the layer, with the model name, the address, the key (never the key itself:
+only whether there is one and where it comes from) and the state. The
+configuration that is in effect is marked.
 
-**Use this one** makes a configuration the one in effect: the choice is
-written to the file of the layer, and the next session reads it. The key of
-another vendor is not carried over: a key belongs to its vendor, and the key
-of the environment of the new one is used instead.
+**Use this one** makes a configuration the one in effect: its name is written
+to the file of the agent (`~/.coderagent/config.yaml`), and the layer resolves
+that name into the model, the address and the key when the model is called.
+The file of the layer is never written: the settings of a model belong to the
+layer.
 
-The first row is the model of the session. It is not a configuration — it is
-the model itself — but it may be chosen all the same: the file of the layer
-then names it, and the next session uses it even when this one was started
-with another model. When no configuration of the registry is the one in
-effect, the model of the session is the one in effect, and it is marked as
-such.
+The first row is the model of the layer. It is not a configuration of the
+registry — it is the model itself — but it may be chosen all the same: the
+name of it goes into the file of the agent, and the next session uses it even
+when this one was started with another model. A name that the layer does not
+know is shown all the same, marked as not a configuration of the layer: it is
+the model the agent calls, and it is not lost silently.
 
 The address of the page is printed when the server starts:
 
