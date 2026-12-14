@@ -55,6 +55,42 @@ def test_a_configuration_that_is_not_there_is_refused(make_client):
     assert "nope" in response.json()["detail"]
 
 
+def test_the_model_of_the_session_is_written_into_the_file_of_the_layer(make_client):
+    """The model of the session is not a configuration: choosing it writes it down."""
+    path = writer.user_config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("model:\n  model_name: openai/gpt-4o\n", encoding="utf-8")
+    client = make_client()
+
+    answer = client.put("/api/config/model/active", json={"name": "openai/gpt-4o"}).json()
+
+    assert answer["active"] == "openai/gpt-4o"
+    assert layer_config.read()["model_name"] == "openai/gpt-4o"
+
+
+def test_the_model_of_the_session_is_the_one_in_effect_when_no_configuration_is(make_client):
+    """No configuration names the model: the model of the session is the one in effect."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    answer = make_client().get("/api/config/models").json()
+
+    assert answer["active"] == "deepseek/deepseek-flash"
+    assert [entry["active"] for entry in answer["models"]] == [True, False]
+
+
+def test_the_model_of_the_session_may_be_chosen_when_a_configuration_has_the_same_model(make_client):
+    """The name of the model is not the name of a configuration: it may be chosen all the same."""
+    layer_config.write({"model_name": "anthropic/MiniMax-M2.7"})
+    layer_config.write_model("cheap", {"model_name": "anthropic/MiniMax-M2.7"})
+    client = make_client()
+
+    response = client.put("/api/config/model/active", json={"name": "anthropic/MiniMax-M2.7"})
+
+    assert response.status_code == 200
+    assert layer_config.read()["model_name"] == "anthropic/MiniMax-M2.7"
+
+
 def test_the_choice_needs_the_client_of_the_server(make_client):
     """A page somewhere else must not drive the agent."""
     client = make_client()

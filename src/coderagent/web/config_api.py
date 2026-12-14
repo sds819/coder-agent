@@ -51,9 +51,10 @@ def models_view(cwd: Path) -> dict[str, Any]:
     from coderagent.models import layer
 
     model = load_config([], cwd=cwd).model
+    configurations = layer.configurations(model)
     return {
-        "models": layer.configurations(model),
-        "active": layer.active_of(model),
+        "models": configurations,
+        "active": layer.active_of(model) or (configurations[0]["name"] if configurations else ""),
         "path": str(settings_path()),
     }
 

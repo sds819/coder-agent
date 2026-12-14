@@ -15,7 +15,7 @@ from models_access.backends import priced_name
 from pydantic import BaseModel, ValidationError
 
 from coderagent.config import writer
-from coderagent.config.loader import problems
+from coderagent.config.loader import load_config, problems
 from coderagent.core.checkpoint import CheckpointStore
 from coderagent.core.content import check_image
 from coderagent.core.session import session_priced
@@ -406,11 +406,12 @@ def get_models(request: Request) -> dict[str, Any]:
 @router.put("/config/model/active")
 def put_active_model(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
     """Make one of the configurations the one in effect: the file of the layer says so."""
+    cwd = request.app.state.cwd
     try:
-        layer.activate(str(body.get("name") or ""))
+        layer.activate(str(body.get("name") or ""), load_config([], cwd=cwd).model)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-    return config_api.models_view(request.app.state.cwd)
+    return config_api.models_view(cwd)
 
 
 @router.get("/config/routing")

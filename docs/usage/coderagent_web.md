@@ -196,6 +196,13 @@ written to the file of the layer, and the next session reads it. The key of
 another vendor is not carried over: a key belongs to its vendor, and the key
 of the environment of the new one is used instead.
 
+The first row is the model of the session. It is not a configuration — it is
+the model itself — but it may be chosen all the same: the file of the layer
+then names it, and the next session uses it even when this one was started
+with another model. When no configuration of the registry is the one in
+effect, the model of the session is the one in effect, and it is marked as
+such.
+
 The address of the page is printed when the server starts:
 
 ```bash

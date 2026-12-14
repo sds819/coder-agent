@@ -26,10 +26,16 @@ def configurations(model) -> list[dict[str, Any]]:
 
     The model in effect comes first, then the ones of the registry of the layer.
     A key is never in here: only whether there is one, and where it comes from.
+
+    When no configuration of the registry is the one in effect, the model of the
+    session is: it is the one the file of the layer names.
     """
     default = effective(model)
     active = _active(model, default)
-    return [{**view, "active": view["name"] == active} for view in models_view(model, default)]
+    return [
+        {**view, "active": view["name"] == active or (not active and view.get("source") == "session")}
+        for view in models_view(model, default)
+    ]
 
 
 def _active(model, default: dict) -> str:
@@ -46,14 +52,18 @@ def active_of(model) -> str:
     return _active(model, effective(model))
 
 
-def activate(name: str) -> Path:
+def activate(name: str, model=None) -> Path:
     """Make the configuration `name` the one in effect: the file of the layer says so.
 
     The file belongs to the layer: it is written with the words of the layer,
     and the settings of the user stay as they are. A configuration says what it
     is; what it does not say, the session says.
+
+    The model of the session is not a configuration: it is the model itself.
+    Making it the one in effect writes it into the file of the layer, so that
+    the next session uses it even when this one was started with another one.
     """
-    entry = layer_config.models().get(name)
+    entry = layer_config.models().get(name) or _entry_of_the_session(name, model)
     if entry is None:
         raise ValueError(f"there is no configuration named '{name}'")
     current = layer_config.read()
@@ -66,6 +76,20 @@ def activate(name: str) -> Path:
         if field in entry:
             payload[field] = entry[field]
     return layer_config.write(payload)
+
+
+def _entry_of_the_session(name: str, model) -> dict[str, Any] | None:
+    """The model of the session, as an entry: the model itself, not a configuration.
+
+    It has no name of its own: the file of the layer may name it, and then it
+    is the model in effect.
+    """
+    if model is None:
+        return None
+    default = effective(model)
+    if name not in {str(default.get("requested") or ""), str(default.get("model_name") or "")}:
+        return None
+    return {"model_name": name, "api_base": str(model.api_base or "")}
 
 
 def _key_that_fits(entry: dict, current: dict) -> str:

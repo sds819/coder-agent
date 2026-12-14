@@ -48,6 +48,25 @@ def test_the_configuration_that_is_in_effect_is_marked(tmp_path):
     assert layer.active_of(_model(tmp_path)) == "cheap"
 
 
+def test_the_model_of_the_session_is_the_one_in_effect_when_no_configuration_is(tmp_path):
+    """No configuration names the model: the model of the session is the one in effect."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    configurations = layer.configurations(_model(tmp_path))
+
+    assert [entry["active"] for entry in configurations] == [True, False]
+
+
+def test_a_configuration_is_in_effect_before_the_model_of_the_session(tmp_path):
+    layer_config.write({"model_name": "deepseek/deepseek-chat"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    configurations = layer.configurations(_model(tmp_path))
+
+    assert [entry["active"] for entry in configurations] == [False, True]
+
+
 def test_no_configuration_is_in_effect_when_the_file_names_another_model(tmp_path):
     layer_config.write({"model_name": "deepseek/deepseek-flash"})
     layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
@@ -78,6 +97,21 @@ def test_the_registry_of_the_layer_is_kept(tmp_path):
 def test_a_configuration_that_is_not_there_is_refused():
     with pytest.raises(ValueError, match="no configuration named 'nope'"):
         layer.activate("nope")
+
+
+def test_the_model_of_the_session_can_be_made_the_one_in_effect(tmp_path, monkeypatch):
+    """The model of the session is not a configuration: it may still be written down."""
+    monkeypatch.delenv("MSWEA_MODEL_NAME", raising=False)
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+
+    layer.activate("anthropic/claude-sonnet-4-5", _model(tmp_path))
+
+    assert _layer_file()["model_name"] == "anthropic/claude-sonnet-4-5"
+
+
+def test_a_model_that_is_not_the_model_of_the_session_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="no configuration named 'other/model'"):
+        layer.activate("other/model", _model(tmp_path))
 
 
 def test_the_key_of_another_vendor_is_not_kept(tmp_path):

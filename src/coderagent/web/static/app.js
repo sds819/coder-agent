@@ -1454,7 +1454,9 @@ function showModels(data) {
       cell.textContent = mark;
     }
     const action = row.insertCell();
-    if (!model.active) {
+    if (model.name && (!model.active || model.source === "session")) {
+      // The model of the session is always offered: making it the one in effect
+      // writes it into the file of the layer, for the next session.
       const button = el("button", "", t("model_use"));
       button.onclick = () => activateModel(model.name);
       action.appendChild(button);
