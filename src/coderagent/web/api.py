@@ -429,15 +429,14 @@ def get_routing(request: Request) -> dict[str, Any]:
 def put_routing(body: dict, request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
     """The routing of the purposes, written to the user level configuration file.
 
-    Only the configurations of the model layer may be chosen: a model the layer
-    does not know is not one the agent may call.
+    A name is a configuration of the model layer, or the name of a model: the
+    layer resolves it when the model is called.
     """
     cwd = request.app.state.cwd
-    view = config_api.routing_view(cwd)
     routing = body.get("routing")
     routing = routing if isinstance(routing, dict) else {}
     try:
-        writer.write_user_routing(routing, str(body.get("review_model") or ""), view["models"])
+        writer.write_user_routing(routing, str(body.get("review_model") or ""))
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
     return config_api.routing_view(cwd)

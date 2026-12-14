@@ -154,24 +154,26 @@ def test_the_name_of_the_agent_is_not_a_configuration_of_the_layer(make_client):
     assert answer["models"] == ["deepseek/deepseek-flash"]
 
 
-def test_a_model_that_the_layer_does_not_know_is_refused(make_client):
-    """A model the layer does not know is not one the agent may call."""
+def test_a_model_that_is_not_a_configuration_of_the_layer_is_written(make_client):
+    """A name is a configuration of the layer, or the name of a model: the layer resolves it."""
     layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
     client = make_client()
 
-    response = client.put("/api/config/routing", json={"routing": {"cheap": "other/model"}})
+    answer = client.put("/api/config/routing", json={"routing": {"cheap": "other/model"}}).json()
 
-    assert response.status_code == 400
-    assert "other/model" in response.json()["detail"]
+    assert answer["routing"] == {"cheap": "other/model"}
+    assert answer["unknown"] == ["other/model"]
+    """The page says the name is not one of the configurations of the layer."""
 
 
-def test_a_model_that_the_layer_does_not_know_is_refused_for_the_review(make_client):
+def test_a_model_that_is_not_a_configuration_of_the_layer_is_written_for_the_review(make_client):
     layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
     client = make_client()
 
-    response = client.put("/api/config/routing", json={"review_model": "other/model"})
+    answer = client.put("/api/config/routing", json={"review_model": "other/model"}).json()
 
-    assert response.status_code == 400
+    assert answer["review_model"] == "other/model"
+    assert answer["unknown"] == ["other/model"]
 
 
 def test_a_purpose_that_the_agent_does_not_know_is_refused(make_client):

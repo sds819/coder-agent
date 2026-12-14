@@ -225,10 +225,10 @@ The second line goes straight to this page, and the terminal (`coder models`,
 Below the table of the models is the routing: which model each purpose of the
 agent uses. The purposes are `main`, `cheap`, `strong`, `summarize`, `reflect`
 and `review`. Every row is a dropdown, and the choices are the configurations
-of the model layer — **only those may be chosen**, because a model the layer
-does not know is not one the agent may call. A routing that was written by
-hand to another model is still shown, marked as not a configuration of the
-layer, so that it is not lost silently.
+of the model layer. A routing that was written by hand to another model is
+still shown, marked as not a configuration of the layer, so that it is not lost
+silently: a name is a configuration of the layer, or the name of a model, and
+the layer resolves it when the model is called.
 
 The last row is the model of the review: the model that reads the work of the
 agent. The routing of the purpose `review` wins over it; without both, the

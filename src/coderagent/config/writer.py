@@ -89,23 +89,19 @@ def write_user_model(name: str) -> Path:
     return path
 
 
-def write_user_routing(routing: dict, review_model: str, known: list[str]) -> Path:
+def write_user_routing(routing: dict, review_model: str) -> Path:
     """The routing of the purposes and the model of the review, written down.
 
-    The routing is a choice among the configurations of the model layer: a name
-    the layer does not know is refused, because a model the layer does not know
-    is not one the agent may call.
+    A name is a configuration of the model layer, or the name of a model: the
+    layer resolves it when the model is called. Only a purpose the agent does
+    not know is refused.
 
     The other sections of the file are kept as they are: the capabilities of a
     model and the permissions live there too.
     """
-    for purpose, name in routing.items():
+    for purpose in routing:
         if purpose not in PURPOSES:
             raise ValueError(f"unknown purpose '{purpose}'. Use one of: {', '.join(PURPOSES)}.")
-        if name and name not in known:
-            raise ValueError(f"'{name}' is not a configuration of the model layer.")
-    if review_model and review_model not in known:
-        raise ValueError(f"'{review_model}' is not a configuration of the model layer.")
 
     path = user_config_path()
     data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}

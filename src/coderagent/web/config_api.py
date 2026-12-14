@@ -60,11 +60,12 @@ def models_view(cwd: Path) -> dict[str, Any]:
 
 
 def routing_view(cwd: Path) -> dict[str, Any]:
-    """The routing of the purposes, and the models it may choose from.
+    """The routing of the purposes, and the models the page offers.
 
     The routing is the business of the agent, and it lives in the file of the
-    user. The models it may choose from are the configurations of the model
-    layer: only those the layer knows are models the agent may call.
+    user. The page offers the configurations of the model layer: a name that is
+    in the file and is not one of them is shown as unknown, and the layer
+    resolves it when the model is called.
     """
     from coderagent.config.schema import PURPOSES
     from coderagent.config.writer import user_config_path
@@ -72,8 +73,8 @@ def routing_view(cwd: Path) -> dict[str, Any]:
 
     model = load_config([], cwd=cwd).model
     known = [entry["name"] for entry in layer.configurations(model) if entry["source"] != "agent"]
-    """Only the configurations of the layer may be chosen: the name the agent
-    has for itself is not one of them."""
+    """The configurations the page offers: the name the agent has for itself is
+    not one of them."""
     used = {str(name) for name in model.routing.values()}
     if model.review_model:
         used.add(model.review_model)

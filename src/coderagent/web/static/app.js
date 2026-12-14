@@ -1506,13 +1506,19 @@ let purposes = [];
 // The purposes the routing knows. The page fills them in.
 
 function modelSelect(models, unknown, selected) {
-  // Only the configurations of the layer may be chosen: a model the layer does
-  // not know is not one the agent may call. A name that is in the routing but
-  // not in the layer is shown all the same, so that it is not lost silently.
+  // The page offers the configurations of the layer. A name that is in the
+  // routing and is not one of them is shown all the same, marked as unknown,
+  // so that it is not lost silently: the layer resolves the name when the
+  // model is called.
   const select = el("select", "");
   select.appendChild(el("option", "", t("model_default")));
   for (const name of models) select.appendChild(el("option", "", name));
-  for (const name of unknown) select.appendChild(el("option", "", t("model_unknown", { name })));
+  for (const name of unknown) {
+    const option = el("option", "", t("model_unknown", { name }));
+    option.value = name;
+    /* The mark is for the eye: the name that goes to the server is the name. */
+    select.appendChild(option);
+  }
   select.value = selected || "";
   return select;
 }
