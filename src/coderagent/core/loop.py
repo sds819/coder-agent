@@ -225,6 +225,8 @@ class AgentLoop:
         session that is not persisted is not in the log, and it would be lost.
         """
         self.session = session
+        self.policy.auto = False
+        """Another session has its own answers: the auto of the one before ends with it."""
         context = self._contexts.get(session.id)
         if context is None:
             context = self._new_context(session)

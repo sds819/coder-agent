@@ -251,3 +251,23 @@ def test_the_tools_do_not_run_in_an_endless_number_of_threads(tmp_path):
     assert len(observations) == 20
     assert highest > 1
     assert highest <= MAX_PARALLEL_TOOLS
+
+
+class _AutoApprover:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict, str]] = []
+
+    def request(self, tool: str, params: dict, reason: str) -> ApprovalDecision:
+        self.calls.append((tool, params, reason))
+        return ApprovalDecision.AUTO
+
+
+def test_the_auto_answer_turns_the_auto_of_the_policy_on(tmp_path):
+    approver = _AutoApprover()
+    executor = build_executor(tmp_path, mode=PermissionMode.DEFAULT, approver=approver)
+    target = tmp_path / "a.py"
+    executor.execute(executor.plan([_call("write", {"path": "a.py", "content": "one\n"})]))
+    assert executor.policy.auto is True
+    executor.execute(executor.plan([_call("write", {"path": "a.py", "content": "two\n"}, "call_2")]))
+    assert len(approver.calls) == 1
+    assert target.read_text(encoding="utf-8") == "two\n"

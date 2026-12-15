@@ -449,3 +449,35 @@ def test_a_denied_path_is_denied_whatever_the_case_of_its_letters(tmp_path):
     assert policy.check("read", {"path": "SECRETS/a.txt"}) == "deny"
     assert policy.check("read", {"path": ".ENV"}) == "deny"
     assert policy.check("read", {"path": "main.py"}) == "allow"
+
+
+def test_the_auto_answer_turns_the_questions_into_allows(tmp_path):
+    """The user says: from now on it runs. The questions are gone."""
+    policy = PermissionPolicy(PermissionMode.DEFAULT, [], cwd=tmp_path)
+    assert policy.check("write", {"path": "a.py"}) == "ask"
+    policy.auto = True
+    assert policy.check("write", {"path": "a.py"}) == "allow"
+    assert policy.check("bash", {"command": "pytest -q"}) == "allow"
+
+
+def test_the_auto_answer_does_not_open_a_refusal(tmp_path):
+    """A rule that denies still denies: the auto is not a bypass."""
+    rules = [Rule(tool="write", pattern="**/secrets/**", decision="deny", reason="the project says no")]
+    policy = PermissionPolicy(PermissionMode.DEFAULT, rules, cwd=tmp_path)
+    policy.auto = True
+    assert policy.check("write", {"path": "secrets/key.txt"}) == "deny"
+
+
+def test_the_auto_answer_does_not_open_the_mode_that_denies(tmp_path):
+    """The plan mode keeps the write tools away: the auto does not give them back."""
+    policy = PermissionPolicy(PermissionMode.PLAN, [], cwd=tmp_path)
+    policy.auto = True
+    assert policy.check("write", {"path": "a.py"}) == "deny"
+    assert policy.check("bash", {"command": "ls"}) == "deny"
+
+
+def test_the_auto_answer_does_not_open_a_command_that_is_refused(tmp_path):
+    rules = [Rule(tool="bash", pattern="rm -rf", decision="deny", reason="dangerous")]
+    policy = PermissionPolicy(PermissionMode.DEFAULT, rules, cwd=tmp_path)
+    policy.auto = True
+    assert policy.check("bash", {"command": "rm -rf build"}) == "deny"

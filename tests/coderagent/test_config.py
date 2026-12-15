@@ -206,6 +206,12 @@ def test_the_steps_of_a_turn_are_folded_by_default(tmp_path, monkeypatch):
     assert load_config(["ui.dense=false"], cwd=tmp_path).ui.dense is False
 
 
+def test_the_auto_answer_appears_after_the_third_question(tmp_path, monkeypatch):
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "home"))
+    assert load_config([], cwd=tmp_path).ui.auto_after == 3
+    assert load_config(["ui.auto_after=5"], cwd=tmp_path).ui.auto_after == 5
+
+
 def test_the_keys_that_nobody_reads_are_gone():
     """The settings that nothing reads are not settings any more."""
     assert not hasattr(Config().ui, "theme")

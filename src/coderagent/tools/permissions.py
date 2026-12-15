@@ -72,6 +72,8 @@ class ApprovalDecision(str, Enum):
     ALLOW = "allow"
     DENY = "deny"
     ALWAYS = "always"
+    AUTO = "auto"
+    """The user says: from now on it runs, and nobody is asked again."""
 
 
 MODE_NOTES = {
@@ -203,6 +205,12 @@ class PermissionPolicy:
         """The mode of the operating system sandbox. `read-only` takes the write tools away."""
         self.deny_paths = list(deny_paths or [])
         """The paths that are off limits, whatever the mode says."""
+        self.auto = False
+        """Whether the user said: from now on the tools run without asking.
+
+        It is not a mode: the refusals of the policy still hold, and the
+        ceilings of the session still count.
+        """
         self.restriction: dict[str, str] = {}
         """The tools a command may use, and the pattern each one is limited to.
 
@@ -227,6 +235,9 @@ class PermissionPolicy:
             return Decision("deny", None, MODE_DENY_REASONS.get(self.mode, ""))
         matched = _strictest_rule([rule for rule in self.rules if self._matches(rule, tool, params)])
         decision = matched.decision if matched else self._default_decision(tool)
+        if self.auto and decision == "ask":
+            """The user said: from now on it runs. A rule that denies still denies."""
+            decision = "allow"
         if decision not in DECISIONS:
             """A decision that is not one of the three is not a decision: ask."""
             decision = "ask"
@@ -288,6 +299,10 @@ class PermissionPolicy:
             if kind in ("dangerous", "unknown"):
                 decision = _strictest(decision, "ask")
                 why = why or reason
+        if self.auto and decision == "ask":
+            """The user said: from now on it runs. A rule that denies still denies."""
+            decision = "allow"
+            why = ""
         matched = _strictest_rule(rules)
         """The reason is the one of the rule that decided, or the one of the command."""
         reason = matched.reason if matched and matched.decision == decision else why

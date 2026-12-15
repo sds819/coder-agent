@@ -18,28 +18,47 @@ class EventApprover:
     it takes. Without an answer the tool is denied, never run.
     """
 
-    def __init__(self, bus: EventBus, session_id: str = "", timeout: int | None = None) -> None:
+    def __init__(self, bus: EventBus, session_id: str = "", timeout: int | None = None, auto_after: int = 3) -> None:
         self.bus = bus
         self.session_id = session_id
         self.timeout = timeout
+        self.auto_after = auto_after
+        """The number of questions in a turn after which the 'auto' answer appears.
+
+        Zero never offers it.
+        """
         self._events: dict[str, threading.Event] = {}
         self._decisions: dict[str, ApprovalDecision] = {}
         self._lock = threading.Lock()
         self._counter = 0
+        self._asked = 0
+        """The questions asked in this turn."""
+        bus.subscribe(EventType.USER_MESSAGE, self._on_user_message)
+
+    def _on_user_message(self, event: Event) -> None:
+        """A turn of the user starts here: the questions of the turn before do not count.
+
+        The message the agent wrote to itself does not make a turn: the count stays.
+        """
+        if not event.payload.get("injected"):
+            with self._lock:
+                self._asked = 0
 
     def request(self, tool: str, params: dict, reason: str) -> ApprovalDecision:
         """Wait until the user answers."""
         with self._lock:
             self._counter += 1
+            self._asked += 1
             key = str(self._counter)
             event = threading.Event()
             self._events[key] = event
+            auto = self.auto_after > 0 and self._asked >= self.auto_after
         self.bus.publish(
             Event(
                 type=EventType.APPROVAL_REQUEST,
                 session_id=self.session_id,
                 timestamp=time.time(),
-                payload={"id": key, "tool": tool, "params": params, "reason": reason},
+                payload={"id": key, "tool": tool, "params": params, "reason": reason, "auto": auto},
             )
         )
         if not event.wait(self.timeout):

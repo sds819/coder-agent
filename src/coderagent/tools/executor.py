@@ -142,6 +142,9 @@ class ToolExecutor:
                 return action
             if answer == ApprovalDecision.ALWAYS:
                 self._remember(action["tool"], action["args"])
+            if answer == ApprovalDecision.AUTO:
+                """The user said: from now on it runs, and nobody is asked again."""
+                self.policy.auto = True
         return action
 
     def _ask(self, action: dict, ctx: ToolContext, approver: Approver, reason: str) -> ApprovalDecision:

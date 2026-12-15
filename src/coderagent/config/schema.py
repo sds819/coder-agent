@@ -505,6 +505,8 @@ class UIConfig(BaseModel):
     """Render the answer of the agent as Markdown. The text stays plain while it arrives."""
     dense: bool = True
     """Fold the steps of a turn into one line each. The answer of the agent stays whole."""
+    auto_after: int = Field(default=3, ge=0)
+    """The auto answer appears from the Nth question of a turn on. Zero never offers it."""
 
 
 class HistoryConfig(BaseModel):

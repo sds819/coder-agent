@@ -72,6 +72,7 @@ ui:
   file_opener: ""
   markdown: true
   dense: true
+  auto_after: 3
 
 history:
   persistence: save-all
