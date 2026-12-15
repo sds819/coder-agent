@@ -84,9 +84,8 @@ class ToolCard(Foldable, Static):
         return rows[0] if len(rows) == 1 else f"▸ {len(rows)} lines"
 
     def on_click(self) -> None:
-        """A click opens what is folded."""
-        if self.folded:
-            self.unfold()
+        """A click opens what is folded, and folds it again."""
+        self.toggle()
 
     def start(self) -> None:
         """The tool is running."""

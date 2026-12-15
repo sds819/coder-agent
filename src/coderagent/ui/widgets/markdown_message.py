@@ -54,9 +54,8 @@ class MarkdownMessage(Foldable, Vertical):
         self.refresh(recompose=True)
 
     def on_click(self) -> None:
-        """A click opens what is folded."""
-        if self.folded:
-            self.unfold()
+        """A click opens what is folded, and folds it again."""
+        self.toggle()
 
 
 __all__ = ["MarkdownMessage"]

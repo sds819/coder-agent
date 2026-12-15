@@ -1128,7 +1128,7 @@ def test_an_event_of_another_thread_reaches_the_interface(tmp_path):
     asyncio.run(go())
 
 
-def _step_and_answer(tmp_path, dense=True):
+def _step_and_answer(tmp_path, dense=True, markdown=True):
     """A turn with a step in it: the agent looks at a file, and then it answers."""
     call = {
         "id": "call_1",
@@ -1151,6 +1151,7 @@ def _step_and_answer(tmp_path, dense=True):
         ],
         mode="bypass",
         dense=dense,
+        markdown=markdown,
     )
 
 
@@ -1204,6 +1205,62 @@ def test_the_output_of_a_tool_is_folded(tmp_path):
     assert "▸ 3 lines" in cards[0].render()
     cards[0].unfold()
     assert "one" in cards[0].render()
+
+
+def test_a_click_opens_a_step_and_folds_it_again(tmp_path):
+    """A click opens the step of the turn, and the next click folds it again."""
+    app = _step_and_answer(tmp_path)
+    blocks = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"fix it")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: len(app.query(MarkdownMessage)) == 2)
+            blocks.extend(app.query(MarkdownMessage))
+            await pilot.click(blocks[0])
+            await pilot.pause()
+            assert blocks[0].folded is False
+            await pilot.click(blocks[0])
+            await pilot.pause()
+            assert blocks[0].folded is True
+
+    asyncio.run(go())
+
+
+def test_the_answer_of_the_turn_stays_whole(tmp_path):
+    """The answer of the turn is not a step: a click does not fold it."""
+    app = _step_and_answer(tmp_path)
+    blocks = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"fix it")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: len(app.query(MarkdownMessage)) == 2)
+            blocks.extend(app.query(MarkdownMessage))
+            await pilot.click(blocks[1])
+            await pilot.pause()
+            assert blocks[1].folded is False
+
+    asyncio.run(go())
+
+
+def test_the_steps_are_folded_in_plain_text_too(tmp_path):
+    """The plain text has steps too: the step folds, the answer stays whole."""
+    app = _step_and_answer(tmp_path, markdown=False)
+    blocks = []
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"fix it")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: len([b for b in app.query(MessageBlock) if b.role == "assistant"]) == 2)
+            blocks.extend(b for b in app.query(MessageBlock) if b.role == "assistant")
+
+    asyncio.run(go())
+    assert blocks[0].folded is True
+    assert blocks[1].folded is False
 
 
 def test_the_key_opens_what_is_folded(tmp_path):

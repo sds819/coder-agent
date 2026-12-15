@@ -51,9 +51,8 @@ class MessageBlock(Foldable, Static):
         return "\n".join(lines)
 
     def on_click(self) -> None:
-        """A click opens what is folded."""
-        if self.folded:
-            self.unfold()
+        """A click opens what is folded, and folds it again."""
+        self.toggle()
 
     def append(self, text: str) -> None:
         """Add text to the message, while it is still arriving."""

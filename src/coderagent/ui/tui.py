@@ -187,6 +187,8 @@ class CoderApp(App):
         It is a step of the turn as soon as the agent goes on: then it folds
         into one line, and the answer of the turn stays whole.
         """
+        self.last_answer_widget: MessageBlock | MarkdownMessage | None = None
+        """The widget that holds the answer of the turn: it stays whole."""
         self.pending_approval: ApprovalPrompt | None = None
         self.approval_id = ""
         self.working: WorkingDots | None = None
@@ -298,6 +300,7 @@ class CoderApp(App):
     def _on_tool_call(self, event: Event) -> None:
         """The agent is going to work: what it said before is a step of the way."""
         self._ui(self._fold_last)
+        self._ui(self._forget_current)
         for action in event.payload.get("actions", []):
             self._ui(self._add_card, action)
 
@@ -344,7 +347,7 @@ class CoderApp(App):
             self.current.set_content(content)
             if reasoning:
                 self.current.add_reasoning(reasoning)
-            self.last_answer_widget = self.current
+            self._set_last_answer(self.current)
             return
         if role == "assistant":
             """The agent opens its mouth again: what it said before is a step of the way."""
@@ -353,7 +356,7 @@ class CoderApp(App):
         self.query_one("#conversation", VerticalScroll).mount(block)
         if role == "assistant":
             self.current = block
-            self.last_answer_widget = block
+            self._set_last_answer(block)
         elif role == "user":
             self.current = None
             """The next answer of the agent is a message of its own."""
@@ -391,18 +394,34 @@ class CoderApp(App):
         else:
             conversation.mount(block)
         self.current = None
-        self.last_answer_widget = block
+        self._set_last_answer(block)
         block.scroll_visible()
+
+    def _set_last_answer(self, widget) -> None:
+        """The answer of the turn is the widget that stays whole."""
+        if self.last_answer_widget is not None:
+            self.last_answer_widget.answer = False
+            """The answer that is over is a step of the way: a click may fold it."""
+        self.last_answer_widget = widget
+        widget.answer = True
 
     def _fold_last(self) -> None:
         """The step that is done folds into one line: the answer of the turn stays whole."""
         if not self.config.ui.dense or self.last_answer_widget is None:
             return
+        self.last_answer_widget.answer = False
+        """A step of the way: a click opens it, and folds it again."""
         self.last_answer_widget.fold()
 
     def _forget_last_answer(self) -> None:
         """The turn of the user starts here: the answer of the turn before stays whole."""
+        if self.last_answer_widget is not None:
+            self.last_answer_widget.answer = False
         self.last_answer_widget = None
+
+    def _forget_current(self) -> None:
+        """The step that is done: what comes after it is a message of its own."""
+        self.current = None
 
     def _append_text(self, text: str) -> None:
         self._hide_working()
