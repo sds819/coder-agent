@@ -61,7 +61,8 @@ Three columns:
   understood as well.
 - **Middle**: the conversation. Messages are bubbles, tool calls are cards with
   the output and the diff of the change, approvals are cards with three
-  buttons. The box under the conversation takes a message or a slash command
+  buttons — a fourth one shows up when the agent has asked enough. The box
+  under the conversation takes a message or a slash command
   (`/help`, `/clear`, `/cost`, … — the same commands as the terminal
   interface).
 
@@ -436,7 +437,7 @@ do not ask for the header — they start nothing.
 | POST | `/api/sessions/{id}/messages` | Send a message, with its images, or run a slash command |
 | POST | `/api/sessions/{id}/interrupt` | Stop the turn that is running |
 | POST | `/api/sessions/{id}/mode` | Change the permission mode of the session |
-| POST | `/api/approvals/{id}` | Allow, deny or always allow a tool |
+| POST | `/api/approvals/{id}` | Allow, deny, always allow or auto a tool |
 | GET | `/api/commands` | The slash commands |
 | GET | `/api/agents` | The sub agents, with the turns they may really make |
 | GET | `/api/config` | The model and the permission configuration, as the settings page sees them |
@@ -465,7 +466,7 @@ A turn that is already running makes the next message fail with `409`. An
 approval that nobody is waiting for is a `404`, and so is a session that does
 not exist. A path outside the working directory is a `403`. A permission mode
 that does not exist is a `400`, and so is an approval answer that is not
-`allow`, `deny` or `always`. A new session answers `201`, a message that was
+`allow`, `deny`, `always` or `auto`. A new session answers `201`, a message that was
 taken answers `202`.
 
 The body of a message is `{"text": "...", "images": ["data:image/png;base64,..."]}`.
@@ -483,6 +484,13 @@ three buttons:
 - **Always allow** — this call runs **and a rule is written to
   `~/.coderagent/rules.yaml`**, so the same call — the same file, or the same
   command — is allowed from now on. The button says so.
+
+From the third question of the turn on, the card has a fourth button:
+**Auto**. It says: from now on the tools run and nobody is asked again. The
+refusals stay — a rule that denies still denies, the plan and the read only
+modes still refuse every write, and the ceilings of the session still count.
+It is not the bypass mode: it does not take the guards off. The auto lasts as
+long as the session, and changing the mode in the status bar turns it off.
 
 If nobody answers, the call is denied (`ui.approval_timeout` seconds, five
 minutes by default). A tool that is denied never runs.
@@ -519,7 +527,7 @@ Read this before you put it on a network.
 | | Terminal | Browser |
 |---|---|---|
 | Streaming | Yes | Yes, over SSE |
-| Approvals | Yes | Yes, with the same three answers |
+| Approvals | Yes | Yes, with the same answers |
 | Slash commands | Yes | Yes, the same ones |
 | Pictures | `/image` | The `+` button, or a paste |
 | The model configuration | A text file | The page of the layer (`model-access web`) |

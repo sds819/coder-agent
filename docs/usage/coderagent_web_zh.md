@@ -68,7 +68,7 @@ coder web --cwd ~/projects/my-app --port 8080 -m deepseek/deepseek-flash
   面板在哪种系统上都讲同一种话：路径是绝对的，分隔符一律是 `/`——面板给出的路径原样发回去就行。
   写成 Windows 那种样子（`sub\file.txt`）也认。
 - **中栏**：对话。消息是气泡，工具调用是卡片（带输出和这次改动的 diff），审批是带三个
-  按钮的卡片。下面的输入框既能发消息也能发 slash 命令（`/help`、`/clear`、`/cost`……，
+  按钮的卡片（agent 问得够多的时候多一个）。下面的输入框既能发消息也能发 slash 命令（`/help`、`/clear`、`/cost`……，
   和终端里是同一套命令）。
 
 页面本身不滚动，每一栏各滚各的。对话区会跟着新的输出滚到底，除非你往上翻去看别的东西。
@@ -272,12 +272,16 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 
 ## 审批 {#approvals}
 
-agent 要跑命令、写文件时会问。卡片上有三个按钮：
+agent 要跑命令、写文件时会问。卡片上有三个按钮（agent 问得够多的时候多出一个）：
 
 - **Allow**——这次执行。
 - **Deny**——不执行，模型会看到「用户拒绝了」这句话，模型会换个做法，而不是硬来。
 - **Always allow**——这次执行，**并且往 `~/.coderagent/rules.yaml` 写一条规则**，
   以后**同一个调用**（同一个文件、同一条命令）都放行。按钮上写明了这一点。
+
+一轮里第三次提问起，卡片上多出第四个按钮：**Auto**（自动允许）。意思是：从现在起工具自己跑，
+不再问人。拒绝仍然有效——规则里的 `deny` 还是拒绝，plan 和只读模式还是不让写，会话的上限照样算。
+它不是 bypass 模式：不摘掉护栏。自动允许到本会话结束为止，状态栏里换模式就能关掉它。
 
 没人回答就是拒绝（`ui.approval_timeout` 秒，默认 5 分钟）。被拒的工具不会执行。
 
@@ -320,7 +324,7 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | POST | `/api/sessions/{id}/messages` | 发消息（可以带图），或者跑 slash 命令 |
 | POST | `/api/sessions/{id}/interrupt` | 停掉正在跑的那一轮 |
 | POST | `/api/sessions/{id}/mode` | 换掉这个会话的权限模式 |
-| POST | `/api/approvals/{id}` | 允许、拒绝、或者永久允许一个工具 |
+| POST | `/api/approvals/{id}` | 允许、拒绝、永久允许、或者自动允许一个工具 |
 | GET | `/api/commands` | 有哪些 slash 命令 |
 | GET | `/api/agents` | 有哪些子 agent，它们真正生效的轮数是多少 |
 | GET | `/api/config` | 模型和权限的配置，跟设置页看到的一样 |
@@ -347,7 +351,7 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 
 状态码：正忙着在跑一轮时再发消息 → `409`；审批 id 不认识 → `404`；会话 id 不认识 → `404`；
 路径越界 → `403`；空消息 → `400`；权限模式不认识 → `400`；审批的回答不是
-`allow`/`deny`/`always` → `400`；建会话 → `201`；消息收下了 → `202`。
+`allow`/`deny`/`always`/`auto` → `400`；建会话 → `201`；消息收下了 → `202`。
 
 消息的请求体是 `{"text": "...", "images": ["data:image/png;base64,..."]}`。`images` 可以不给；
 给了的话每个都得是模型接口收的类型、且不超过 5 MB 的 data url，不然是 `400`。
@@ -432,7 +436,7 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | | 终端 | 浏览器 |
 |---|---|---|
 | 流式输出 | 有 | 有，走 SSE |
-| 审批 | 有 | 有，同样三个答案 |
+| 审批 | 有 | 有，同样的答案 |
 | slash 命令 | 有 | 有，同一套 |
 | 图片 | `/image` | 「+」按钮，或者直接粘 |
 | 模型配置 | 一个文本文件 | 模型层的那一页（`model-access web`） |

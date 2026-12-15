@@ -573,6 +573,12 @@ it was.
 - **Three answers** — allow, deny, always allow. Nobody answers, the call is
   denied: in the browser after `ui.approval_timeout` seconds (five minutes by
   default), in the terminal after no limit at all, because somebody is there.
+- **A fourth answer** — from the third question of the turn on, `auto` says:
+  from now on the tools run and nobody is asked again. The refusals stay (a
+  rule that denies still denies, the plan and the read only modes still refuse
+  every write), the ceilings of the session still count, and the auto lasts
+  until the session ends or the mode changes. It is not the bypass mode.
+  `ui.auto_after` says how many questions come first; zero never offers it.
 - **In the terminal** the answer is picked with the arrow keys, in the browser
   with the buttons of the card. Without a terminal the answer is a denial.
 - **Hooks run before the permission check** — a hook may rewrite the call or
@@ -1226,6 +1232,7 @@ $ python -m pytest -q
   permission mode.
 - **The tool cards** — the call, the output and the diff of the change.
 - **The approval** — `y`, `n` and `a`, or the arrow keys on a numbered list.
+  From the third question of the turn on, `u` (auto) is there too.
 - **Long output is folded away** — the interesting part stays visible.
 - **The steps of a turn fold into one line each** — what the agent said before
   it called a tool, and the output of the tool. The answer stays whole, and the
@@ -1336,7 +1343,8 @@ and `○` (pending).
   the call. A model that answers nothing is red.
 - **The permissions in two places** — the settings page for the next
   session, the chat page for the session that is running, right away.
-- **The approvals in the browser** — the same three answers.
+- **The approvals in the browser** — the same answers, and the same `auto`
+  button from the third question of the turn on.
 - **A picture in the browser** — the `+` button next to the composer, or a
   picture pasted into it. It goes to the model with the message, and the types
   and the limit are the ones of the terminal (`/image`).
@@ -1411,7 +1419,7 @@ The endpoints of the API:
 | 404 | `unknown language` | The language of `/api/i18n/{language}` is not one of the ones that are on. | Use `en` or `zh`. |
 | 400 | `the message is empty` | The message has no text. | Send a text. |
 | 400 | `unknown permission mode '{value}'` | The mode is not one of the five. | Use `default`, `acceptEdits`, `plan`, `readonly` or `bypass`. |
-| 400 | `the decision must be allow, deny or always` | The answer of an approval is wrong. | Use `allow`, `deny` or `always`. |
+| 400 | `the decision must be allow, deny, always or auto` | The answer of an approval is wrong. | Use `allow`, `deny`, `always` or `auto`. |
 | 400 | `'{path}' is not a directory` | A path of the file API is a file. | Use a directory. |
 | 403 | `'{path}' is outside the working directory {cwd}` | The path leaves the working directory. | Nothing — that is the boundary. |
 | 409 | `the session {id} is running` | The session is busy, so it cannot be forked or resumed. | Wait for the turn to end, or interrupt it. |
@@ -1536,7 +1544,7 @@ The sections and what they hold:
 | `checkpoint` | `enabled`, `keep` |
 | `mcp` | `servers`, `timeout` |
 | `hooks` | `events` |
-| `ui` | `approval_timeout`, `notifications`, `notify_command`, `markdown`, `file_opener`, `dense` |
+| `ui` | `approval_timeout`, `auto_after`, `notifications`, `notify_command`, `markdown`, `file_opener`, `dense` |
 | `shell_environment` | `inherit`, `exclude`, `include`, `set` |
 | `sandbox` | `type`, `mode` and the options of the environment |
 | `verify` | `commands`, `max_rounds`, `timeout` |

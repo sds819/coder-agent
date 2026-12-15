@@ -502,6 +502,10 @@ token、密码、私钥——在写和发之前都会换成 `[redacted]`。日�
   用户级的规则也放宽不了它。项目里的配置**只能关网络，不能开网络**。
 - **三个答案**——允许、拒绝、永久允许。没人回答就是拒绝：浏览器里等
   `ui.approval_timeout` 秒（默认五分钟），终端里一直等，因为那儿坐着人。
+- **第四个答案**——一轮里第三次提问起，多一个 `auto`：从现在起工具自己跑，不再问人。
+  拒绝仍然有效（规则里的 `deny` 还是拒绝，plan 和只读模式还是不让写），会话的上限照样算，
+  自动允许到本会话结束或者换模式为止。它不是 bypass 模式。`ui.auto_after` 说前面问几次，
+  填 0 就永远不出现。
 - **终端里用方向键选答案**，浏览器里点卡片上的按钮；没有终端时一律拒绝。
 - **hook 跑在权限检查前面**——hook 可以改写这次调用或者拦下来，权限检查
   看到的是改写之后的那次。
@@ -1096,7 +1100,8 @@ $ python -m pytest -q
 - **答案是流式出来的**——正文和思考过程都是。
 - **状态栏**——模型、token、花费、目录、权限模式。
 - **工具卡片**——这次调用、输出、以及这次改动的 diff。
-- **审批**——`y`、`n`、`a`，或者方向键在带编号的列表上选。
+- **审批**——`y`、`n`、`a`，或者方向键在带编号的列表上选。一轮里第三次提问起，
+  还有 `u`（自动允许）。
 - **长输出折起来**——有意思的那部分留在眼前。
 - **一轮里的中间过程折成一行**——agent 调工具之前说的话，和工具的输出。回答整段留着，
   改动的 diff 一直展开。折起来的部分点一下展开，再点一下折回去，`ctrl+e` 一次全展开。
@@ -1188,7 +1193,7 @@ todo 面板用 `◉`（完成）、`◐`（进行中）、`○`（待办）标�
 - **试试是真的说话**——测试跟模型说一声「你好」，把模型答的话摆出来，
   连说出口的那句、这一次调用的快慢和花费一起。模型什么也没答，就是红的。
 - **权限在两个地方**——设置页管下一个会话，聊天页管当前这个会话，立刻生效。
-- **浏览器里也有审批**——同样三个答案。
+- **浏览器里也有审批**——同样的答案，一轮里第三次提问起也有 `auto` 按钮。
 - **浏览器里也能发图**——输入框旁边的「+」按钮，或者直接粘进去。图跟消息
   一起进模型，类型和上限跟终端的 `/image` 一样。
 - **语言**——英文和中文。顶栏的下拉框换语言时整个页面当场换掉，不刷新，
@@ -1259,7 +1264,7 @@ curl -N http://127.0.0.1:8765/api/sessions/20261109-3f0a91/stream
 | 404 | `unknown language` | `/api/i18n/{language}` 的语言没上线。 | 用 `en` 或 `zh`。 |
 | 400 | `the message is empty` | 消息没有内容。 | 给点文字。 |
 | 400 | `unknown permission mode '{value}'` | 模式不是那五个之一。 | 用 `default`、`acceptEdits`、`plan`、`readonly` 或 `bypass`。 |
-| 400 | `the decision must be allow, deny or always` | 审批的回答不对。 | 用 `allow`、`deny` 或 `always`。 |
+| 400 | `the decision must be allow, deny, always or auto` | 审批的回答不对。 | 用 `allow`、`deny`、`always` 或 `auto`。 |
 | 400 | `'{path}' is not a directory` | 文件接口的路径是个文件。 | 换成目录。 |
 | 403 | `'{path}' is outside the working directory {cwd}` | 路径走出了工作目录。 | 没有办法——这就是边界。 |
 | 409 | `the session {id} is running` | 会话正忙着，不能复制或续接。 | 等这一轮结束，或者打断它。 |
@@ -1372,7 +1377,7 @@ profile: fast
 | `checkpoint` | `enabled`、`keep` |
 | `mcp` | `servers`、`timeout` |
 | `hooks` | `events` |
-| `ui` | `approval_timeout`、`notifications`、`notify_command`、`markdown`、`file_opener`、`dense` |
+| `ui` | `approval_timeout`、`auto_after`、`notifications`、`notify_command`、`markdown`、`file_opener`、`dense` |
 | `shell_environment` | `inherit`、`exclude`、`include`、`set` |
 | `sandbox` | `type`、`mode` 和环境的那些选项 |
 | `verify` | `commands`、`max_rounds`、`timeout` |

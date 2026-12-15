@@ -309,6 +309,13 @@ The answers are listed one per line, each in a numbered box:
 3 [-] a always allow
 ```
 
+From the third question of the turn on, a fourth answer shows up: `u` (auto).
+It says: from now on the tools run and nobody is asked again. The refusals
+stay: a rule that denies still denies, the plan and the read only modes still
+refuse every write, and the ceilings of the session still count. It is not the
+bypass mode: it does not take the guards off. The auto lasts as long as the
+session, and `/mode` turns it off.
+
 The box of the picked answer is starred in red, the others have a grey dash.
 The arrow keys (`←`/`→` or `↑`/`↓`) move the pick, the numbers jump to an
 answer, and `enter` confirms it.
