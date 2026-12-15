@@ -320,8 +320,8 @@ plain while it arrives, and rendered when it is complete.
 The steps of a turn fold into one line each: what the agent said before it
 called a tool, and the output of the tool. The answer of the agent stays
 whole, and the diff of a change is always shown — it is what the tool was
-for. A click opens what is folded, and `ctrl+e` opens every step of the turn
-at once. With `ui.dense: false` nothing folds.
+for. A click opens what is folded, and folds it again. `ctrl+e` opens every
+step of the turn at once. With `ui.dense: false` nothing folds.
 
 When the turn is over the terminal shows a notification. A program of your own
 may say it in the way you want it:
