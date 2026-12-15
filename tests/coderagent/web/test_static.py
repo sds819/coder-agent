@@ -289,8 +289,8 @@ const document = {
   querySelectorAll: () => [],
   activeElement: null,
 };
-const code = "let openPicker = null;\\n" + take("pickerFor") + take("showPicker") + take("hidePicker") + take("setValue");
-const build = eval(code + "; ({ pickerFor, showPicker, hidePicker, setValue })");
+const code = "let openPicker = null;\\n" + take("pickerFor") + take("showPicker") + take("hidePicker");
+const build = eval(code + "; ({ pickerFor, showPicker, hidePicker })");
 const select = el("select", "");
 const option = el("option", "", "default");
 option.value = "default";
@@ -300,10 +300,10 @@ select.selectedOptions = [option];
 select.value = "default";
 const picker = build.pickerFor(select);
 const fail = (what) => { throw new Error(what); };
-if (select.style.display !== "none") fail("the select of the browser is still there");
-if (picker.button.textContent !== "default") fail("the button does not show the choice: " + picker.button.textContent);
-if (picker.button.title !== "every change asks") fail("the button does not carry the hint of the choice");
-build.showPicker(picker);
+if (select.style.display) fail("the field of the browser was taken away");
+let stopped = false;
+select.listeners["mousedown"][0]({ preventDefault() { stopped = true; } });
+if (!stopped) fail("the list of the browser would open under the field");
 const overlay = body.kids[body.kids.length - 1];
 if (overlay.className !== "picker-overlay") fail("the list does not open in the overlay: " + overlay.className);
 const card = overlay.kids[0];
@@ -330,6 +330,86 @@ def test_the_choices_open_in_the_middle_of_the_screen():
     answer = subprocess.run([node, "-e", PICKER, str(JS)], capture_output=True, text=True)
 
     assert answer.returncode == 0, answer.stderr
+
+
+DIALOG = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const take = (name) => {
+  const start = src.indexOf("function " + name + "(");
+  const rest = src.slice(start);
+  const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+  return rest.slice(0, stop.index + stop[0].length);
+};
+class Node {
+  constructor(tag) {
+    this.tag = tag;
+    this.kids = [];
+    this.style = {};
+    this.attrs = {};
+    this.listeners = {};
+    this.textContent = "";
+    this.value = "";
+  }
+  appendChild(child) { this.kids.push(child); child.parent = this; return child; }
+  remove() {
+    if (!this.parent) return;
+    this.parent.kids = this.parent.kids.filter((kid) => kid !== this);
+  }
+  setAttribute(name, value) { this.attrs[name] = value; }
+  getAttribute(name) { return this.attrs[name]; }
+  addEventListener(name, fn) { (this.listeners[name] = this.listeners[name] || []).push(fn); }
+  focus() {}
+}
+const mk = (tag, className, text) => {
+  const node = new Node(tag);
+  node.className = className;
+  node.textContent = text === undefined ? "" : text;
+  return node;
+};
+const body = new Node("body");
+const document = { body, createElement: (tag) => mk(tag, ""), activeElement: null };
+const window = { STRINGS: { cancel: "Cancel", confirm: "Confirm" } };
+const code = take("el") + take("t") + take("askDialog");
+const build = eval(code + "; askDialog");
+const fail = (what) => { throw new Error(what); };
+(async () => {
+  const answer = build("Remove the skill?");
+  const overlay = body.kids[body.kids.length - 1];
+  if (overlay.className !== "picker-overlay") fail("the question does not open in the overlay");
+  const card = overlay.kids[0];
+  if (card.className.indexOf("dialog-card") === -1) fail("the question is not a card: " + card.className);
+  if (card.kids[0].textContent !== "Remove the skill?") fail("the question did not reach the card");
+  const row = card.kids[1];
+  if (row.kids[0].textContent !== "Cancel") fail("there is no way out of the question");
+  if (row.kids[1].textContent !== "Confirm") fail("the answer is not there");
+  card.kids[1].kids[0].onclick();
+  if ((await answer) !== false) fail("the answer of the visitor did not go back");
+  if (body.kids.length !== 0) fail("the question did not close");
+  const second = build("Turn it on?");
+  body.kids[body.kids.length - 1].kids[0].kids[1].kids[1].onclick();
+  if ((await second) !== true) fail("the answer of the visitor did not go back");
+})();
+"""
+"""The question of the page, read as the browser reads it."""
+
+
+def test_the_question_of_the_page_is_its_own():
+    """The little box of the browser is not the page: the page asks in a card of
+    its own, in the middle of the screen."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", DIALOG, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
+
+
+def test_the_page_asks_in_its_own_boxes():
+    """The boxes of the browser sit in the corner of the screen and look like the
+    system: the page draws its own."""
+    assert "window.confirm" not in JS.read_text(encoding="utf-8")
+    assert "window.alert" not in JS.read_text(encoding="utf-8")
 
 
 def rule(text: str, name: str) -> str:

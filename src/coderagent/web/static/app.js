@@ -67,9 +67,9 @@ function el(tag, className, text) {
 /* -- the pickers -----------------------------------------------------------
 
    The choice of the mode, of the theme, of the language, of the model: the
-   field shows the choice, and the list of the choices opens in the middle of
-   the screen. The little popups of the browser hang under the field and cover
-   what is around it, so the page draws its own. */
+   field is the one of the browser, and the list of the choices opens in the
+   middle of the screen. The little popups of the browser hang under the field
+   and cover what is around it, so the page draws its own. */
 
 let openPicker = null;
 /* The list that is open, if there is one: the poll of the page must not pull
@@ -77,34 +77,20 @@ let openPicker = null;
 
 function pickerFor(select) {
   if (select.picker) return select.picker;
-  const button = el("button", "picker");
-  button.type = "button";
-  button.setAttribute("aria-haspopup", "listbox");
-  button.setAttribute("aria-expanded", "false");
-  /* The select keeps the value: the code of the page reads it and writes it.
-     It is only hidden, so what the visitor sees is the button of the picker. */
-  select.style.display = "none";
-  select.after(button);
-  const picker = {
-    select,
-    button,
-    sync() {
-      const option = select.selectedOptions[0];
-      button.textContent = option ? option.textContent : "";
-      button.title = option ? option.title || option.textContent : "";
-    },
-  };
-  button.onclick = () => showPicker(picker);
-  select.addEventListener("change", () => picker.sync());
+  const picker = { select };
+  /* The list of the browser would open under the field: this one opens in
+     the middle of the screen. The field itself stays the one of the browser. */
+  select.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    showPicker(picker);
+  });
+  select.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    showPicker(picker);
+  });
   select.picker = picker;
-  picker.sync();
   return picker;
-}
-
-/* The value of a select, and the button of the picker that shows it. */
-function setValue(select, value) {
-  select.value = value;
-  if (select.picker) select.picker.sync();
 }
 
 /* Every select of the page gets a picker of its own. */
@@ -112,14 +98,8 @@ function enhancePickers(root = document) {
   for (const select of root.querySelectorAll("select")) pickerFor(select);
 }
 
-function syncPickers() {
-  for (const select of document.querySelectorAll("select")) {
-    if (select.picker) select.picker.sync();
-  }
-}
-
 function showPicker(picker) {
-  const { select, button } = picker;
+  const { select } = picker;
   const overlay = el("div", "picker-overlay");
   const card = el("div", "picker-card");
   card.setAttribute("role", "listbox");
@@ -132,10 +112,10 @@ function showPicker(picker) {
     row.appendChild(el("span", "picker-name", option.textContent));
     if (option.title) row.appendChild(el("span", "picker-hint", option.title));
     row.onclick = () => {
-      setValue(select, option.value);
+      select.value = option.value;
       select.dispatchEvent(new Event("change", { bubbles: true }));
       hidePicker(overlay);
-      button.focus();
+      select.focus();
     };
     card.appendChild(row);
     rows.push(row);
@@ -144,7 +124,7 @@ function showPicker(picker) {
   overlay.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       hidePicker(overlay);
-      button.focus();
+      select.focus();
       return;
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -156,12 +136,11 @@ function showPicker(picker) {
   overlay.onclick = (event) => {
     if (event.target === overlay) {
       hidePicker(overlay);
-      button.focus();
+      select.focus();
     }
   };
   document.body.appendChild(overlay);
   overlay.picker = picker;
-  button.setAttribute("aria-expanded", "true");
   openPicker = overlay;
   const current = rows.find((row) => row.getAttribute("aria-selected") === "true");
   if (current) current.focus();
@@ -170,7 +149,39 @@ function showPicker(picker) {
 function hidePicker(overlay) {
   overlay.remove();
   openPicker = null;
-  if (overlay.picker) overlay.picker.button.setAttribute("aria-expanded", "false");
+}
+
+/* The page asks the visitor to be sure: the little box of the browser sits in
+   the corner of the screen and looks like the system, not like the page. */
+function askDialog(message) {
+  return new Promise((resolve) => {
+    const overlay = el("div", "picker-overlay");
+    const card = el("div", "picker-card dialog-card");
+    card.appendChild(el("p", "dialog-message", message));
+    const row = el("div", "dialog-row");
+    const cancel = el("button", "dialog-button", t("cancel"));
+    const yes = el("button", "dialog-button dialog-button-yes", t("confirm"));
+    cancel.type = "button";
+    yes.type = "button";
+    const close = (answer) => {
+      overlay.remove();
+      resolve(answer);
+    };
+    cancel.onclick = () => close(false);
+    yes.onclick = () => close(true);
+    overlay.onclick = (event) => {
+      if (event.target === overlay) close(false);
+    };
+    overlay.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close(false);
+    });
+    row.appendChild(cancel);
+    row.appendChild(yes);
+    card.appendChild(row);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    yes.focus();
+  });
 }
 
 async function api(path, options = {}) {
@@ -749,7 +760,7 @@ function showMode(mode) {
   state.mode = mode;
   const select = document.getElementById("permission-mode");
   /* The user may be picking a mode: the poll must not pull the box away. */
-  if (select && select.value !== mode && !openPicker) setValue(select, mode);
+  if (select && select.value !== mode && !openPicker) select.value = mode;
   const note = document.getElementById("mode-note");
   if (note) note.textContent = t(MODE_NOTES[mode] || "");
 }
@@ -956,7 +967,6 @@ function restoreForm(values) {
     const node = document.getElementById(id);
     if (node) node.value = value;
   }
-  syncPickers();
 }
 
 /* The page is drawn again in the new language: the conversation is read from
@@ -1175,7 +1185,7 @@ async function updateSkill(name) {
 }
 
 async function removeSkill(name) {
-  if (!window.confirm(t("skills_uninstall_confirm", { name }))) return;
+  if (!(await askDialog(t("skills_uninstall_confirm", { name })))) return;
   const message = document.getElementById("skills-message");
   try {
     await api(`/api/skills/${encodeURIComponent(name)}`, { method: "DELETE" });
@@ -1579,11 +1589,11 @@ function wire() {
       const mode = modeSelect.value;
       const previous = state.mode;
       if (!state.sessionId) {
-        setValue(modeSelect, previous || "default");
+        modeSelect.value = previous || "default";
         return;
       }
-      if (mode === "bypass" && !window.confirm(t("bypass_confirm"))) {
-        setValue(modeSelect, previous || "default");
+      if (mode === "bypass" && !(await askDialog(t("bypass_confirm")))) {
+        modeSelect.value = previous || "default";
         return;
       }
       try {
@@ -1594,7 +1604,7 @@ function wire() {
         showModeError("");
         showMode(mode);
       } catch (error) {
-        setValue(modeSelect, previous || "default");
+        modeSelect.value = previous || "default";
         showModeError(error.status === 403 ? t("write_denied") : t("mode_failed", { message: error.message }));
         bubble("error", error.message);
       }
@@ -1670,10 +1680,10 @@ async function startSettings() {
   const permissions = data.permissions || {};
   document.getElementById("config-path").textContent = data.user_config_path;
 
-  setValue(document.getElementById("permission-mode"), permissions.mode || "default");
+  document.getElementById("permission-mode").value = permissions.mode || "default";
   document.getElementById("deny-paths").value = (permissions.deny_paths || []).join("\n");
   document.getElementById("include-dirs").value = (permissions.include_dirs || []).join("\n");
-  setValue(document.getElementById("network"), permissions.network || "allow");
+  document.getElementById("network").value = permissions.network || "allow";
   const permissionSource = document.getElementById("source-mode");
   if (permissionSource) {
     permissionSource.textContent = t("from", { source: (permissions.source || {}).mode || "defaults" });

@@ -303,6 +303,7 @@ STRINGS: dict[str, dict[str, str]] = {
             "nothing is installed before you have read it."
         ),
         "cancel": "Cancel",
+        "confirm": "Confirm",
         "install": "Install",
     },
     "zh": {
@@ -530,6 +531,7 @@ STRINGS: dict[str, dict[str, str]] = {
             "先给你看里面的东西，看过之前什么都不会装上。"
         ),
         "cancel": "取消",
+        "confirm": "确定",
         "install": "安装",
     },
 }
