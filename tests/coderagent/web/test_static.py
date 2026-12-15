@@ -87,9 +87,9 @@ const document = {
   getElementById(id) { return id === "routing-list" ? body : null; },
   createElement(tag) { return el(tag, ""); },
 };
-const code = "let purposes = []; let mainName = null;\\n" + take("modelSelect") + "\\n" + take("showRouting");
-const build = eval(code + "; showRouting");
-build({
+const code = "let purposes = []; let mainName = null;\\nconst enhanced = [];\\nconst enhancePickers = (root) => { enhanced.push(root); };\\n" + take("modelSelect") + "\\n" + take("showRouting");
+const build = eval(code + "; ({ showRouting, enhanced })");
+build.showRouting({
   purposes: ["main", "cheap"],
   routing: { cheap: "cheap/model" },
   active: "main/model",
@@ -104,6 +104,7 @@ if (!main.kids.some((kid) => kid.textContent === "main/model")) fail("the main m
 const cheap = body.rows[1].cells[1].kids.find((kid) => kid.tag === "select");
 if (!cheap) fail("the purpose cheap has no dropdown");
 if (cheap.id !== "purpose-cheap") fail("the dropdown of cheap has no name: " + cheap.id);
+if (build.enhanced.length !== 1 || build.enhanced[0] !== body) fail("the dropdowns of the routing did not get a picker");
 """
 """The routing of the purposes, read as the browser reads it."""
 
@@ -234,3 +235,114 @@ def test_the_reason_a_mode_did_not_go_through_stays():
     answer = subprocess.run([node, "-e", MODE_ERROR, str(JS)], capture_output=True, text=True)
 
     assert answer.returncode == 0, answer.stderr
+
+
+PICKER = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const take = (name) => {
+  const start = src.indexOf("function " + name + "(");
+  const rest = src.slice(start);
+  const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+  return rest.slice(0, stop.index + stop[0].length);
+};
+class Node {
+  constructor(tag) {
+    this.tag = tag;
+    this.kids = [];
+    this.style = {};
+    this.attrs = {};
+    this.listeners = {};
+    this.textContent = "";
+    this.value = "";
+    this.options = [];
+    this.selectedOptions = [];
+    this.parent = null;
+  }
+  appendChild(child) { this.kids.push(child); child.parent = this; return child; }
+  after(node) {
+    if (!this.parent) return;
+    const at = this.parent.kids.indexOf(this);
+    this.parent.kids.splice(at + 1, 0, node);
+    node.parent = this.parent;
+  }
+  remove() {
+    if (!this.parent) return;
+    this.parent.kids = this.parent.kids.filter((kid) => kid !== this);
+  }
+  setAttribute(name, value) { this.attrs[name] = value; }
+  getAttribute(name) { return this.attrs[name]; }
+  addEventListener(name, fn) { (this.listeners[name] = this.listeners[name] || []).push(fn); }
+  dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); }
+  focus() {}
+}
+const el = (tag, className, text) => {
+  const node = new Node(tag);
+  node.className = className;
+  node.textContent = text === undefined ? "" : text;
+  return node;
+};
+const body = new Node("body");
+const document = {
+  body,
+  createElement: (tag) => el(tag, ""),
+  querySelectorAll: () => [],
+  activeElement: null,
+};
+const code = "let openPicker = null;\\n" + take("pickerFor") + take("showPicker") + take("hidePicker") + take("setValue");
+const build = eval(code + "; ({ pickerFor, showPicker, hidePicker, setValue })");
+const select = el("select", "");
+const option = el("option", "", "default");
+option.value = "default";
+option.title = "every change asks";
+select.options = [option];
+select.selectedOptions = [option];
+select.value = "default";
+const picker = build.pickerFor(select);
+const fail = (what) => { throw new Error(what); };
+if (select.style.display !== "none") fail("the select of the browser is still there");
+if (picker.button.textContent !== "default") fail("the button does not show the choice: " + picker.button.textContent);
+if (picker.button.title !== "every change asks") fail("the button does not carry the hint of the choice");
+build.showPicker(picker);
+const overlay = body.kids[body.kids.length - 1];
+if (overlay.className !== "picker-overlay") fail("the list does not open in the overlay: " + overlay.className);
+const card = overlay.kids[0];
+if (card.className !== "picker-card") fail("the list is not a card: " + card.className);
+const row = card.kids[0];
+if (row.className !== "picker-option") fail("the choice is not a row: " + row.className);
+if (row.kids[1].textContent !== "every change asks") fail("the row does not carry the hint of the choice");
+let changed = 0;
+select.addEventListener("change", () => { changed += 1; });
+row.onclick();
+if (select.value !== "default") fail("the choice did not go into the select");
+if (changed !== 1) fail("the choice did not tell the page: " + changed);
+if (body.kids.indexOf(overlay) !== -1) fail("the list did not close");
+"""
+"""The list of the choices, read as the browser reads it."""
+
+
+def test_the_choices_open_in_the_middle_of_the_screen():
+    """The page draws the list of the choices: the little popups of the browser
+    hang under the field and cover what is around it."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", PICKER, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
+
+
+def rule(text: str, name: str) -> str:
+    """The one rule of the stylesheet."""
+    start = text.index(f"{name} {{")
+
+    return text[start : text.index("}", start)]
+
+
+def test_the_list_of_the_choices_is_in_the_middle():
+    """The list is over the whole screen and in the middle of it."""
+    text = CSS.read_text(encoding="utf-8")
+
+    assert "position: fixed;" in rule(text, ".picker-overlay")
+    assert "place-items: center;" in rule(text, ".picker-overlay")
+    assert "margin: auto;" in rule(text, "dialog")
