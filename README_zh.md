@@ -30,7 +30,7 @@ pip install coder-agent
 `uv tool install coder-agent` 和 `pipx install coder-agent` 一步就装好，
 `coder` 直接在 path 上。
 
-这个包已经发到 PyPI 上，现在的版本是 `0.3.0`。想跟着仓库走（那样要装 `git`）：
+这个包已经发到 PyPI 上，现在的版本是 `0.4.0`。想跟着仓库走（那样要装 `git`）：
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`。
 
 ### 升级
@@ -50,20 +50,18 @@ pipx upgrade coder-agent                # pipx 装的
 **检查更新**按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。
 
-### 0.3.0 有什么新的
+### 0.4.0 有什么新的
 
-- **模型的设置是模型层的事**——agent 只点名模型，层把名字解析成模型、地址和 key。agent 不再写
-  模型的任何设置：浏览器里的模型页挑生效的配置，终端指向那个页面。
-- **各个用途的路由写下来了**——模型页说哪个模型服务哪个用途（`main`、`cheap`、`strong`、
-  `summarize`、`reflect`、`review`），路由的规则就是主循环的规则。
-- **层有自己的家**——`~/.model-access`，`MSWEA_MODEL_HOME` 点它的名。coder 的家
-  （`MSWEA_CODER_HOME`）不再挪它：层在 coder 的家里一个文件也不读。
-- **工具自己守着自己的界**——磁盘的界、禁掉的路径和网，工具自己拿着；藏在算符后面的命令，
-  shell 也认得出来。
-- **agent 快了一些**——工具的输出写进日志只写一次，历史的 token 只数一次，浏览器的页面每种
-  语言只写一次。
+- **一轮里的中间过程一行一个**——终端、浏览器和命令行里，agent 调工具之前说的话和工具的
+  输出都折成一行。agent 的回答整段留着，改动的 diff 一直展开。折起来的部分点一下展开，再点
+  一下折回去；`ctrl+e` 一次全展开。`ui.dense: false` 什么都不折。
+- **批准框里多了第四个答案**——一轮里第三次提问起就有了：终端里是 `u`，浏览器里是
+  **Auto**。意思是：从现在起工具自己跑，不再问人。拒绝仍然有效，会话的上限照样算：它不是
+  bypass 模式。`/mode` 能关掉它。
+- **命令行说自己显示多少**——`--verbose` 显示每一步，`--quiet` 只显示回答，其余由 `ui.dense`
+  说了算。
 
-[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.3.0)里有全部内容。
+[发布说明](https://github.com/sds819/coder-agent/releases/tag/v0.4.0)里有全部内容。
 
 ## 它能做什么
 

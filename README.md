@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.3.0`. To follow the
+The package is on PyPI, the current version is `0.4.0`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,24 +56,21 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.3.0
+### What's new in 0.4.0
 
-- **The settings of a model belong to the model layer** — the agent names the model, the layer
-  resolves the name into the model, the address and the key. The agent writes no settings of a
-  model any more: the page of the models of the browser chooses the configuration in effect, and
-  the terminal points at that page.
-- **The routing of the purposes is written down** — the page of the models says which model
-  serves which purpose (`main`, `cheap`, `strong`, `summarize`, `reflect`, `review`), and the
-  rules of the routing are the rules of the main loop.
-- **The layer has a home of its own** — `~/.model-access`, which `MSWEA_MODEL_HOME` names. The
-  home of the coder (`MSWEA_CODER_HOME`) does not move it any more: the layer reads nothing in
-  the home of the coder.
-- **The tools hold their own bounds** — the bounds of the disk, the denied paths and the network
-  are held by the tool itself, and the shell that hides a command behind an operator is parsed.
-- **The agent is quicker** — the output of a tool is written to the log once, the tokens of the
-  history are counted once, and the pages of the browser are written once for every language.
+- **The steps of a turn are one line each** — in the terminal, in the browser and on the command
+  line, what the agent said before it called a tool and the output of the tool fold into one
+  line. The answer of the agent stays whole, and the diff of a change is always shown. A click
+  opens what is folded, and folds it again; `ctrl+e` opens every step at once. `ui.dense: false`
+  folds nothing.
+- **A fourth answer at the approval** — from the third question of the turn on, the approval has
+  a fourth answer: `u` in the terminal, **Auto** in the browser. It says: from now on the tools
+  run and nobody is asked again. The refusals still hold and the ceilings of the session still
+  count: it is not the bypass mode. `/mode` turns it off.
+- **The command line says how much it shows** — `--verbose` shows every step, `--quiet` only the
+  answer, and `ui.dense` decides the rest.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.3.0) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.4.0) have the rest.
 
 ## What it does
 
