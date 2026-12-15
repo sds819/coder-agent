@@ -28,6 +28,7 @@ class StatusBar(Static):
         self.mode = ""
         self.state = ""
         self.sandbox = ""
+        self.auto = ""
 
     def update_status(self, **kwargs) -> None:
         """Change what the bar shows and redraw it."""
@@ -40,5 +41,5 @@ class StatusBar(Static):
         parts = [part for part in (self.model, tokens, money(self.cost, self.priced), self.cwd) if part]
         if self.sandbox and self.sandbox != "local":
             parts.append(self.sandbox)
-        parts += [part for part in (self.mode, self.state) if part]
+        parts += [part for part in (self.mode, self.auto, self.state) if part]
         self.update(literal(" | ".join(parts)))

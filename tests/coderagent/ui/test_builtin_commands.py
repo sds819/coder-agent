@@ -762,3 +762,17 @@ def test_bypass_mode_is_switched_on_when_it_is_confirmed(tmp_path):
 
     assert context.policy.mode == PermissionMode.BYPASS
     assert context.session.permission_mode == "bypass"
+
+
+def test_the_mode_says_that_the_auto_is_on(tmp_path):
+    context, output = _context(tmp_path)
+    context.policy.auto = True
+    assert "auto: on" in _run(context, output, "/mode")
+
+
+def test_another_mode_turns_the_auto_off(tmp_path):
+    """The auto belongs to the mode it was asked for: another mode is a new start."""
+    context, output = _context(tmp_path)
+    context.policy.auto = True
+    _run(context, output, "/mode plan")
+    assert context.policy.auto is False

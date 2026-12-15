@@ -127,7 +127,8 @@ def _rebuild_model(context: CommandContext) -> None:
 
 def _mode(context: CommandContext, argument: str) -> None:
     if not argument:
-        context.say(f"mode: {context.policy.mode.value}\nmodes: {MODES}")
+        auto = "auto: on\n" if context.policy.auto else ""
+        context.say(f"mode: {context.policy.mode.value}\n{auto}modes: {MODES}")
         return
     name, _, flags = argument.partition(" ")
     try:
@@ -143,6 +144,8 @@ def _mode(context: CommandContext, argument: str) -> None:
         )
         return
     context.policy.mode = mode
+    context.policy.auto = False
+    """Another mode is asked for: the auto of the session is over."""
     context.session.permission_mode = mode.value
     context.say(f"mode: {mode.value}")
 

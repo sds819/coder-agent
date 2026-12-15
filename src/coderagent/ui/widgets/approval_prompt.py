@@ -13,6 +13,12 @@ from coderagent.ui.widgets.tool_card import summarize
 
 OPTIONS = (("y", "allow"), ("n", "deny"), ("a", "always allow"))
 """The answers, in the order the arrow keys walk through them."""
+AUTO_OPTION = ("u", "auto")
+"""The answer that lets the tools run without asking from now on.
+
+It is there only when the agent has asked enough times: a question that is
+asked once does not need a way out.
+"""
 
 
 class Options(Static):
@@ -96,13 +102,15 @@ class ApprovalPrompt(Vertical):
     }
     """
 
-    def __init__(self, tool: str, params: dict[str, Any], reason: str = "", diff: str = "", **kwargs) -> None:
+    def __init__(
+        self, tool: str, params: dict[str, Any], reason: str = "", diff: str = "", auto: bool = False, **kwargs
+    ) -> None:
         super().__init__(**kwargs)
         self.tool = tool
         self.params = params
         self.reason = reason
         self.diff = diff
-        self.options = Options(OPTIONS)
+        self.options = Options(OPTIONS + (AUTO_OPTION,) if auto else OPTIONS)
         """The answers the user picks from."""
 
     def compose(self) -> ComposeResult:

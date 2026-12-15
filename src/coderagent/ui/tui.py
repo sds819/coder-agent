@@ -88,8 +88,8 @@ STATE_WORDS = {
 class TUIAprover(EventApprover):
     """Asks the user, through the interface, whether a tool may run."""
 
-    def __init__(self, bus: EventBus, timeout: int = 0) -> None:
-        super().__init__(bus, "", timeout or None)
+    def __init__(self, bus: EventBus, timeout: int = 0, auto_after: int = 3) -> None:
+        super().__init__(bus, "", timeout or None, auto_after)
         """The terminal waits as long as it takes: the user is there to answer."""
 
 
@@ -167,7 +167,7 @@ class CoderApp(App):
         self.config = config
         self.cwd = Path(cwd)
         self.bus = bus or EventBus()
-        self.approver = approver or TUIAprover(self.bus, config.ui.approval_timeout)
+        self.approver = approver or TUIAprover(self.bus, config.ui.approval_timeout, config.ui.auto_after)
         self.store = store or build_store(config)
         self.loop = loop or build_loop(
             config,
@@ -473,7 +473,7 @@ class CoderApp(App):
         tool = payload.get("tool", "")
         params = payload.get("params", {})
         diff = prospective_diff(tool, params, self.cwd) if tool in WRITE_TOOLS else ""
-        prompt = ApprovalPrompt(tool, params, payload.get("reason", ""), diff)
+        prompt = ApprovalPrompt(tool, params, payload.get("reason", ""), diff, auto=bool(payload.get("auto")))
         self.pending_approval = prompt
         self.approval_id = payload.get("id", "")
         self.query_one("#prompt").mount(prompt)
@@ -500,6 +500,7 @@ class CoderApp(App):
             priced=self.loop.model.priced,
             cwd=str(self.cwd),
             mode=self.loop.executor.policy.mode.value,
+            auto="auto" if self.loop.executor.policy.auto else "",
             state=STATE_WORDS.get(self.state, self.state),
             sandbox=describe(self.loop.sandbox, self.config.sandbox.type, self.config.sandbox.mode),
         )
@@ -694,15 +695,27 @@ class CoderApp(App):
             self._decide(prompt.selected_key)
             event.stop()
             return
-        if event.key in ("y", "n", "a"):
+        if event.key in ("y", "n", "a", "u"):
             self._decide(event.key)
             event.stop()
 
     def _decide(self, key: str) -> None:
         """Give the answer of the user to the waiting tool."""
-        decision = {"y": ApprovalDecision.ALLOW, "n": ApprovalDecision.DENY, "a": ApprovalDecision.ALWAYS}[key]
+        decision = {
+            "y": ApprovalDecision.ALLOW,
+            "n": ApprovalDecision.DENY,
+            "a": ApprovalDecision.ALWAYS,
+            "u": ApprovalDecision.AUTO,
+        }[key]
         self._clear_approval(self.approval_id)
         self.approver.answer(self.approval_id, decision)
+        if decision is ApprovalDecision.AUTO:
+            self.loop.executor.policy.auto = True
+            """The auto is on at once: the status bar says so without waiting for the tool."""
+            self._add_message(
+                "notice",
+                "Auto: the tools run without asking from now on. `/mode default` turns it off.",
+            )
 
     def _clear_approval(self, key: str, timed_out: bool = False) -> None:
         """Take the question away and give the input back."""

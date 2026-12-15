@@ -1280,3 +1280,37 @@ def test_the_key_opens_what_is_folded(tmp_path):
             assert all(block.folded for block in app.query(MarkdownMessage)[:-1])
 
     asyncio.run(go())
+
+
+def test_the_auto_answer_is_offered_when_the_agent_has_asked_enough(tmp_path):
+    """The third question of the turn has a fourth answer."""
+    from coderagent.ui.widgets import ApprovalPrompt
+
+    lines = ApprovalPrompt("bash", {"command": "ls"}, "", auto=True).options.markup().split("\n")
+    assert len(lines) == 5
+    assert lines[3].startswith("[gray]4[/gray] ")
+    assert "[bold]u[/bold] auto" in lines[3]
+
+
+def test_the_auto_answer_is_not_offered_before(tmp_path):
+    """A question that is asked once does not need a way out."""
+    from coderagent.ui.widgets import ApprovalPrompt
+
+    assert len(ApprovalPrompt("bash", {"command": "ls"}, "").options.markup().split("\n")) == 4
+
+
+def test_the_auto_answer_turns_the_auto_of_the_session_on(tmp_path):
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            app._show_approval({"id": "1", "tool": "bash", "params": {"command": "ls"}, "reason": "", "auto": True})
+            await pilot.pause()
+            await pilot.press("u")
+            await pilot.pause()
+            assert app.loop.executor.policy.auto is True
+            notices = [block.content for block in app.query(MessageBlock) if block.role == "notice"]
+            assert any("Auto" in notice for notice in notices)
+
+    asyncio.run(go())
