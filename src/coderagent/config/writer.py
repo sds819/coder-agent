@@ -16,7 +16,7 @@ from typing import Any
 
 import yaml
 
-from coderagent.config.schema import PURPOSES, PermissionConfig
+from coderagent.config.schema import ROUTED_PURPOSES, PermissionConfig
 from coderagent.paths import config_home
 from coderagent.tools.permissions import NETWORK_POLICIES, PermissionMode
 
@@ -94,14 +94,17 @@ def write_user_routing(routing: dict, review_model: str) -> Path:
 
     A name is a configuration of the model layer, or the name of a model: the
     layer resolves it when the model is called. Only a purpose the agent does
-    not know is refused.
+    not know is refused, and `main` is refused as well: it is the model in
+    effect, not a purpose to route.
 
     The other sections of the file are kept as they are: the capabilities of a
     model and the permissions live there too.
     """
     for purpose in routing:
-        if purpose not in PURPOSES:
-            raise ValueError(f"unknown purpose '{purpose}'. Use one of: {', '.join(PURPOSES)}.")
+        if purpose == "main":
+            raise ValueError("main is the model in effect: it is not routed.")
+        if purpose not in ROUTED_PURPOSES:
+            raise ValueError(f"unknown purpose '{purpose}'. Use one of: {', '.join(ROUTED_PURPOSES)}.")
 
     path = user_config_path()
     data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}

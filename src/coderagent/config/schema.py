@@ -72,6 +72,13 @@ HOOK_EVENTS = (
 PURPOSES = ("main", "cheap", "strong", "summarize", "reflect", "review")
 """The jobs a model may be picked for."""
 
+ROUTED_PURPOSES = ("cheap", "strong", "summarize", "reflect", "review")
+"""The purposes a user may route.
+
+`main` is not one of them: it is the model in effect, the one the user picked
+with `use this one`.
+"""
+
 COMPARISONS = {
     ">": lambda left, right: left > right,
     ">=": lambda left, right: left >= right,
