@@ -2577,6 +2577,8 @@ slash 命令不能带图。</p>
 - <strong>右栏</strong>：状态（模型、上下文用量、这一轮花了多少、权限模式、会话状态、版本）、子 agent（和它们
   真正生效的轮数）、这一轮改过的文件和它们的 diff、正在看的那个文件的内容。
   没有价格的模型显示的是 <code>$?</code>——钱是不知道，不是零。</p>
+<p>会话的权限模式是右栏里的一个下拉框，会话跑着的时候也能改。没改成的模式会在下拉框
+  下面写明原因。</p>
 <p>模型回答是<strong>边生成边显示</strong>的。断线重连会接着上次的位置继续，不会从头再来。</p>
 <p>一轮结束时会话会在记忆里沉淀一下（见<a href="../coderagent_memory/">记忆</a>），对话里出现一条
 细的分隔线，标着这次花了多少钱。</p>
@@ -2642,6 +2644,9 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 </code></pre></div>
 <p>第二行直接通到这一页。服务在跑的时候，终端里（<code>coder models</code>、<code>/models</code>）
 说的也是这个地址。</p>
+<p>地址里那个词是用户自己的词，而且一次运行和下一次运行是一样的：服务重新起来，
+浏览器里的那一页照样能用。不能写的页面会在权限模式下面说清楚，并且请用户打开
+服务打印出来的那个地址。</p>
 <h3 id="routing">模型页上的路由</h3>
 <p>表格下面是路由：agent 的每个用途各用哪个模型。用途有 <code>main</code>、<code>cheap</code>、
 <code>strong</code>、<code>summarize</code>、<code>reflect</code>、<code>review</code>，每个名字后面都用括号写着这个活儿
