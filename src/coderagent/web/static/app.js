@@ -187,10 +187,15 @@ function headOf(text) {
    opened again. The class `step` says what it is: the answer of the agent is
    not a step, and stays whole. */
 function markStep(node, full, folded) {
-  node.dataset.full = full;
-  node.dataset.folded = folded;
+  rememberText(node, full, folded);
   node.classList.add("step");
   if (state.dense) foldStep(node);
+}
+
+/* The whole of a text is kept, so that it can be folded and opened again. */
+function rememberText(node, full, folded) {
+  node.dataset.full = full;
+  node.dataset.folded = folded === undefined ? `${headOf(full)}…` : folded;
 }
 
 function foldStep(node) {
@@ -205,10 +210,29 @@ function unfoldStep(node) {
   node.classList.remove("folded");
 }
 
-/* A click opens what is folded. */
+function toggleStep(node) {
+  if (node.classList.contains("folded")) unfoldStep(node);
+  else foldStep(node);
+}
+
+/* The visitor is selecting text: the click is not about the fold. */
+function selectingText() {
+  const selection = typeof window.getSelection === "function" ? window.getSelection() : null;
+  return !!selection && !selection.isCollapsed;
+}
+
+/* A click opens what is folded, and folds it again. */
 function openOnClick(node) {
   node.onclick = () => {
-    if (node.classList.contains("folded")) unfoldStep(node);
+    if (state.answer === node) {
+      /* The answer of the turn stays whole. */
+      return;
+    }
+    if (selectingText()) {
+      /* The visitor is reading it, or copying it: the click is not about the fold. */
+      return;
+    }
+    toggleStep(node);
   };
 }
 
@@ -224,7 +248,8 @@ function foldedOutput(text) {
 function foldAnswer() {
   const node = state.answer;
   if (!node) return;
-  const full = node.textContent || "";
+  const full = node.dataset.full || node.textContent || "";
+  /* The text that is kept is the whole of it, even when it is folded already. */
   if (!full.trim()) return;
   markStep(node, full, `${headOf(full)}…`);
 }
@@ -278,7 +303,7 @@ function toolCard(item) {
   /* The output of the tool is a step of the turn: it opens with a click. */
   openOnClick(body);
   header.onclick = () => {
-    if (body.classList.contains("folded")) unfoldStep(body);
+    if (!selectingText()) toggleStep(body);
   };
   let step = 0;
   /* The tool is running: the dots grow and shrink until it is done. */
@@ -407,8 +432,13 @@ function render(item) {
         node.textContent = content;
         state.assistant = null;
       } else {
+        if (state.answer) {
+          /* the agent opens its mouth again: what it said before is a step */
+          foldAnswer();
+        }
         node = bubble("assistant", content);
       }
+      rememberText(node, content);
       openOnClick(node);
       state.answer = node;
       scrollToBottom();
@@ -421,6 +451,7 @@ function render(item) {
         openOnClick(state.assistant);
       }
       state.assistant.textContent += item.content;
+      rememberText(state.assistant, state.assistant.textContent);
       state.answer = state.assistant;
       scrollToBottom();
       break;
