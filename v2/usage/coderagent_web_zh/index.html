@@ -2551,7 +2551,7 @@ coder<span class="w"> </span>web
   面板在哪种系统上都讲同一种话：路径是绝对的，分隔符一律是 <code>/</code>——面板给出的路径原样发回去就行。
   写成 Windows 那种样子（<code>sub\file.txt</code>）也认。</li>
 <li><strong>中栏</strong>：对话。消息是气泡，工具调用是卡片（带输出和这次改动的 diff），审批是带三个
-  按钮的卡片。下面的输入框既能发消息也能发 slash 命令（<code>/help</code>、<code>/clear</code>、<code>/cost</code>……，
+  按钮的卡片（agent 问得够多的时候多一个）。下面的输入框既能发消息也能发 slash 命令（<code>/help</code>、<code>/clear</code>、<code>/cost</code>……，
   和终端里是同一套命令）。</li>
 </ul>
 <p>页面本身不滚动，每一栏各滚各的。对话区会跟着新的输出滚到底，除非你往上翻去看别的东西。
@@ -2742,13 +2742,16 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 <p>钉死的是会话<strong>开始时</strong>的模式，不是锁：聊天页照样能换当前会话的模式——那是你当着会话的面
 做的决定，不是文件里的一个设置。</p>
 <h2 id="approvals">审批</h2>
-<p>agent 要跑命令、写文件时会问。卡片上有三个按钮：</p>
+<p>agent 要跑命令、写文件时会问。卡片上有三个按钮（agent 问得够多的时候多出一个）：</p>
 <ul>
 <li><strong>Allow</strong>——这次执行。</li>
 <li><strong>Deny</strong>——不执行，模型会看到「用户拒绝了」这句话，模型会换个做法，而不是硬来。</li>
 <li><strong>Always allow</strong>——这次执行，<strong>并且往 <code>~/.coderagent/rules.yaml</code> 写一条规则</strong>，
   以后<strong>同一个调用</strong>（同一个文件、同一条命令）都放行。按钮上写明了这一点。</li>
 </ul>
+<p>一轮里第三次提问起，卡片上多出第四个按钮：<strong>Auto</strong>（自动允许）。意思是：从现在起工具自己跑，
+不再问人。拒绝仍然有效——规则里的 <code>deny</code> 还是拒绝，plan 和只读模式还是不让写，会话的上限照样算。
+它不是 bypass 模式：不摘掉护栏。自动允许到本会话结束为止，状态栏里换模式就能关掉它。</p>
 <p>没人回答就是拒绝（<code>ui.approval_timeout</code> 秒，默认 5 分钟）。被拒的工具不会执行。</p>
 <h2 id="api">当 API 用</h2>
 <p>页面做的每个动作都是普通 HTTP 调用，可以拿脚本驱动。交互式文档在 <code>/api/docs</code>。</p>
@@ -2850,7 +2853,7 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <tr>
 <td>POST</td>
 <td><code>/api/approvals/{id}</code></td>
-<td>允许、拒绝、或者永久允许一个工具</td>
+<td>允许、拒绝、永久允许、或者自动允许一个工具</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -2971,7 +2974,7 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 </table>
 <p>状态码：正忙着在跑一轮时再发消息 → <code>409</code>；审批 id 不认识 → <code>404</code>；会话 id 不认识 → <code>404</code>；
 路径越界 → <code>403</code>；空消息 → <code>400</code>；权限模式不认识 → <code>400</code>；审批的回答不是
-<code>allow</code>/<code>deny</code>/<code>always</code> → <code>400</code>；建会话 → <code>201</code>；消息收下了 → <code>202</code>。</p>
+<code>allow</code>/<code>deny</code>/<code>always</code>/<code>auto</code> → <code>400</code>；建会话 → <code>201</code>；消息收下了 → <code>202</code>。</p>
 <p>消息的请求体是 <code>{"text": "...", "images": ["data:image/png;base64,..."]}</code>。<code>images</code> 可以不给；
 给了的话每个都得是模型接口收的类型、且不超过 5 MB 的 data url，不然是 <code>400</code>。</p>
 <h2 id="look">页面的样子</h2>
@@ -3087,7 +3090,7 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <tr>
 <td>审批</td>
 <td>有</td>
-<td>有，同样三个答案</td>
+<td>有，同样的答案</td>
 </tr>
 <tr>
 <td>slash 命令</td>

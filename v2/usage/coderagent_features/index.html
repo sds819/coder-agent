@@ -4248,6 +4248,12 @@ it was.</p>
 <li><strong>Three answers</strong> — allow, deny, always allow. Nobody answers, the call is
   denied: in the browser after <code>ui.approval_timeout</code> seconds (five minutes by
   default), in the terminal after no limit at all, because somebody is there.</li>
+<li><strong>A fourth answer</strong> — from the third question of the turn on, <code>auto</code> says:
+  from now on the tools run and nobody is asked again. The refusals stay (a
+  rule that denies still denies, the plan and the read only modes still refuse
+  every write), the ceilings of the session still count, and the auto lasts
+  until the session ends or the mode changes. It is not the bypass mode.
+  <code>ui.auto_after</code> says how many questions come first; zero never offers it.</li>
 <li><strong>In the terminal</strong> the answer is picked with the arrow keys, in the browser
   with the buttons of the card. Without a terminal the answer is a denial.</li>
 <li><strong>Hooks run before the permission check</strong> — a hook may rewrite the call or
@@ -5052,7 +5058,8 @@ $ python -m pytest -q
 <li><strong>The status bar</strong> — the model, the tokens, the cost, the directory and the
   permission mode.</li>
 <li><strong>The tool cards</strong> — the call, the output and the diff of the change.</li>
-<li><strong>The approval</strong> — <code>y</code>, <code>n</code> and <code>a</code>, or the arrow keys on a numbered list.</li>
+<li><strong>The approval</strong> — <code>y</code>, <code>n</code> and <code>a</code>, or the arrow keys on a numbered list.
+  From the third question of the turn on, <code>u</code> (auto) is there too.</li>
 <li><strong>Long output is folded away</strong> — the interesting part stays visible.</li>
 <li><strong>The steps of a turn fold into one line each</strong> — what the agent said before
   it called a tool, and the output of the tool. The answer stays whole, and the
@@ -5181,7 +5188,8 @@ and <code>○</code> (pending).</p>
   the call. A model that answers nothing is red.</li>
 <li><strong>The permissions in two places</strong> — the settings page for the next
   session, the chat page for the session that is running, right away.</li>
-<li><strong>The approvals in the browser</strong> — the same three answers.</li>
+<li><strong>The approvals in the browser</strong> — the same answers, and the same <code>auto</code>
+  button from the third question of the turn on.</li>
 <li><strong>A picture in the browser</strong> — the <code>+</code> button next to the composer, or a
   picture pasted into it. It goes to the model with the message, and the types
   and the limit are the ones of the terminal (<code>/image</code>).</li>
@@ -5362,9 +5370,9 @@ and <code>○</code> (pending).</p>
 </tr>
 <tr>
 <td>400</td>
-<td><code>the decision must be allow, deny or always</code></td>
+<td><code>the decision must be allow, deny, always or auto</code></td>
 <td>The answer of an approval is wrong.</td>
-<td>Use <code>allow</code>, <code>deny</code> or <code>always</code>.</td>
+<td>Use <code>allow</code>, <code>deny</code>, <code>always</code> or <code>auto</code>.</td>
 </tr>
 <tr>
 <td>400</td>
@@ -5519,7 +5527,7 @@ configuration of a project.</p>
 </tr>
 <tr>
 <td><code>ui</code></td>
-<td><code>approval_timeout</code>, <code>notifications</code>, <code>notify_command</code>, <code>markdown</code>, <code>file_opener</code>, <code>dense</code></td>
+<td><code>approval_timeout</code>, <code>auto_after</code>, <code>notifications</code>, <code>notify_command</code>, <code>markdown</code>, <code>file_opener</code>, <code>dense</code></td>
 </tr>
 <tr>
 <td><code>shell_environment</code></td>

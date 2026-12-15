@@ -4179,6 +4179,10 @@ token、密码、私钥——在写和发之前都会换成 <code>[redacted]</co
   用户级的规则也放宽不了它。项目里的配置<strong>只能关网络，不能开网络</strong>。</li>
 <li><strong>三个答案</strong>——允许、拒绝、永久允许。没人回答就是拒绝：浏览器里等
   <code>ui.approval_timeout</code> 秒（默认五分钟），终端里一直等，因为那儿坐着人。</li>
+<li><strong>第四个答案</strong>——一轮里第三次提问起，多一个 <code>auto</code>：从现在起工具自己跑，不再问人。
+  拒绝仍然有效（规则里的 <code>deny</code> 还是拒绝，plan 和只读模式还是不让写），会话的上限照样算，
+  自动允许到本会话结束或者换模式为止。它不是 bypass 模式。<code>ui.auto_after</code> 说前面问几次，
+  填 0 就永远不出现。</li>
 <li><strong>终端里用方向键选答案</strong>，浏览器里点卡片上的按钮；没有终端时一律拒绝。</li>
 <li><strong>hook 跑在权限检查前面</strong>——hook 可以改写这次调用或者拦下来，权限检查
   看到的是改写之后的那次。</li>
@@ -4925,7 +4929,8 @@ $ python -m pytest -q
 <li><strong>答案是流式出来的</strong>——正文和思考过程都是。</li>
 <li><strong>状态栏</strong>——模型、token、花费、目录、权限模式。</li>
 <li><strong>工具卡片</strong>——这次调用、输出、以及这次改动的 diff。</li>
-<li><strong>审批</strong>——<code>y</code>、<code>n</code>、<code>a</code>，或者方向键在带编号的列表上选。</li>
+<li><strong>审批</strong>——<code>y</code>、<code>n</code>、<code>a</code>，或者方向键在带编号的列表上选。一轮里第三次提问起，
+  还有 <code>u</code>（自动允许）。</li>
 <li><strong>长输出折起来</strong>——有意思的那部分留在眼前。</li>
 <li><strong>一轮里的中间过程折成一行</strong>——agent 调工具之前说的话，和工具的输出。回答整段留着，
   改动的 diff 一直展开。折起来的部分点一下展开，再点一下折回去，<code>ctrl+e</code> 一次全展开。
@@ -5035,7 +5040,7 @@ $ python -m pytest -q
 <li><strong>试试是真的说话</strong>——测试跟模型说一声「你好」，把模型答的话摆出来，
   连说出口的那句、这一次调用的快慢和花费一起。模型什么也没答，就是红的。</li>
 <li><strong>权限在两个地方</strong>——设置页管下一个会话，聊天页管当前这个会话，立刻生效。</li>
-<li><strong>浏览器里也有审批</strong>——同样三个答案。</li>
+<li><strong>浏览器里也有审批</strong>——同样的答案，一轮里第三次提问起也有 <code>auto</code> 按钮。</li>
 <li><strong>浏览器里也能发图</strong>——输入框旁边的「+」按钮，或者直接粘进去。图跟消息
   一起进模型，类型和上限跟终端的 <code>/image</code> 一样。</li>
 <li><strong>语言</strong>——英文和中文。顶栏的下拉框换语言时整个页面当场换掉，不刷新，
@@ -5212,9 +5217,9 @@ $ python -m pytest -q
 </tr>
 <tr>
 <td>400</td>
-<td><code>the decision must be allow, deny or always</code></td>
+<td><code>the decision must be allow, deny, always or auto</code></td>
 <td>审批的回答不对。</td>
-<td>用 <code>allow</code>、<code>deny</code> 或 <code>always</code>。</td>
+<td>用 <code>allow</code>、<code>deny</code>、<code>always</code> 或 <code>auto</code>。</td>
 </tr>
 <tr>
 <td>400</td>
@@ -5357,7 +5362,7 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 </tr>
 <tr>
 <td><code>ui</code></td>
-<td><code>approval_timeout</code>、<code>notifications</code>、<code>notify_command</code>、<code>markdown</code>、<code>file_opener</code>、<code>dense</code></td>
+<td><code>approval_timeout</code>、<code>auto_after</code>、<code>notifications</code>、<code>notify_command</code>、<code>markdown</code>、<code>file_opener</code>、<code>dense</code></td>
 </tr>
 <tr>
 <td><code>shell_environment</code></td>

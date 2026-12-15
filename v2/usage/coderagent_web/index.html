@@ -2545,7 +2545,8 @@ open; the server ends those streams itself, so it stops at once.</p>
   understood as well.</li>
 <li><strong>Middle</strong>: the conversation. Messages are bubbles, tool calls are cards with
   the output and the diff of the change, approvals are cards with three
-  buttons. The box under the conversation takes a message or a slash command
+  buttons — a fourth one shows up when the agent has asked enough. The box
+  under the conversation takes a message or a slash command
   (<code>/help</code>, <code>/clear</code>, <code>/cost</code>, … — the same commands as the terminal
   interface).</li>
 </ul>
@@ -2987,7 +2988,7 @@ do not ask for the header — they start nothing.</p>
 <tr>
 <td>POST</td>
 <td><code>/api/approvals/{id}</code></td>
-<td>Allow, deny or always allow a tool</td>
+<td>Allow, deny, always allow or auto a tool</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -3110,7 +3111,7 @@ do not ask for the header — they start nothing.</p>
 approval that nobody is waiting for is a <code>404</code>, and so is a session that does
 not exist. A path outside the working directory is a <code>403</code>. A permission mode
 that does not exist is a <code>400</code>, and so is an approval answer that is not
-<code>allow</code>, <code>deny</code> or <code>always</code>. A new session answers <code>201</code>, a message that was
+<code>allow</code>, <code>deny</code>, <code>always</code> or <code>auto</code>. A new session answers <code>201</code>, a message that was
 taken answers <code>202</code>.</p>
 <p>The body of a message is <code>{"text": "...", "images": ["data:image/png;base64,..."]}</code>.
 The images are optional, and each of them is a data url of a type a provider
@@ -3126,6 +3127,12 @@ three buttons:</p>
   <code>~/.coderagent/rules.yaml</code></strong>, so the same call — the same file, or the same
   command — is allowed from now on. The button says so.</li>
 </ul>
+<p>From the third question of the turn on, the card has a fourth button:
+<strong>Auto</strong>. It says: from now on the tools run and nobody is asked again. The
+refusals stay — a rule that denies still denies, the plan and the read only
+modes still refuse every write, and the ceilings of the session still count.
+It is not the bypass mode: it does not take the guards off. The auto lasts as
+long as the session, and changing the mode in the status bar turns it off.</p>
 <p>If nobody answers, the call is denied (<code>ui.approval_timeout</code> seconds, five
 minutes by default). A tool that is denied never runs.</p>
 <h2 id="the-security-model">The security model</h2>
@@ -3172,7 +3179,7 @@ minutes by default). A tool that is denied never runs.</p>
 <tr>
 <td>Approvals</td>
 <td>Yes</td>
-<td>Yes, with the same three answers</td>
+<td>Yes, with the same answers</td>
 </tr>
 <tr>
 <td>Slash commands</td>
