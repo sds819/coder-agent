@@ -627,10 +627,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#030" class="md-nav__link">
+  <a href="#040" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.3.0 有什么新的
+        0.4.0 有什么新的
       
     </span>
   </a>
@@ -2034,10 +2034,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#030" class="md-nav__link">
+  <a href="#040" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.3.0 有什么新的
+        0.4.0 有什么新的
       
     </span>
   </a>
@@ -2154,7 +2154,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
 <code>coder</code> 直接在 path 上。</p>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.3.0</code>。想跟着仓库走（那样要装 <code>git</code>）：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.4.0</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="_1">升级</h3>
 <p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
@@ -2167,20 +2167,18 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
 <strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。</p>
-<h3 id="030">0.3.0 有什么新的</h3>
+<h3 id="040">0.4.0 有什么新的</h3>
 <ul>
-<li><strong>模型的设置是模型层的事</strong>——agent 只点名模型，层把名字解析成模型、地址和 key。agent 不再写
-  模型的任何设置：浏览器里的模型页挑生效的配置，终端指向那个页面。</li>
-<li><strong>各个用途的路由写下来了</strong>——模型页说哪个模型服务哪个用途（<code>main</code>、<code>cheap</code>、<code>strong</code>、
-  <code>summarize</code>、<code>reflect</code>、<code>review</code>），路由的规则就是主循环的规则。</li>
-<li><strong>层有自己的家</strong>——<code>~/.model-access</code>，<code>MSWEA_MODEL_HOME</code> 点它的名。coder 的家
-  （<code>MSWEA_CODER_HOME</code>）不再挪它：层在 coder 的家里一个文件也不读。</li>
-<li><strong>工具自己守着自己的界</strong>——磁盘的界、禁掉的路径和网，工具自己拿着；藏在算符后面的命令，
-  shell 也认得出来。</li>
-<li><strong>agent 快了一些</strong>——工具的输出写进日志只写一次，历史的 token 只数一次，浏览器的页面每种
-  语言只写一次。</li>
+<li><strong>一轮里的中间过程一行一个</strong>——终端、浏览器和命令行里，agent 调工具之前说的话和工具的
+  输出都折成一行。agent 的回答整段留着，改动的 diff 一直展开。折起来的部分点一下展开，再点
+  一下折回去；<code>ctrl+e</code> 一次全展开。<code>ui.dense: false</code> 什么都不折。</li>
+<li><strong>批准框里多了第四个答案</strong>——一轮里第三次提问起就有了：终端里是 <code>u</code>，浏览器里是
+  <strong>Auto</strong>。意思是：从现在起工具自己跑，不再问人。拒绝仍然有效，会话的上限照样算：它不是
+  bypass 模式。<code>/mode</code> 能关掉它。</li>
+<li><strong>命令行说自己显示多少</strong>——<code>--verbose</code> 显示每一步，<code>--quiet</code> 只显示回答，其余由 <code>ui.dense</code>
+  说了算。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.3.0">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.4.0">发布说明</a>里有全部内容。</p>
 <h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；
