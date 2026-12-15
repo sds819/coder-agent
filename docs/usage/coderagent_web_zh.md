@@ -304,19 +304,27 @@ agent 要跑命令、写文件时会问。卡片上有三个按钮（agent 问�
 
 页面做的每个动作都是普通 HTTP 调用，可以拿脚本驱动。交互式文档在 `/api/docs`。
 
-驱动 agent 或者把 key 交出来的接口要带一个头 `X-Coder-Client: 1`：发消息、中断、改模式、
-回审批、写配置，还有动技能的写操作。浏览器从别的网站发这个头要先过预检，而服务端不给预检许可，
-所以别的网站没法驱动你的 agent。`curl` 不受影响。建会话、续接会话、fork 会话**不要**这个头
-——它们只是开会话，不动手。
+驱动 agent 或者把 key 交出来的接口要带一个头 `X-Coder-Client: 1`：建会话、续接会话、
+fork 会话、发消息、中断、改模式、回审批、写配置，还有动技能的写操作。浏览器从别的网站发这个头
+要先过预检，而服务端不给预检许可，所以别的网站没法驱动你的 agent。`curl` 不受影响。
+
+这些调用**还要**服务器的那个词：服务器打印出来的地址上的 `token`。它可以走地址参数
+`?token=…`、请求头 `X-Coder-Token` 或者 cookie `coder_token`。那个词也在 agent 的家里
+（`~/.coderagent/web.json`，或者 `$MSWEA_CODER_HOME/web.json`），脚本可以从那儿读；
+一次运行和下一次运行是同一个词。
 
 ```bash
+# 服务器的那个词
+TOKEN=$(python -c "import json,os,pathlib;home=os.environ.get('MSWEA_CODER_HOME') or pathlib.Path.home()/'.coderagent';print(json.loads((pathlib.Path(home)/'web.json').read_text())['token'])")
+
 # 建一个会话
-curl -X POST http://127.0.0.1:8765/api/sessions -H "X-Coder-Client: 1"
+curl -X POST http://127.0.0.1:8765/api/sessions \
+  -H "X-Coder-Client: 1" -H "X-Coder-Token: $TOKEN" -H "Content-Type: application/json"
 # => {"id":"20261108-382ff4","cwd":"/path/to/project"}
 
 # 发一句话
 curl -X POST http://127.0.0.1:8765/api/sessions/20261108-382ff4/messages \
-  -H "X-Coder-Client: 1" -H "Content-Type: application/json" \
+  -H "X-Coder-Client: 1" -H "X-Coder-Token: $TOKEN" -H "Content-Type: application/json" \
   -d '{"text": "fix the failing test"}'
 
 # 看它干了什么（事件流）
@@ -432,11 +440,14 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 
 放到网络上之前先看这一节。
 
-- **没有认证**。能访问这个端口的人就能驱动 agent，而 agent 能在工作目录里跑 shell 命令。
+- **没有认证**。能访问这个端口的人能读会话和文件；要**写**（驱动 agent）还得有服务器的那个词。
+  而 agent 能在工作目录里跑 shell 命令。
   这是给「一个人、一台机器」用的工具，信任模型跟信任 `coder` 命令行一样。
 - **默认只听 `127.0.0.1`**。`--host 0.0.0.0` 会打一条警告，然后服务给所有能连到这台
   机器的人用。
 - **浏览器骗不到它**。驱动 agent 的接口要一个跨站请求发不出来的头。
+- **只有你打开的那一页能写**。写操作要服务器的那个词，而那个词只在服务器打印出来的
+  地址里：本机的另一个程序、浏览器里的别的网站，都没有它。
 - **浏览器看不到工作目录外面**。每个路径都先 `resolve()`，再跟工作目录和
   `permissions.include_dirs` 比对；用户写的规则放宽不了这个边界。
 - **key 从不出服务器**。设置页只拿到 `api_key_set` 和末四位，API 交不出去别的秘密。
@@ -482,7 +493,9 @@ key 确实不在：配置文件里没有，环境里也没有对应厂商的变�
 对**新会话**生效。当前这个会话还在用启动时的配置，想立刻换就 `/model <名字>`。
 
 **「接口返回 403」**
-少了 `X-Coder-Client: 1` 头。浏览器里不用管，页面自己会带。
+要么少了 `X-Coder-Client: 1` 头（浏览器里不用管，页面自己会带），要么少了服务器的那个词：
+没有打开服务器打印出来的地址的那一页**能读不能写**，页面会在权限模式下面说清楚。
+打开一次那个打印出来的地址，词就记住了。
 
 **「发消息返回 409」**
 这个会话正忙着在跑一轮。等它跑完，或者先用 `POST /api/sessions/{id}/interrupt` 把它停掉。

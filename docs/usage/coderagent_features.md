@@ -1354,8 +1354,9 @@ and `○` (pending).
   browser and in a cookie. The region of the address decides when the
   visitor has not chosen.
 - **The security model** — no authentication, `127.0.0.1` by default, a
-  header that a cross site request cannot send, a path that cannot leave the
-  working directory, and a key that is only shown when it is asked for.
+  header that a cross site request cannot send, a word that only the address
+  the server printed has, a path that cannot leave the working directory, and a
+  key that is only shown when it is asked for.
 
 ### Example
 
@@ -1370,8 +1371,11 @@ coder web: http://127.0.0.1:8765
 The API is plain HTTP. A message to a session:
 
 ```bash
+# the word of the server, in the home of the agent
+TOKEN=$(python -c "import json,os,pathlib;home=os.environ.get('MSWEA_CODER_HOME') or pathlib.Path.home()/'.coderagent';print(json.loads((pathlib.Path(home)/'web.json').read_text())['token'])")
+
 curl -X POST http://127.0.0.1:8765/api/sessions/20261109-3f0a91/messages \
-  -H 'X-Coder-Client: 1' -H 'Content-Type: application/json' \
+  -H 'X-Coder-Client: 1' -H "X-Coder-Token: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"text": "run the tests"}'
 ```
 
@@ -1415,6 +1419,7 @@ The endpoints of the API:
 | Status | Message | What it means | What to do |
 |---|---|---|---|
 | 403 | `the X-Coder-Client header is missing` | A write without the header. A browser on another site cannot send it. | Add `-H 'X-Coder-Client: 1'`. |
+| 403 | `the token of the server is missing` | A write without the word of the server. Only the address the server printed has it. | Add `-H "X-Coder-Token: $TOKEN"`, or `?token=…`. |
 | 404 | `there is no session with the id {id}` | The id is unknown. | `GET /api/sessions` for the list. |
 | 404 | `no approval is waiting for the id {id}` | The approval was answered already, or it timed out. | Nothing to do. |
 | 404 | `unknown language` | The language of `/api/i18n/{language}` is not one of the ones that are on. | Use `en` or `zh`. |

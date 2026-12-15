@@ -1199,7 +1199,8 @@ todo 面板用 `◉`（完成）、`◐`（进行中）、`○`（待办）标�
 - **语言**——英文和中文。顶栏的下拉框换语言时整个页面当场换掉，不刷新，
   选择记在浏览器和 cookie 里；访客没选过的时候由地址所在的地区决定。
 - **安全模型**——没有认证，默认只听 `127.0.0.1`，写接口要一个跨站请求
-  发不出来的头，路径出不了工作目录，key 只在你要的时候才露面。
+  发不出来的头，还要服务器的那个词（只有它打印出来的地址里有），路径出不了工作目录，
+  key 只在你要的时候才露面。
 
 ### 用法例子
 
@@ -1214,8 +1215,11 @@ coder web: http://127.0.0.1:8765
 接口就是普通 HTTP。给会话发一条消息：
 
 ```bash
+# 服务器的那个词，在 agent 的家里
+TOKEN=$(python -c "import json,os,pathlib;home=os.environ.get('MSWEA_CODER_HOME') or pathlib.Path.home()/'.coderagent';print(json.loads((pathlib.Path(home)/'web.json').read_text())['token'])")
+
 curl -X POST http://127.0.0.1:8765/api/sessions/20261109-3f0a91/messages \
-  -H 'X-Coder-Client: 1' -H 'Content-Type: application/json' \
+  -H 'X-Coder-Client: 1' -H "X-Coder-Token: $TOKEN" -H 'Content-Type: application/json' \
   -d '{"text": "run the tests"}'
 ```
 
@@ -1259,6 +1263,7 @@ curl -N http://127.0.0.1:8765/api/sessions/20261109-3f0a91/stream
 | 状态码 | 消息 | 什么意思 | 怎么办 |
 |---|---|---|---|
 | 403 | `the X-Coder-Client header is missing` | 写操作没带那个头。别的站点的浏览器发不出这个头。 | 加上 `-H 'X-Coder-Client: 1'`。 |
+| 403 | `the token of the server is missing` | 写操作没带服务器的那个词。只有服务器打印出来的地址里有它。 | 加上 `-H "X-Coder-Token: $TOKEN"`，或者 `?token=…`。 |
 | 404 | `there is no session with the id {id}` | id 不存在。 | `GET /api/sessions` 看列表。 |
 | 404 | `no approval is waiting for the id {id}` | 这个审批已经答过了，或者它超时了。 | 不用管。 |
 | 404 | `unknown language` | `/api/i18n/{language}` 的语言没上线。 | 用 `en` 或 `zh`。 |

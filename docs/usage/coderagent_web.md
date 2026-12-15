@@ -434,12 +434,36 @@ Everything the pages do is a plain HTTP call, so you can drive the agent from
 a script. The interactive documentation is at `/api/docs`.
 
 The endpoints that drive the agent ask for the header `X-Coder-Client: 1`:
-sending a message, interrupting, changing the mode, answering an approval,
-writing the configuration and writing to the skills. A
-browser on another site cannot send that header without asking the server
-first, and the server does not grant it, so a page somewhere else cannot drive
-your agent. `curl` is not affected. Creating, resuming and forking a session
-do not ask for the header — they start nothing.
+creating, resuming and forking a session, sending a message, interrupting,
+changing the mode, answering an approval, writing the configuration and
+writing to the skills. A browser on another site cannot send that header
+without asking the server first, and the server does not grant it, so a page
+somewhere else cannot drive your agent. `curl` is not affected.
+
+Every one of those calls also needs the word of the server: the `token` of the
+address the server printed. It may come as the query parameter `?token=…`, as
+the header `X-Coder-Token` or as the cookie `coder_token`. The word is in
+`web.json` of the home of the agent (`~/.coderagent/web.json`, or
+`$MSWEA_CODER_HOME/web.json`), so a script can read it there, and it is the
+same word from one run to the next.
+
+```bash
+# the word of the server
+TOKEN=$(python -c "import json,os,pathlib;home=os.environ.get('MSWEA_CODER_HOME') or pathlib.Path.home()/'.coderagent';print(json.loads((pathlib.Path(home)/'web.json').read_text())['token'])")
+
+# a new session
+curl -X POST http://127.0.0.1:8765/api/sessions \
+  -H "X-Coder-Client: 1" -H "X-Coder-Token: $TOKEN" -H "Content-Type: application/json"
+# => {"id":"20261108-382ff4","cwd":"/path/to/project"}
+
+# a message
+curl -X POST http://127.0.0.1:8765/api/sessions/20261108-382ff4/messages \
+  -H "X-Coder-Client: 1" -H "X-Coder-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"text": "fix the failing test"}'
+
+# the events of the session
+curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
+```
 
 | Method | Path | What it does |
 |---|---|---|
@@ -519,15 +543,19 @@ minutes by default). A tool that is denied never runs.
 
 Read this before you put it on a network.
 
-- **There is no authentication.** Everybody who can reach the port can drive
-  the agent, and the agent can run shell commands in the working directory.
-  This is a tool for one person on one machine, the same trust you give the
-  `coder` command line.
+- **There is no authentication.** Everybody who can reach the port can read
+  the sessions and the files of the working directory; to write anything they
+  need the word of the server. The agent can run shell commands in the working
+  directory. This is a tool for one person on one machine, the same trust you
+  give the `coder` command line.
 - **It listens on `127.0.0.1` by default.** `--host 0.0.0.0` prints a warning
   and serves to everybody who can reach the machine.
 - **The browser cannot be tricked into it.** The endpoints that drive the agent
   need a header that a cross-site request cannot send without a permission the
   server does not give.
+- **Only the page you opened can write.** The writes need the word of the
+  server, and only the address the server printed has it: another program on
+  the machine, and another site in the browser, do not have it.
 - **The browser cannot look outside the working directory.** Every path is
   resolved and checked against the working directory and the directories in
   `permissions.include_dirs`. The rules of the user cannot widen that.
@@ -591,7 +619,10 @@ configuration the server started with; use `/model <name>` to switch right
 away.
 
 **"An endpoint answers 403"**
-The header `X-Coder-Client: 1` is missing. The browser sends it by itself.
+Either the header `X-Coder-Client: 1` is missing — the browser sends it by
+itself — or the word of the server is missing: a page that was opened without
+the address the server printed may read but not write, and says so under the
+permission mode. Open the printed address once, and the word is remembered.
 
 **"Sending a message answers 409"**
 The session is busy running a turn. Wait for it, or stop it first with
