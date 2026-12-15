@@ -257,7 +257,6 @@ model:
   verbosity: low
   review_model: anthropic/claude-sonnet-4-5
   routing:
-    main: deepseek/deepseek-chat
     cheap: deepseek/deepseek-flash
     summarize: deepseek/deepseek-flash
   routing_rules:
@@ -271,7 +270,8 @@ The model of a turn is decided in this order:
 2. the first `routing_rules` entry whose condition holds,
 3. the automatic policy: the budget is nearly used up → `cheap`, the context is
    big (> 50000 tokens) or the session is long (> 30 turns) → `strong`,
-4. `routing.main`, and without it the model of the agent.
+4. the model in effect: the one the user picked with **use this one** on the
+   page of the models. `main` is not routed.
 
 When the model changes, the event log says why:
 
@@ -322,6 +322,7 @@ A setting that means nothing is **refused**, not taken silently:
 | `unknown tool '{name}'` | `tools.enabled` or `tools.disabled` names a tool that does not exist. | Use the name of one of the built-in tools. |
 | `unknown hook event '{name}'` | `hooks.events` names a moment that is not one of the moments of a session. | Use one of the events of the [hooks](coderagent_hooks.md). |
 | `unknown purpose '{name}'` | `model.routing` or a routing rule names a job that does not exist. | Use one of the [purposes](coderagent_routing.md). |
+| `main is the model in effect: it is not routed.` | The routing names a model for `main`. | Take the `main` line away: the main model is the one in effect. |
 | `'{name}' is not a condition` | A routing rule is not a key, an operator and a number. | Write it as `tokens > 50000`. |
 | `Extra inputs are not permitted` | A section or a key is written wrong (`permissons`). | Fix the name of the section. |
 | `Input should be greater than or equal to 0` | A number is negative. | Use a number of zero or more. |

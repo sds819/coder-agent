@@ -224,7 +224,6 @@ model:
   verbosity: low
   review_model: anthropic/claude-sonnet-4-5
   routing:
-    main: deepseek/deepseek-chat
     cheap: deepseek/deepseek-flash
     summarize: deepseek/deepseek-flash
   routing_rules:
@@ -238,7 +237,7 @@ model:
 2. 第一条成立的 `routing_rules`，
 3. 自动策略：预算快用完了 → `cheap`，上下文太大（超过 50000 token）或
    会话太长（超过 30 轮）→ `strong`，
-4. `routing.main`，没有它就是 agent 自己的模型。
+4. 生效中的模型：模型页上「用这个」选的那一个。`main` 不参与路由。
 
 换了模型，事件日志里会写理由：
 
@@ -286,6 +285,7 @@ Switched from deepseek/deepseek-flash to deepseek/deepseek-chat: the context has
 | `unknown tool '{name}'` | `tools.enabled` 或 `tools.disabled` 写了一个不存在的工具。 | 用内置工具的名字。 |
 | `unknown hook event '{name}'` | `hooks.events` 写了一个不是「会话时刻」的时刻。 | 用 [Hooks](coderagent_hooks_zh.md) 里的事件。 |
 | `unknown purpose '{name}'` | `model.routing` 或一条路由规则写了一个不存在的用途。 | 用[路由](coderagent_routing.md)里的用途。 |
+| `main is the model in effect: it is not routed.` | 路由里给 main 写了模型。 | 把 main 那一行去掉：main 是生效中的那个模型。 |
 | `'{name}' is not a condition` | 一条路由规则不是「键 运算符 数字」。 | 写成 `tokens > 50000` 这样。 |
 | `Extra inputs are not permitted` | 段名或键名写错了（`permissons`）。 | 把名字改对。 |
 | `Input should be greater than or equal to 0` | 数字是负的。 | 用零或更大的数。 |

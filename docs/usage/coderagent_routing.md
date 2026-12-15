@@ -13,7 +13,6 @@ A purpose is a job, not a model. The routing says which model does which job:
 model:
   model_name: anthropic/claude-sonnet-4-5
   routing:
-    main: anthropic/claude-sonnet-4-5
     cheap: deepseek/deepseek-flash
     summarize: deepseek/deepseek-flash
     reflect: deepseek/deepseek-flash
@@ -28,6 +27,14 @@ model:
 | `reflect` | What the session writes into the memory |
 | `strong` | A stronger model, when the job is big |
 | `review` | The review of the changes (`/review`) |
+
+`main` is not one of the purposes you route: it is the model in effect, the
+one the user picked (`model.model_name` — the **use this one** button of the
+page of the models). It follows that choice and cannot be chosen by hand.
+
+A file that names a model for `main` — the way it was written before — still
+loads, but the name is not used: the main model is the one in effect. Saving
+the routing on the page takes the old line away.
 
 A purpose that is not routed uses the model of the main loop. A purpose that is
 not one of these is refused when the configuration is read: a name that names

@@ -235,11 +235,17 @@ The second line goes straight to this page, and the terminal (`coder models`,
 Below the table of the models is the routing: which model each purpose of the
 agent uses. The purposes are `main`, `cheap`, `strong`, `summarize`, `reflect`
 and `review`, and the name of each one says in a few words what the job is.
-Every row is a dropdown, and the choices are the configurations
+Every row but one is a dropdown, and the choices are the configurations
 of the model layer. A routing that was written by hand to another model is
 still shown, marked as not a configuration of the layer, so that it is not lost
 silently: a name is a configuration of the layer, or the name of a model, and
 the layer resolves it when the model is called.
+
+The row of `main` is not a dropdown: the main model is the model in effect, the
+one **use this one** picked above. It follows that choice and cannot be chosen
+by hand. A file that names a model for `main` — the way it was written before —
+still loads, but the name is not used, and the page says so; saving the routing
+takes the old line away.
 
 The last row is the model of the review: the model that reads the work of the
 agent. The routing of the purpose `review` wins over it; without both, the
@@ -444,7 +450,7 @@ do not ask for the header — they start nothing.
 | GET | `/api/config/model/status` | The state of the model layer: the versions, the keys, the files |
 | GET | `/api/config/models` | The configurations of the model layer, and the one in effect |
 | PUT | `/api/config/model/active` | Make one of the configurations the one in effect |
-| GET | `/api/config/routing` | The routing of the purposes, and the models it may choose from |
+| GET | `/api/config/routing` | The routing of the purposes, the model in effect, and the models it may choose from |
 | PUT | `/api/config/routing` | Write the routing of the purposes to the user file |
 | GET | `/lang/{language}` | The language of the pages, remembered in a cookie |
 | GET | `/api/i18n/{language}` | The strings of a language, for a browser that switches without a reload |
@@ -466,7 +472,7 @@ A turn that is already running makes the next message fail with `409`. An
 approval that nobody is waiting for is a `404`, and so is a session that does
 not exist. A path outside the working directory is a `403`. A permission mode
 that does not exist is a `400`, and so is an approval answer that is not
-`allow`, `deny`, `always` or `auto`. A new session answers `201`, a message that was
+`allow`, `deny`, `always` or `auto`, and a routing that names `main`. A new session answers `201`, a message that was
 taken answers `202`.
 
 The body of a message is `{"text": "...", "images": ["data:image/png;base64,..."]}`.
