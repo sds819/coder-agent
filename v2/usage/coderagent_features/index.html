@@ -3727,7 +3727,6 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 <span class="w">  </span><span class="nt">verbosity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">low</span>
 <span class="w">  </span><span class="nt">review_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">anthropic/claude-sonnet-4-5</span>
 <span class="w">  </span><span class="nt">routing</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">main</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-chat</span>
 <span class="w">    </span><span class="nt">cheap</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
 <span class="w">    </span><span class="nt">summarize</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
 <span class="w">  </span><span class="nt">routing_rules</span><span class="p">:</span>
@@ -3740,7 +3739,8 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 <li>the first <code>routing_rules</code> entry whose condition holds,</li>
 <li>the automatic policy: the budget is nearly used up → <code>cheap</code>, the context is
    big (&gt; 50000 tokens) or the session is long (&gt; 30 turns) → <code>strong</code>,</li>
-<li><code>routing.main</code>, and without it the model of the agent.</li>
+<li>the model in effect: the one the user picked with <strong>use this one</strong> on the
+   page of the models. <code>main</code> is not routed.</li>
 </ol>
 <p>When the model changes, the event log says why:</p>
 <div class="highlight"><pre><span></span><code>Switched from deepseek/deepseek-flash to deepseek/deepseek-chat: the context has grown
@@ -3868,6 +3868,11 @@ of the user, and the <code>-c key=value</code> overrides of the command line.</p
 <td><code>unknown purpose '{name}'</code></td>
 <td><code>model.routing</code> or a routing rule names a job that does not exist.</td>
 <td>Use one of the <a href="../coderagent_routing/">purposes</a>.</td>
+</tr>
+<tr>
+<td><code>main is the model in effect: it is not routed.</code></td>
+<td>The routing names a model for <code>main</code>.</td>
+<td>Take the <code>main</code> line away: the main model is the one in effect.</td>
 </tr>
 <tr>
 <td><code>'{name}' is not a condition</code></td>

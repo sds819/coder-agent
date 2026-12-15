@@ -2135,7 +2135,6 @@ the main loop should get stronger when the job gets big.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">model</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">anthropic/claude-sonnet-4-5</span>
 <span class="w">  </span><span class="nt">routing</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">main</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">anthropic/claude-sonnet-4-5</span>
 <span class="w">    </span><span class="nt">cheap</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
 <span class="w">    </span><span class="nt">summarize</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
 <span class="w">    </span><span class="nt">reflect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
@@ -2175,6 +2174,12 @@ the main loop should get stronger when the job gets big.</p>
 </tr>
 </tbody>
 </table>
+<p><code>main</code> is not one of the purposes you route: it is the model in effect, the
+one the user picked (<code>model.model_name</code> — the <strong>use this one</strong> button of the
+page of the models). It follows that choice and cannot be chosen by hand.</p>
+<p>A file that names a model for <code>main</code> — the way it was written before — still
+loads, but the name is not used: the main model is the one in effect. Saving
+the routing on the page takes the old line away.</p>
 <p>A purpose that is not routed uses the model of the main loop. A purpose that is
 not one of these is refused when the configuration is read: a name that names
 no job would answer with the model of the session, without saying so.</p>

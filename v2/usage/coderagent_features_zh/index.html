@@ -3694,7 +3694,6 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 <span class="w">  </span><span class="nt">verbosity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">low</span>
 <span class="w">  </span><span class="nt">review_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">anthropic/claude-sonnet-4-5</span>
 <span class="w">  </span><span class="nt">routing</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">main</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-chat</span>
 <span class="w">    </span><span class="nt">cheap</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
 <span class="w">    </span><span class="nt">summarize</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-flash</span>
 <span class="w">  </span><span class="nt">routing_rules</span><span class="p">:</span>
@@ -3707,7 +3706,7 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 <li>第一条成立的 <code>routing_rules</code>，</li>
 <li>自动策略：预算快用完了 → <code>cheap</code>，上下文太大（超过 50000 token）或
    会话太长（超过 30 轮）→ <code>strong</code>，</li>
-<li><code>routing.main</code>，没有它就是 agent 自己的模型。</li>
+<li>生效中的模型：模型页上「用这个」选的那一个。<code>main</code> 不参与路由。</li>
 </ol>
 <p>换了模型，事件日志里会写理由：</p>
 <div class="highlight"><pre><span></span><code>Switched from deepseek/deepseek-flash to deepseek/deepseek-chat: the context has grown
@@ -3832,6 +3831,11 @@ coder<span class="w"> </span>-t<span class="w"> </span><span class="s2">"..."</s
 <td><code>unknown purpose '{name}'</code></td>
 <td><code>model.routing</code> 或一条路由规则写了一个不存在的用途。</td>
 <td>用<a href="../coderagent_routing/">路由</a>里的用途。</td>
+</tr>
+<tr>
+<td><code>main is the model in effect: it is not routed.</code></td>
+<td>路由里给 main 写了模型。</td>
+<td>把 main 那一行去掉：main 是生效中的那个模型。</td>
 </tr>
 <tr>
 <td><code>'{name}' is not a condition</code></td>

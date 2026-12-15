@@ -2682,11 +2682,16 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 <p>Below the table of the models is the routing: which model each purpose of the
 agent uses. The purposes are <code>main</code>, <code>cheap</code>, <code>strong</code>, <code>summarize</code>, <code>reflect</code>
 and <code>review</code>, and the name of each one says in a few words what the job is.
-Every row is a dropdown, and the choices are the configurations
+Every row but one is a dropdown, and the choices are the configurations
 of the model layer. A routing that was written by hand to another model is
 still shown, marked as not a configuration of the layer, so that it is not lost
 silently: a name is a configuration of the layer, or the name of a model, and
 the layer resolves it when the model is called.</p>
+<p>The row of <code>main</code> is not a dropdown: the main model is the model in effect, the
+one <strong>use this one</strong> picked above. It follows that choice and cannot be chosen
+by hand. A file that names a model for <code>main</code> — the way it was written before —
+still loads, but the name is not used, and the page says so; saving the routing
+takes the old line away.</p>
 <p>The last row is the model of the review: the model that reads the work of the
 agent. The routing of the purpose <code>review</code> wins over it; without both, the
 model of the session reviews.</p>
@@ -3023,7 +3028,7 @@ do not ask for the header — they start nothing.</p>
 <tr>
 <td>GET</td>
 <td><code>/api/config/routing</code></td>
-<td>The routing of the purposes, and the models it may choose from</td>
+<td>The routing of the purposes, the model in effect, and the models it may choose from</td>
 </tr>
 <tr>
 <td>PUT</td>
@@ -3111,7 +3116,7 @@ do not ask for the header — they start nothing.</p>
 approval that nobody is waiting for is a <code>404</code>, and so is a session that does
 not exist. A path outside the working directory is a <code>403</code>. A permission mode
 that does not exist is a <code>400</code>, and so is an approval answer that is not
-<code>allow</code>, <code>deny</code>, <code>always</code> or <code>auto</code>. A new session answers <code>201</code>, a message that was
+<code>allow</code>, <code>deny</code>, <code>always</code> or <code>auto</code>, and a routing that names <code>main</code>. A new session answers <code>201</code>, a message that was
 taken answers <code>202</code>.</p>
 <p>The body of a message is <code>{"text": "...", "images": ["data:image/png;base64,..."]}</code>.
 The images are optional, and each of them is a data url of a type a provider
