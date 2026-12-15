@@ -5056,8 +5056,8 @@ $ python -m pytest -q
 <li><strong>Long output is folded away</strong> — the interesting part stays visible.</li>
 <li><strong>The steps of a turn fold into one line each</strong> — what the agent said before
   it called a tool, and the output of the tool. The answer stays whole, and the
-  diff of a change is always shown. A click opens what is folded, and <code>ctrl+e</code>
-  opens every step at once. <code>ui.dense: false</code> folds nothing.</li>
+  diff of a change is always shown. A click opens what is folded, and folds it
+  again. <code>ctrl+e</code> opens every step at once. <code>ui.dense: false</code> folds nothing.</li>
 <li><strong>The todo panel</strong> — the task list of the current work.</li>
 <li><strong>The commands have a place of their own</strong> — the line you typed and the answer
   of the command are messages of their own; the answer of the agent stays.</li>
@@ -5158,8 +5158,9 @@ and <code>○</code> (pending).</p>
   that comes late reads the whole answer.</li>
 <li><strong>The steps of a turn fold into one line each</strong> — what the agent said before
   it called a tool, and the output of the tool. The answer stays whole, and the
-  diff of a change is always shown. A click opens what is folded, and the
-  button in the row of the commands folds every step, or opens all of them.</li>
+  diff of a change is always shown. A click opens what is folded, and folds it
+  again. The button in the row of the commands folds every step, or opens all
+  of them.</li>
 <li><strong>The settings page</strong> — the permissions as a form, and the state of the
   model layer. The model itself is configured in the page of the layer
   (<code>model-access web</code>): a table of the models the layer knows, and a form

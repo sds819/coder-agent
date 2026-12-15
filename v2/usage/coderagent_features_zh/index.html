@@ -4928,7 +4928,8 @@ $ python -m pytest -q
 <li><strong>审批</strong>——<code>y</code>、<code>n</code>、<code>a</code>，或者方向键在带编号的列表上选。</li>
 <li><strong>长输出折起来</strong>——有意思的那部分留在眼前。</li>
 <li><strong>一轮里的中间过程折成一行</strong>——agent 调工具之前说的话，和工具的输出。回答整段留着，
-  改动的 diff 一直展开。折起来的部分点一下展开，<code>ctrl+e</code> 一次全展开。<code>ui.dense: false</code>
+  改动的 diff 一直展开。折起来的部分点一下展开，再点一下折回去，<code>ctrl+e</code> 一次全展开。
+  <code>ui.dense: false</code>
   什么都不折。</li>
 <li><strong>todo 面板</strong>——这一轮要做的事。</li>
 <li><strong>命令有自己的位置</strong>——你敲的那一行和命令的回答各自是一条消息，agent 的回答
@@ -5018,7 +5019,8 @@ $ python -m pytest -q
   agent 干活的那个目录。</li>
 <li><strong>答案是流式到的</strong>——走 SSE，中途才打开页面的浏览器看到的是整段回答。</li>
 <li><strong>一轮里的中间过程折成一行</strong>——agent 调工具之前说的话，和工具的输出。回答整段留着，
-  改动的 diff 一直展开。折起来的部分点一下展开，输入框下面那排按钮里的按钮把对话里的
+  改动的 diff 一直展开。折起来的部分点一下展开，再点一下折回去，输入框下面那排按钮里的
+  按钮把对话里的
   中间过程一起折起，或者一起展开。</li>
 <li><strong>设置页</strong>——权限写成表单，外加模型层的状态。模型本身在模型层的那一页
   （<code>model-access web</code>）里配：一张这一层认识的模型的表，加上表单里的厂商、模型名、
