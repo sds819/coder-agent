@@ -25,6 +25,13 @@ def test_the_main_model_is_used_when_nothing_is_routed():
     assert ModelRouter(_config()).resolve("main") == "main/model"
 
 
+def test_the_main_model_is_the_one_in_effect_and_not_the_one_of_the_routing():
+    """The main model follows the model in effect: a routing may not name another one."""
+    router = ModelRouter(_config(routing={"main": "other/model"}))
+
+    assert router.resolve("main") == "main/model"
+
+
 def test_a_purpose_is_mapped_to_its_model():
     assert ModelRouter(_config()).resolve("cheap") == "cheap/model"
 

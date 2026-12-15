@@ -68,9 +68,10 @@ class ModelRouter:
         if self.override:
             return self.override
         target = self._purpose(purpose, context)
-        name = self.config.routing.get(target, "")
-        if not name and target == "main":
+        if target == "main":
             return self.main_model
+            """The main model is the model in effect: it is not routed."""
+        name = self.config.routing.get(target, "")
         if not name and target == "review":
             """The review may run on a model of its own."""
             return self.config.review_model
