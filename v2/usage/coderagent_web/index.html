@@ -2916,12 +2916,33 @@ themselves is in the templates.</p>
 <p>Everything the pages do is a plain HTTP call, so you can drive the agent from
 a script. The interactive documentation is at <code>/api/docs</code>.</p>
 <p>The endpoints that drive the agent ask for the header <code>X-Coder-Client: 1</code>:
-sending a message, interrupting, changing the mode, answering an approval,
-writing the configuration and writing to the skills. A
-browser on another site cannot send that header without asking the server
-first, and the server does not grant it, so a page somewhere else cannot drive
-your agent. <code>curl</code> is not affected. Creating, resuming and forking a session
-do not ask for the header — they start nothing.</p>
+creating, resuming and forking a session, sending a message, interrupting,
+changing the mode, answering an approval, writing the configuration and
+writing to the skills. A browser on another site cannot send that header
+without asking the server first, and the server does not grant it, so a page
+somewhere else cannot drive your agent. <code>curl</code> is not affected.</p>
+<p>Every one of those calls also needs the word of the server: the <code>token</code> of the
+address the server printed. It may come as the query parameter <code>?token=…</code>, as
+the header <code>X-Coder-Token</code> or as the cookie <code>coder_token</code>. The word is in
+<code>web.json</code> of the home of the agent (<code>~/.coderagent/web.json</code>, or
+<code>$MSWEA_CODER_HOME/web.json</code>), so a script can read it there, and it is the
+same word from one run to the next.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># the word of the server</span>
+<span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json,os,pathlib;home=os.environ.get('MSWEA_CODER_HOME') or pathlib.Path.home()/'.coderagent';print(json.loads((pathlib.Path(home)/'web.json').read_text())['token'])"</span><span class="k">)</span>
+
+<span class="c1"># a new session</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:8765/api/sessions<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Coder-Client: 1"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-Coder-Token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span>
+<span class="c1"># =&gt; {"id":"20261108-382ff4","cwd":"/path/to/project"}</span>
+
+<span class="c1"># a message</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:8765/api/sessions/20261108-382ff4/messages<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"X-Coder-Client: 1"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-Coder-Token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"text": "fix the failing test"}'</span>
+
+<span class="c1"># the events of the session</span>
+curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"</span>
+</code></pre></div>
 <table>
 <thead>
 <tr>
@@ -3154,15 +3175,19 @@ minutes by default). A tool that is denied never runs.</p>
 <h2 id="the-security-model">The security model</h2>
 <p>Read this before you put it on a network.</p>
 <ul>
-<li><strong>There is no authentication.</strong> Everybody who can reach the port can drive
-  the agent, and the agent can run shell commands in the working directory.
-  This is a tool for one person on one machine, the same trust you give the
-  <code>coder</code> command line.</li>
+<li><strong>There is no authentication.</strong> Everybody who can reach the port can read
+  the sessions and the files of the working directory; to write anything they
+  need the word of the server. The agent can run shell commands in the working
+  directory. This is a tool for one person on one machine, the same trust you
+  give the <code>coder</code> command line.</li>
 <li><strong>It listens on <code>127.0.0.1</code> by default.</strong> <code>--host 0.0.0.0</code> prints a warning
   and serves to everybody who can reach the machine.</li>
 <li><strong>The browser cannot be tricked into it.</strong> The endpoints that drive the agent
   need a header that a cross-site request cannot send without a permission the
   server does not give.</li>
+<li><strong>Only the page you opened can write.</strong> The writes need the word of the
+  server, and only the address the server printed has it: another program on
+  the machine, and another site in the browser, do not have it.</li>
 <li><strong>The browser cannot look outside the working directory.</strong> Every path is
   resolved and checked against the working directory and the directories in
   <code>permissions.include_dirs</code>. The rules of the user cannot widen that.</li>
@@ -3255,7 +3280,10 @@ They apply to a <strong>new</strong> session. The session you are in still runs 
 configuration the server started with; use <code>/model &lt;name&gt;</code> to switch right
 away.</p>
 <p><strong>"An endpoint answers 403"</strong>
-The header <code>X-Coder-Client: 1</code> is missing. The browser sends it by itself.</p>
+Either the header <code>X-Coder-Client: 1</code> is missing — the browser sends it by
+itself — or the word of the server is missing: a page that was opened without
+the address the server printed may read but not write, and says so under the
+permission mode. Open the printed address once, and the word is remembered.</p>
 <p><strong>"Sending a message answers 409"</strong>
 The session is busy running a turn. Wait for it, or stop it first with
 <code>POST /api/sessions/{id}/interrupt</code>.</p>

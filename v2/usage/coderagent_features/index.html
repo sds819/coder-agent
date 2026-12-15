@@ -5203,8 +5203,9 @@ and <code>○</code> (pending).</p>
   browser and in a cookie. The region of the address decides when the
   visitor has not chosen.</li>
 <li><strong>The security model</strong> — no authentication, <code>127.0.0.1</code> by default, a
-  header that a cross site request cannot send, a path that cannot leave the
-  working directory, and a key that is only shown when it is asked for.</li>
+  header that a cross site request cannot send, a word that only the address
+  the server printed has, a path that cannot leave the working directory, and a
+  key that is only shown when it is asked for.</li>
 </ul>
 <h3 id="example_11">Example</h3>
 <div class="highlight"><pre><span></span><code>coder<span class="w"> </span>web<span class="w"> </span>--cwd<span class="w"> </span>.<span class="w"> </span>--port<span class="w"> </span><span class="m">8765</span>
@@ -5212,8 +5213,11 @@ and <code>○</code> (pending).</p>
 <div class="highlight"><pre><span></span><code>coder web: http://127.0.0.1:8765
 </code></pre></div>
 <p>The API is plain HTTP. A message to a session:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:8765/api/sessions/20261109-3f0a91/messages<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-H<span class="w"> </span><span class="s1">'X-Coder-Client: 1'</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># the word of the server, in the home of the agent</span>
+<span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json,os,pathlib;home=os.environ.get('MSWEA_CODER_HOME') or pathlib.Path.home()/'.coderagent';print(json.loads((pathlib.Path(home)/'web.json').read_text())['token'])"</span><span class="k">)</span>
+
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:8765/api/sessions/20261109-3f0a91/messages<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'X-Coder-Client: 1'</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-Coder-Token: </span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"text": "run the tests"}'</span>
 </code></pre></div>
 <p>The stream of the events of a session:</p>
@@ -5342,6 +5346,12 @@ and <code>○</code> (pending).</p>
 <td><code>the X-Coder-Client header is missing</code></td>
 <td>A write without the header. A browser on another site cannot send it.</td>
 <td>Add <code>-H 'X-Coder-Client: 1'</code>.</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>the token of the server is missing</code></td>
+<td>A write without the word of the server. Only the address the server printed has it.</td>
+<td>Add <code>-H "X-Coder-Token: $TOKEN"</code>, or <code>?token=…</code>.</td>
 </tr>
 <tr>
 <td>404</td>
