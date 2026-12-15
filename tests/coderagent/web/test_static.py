@@ -149,3 +149,56 @@ def test_the_input_keeps_the_room_it_needs():
 
     assert "flex: 0 0 auto;" in text
     assert ".messages { flex: 1 1 auto; min-height: 0; overflow: auto;" in text
+
+
+BUBBLES = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const take = (name) => {
+  const start = src.indexOf("function " + name + "(");
+  const rest = src.slice(start);
+  const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+  return rest.slice(0, stop.index + stop[0].length);
+};
+const el = (tag, className, text) => ({
+  tag, className, textContent: text, kids: [],
+  appendChild(child) { this.kids.push(child); return child; },
+});
+const t = (key) => key;
+const box = { kids: [], appendChild(child) { this.kids.push(child); return child; } };
+const target = () => box;
+const scrollToBottom = () => {};
+const code = take("bubble");
+const build = eval(code + "; bubble");
+build("user", "a question");
+build("assistant", "an answer");
+const fail = (what) => { throw new Error(what); };
+if (box.kids.length !== 2) fail("a bubble did not get its row: " + box.kids.length);
+const asked = box.kids[0];
+const answered = box.kids[1];
+if (asked.kids[0].className !== "mark") fail("the question has no mark on its left");
+if (asked.kids[1].className !== "bubble user") fail("the question is not the bubble of the user");
+if (answered.kids[0].className !== "bubble assistant") fail("the answer is not the bubble of the agent");
+if (answered.kids[1].className !== "mark") fail("the answer has no mark on its right");
+"""
+"""The bubbles of the conversation, read as the browser reads them."""
+
+
+def test_the_question_is_on_the_left_and_the_answer_on_the_right():
+    """The conversation looks like the messengers: a mark on the outside of each side."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", BUBBLES, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
+
+
+def test_the_bubbles_have_the_colours_of_the_messengers():
+    """The question leans blue, the answer of the agent leans brown."""
+    text = CSS.read_text(encoding="utf-8")
+
+    assert "--bubble-user: light-dark(" in text
+    assert "--bubble-ai: light-dark(" in text
+    assert ".chat.user { justify-content: flex-start; }" in text
+    assert ".chat.assistant { justify-content: flex-end; }" in text

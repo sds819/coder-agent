@@ -66,6 +66,11 @@ Three columns:
   (`/help`, `/clear`, `/cost`, … — the same commands as the terminal
   interface).
 
+  The bubbles look like the messengers of the phone: the question of the user
+  is on the left, with a mark of its own and a background that leans blue; the
+  answer of the agent is on the right, with its mark and a background that
+  leans brown.
+
   The page itself does not scroll: every column has its own scrollbar. The
   conversation follows the newest output, unless you scroll up to read
   something. The turns before the current one are folded into a block at the

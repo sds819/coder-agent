@@ -32,6 +32,15 @@
   --radius: 12px;
   --radius-lg: 18px;
 
+  /* The colours of the conversation: the question of the user leans blue,
+     the answer of the agent leans brown. */
+  --bubble-user: light-dark(#d9e8fb, #1b3350);
+  --bubble-user-text: light-dark(#123c66, #d6e8fa);
+  --mark-user: light-dark(#2f7fe0, #3d8ae8);
+  --bubble-ai: light-dark(#f1e2d1, #372a1e);
+  --bubble-ai-text: light-dark(#46341f, #f0e2d1);
+  --mark-ai: light-dark(#a8794a, #b5885a);
+
   /* The blur of the panels and the colours behind them. The plain looks say
      `none` and a flat colour, so the page is not glass any more. */
   --blur: blur(28px) saturate(180%);
@@ -259,13 +268,50 @@ h1 { font-size: 20px; letter-spacing: -0.01em; }
   white-space: pre-wrap;
   word-break: break-word;
 }
-.bubble.user { color: var(--on-accent); background: linear-gradient(135deg, #0a84ff, #0060df); border-color: transparent; }
-.bubble.assistant { background: var(--glass-strong); }
+/* The conversation: the question of the user on the left with a mark of its
+   own, the answer of the agent on the right, the way the messengers of the
+   phone do it. */
+.chat { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+.chat.user { justify-content: flex-start; }
+.chat.assistant { justify-content: flex-end; }
+.chat .bubble { margin: 0; width: fit-content; max-width: min(78%, 760px); }
+.mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  user-select: none;
+}
+.chat.user .mark { background: var(--mark-user); }
+.chat.assistant .mark { background: var(--mark-ai); }
+.bubble.user {
+  color: var(--bubble-user-text);
+  background: var(--bubble-user);
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.bubble.assistant {
+  color: var(--bubble-ai-text);
+  background: var(--bubble-ai);
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 .bubble.error { color: var(--err); background: rgba(255, 69, 58, 0.12); }
 .bubble.command { color: var(--ok); background: rgba(52, 199, 89, 0.14); }
 .bubble.separator { background: none; color: var(--muted); font-size: 12px; border-top: 1px solid var(--glass-line); border-radius: 0; box-shadow: none; }
-/* The dots that say the agent is still working. */
-.bubble.working { color: var(--muted); min-width: 48px; }
+/* The dots that say the agent is still working: they are where its answers
+   are, on the right. */
+.bubble.working { color: var(--muted); min-width: 48px; margin-left: auto; width: fit-content; }
 
 .rewritten {
   margin: -4px 0 8px;

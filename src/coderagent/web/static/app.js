@@ -167,7 +167,23 @@ function showLatest() {
 
 function bubble(className, text) {
   const node = el("div", `bubble ${className}`, text || "");
-  target().appendChild(node);
+  if (className === "user" || className === "assistant") {
+    // The conversation of the messengers: the question on the left with its
+    // mark, the answer on the right with its mark.
+    const row = el("div", `chat ${className}`);
+    const mark = el("span", "mark", "✓");
+    mark.title = className === "user" ? t("mark_user") : t("mark_agent");
+    if (className === "user") {
+      row.appendChild(mark);
+      row.appendChild(node);
+    } else {
+      row.appendChild(node);
+      row.appendChild(mark);
+    }
+    target().appendChild(row);
+  } else {
+    target().appendChild(node);
+  }
   scrollToBottom();
   return node;
 }
