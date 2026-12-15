@@ -80,7 +80,8 @@ def _model(context: CommandContext, argument: str) -> None:
     argument = argument.strip()
     if not argument:
         model = resolved(context.config.model)
-        routing = ", ".join(f"{name} -> {target}" for name, target in model.routing.items())
+        routing = ", ".join(f"{name} -> {target}" for name, target in model.routing.items() if name != "main")
+        """The main model is the model in effect: it is not routed."""
         context.say(
             settings.view_text(settings.model_view_of(model), str(settings_path()))
             + f"\neffort: {model.reasoning_effort or 'the default of the model'}"

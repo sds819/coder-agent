@@ -42,6 +42,13 @@ def model_status_view(cwd: Path) -> dict[str, Any]:
     return status(load_config([], cwd=cwd).model)
 
 
+def _active(model, configurations: list[dict[str, Any]]) -> str:
+    """The name of the configuration in effect: the one the file of the agent names."""
+    from coderagent.models import layer
+
+    return layer.active_of(model) or (configurations[0]["name"] if configurations else "")
+
+
 def models_view(cwd: Path) -> dict[str, Any]:
     """The configurations of the model layer, as the browser sees them.
 
@@ -54,7 +61,7 @@ def models_view(cwd: Path) -> dict[str, Any]:
     configurations = layer.configurations(model)
     return {
         "models": configurations,
-        "active": layer.active_of(model) or (configurations[0]["name"] if configurations else ""),
+        "active": _active(model, configurations),
         "path": str(settings_path()),
     }
 
@@ -66,21 +73,28 @@ def routing_view(cwd: Path) -> dict[str, Any]:
     user. The page offers the configurations of the model layer: a name that is
     in the file and is not one of them is shown as unknown, and the layer
     resolves it when the model is called.
+
+    The `main` of the routing is the model in effect: it is not a purpose to
+    route. A file that names one anyway is kept working, but the page says
+    that it is not used.
     """
     from coderagent.config.schema import PURPOSES
     from coderagent.config.writer import user_config_path
     from coderagent.models import layer
 
     model = load_config([], cwd=cwd).model
-    known = [entry["name"] for entry in layer.configurations(model) if entry["source"] != "agent"]
+    configurations = layer.configurations(model)
+    known = [entry["name"] for entry in configurations if entry["source"] != "agent"]
     """The configurations the page offers: the name the agent has for itself is
     not one of them."""
-    used = {str(name) for name in model.routing.values()}
+    used = {str(name) for purpose, name in model.routing.items() if purpose != "main"}
     if model.review_model:
         used.add(model.review_model)
     return {
         "purposes": list(PURPOSES),
-        "routing": dict(model.routing),
+        "routing": {purpose: name for purpose, name in model.routing.items() if purpose != "main"},
+        "active": _active(model, configurations),
+        "ignored_main": model.routing.get("main", ""),
         "review_model": model.review_model,
         "models": known,
         "unknown": sorted(name for name in used if name not in known),

@@ -167,6 +167,13 @@ def test_every_purpose_says_what_it_is_for():
             assert f"purpose_{purpose}" in strings, f"the {language} pages do not say what {purpose} is for"
 
 
+def test_every_language_says_what_the_model_in_effect_is():
+    """The main model of the routing is the model in effect: the page says so."""
+    for language, strings in STRINGS.items():
+        assert "routing_main_note" in strings, f"the {language} pages do not say what the main model is"
+        assert "routing_main_ignored" in strings, f"the {language} pages do not say what an old main is"
+
+
 def test_the_strings_of_a_language_are_handed_to_the_browser(make_client):
     client = make_client()
 

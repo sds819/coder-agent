@@ -54,6 +54,70 @@ def test_the_options_of_the_routing_carry_names_and_not_labels():
     assert answer.returncode == 0, answer.stderr
 
 
+ROUTING = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const take = (name) => {
+  const start = src.indexOf("function " + name + "(");
+  const rest = src.slice(start);
+  const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+  return rest.slice(0, stop.index + stop[0].length);
+};
+const el = (tag, className, text) => ({
+  tag, className, textContent: text, value: text, kids: [],
+  appendChild(child) { this.kids.push(child); return child; },
+});
+const t = (key) => key;
+const cell = () => ({
+  textContent: "", kids: [],
+  appendChild(child) { this.kids.push(child); return child; },
+});
+const body = {
+  rows: [],
+  set textContent(value) { this.rows = []; },
+  get textContent() { return ""; },
+  insertRow() {
+    const cells = [];
+    const row = { cells, insertCell() { const c = cell(); cells.push(c); return c; } };
+    this.rows.push(row);
+    return row;
+  },
+};
+const document = {
+  getElementById(id) { return id === "routing-list" ? body : null; },
+  createElement(tag) { return el(tag, ""); },
+};
+const code = "let purposes = []; let mainName = null;\\n" + take("modelSelect") + "\\n" + take("showRouting");
+const build = eval(code + "; showRouting");
+build({
+  purposes: ["main", "cheap"],
+  routing: { cheap: "cheap/model" },
+  active: "main/model",
+  models: ["cheap/model"],
+  unknown: [],
+  review_model: "",
+});
+const fail = (what) => { throw new Error(what); };
+const main = body.rows[0].cells[1];
+if (main.kids.some((kid) => kid.tag === "select")) fail("the main model has a dropdown of its own");
+if (!main.kids.some((kid) => kid.textContent === "main/model")) fail("the main model is not the one in effect");
+const cheap = body.rows[1].cells[1].kids.find((kid) => kid.tag === "select");
+if (!cheap) fail("the purpose cheap has no dropdown");
+if (cheap.id !== "purpose-cheap") fail("the dropdown of cheap has no name: " + cheap.id);
+"""
+"""The routing of the purposes, read as the browser reads it."""
+
+
+def test_the_main_model_of_the_routing_has_no_dropdown():
+    """The main model is the model in effect: the page offers no choice for it."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", ROUTING, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
+
+
 def test_a_function_of_the_page_is_defined_once():
     """A function that is defined twice: the second one wins and the first is dead code."""
     names = re.findall(r"^(?:async )?function (\w+)\(", JS.read_text(encoding="utf-8"), re.MULTILINE)

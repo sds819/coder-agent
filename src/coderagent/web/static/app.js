@@ -1612,10 +1612,17 @@ async function activateModel(name) {
   try {
     const data = await api("/api/config/model/active", { method: "PUT", body: { name } });
     showModels(data);
+    setMainModel(data.active || "");
     note.textContent = t("model_chosen", { name });
   } catch (error) {
     note.textContent = t("error", { message: error.message });
   }
+}
+
+function setMainModel(name) {
+  // The main model of the routing is the model in effect: it follows the
+  // choice of the user above.
+  if (mainName) mainName.textContent = name;
 }
 
 async function startModels() {
@@ -1646,6 +1653,10 @@ async function startModels() {
 let purposes = [];
 // The purposes the routing knows. The page fills them in.
 
+let mainName = null;
+// The name of the model in effect, in the routing table. It follows the model
+// the user picked with "use this one".
+
 function modelSelect(models, unknown, selected) {
   // The page offers the configurations of the layer. A name that is in the
   // routing and is not one of them is shown all the same, marked as unknown,
@@ -1673,10 +1684,20 @@ function showRouting(data) {
   const body = document.getElementById("routing-list");
   if (!body) return;
   purposes = data.purposes || [];
+  mainName = null;
   body.textContent = "";
   for (const purpose of purposes) {
     const row = body.insertRow();
     row.insertCell().textContent = t("purpose_label", { purpose, note: t("purpose_" + purpose) });
+    if (purpose === "main") {
+      /* The main model is the model in effect: it is not routed, so it has no
+         dropdown of its own. It follows the model the user picked above. */
+      const cell = row.insertCell();
+      mainName = el("span", "", data.active || "");
+      cell.appendChild(mainName);
+      cell.appendChild(el("div", "note", t("routing_main_note")));
+      continue;
+    }
     const select = modelSelect(data.models || [], data.unknown || [], (data.routing || {})[purpose]);
     select.id = `purpose-${purpose}`;
     row.insertCell().appendChild(select);
@@ -1686,6 +1707,10 @@ function showRouting(data) {
   const review = modelSelect(data.models || [], data.unknown || [], data.review_model);
   review.id = "review-model";
   row.insertCell().appendChild(review);
+  const note = document.getElementById("routing-main-note");
+  if (note) {
+    note.textContent = data.ignored_main ? t("routing_main_ignored", { name: data.ignored_main }) : "";
+  }
 }
 
 async function start() {

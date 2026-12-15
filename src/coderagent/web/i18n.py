@@ -243,6 +243,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "column_purpose": "Purpose",
         "purpose_label": "{purpose} ({note})",
         "purpose_main": "the agent itself",
+        "routing_main_note": "the model in effect: it is not routed",
+        "routing_main_ignored": (
+            "The file still names {name} for main. It is not used: the main model is the one "
+            "in effect. Save the routing to remove it."
+        ),
         "purpose_cheap": "the small jobs: the sub agents, and the budget nearly gone",
         "purpose_strong": "a stronger model, when the job is big",
         "purpose_summarize": "the summary of a compacted context",
@@ -467,6 +472,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "column_purpose": "用途",
         "purpose_label": "{purpose}（{note}）",
         "purpose_main": "agent 自己",
+        "routing_main_note": "生效中的模型，不能路由",
+        "routing_main_ignored": "文件里 main 还写着 {name}。它不生效：main 是生效中的那个模型。保存路由就能去掉。",
         "purpose_cheap": "小活儿：子 agent，预算快用完时也用它",
         "purpose_strong": "大活儿：更强的那个",
         "purpose_summarize": "上下文压缩后的总结",

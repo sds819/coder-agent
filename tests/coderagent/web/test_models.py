@@ -227,3 +227,49 @@ def test_the_routing_is_read_from_the_file_of_the_user(make_client):
 
     assert answer["routing"] == {"cheap": "other/model"}
     assert answer["unknown"] == ["other/model"]
+
+
+def test_the_routing_carries_the_model_in_effect(make_client):
+    """The main model of the routing is the model in effect: it is not routed."""
+    layer_config.write({"model_name": "deepseek/deepseek-flash"})
+    layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat"})
+    writer.write_user_model("cheap")
+
+    answer = make_client().get("/api/config/routing").json()
+
+    assert answer["active"] == "cheap"
+
+
+def test_an_old_main_in_the_file_is_not_used(make_client):
+    """An old file may name a model for main: it is not a purpose to route any more."""
+    path = writer.user_config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("model:\n  routing:\n    main: other/model\n", encoding="utf-8")
+
+    answer = make_client().get("/api/config/routing").json()
+
+    assert answer["routing"] == {}
+    assert answer["ignored_main"] == "other/model"
+    """The page says that the name of the file is not used."""
+
+
+def test_the_main_of_the_routing_cannot_be_written(make_client):
+    """The main model is the model in effect: it is not chosen by hand."""
+    client = make_client()
+
+    response = client.put("/api/config/routing", json={"routing": {"main": "cheap"}})
+
+    assert response.status_code == 400
+    assert "main" in response.json()["detail"]
+
+
+def test_saving_the_routing_takes_the_old_main_away(make_client):
+    """The old writing of a main is not used: saving the routing removes it."""
+    path = writer.user_config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("model:\n  routing:\n    main: other/model\n", encoding="utf-8")
+    client = make_client()
+
+    client.put("/api/config/routing", json={"routing": {"cheap": "cheap"}})
+
+    assert yaml.safe_load(path.read_text(encoding="utf-8"))["model"]["routing"] == {"cheap": "cheap"}
