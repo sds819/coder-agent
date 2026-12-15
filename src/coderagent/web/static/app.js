@@ -74,7 +74,11 @@ async function api(path, options = {}) {
   }
   const response = await fetch(path, opts);
   const text = await response.text();
-  if (!response.ok) throw new Error(detailOf(text) || `${response.status}`);
+  if (!response.ok) {
+    const error = new Error(detailOf(text) || `${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   return text ? JSON.parse(text) : null;
 }
 
@@ -639,6 +643,12 @@ function showMode(mode) {
   if (select && select.value !== mode && document.activeElement !== select) select.value = mode;
   const note = document.getElementById("mode-note");
   if (note) note.textContent = t(MODE_NOTES[mode] || "");
+}
+
+/* Why a mode did not go through, next to the box that asked for it. */
+function showModeError(text) {
+  const note = document.getElementById("mode-error");
+  if (note) note.textContent = text || "";
 }
 
 async function loadChanges() {
@@ -1469,9 +1479,11 @@ function wire() {
           method: "POST",
           body: { mode, confirm: mode === "bypass" },
         });
+        showModeError("");
         showMode(mode);
       } catch (error) {
         modeSelect.value = previous || "default";
+        showModeError(error.status === 403 ? t("write_denied") : t("mode_failed", { message: error.message }));
         bubble("error", error.message);
       }
     };
@@ -1734,8 +1746,14 @@ async function start() {
   await loadCommands().catch(() => {});
   await loadAgents().catch(() => {});
   await loadSessions().catch(() => {});
-  const data = await api("/api/sessions", { method: "POST" });
-  await openSession(data.id);
+  try {
+    const data = await api("/api/sessions", { method: "POST" });
+    await openSession(data.id);
+  } catch (error) {
+    /* Without a session the page may read but not write: say so, or the
+       visitor thinks the page is broken. */
+    showModeError(t("write_denied"));
+  }
   /* The panel of the files shows the directory the agent works in right away:
      the visitor does not have to ask for it first. */
   await listFiles(".").catch(() => {});

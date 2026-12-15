@@ -56,6 +56,8 @@ def create_app(
 
     `token` is the word the browser has to know to write anything. The server
     makes one when it is not given one, and prints it in the address it shows.
+    The word is remembered, so that the page in the browser keeps working when
+    the server is started again.
     """
     cwd = Path(cwd)
     spec = list(config_spec or [])

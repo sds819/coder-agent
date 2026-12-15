@@ -174,6 +174,13 @@ def test_every_language_says_what_the_model_in_effect_is():
         assert "routing_main_ignored" in strings, f"the {language} pages do not say what an old main is"
 
 
+def test_every_language_says_why_a_mode_did_not_go_through():
+    """The visitor has to know why the mode did not change."""
+    for language, strings in STRINGS.items():
+        assert "write_denied" in strings, f"the {language} pages do not say that the page may not write"
+        assert "mode_failed" in strings, f"the {language} pages do not say that the mode did not change"
+
+
 def test_the_strings_of_a_language_are_handed_to_the_browser(make_client):
     client = make_client()
 

@@ -116,6 +116,10 @@ Three columns:
   changed with their diff, and the file you are looking at. A model that has
   no price shows `$?` instead of a cost: the money is unknown, not zero.
 
+  The permission mode of the session is a dropdown in the inspector, and it
+  takes effect while the session runs. A mode that did not go through says so
+  under the dropdown, with the reason.
+
 Everything the agent does arrives over a server-sent event stream, so the
 output appears while it happens. Reconnecting to the page picks up where it
 left off.
@@ -234,6 +238,11 @@ coder web: models at http://127.0.0.1:8765/models?token=…
 
 The second line goes straight to this page, and the terminal (`coder models`,
 `/models`) says the same address while the server runs.
+
+The word in the address is the one of the user, and it does not change between
+runs: the page in the browser keeps working when the server is started again. A
+page that may not write says so under the permission mode, and it asks for the
+address the server printed.
 
 ### The routing on the models page
 

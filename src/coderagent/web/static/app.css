@@ -449,6 +449,8 @@ td.state.bad { color: var(--err); }
 td.state.none { color: var(--muted); }
 .source { color: var(--muted); font-size: 12px; }
 .note { color: var(--muted); }
+/* The reason a mode did not go through: the visitor has to see it. */
+#mode-error { color: var(--err); }
 
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th, td { border-bottom: 1px solid var(--glass-line); padding: 7px; text-align: left; vertical-align: top; }

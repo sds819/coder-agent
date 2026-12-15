@@ -73,6 +73,20 @@ def test_the_token_of_another_server_is_refused(make_client):
     assert client.post("/api/sessions", headers={TOKEN_HEADER: "another"}).status_code == 403
 
 
+def test_an_old_cookie_does_not_refuse_a_write_with_the_word(make_client):
+    """The word of the server does not change between runs.
+
+    The cookie of an earlier run is of no use any more, but the word that
+    comes with the request is the one of the server: the write goes through.
+    """
+    client = make_client()
+    client.cookies.set(TOKEN_COOKIE, "the-word-of-an-earlier-run")
+
+    response = client.post("/api/sessions", headers={TOKEN_HEADER: client.app.state.token})
+
+    assert response.status_code == 201
+
+
 def test_a_free_address_is_accepted():
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))

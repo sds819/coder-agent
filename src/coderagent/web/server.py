@@ -81,6 +81,7 @@ def serve(
         config_spec=config_spec or [],
         permission_mode=permission_mode,
         allowed_hosts=allowed_hosts(host),
+        token=address.the_token(),
     )
     if host not in LOOPBACK:
         logger.warning(

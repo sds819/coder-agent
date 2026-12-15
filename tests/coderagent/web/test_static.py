@@ -202,3 +202,35 @@ def test_the_bubbles_have_the_colours_of_the_messengers():
     assert "--bubble-ai: light-dark(" in text
     assert ".chat.user { justify-content: flex-start; }" in text
     assert ".chat.assistant { justify-content: flex-end; }" in text
+
+
+MODE_ERROR = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const take = (name) => {
+  const start = src.indexOf("function " + name + "(");
+  const rest = src.slice(start);
+  const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+  return rest.slice(0, stop.index + stop[0].length);
+};
+const notes = { "mode-note": { textContent: "" }, "mode-error": { textContent: "" } };
+const document = { getElementById: (id) => notes[id] || null };
+const code = take("showModeError");
+const build = eval(code + "; showModeError");
+build("the reason");
+const fail = (what) => { throw new Error(what); };
+if (notes["mode-error"].textContent !== "the reason") fail("the reason did not reach the note of the error");
+if (notes["mode-note"].textContent !== "") fail("the reason went into the note of the mode: the poll wipes it");
+"""
+"""The reason a mode did not go through, read as the browser reads it."""
+
+
+def test_the_reason_a_mode_did_not_go_through_stays():
+    """The reason has a note of its own: the poll writes the note of the mode
+    every two seconds, and would wipe the reason away."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", MODE_ERROR, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
