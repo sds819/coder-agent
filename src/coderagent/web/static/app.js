@@ -357,11 +357,16 @@ function renderApproval(item) {
   const body = el("div", "body", JSON.stringify(item.params || {}, null, 2));
   card.appendChild(body);
   const buttons = el("div", "buttons");
-  for (const [label, decision] of [[t("allow"), "allow"], [t("deny"), "deny"], [t("always"), "always"]]) {
+  const answers = [[t("allow"), "allow"], [t("deny"), "deny"], [t("always"), "always"]];
+  if (item.auto) {
+    /* The agent has asked enough times: there is a way out of the questions. */
+    answers.push([t("auto"), "auto"]);
+  }
+  for (const [label, decision] of answers) {
     const button = el("button", decision === "allow" ? "primary" : "", label);
     button.onclick = async () => {
       buttons.innerHTML = "";
-      buttons.appendChild(el("span", "", t("answered")));
+      buttons.appendChild(el("span", "", decision === "auto" ? t("auto_on") : t("answered")));
       card.classList.remove("attention");
       if (state.attention === card) state.attention = null;
       try {
@@ -594,7 +599,7 @@ async function refreshStatus() {
   try {
     const status = await api(`/api/sessions/${state.sessionId}/status`);
     document.getElementById("status").textContent =
-      `${status.model} | ${status.tokens}/${status.window} | ${money(status.cost, status.priced)} | ${status.mode} | ${status.state}`;
+      `${status.model} | ${status.tokens}/${status.window} | ${money(status.cost, status.priced)} | ${status.mode}${status.auto ? " (auto)" : ""} | ${status.state}`;
     const fields = document.getElementById("status-fields");
     if (fields) {
       fields.innerHTML = "";

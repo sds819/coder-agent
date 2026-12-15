@@ -14,6 +14,6 @@ class WebApprover(EventApprover):
     wakes the tool up. Without an answer the tool is denied, never run.
     """
 
-    def __init__(self, bus: EventBus, session_id: str = "", timeout: int = 0) -> None:
-        super().__init__(bus, session_id, timeout or DEFAULT_TIMEOUT)
+    def __init__(self, bus: EventBus, session_id: str = "", timeout: int = 0, auto_after: int = 3) -> None:
+        super().__init__(bus, session_id, timeout or DEFAULT_TIMEOUT, auto_after)
         """The browser may go away: the wait is not endless."""

@@ -62,6 +62,7 @@ def normalize(event: Event) -> list[dict]:
                 "tool": payload.get("tool", ""),
                 "params": payload.get("params", {}),
                 "reason": payload.get("reason", ""),
+                "auto": bool(payload.get("auto")),
             }
         ]
     if event.type == EventType.APPROVAL_RESPONSE:

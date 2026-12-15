@@ -71,7 +71,7 @@ class SessionRuntime:
         self.bus = EventBus()
         self.session = session or self.store.create(self.cwd)
         self.registry = registry
-        self.approver = WebApprover(self.bus, self.session.id, config.ui.approval_timeout)
+        self.approver = WebApprover(self.bus, self.session.id, config.ui.approval_timeout, config.ui.auto_after)
         self._model = model
         self._permission_mode = permission_mode
         self._loop: AgentLoop | None = None
@@ -346,6 +346,7 @@ class SessionRuntime:
             "priced": loop.model.priced if loop else has_price(self._model_name()),
             "cwd": str(self.cwd),
             "mode": loop.executor.policy.mode.value if loop else self.mode(),
+            "auto": loop.executor.policy.auto if loop else False,
             "state": session.state.value,
             "sandbox": self.config.sandbox.type,
             "busy": self.busy.is_set(),
@@ -373,6 +374,8 @@ class SessionRuntime:
         self._permission_mode = mode.value
         if self._loop is not None:
             self._loop.executor.policy.mode = mode
+            self._loop.executor.policy.auto = False
+            """Another mode is asked for: the auto of the session is over."""
             self._loop.session.permission_mode = mode.value
         self.emit({"kind": "mode_changed", "mode": mode.value})
 

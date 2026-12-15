@@ -320,9 +320,14 @@ def answer_approval(
     approval_id: str, body: ApprovalBody, request: Request, _: None = Depends(require_client)
 ) -> dict[str, Any]:
     """Let a tool run, or not."""
-    decision = {"allow": ApprovalDecision.ALLOW, "deny": ApprovalDecision.DENY, "always": ApprovalDecision.ALWAYS}
+    decision = {
+        "allow": ApprovalDecision.ALLOW,
+        "deny": ApprovalDecision.DENY,
+        "always": ApprovalDecision.ALWAYS,
+        "auto": ApprovalDecision.AUTO,
+    }
     if body.decision not in decision:
-        raise HTTPException(status_code=400, detail="the decision must be allow, deny or always")
+        raise HTTPException(status_code=400, detail="the decision must be allow, deny, always or auto")
     for runtime in request.app.state.registry.runtimes():
         if runtime.approver.answer(approval_id, decision[body.decision]):
             return {"ok": True, "decision": body.decision}
