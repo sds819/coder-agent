@@ -120,6 +120,12 @@ Three columns:
   takes effect while the session runs. A mode that did not go through says so
   under the dropdown, with the reason.
 
+Every choice of the page — the mode, the theme, the language, the model of a
+purpose — opens its list in the middle of the screen, over the page: the little
+popups of the browser hang under the field and cover what is around it. The
+list is a card with the choices in it and the note of every choice under it.
+`Esc` closes it, the arrow keys walk through the choices.
+
 Everything the agent does arrives over a server-sent event stream, so the
 output appears while it happens. Reconnecting to the page picks up where it
 left off.
