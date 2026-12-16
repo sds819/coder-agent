@@ -406,13 +406,11 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
-/* The list of the choices: it opens in the middle of the screen. The popups
-   of the browser hang under the field and cover what is around it, so the
-   page draws its own. The field itself is the one of the browser. */
+/* The question of the page: a card in the middle of the screen, over a soft
+   shade that holds the eye on it. The dropdowns of the page are the ones of
+   the browser: they open under the field they belong to. */
 
-/* The list of the choices: a card in the middle of the screen, over a soft
-   shade that holds the eye on it. */
-.picker-overlay {
+.dialog-overlay {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -422,10 +420,10 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
   background: rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  animation: picker-fade 0.12s ease-out;
+  animation: dialog-fade 0.12s ease-out;
 }
-.picker-card {
-  width: min(420px, 92vw);
+.dialog-card {
+  width: min(440px, 92vw);
   max-height: min(70vh, 520px);
   overflow: auto;
   padding: 8px;
@@ -437,31 +435,6 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
   border-radius: var(--radius-lg);
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
 }
-.picker-option {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: none;
-  box-shadow: none;
-  border-radius: var(--radius);
-  padding: 8px 10px;
-  color: var(--text);
-  cursor: pointer;
-}
-.picker-option:hover, .picker-option:focus-visible {
-  background: var(--accent-soft);
-  outline: none;
-}
-.picker-option[aria-selected="true"] { color: var(--accent); }
-.picker-name { display: block; font-weight: 500; }
-.picker-option[aria-selected="true"] .picker-name { font-weight: 600; }
-.picker-hint { display: block; color: var(--muted); font-size: 12px; }
-@keyframes picker-fade { from { opacity: 0; } to { opacity: 1; } }
-
-/* The question of the page: a card in the middle of the screen, like the list
-   of the choices. The two buttons sit at the right of it. */
-.dialog-card { width: min(440px, 92vw); }
 .dialog-message { margin: 4px 8px 14px; line-height: 1.5; }
 .dialog-row { display: flex; justify-content: flex-end; gap: 8px; padding: 0 8px 4px; }
 .dialog-button {
@@ -472,6 +445,7 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
 .dialog-button:hover { background: var(--accent-soft); }
 .dialog-button-yes { background: var(--accent); border-color: transparent; color: var(--on-accent); }
 .dialog-button-yes:hover { background: var(--accent); filter: brightness(1.08); }
+@keyframes dialog-fade { from { opacity: 0; } to { opacity: 1; } }
 button { cursor: pointer; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
 button:hover { border-color: var(--accent); }
 button.primary {

@@ -64,99 +64,12 @@ function el(tag, className, text) {
   return node;
 }
 
-/* -- the pickers -----------------------------------------------------------
-
-   The choice of the mode, of the theme, of the language, of the model: the
-   field is the one of the browser, and the list of the choices opens in the
-   middle of the screen. The little popups of the browser hang under the field
-   and cover what is around it, so the page draws its own. */
-
-let openPicker = null;
-/* The list that is open, if there is one: the poll of the page must not pull
-   the choice away while the visitor is picking. */
-
-function pickerFor(select) {
-  if (select.picker) return select.picker;
-  const picker = { select };
-  /* The list of the browser would open under the field: this one opens in
-     the middle of the screen. The field itself stays the one of the browser. */
-  select.addEventListener("mousedown", (event) => {
-    event.preventDefault();
-    showPicker(picker);
-  });
-  select.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    showPicker(picker);
-  });
-  select.picker = picker;
-  return picker;
-}
-
-/* Every select of the page gets a picker of its own. */
-function enhancePickers(root = document) {
-  for (const select of root.querySelectorAll("select")) pickerFor(select);
-}
-
-function showPicker(picker) {
-  const { select } = picker;
-  const overlay = el("div", "picker-overlay");
-  const card = el("div", "picker-card");
-  card.setAttribute("role", "listbox");
-  const rows = [];
-  for (const option of select.options) {
-    const row = el("button", "picker-option");
-    row.type = "button";
-    row.setAttribute("role", "option");
-    row.setAttribute("aria-selected", option.selected ? "true" : "false");
-    row.appendChild(el("span", "picker-name", option.textContent));
-    if (option.title) row.appendChild(el("span", "picker-hint", option.title));
-    row.onclick = () => {
-      select.value = option.value;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-      hidePicker(overlay);
-      select.focus();
-    };
-    card.appendChild(row);
-    rows.push(row);
-  }
-  overlay.appendChild(card);
-  overlay.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      hidePicker(overlay);
-      select.focus();
-      return;
-    }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    const at = rows.indexOf(document.activeElement);
-    const next = event.key === "ArrowDown" ? (at + 1) % rows.length : (at - 1 + rows.length) % rows.length;
-    rows[next].focus();
-  });
-  overlay.onclick = (event) => {
-    if (event.target === overlay) {
-      hidePicker(overlay);
-      select.focus();
-    }
-  };
-  document.body.appendChild(overlay);
-  overlay.picker = picker;
-  openPicker = overlay;
-  const current = rows.find((row) => row.getAttribute("aria-selected") === "true");
-  if (current) current.focus();
-}
-
-function hidePicker(overlay) {
-  overlay.remove();
-  openPicker = null;
-}
-
 /* The page asks the visitor to be sure: the little box of the browser sits in
    the corner of the screen and looks like the system, not like the page. */
 function askDialog(message) {
   return new Promise((resolve) => {
-    const overlay = el("div", "picker-overlay");
-    const card = el("div", "picker-card dialog-card");
+    const overlay = el("div", "dialog-overlay");
+    const card = el("div", "dialog-card");
     card.appendChild(el("p", "dialog-message", message));
     const row = el("div", "dialog-row");
     const cancel = el("button", "dialog-button", t("cancel"));
@@ -760,7 +673,7 @@ function showMode(mode) {
   state.mode = mode;
   const select = document.getElementById("permission-mode");
   /* The user may be picking a mode: the poll must not pull the box away. */
-  if (select && select.value !== mode && !openPicker) select.value = mode;
+  if (select && select.value !== mode && document.activeElement !== select) select.value = mode;
   const note = document.getElementById("mode-note");
   if (note) note.textContent = t(MODE_NOTES[mode] || "");
 }
@@ -944,8 +857,6 @@ async function switchLanguage(code) {
   const fresh = doc.body.cloneNode(true);
   fresh.querySelectorAll("script").forEach((node) => node.remove());
   document.body.replaceChildren(...fresh.childNodes);
-  /* The page is new: every choice of it needs a picker of its own again. */
-  enhancePickers();
   /* The choice is kept in the browser and in the cookie: the server renders the
      right language the next time, and the browser finds its choice again. */
   document.cookie = `${LANGUAGE_KEY}=${code}; path=/; max-age=31536000; samesite=lax`;
@@ -1857,7 +1768,6 @@ function showRouting(data) {
   const review = modelSelect(data.models || [], data.unknown || [], data.review_model);
   review.id = "review-model";
   row.insertCell().appendChild(review);
-  enhancePickers(body);
   const note = document.getElementById("routing-main-note");
   if (note) {
     note.textContent = data.ignored_main ? t("routing_main_ignored", { name: data.ignored_main }) : "";
@@ -1884,8 +1794,6 @@ async function start() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  /* Every choice of the page opens its list in the middle of the screen. */
-  enhancePickers();
   /* The choice of the visitor about the steps of a turn is remembered in the
      browser: it wins over the one the configuration says. */
   const savedDense = localStorage.getItem(DENSE_KEY);
