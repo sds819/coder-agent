@@ -102,13 +102,13 @@ def test_the_answer_of_the_probe_is_remembered(tmp_path):
 
 
 def test_a_model_that_does_not_see_pictures_is_refused_after_the_probe(tmp_path):
-    loop, _, _ = _loop(tmp_path, [_assistant("I cannot see the picture")])
+    loop, _, _ = _loop(tmp_path, [_assistant("I cannot see the picture"), _assistant("I cannot see the picture")])
 
     result = loop.run_turn(PICTURE)
 
     assert result.stop_reason == "error"
     assert "cannot take pictures" in result.error
-    assert loop.model.n_calls == 1
+    assert loop.model.n_calls == 2
 
 
 def test_nobody_knows_when_the_model_does_not_answer_the_probe(tmp_path):
@@ -140,6 +140,22 @@ def test_the_probe_asks_a_picture_of_one_color(answer, expected):
     said = probe(lambda messages: answer, "image")
 
     assert said is expected
+
+
+def test_the_probe_asks_again_when_the_model_misses_the_color():
+    """A model may miss the color of the picture: it is asked again before it
+    is told that it does not see."""
+    answers = ["blue", "magenta"]
+
+    said = probe(lambda messages: answers.pop(0), "image")
+
+    assert said is True
+
+
+def test_a_model_that_keeps_missing_the_color_does_not_see():
+    said = probe(lambda messages: "blue", "image")
+
+    assert said is False
 
 
 def test_the_probe_says_no_when_the_provider_refuses_the_picture():

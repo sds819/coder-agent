@@ -43,7 +43,8 @@ nothing to say about it.
 """
 
 PROBE_TRIES = 2
-"""How many times the probe asks. A relay station answers nothing now and then."""
+"""How many times the probe asks. A relay station answers nothing now and then,
+and a model may miss the color of the picture."""
 
 
 @cache
@@ -108,15 +109,16 @@ def probe(query: Callable[[list[dict]], str], modality: str) -> bool | None:
     """Whether the model takes this kind of content: it is asked about a picture.
 
     `query` sends the messages and returns the answer of the model. True when the
-    answer names the color of the picture, False when the answer says something
-    else, None when nobody knows: the model did not answer, or it does not take
-    this kind of content at all.
+    answer names the color of the picture, False when the model keeps saying
+    something else, None when nobody knows: the model did not answer, or it does
+    not take this kind of content at all.
     """
     if modality not in PROBE_PICTURES:
         """Only a picture can be asked about. The sound and the video cannot."""
         return None
     _, words = PROBE_PICTURES[modality]
     url = probe_picture(modality)
+    said = ""
     for _ in range(PROBE_TRIES):
         try:
             answer = query([{"role": "user", "content": parts(PROBE_QUESTION, [url])}])
@@ -127,11 +129,11 @@ def probe(query: Callable[[list[dict]], str], modality: str) -> bool | None:
                 return False
             return None
         said = str(answer or "").strip().lower()
-        if not said:
-            """The relay station answers nothing now and then. It is asked again."""
-            continue
-        return any(word in said for word in words)
-    return None
+        if any(word in said for word in words):
+            return True
+        """The model said something else: it may have missed the color of the
+        picture, or it does not see the picture at all. It is asked again."""
+    return False if said else None
 
 
 __all__ = ["MODALITIES", "PROBE_QUESTION", "TAKES", "probe", "probe_picture", "support"]
