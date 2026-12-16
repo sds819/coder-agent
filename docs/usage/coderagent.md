@@ -292,6 +292,8 @@ The card of a tool that is running shows the same dots until the tool is done.
 | `ctrl+q` | Leave. The session is settled in the memory first. |
 | `ctrl+o` | Open the panel of the sessions. `enter` continues the one that is picked. |
 | `ctrl+e` | Open every step of the turn, and fold it again. |
+| `enter` | Send the question. |
+| `ctrl+enter` | Break the line: the question is written in many lines and goes as one. `ctrl+j` does the same on a terminal that cannot tell the two apart. |
 | `↑` / `↓` | Walk through the messages you sent, the way a shell does. |
 | `@` | Complete the path of a file under the working directory; `→` takes it. |
 

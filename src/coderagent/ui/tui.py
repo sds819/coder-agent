@@ -14,7 +14,7 @@ from models_access.litellm import warm_up_litellm
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
-from textual.widgets import Input, Tree
+from textual.widgets import Tree
 
 from coderagent.config.schema import Config
 from coderagent.core.approver import EventApprover
@@ -42,7 +42,7 @@ from coderagent.ui.widgets import (
 )
 from coderagent.ui.widgets.diff_view import prospective_diff
 from coderagent.ui.widgets.foldable import Foldable
-from coderagent.ui.widgets.path_suggester import PathSuggester
+from coderagent.ui.widgets.prompt import Prompt
 from coderagent.ui.widgets.session_picker import SessionPicker
 
 WRITE_TOOLS = {"write", "edit", "multi_edit", "apply_patch"}
@@ -121,6 +121,11 @@ class CoderApp(App):
         /* The input and the task list are a region of their own at the bottom.
            The conversation takes the room that is left and never lies under them. */
         height: auto;
+    }
+    #input {
+        /* The question of the user is written in many lines: the enter sends
+           it, the ctrl+enter breaks the line. */
+        height: 5;
     }
     #prompt {
         /* The question of the agent has a place of its own too: the answer
@@ -222,10 +227,10 @@ class CoderApp(App):
                 yield VerticalScroll(id="conversation")
                 yield Vertical(id="prompt")
                 with Vertical(id="bottom"):
-                    yield Input(
+                    yield Prompt(
+                        self.cwd,
                         placeholder="输入消息…  (/help 查看命令)",
                         id="input",
-                        suggester=PathSuggester(self.cwd),
                     )
                     yield TodoPanel(id="todos")
 
@@ -238,7 +243,7 @@ class CoderApp(App):
         a moment to read, and the screen comes first."""
         self.call_after_refresh(self._update_status)
         self._say_pending()
-        self.query_one("#input", Input).focus()
+        self.query_one("#input", Prompt).focus()
         self.set_timer(WARM_UP_DELAY, warm_up_litellm)
         """The screen is up: litellm loads while the user reads it and writes.
 
@@ -480,7 +485,7 @@ class CoderApp(App):
         """The question goes to the region of the input: in the scroll of the
         conversation it would be below the fold, and the user would not see it."""
         self.query_one("#prompt").display = True
-        self.query_one("#input", Input).disabled = True
+        self.query_one("#input", Prompt).disabled = True
 
     def _update_status(self, state: str = "") -> None:
         """Say what the session is doing.
@@ -523,9 +528,9 @@ class CoderApp(App):
 
     # -- the input --------------------------------------------------------
 
-    def on_input_submitted(self, event: Input.Submitted) -> None:
+    def on_prompt_submitted(self, event: Prompt.Submitted) -> None:
         text = event.value.strip()
-        event.input.value = ""
+        event.prompt.text = ""
         if not text:
             return
         self.history.append(text)
@@ -537,6 +542,10 @@ class CoderApp(App):
             self._add_message("error", "The agent is working. Press ctrl+c to stop it.")
             return
         self._start_turn(lambda: self._run_turn(text))
+
+    def on_prompt_history(self, event: Prompt.History) -> None:
+        """The user wants to walk through the questions they sent before."""
+        self._show_history(event.key)
 
     def _start_turn(self, work) -> None:
         """Run the turn in a thread that does not keep the program alive.
@@ -562,21 +571,26 @@ class CoderApp(App):
         """Walk through the messages the user sent before, the way a shell does."""
         if not self.history:
             return
-        widget = self.query_one("#input", Input)
+        widget = self.query_one("#input", Prompt)
         if self.history_index is None:
             if key == "down":
                 return
-            self.draft = widget.value
+            self.draft = widget.text
             self.history_index = len(self.history)
         self.history_index += -1 if key == "up" else 1
         if self.history_index < 0:
             self.history_index = 0
         if self.history_index >= len(self.history):
             self.history_index = None
-            widget.value = self.draft
+            widget.text = self.draft
+            self._cursor_at_the_end(widget)
             return
-        widget.value = self.history[self.history_index]
-        widget.cursor_position = len(widget.value)
+        widget.text = self.history[self.history_index]
+        self._cursor_at_the_end(widget)
+
+    def _cursor_at_the_end(self, widget: Prompt) -> None:
+        """Put the cursor behind the last word of the question."""
+        widget.cursor_location = widget.document.end
 
     def _run_turn(self, text: str | list[dict], purpose: str = "", session=None) -> None:
         """The turn itself, in a thread."""
@@ -667,11 +681,13 @@ class CoderApp(App):
     # -- the keys ---------------------------------------------------------
 
     def on_key(self, event) -> None:
+        """The keys of the question of the agent, while it waits for an answer.
+
+        The keys of the input itself are the input's own: the up and the down
+        walk through the questions that were sent before.
+        """
         prompt = self.pending_approval
         if prompt is None:
-            if event.key in ("up", "down"):
-                self._show_history(event.key)
-                event.stop()
             return
         if event.key in ("left", "up"):
             prompt.move(-1)
@@ -725,7 +741,7 @@ class CoderApp(App):
             self.pending_approval.remove()
             self.pending_approval = None
         self.query_one("#prompt").display = False
-        input_widget = self.query_one("#input", Input)
+        input_widget = self.query_one("#input", Prompt)
         input_widget.disabled = False
         input_widget.focus()
         if timed_out:
@@ -772,8 +788,9 @@ class CoderApp(App):
         path = event.node.data
         if not path:
             return
-        widget = self.query_one("#input", Input)
-        widget.value = path
+        widget = self.query_one("#input", Prompt)
+        widget.text = path
+        self._cursor_at_the_end(widget)
         widget.focus()
 
     def action_sessions(self) -> None:

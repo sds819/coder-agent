@@ -152,6 +152,59 @@ def test_the_input_keeps_the_room_it_needs():
     assert ".messages { flex: 1 1 auto; min-height: 0; overflow: auto;" in text
 
 
+ENTER = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const start = src.indexOf("function enterSends(");
+const rest = src.slice(start);
+const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+const code = rest.slice(0, stop.index + stop[0].length);
+const build = eval(code + "; enterSends");
+const fail = (what) => { throw new Error(what); };
+const field = (text) => ({
+  value: text,
+  selectionStart: text.length,
+  selectionEnd: text.length,
+  setRangeText(what, start, end, mode) {
+    this.value = this.value.slice(0, start) + what + this.value.slice(end);
+    this.selectionStart = this.selectionEnd = this.value.length;
+  },
+  dispatchEvent() {},
+});
+const key = (over) => Object.assign({ key: "Enter", ctrlKey: false, altKey: false, shiftKey: false, isComposing: false, preventDefault() {} }, over);
+let sent = 0;
+const composer = { requestSubmit() { sent += 1; } };
+const input = field("a question");
+build(key({}), input, composer);
+if (sent !== 1) fail("the enter key did not send the message");
+if (input.value !== "a question") fail("the enter key wrote in the field");
+const broken = field("a question");
+build(key({ ctrlKey: true }), broken, composer);
+if (sent !== 1) fail("the ctrl+enter sent the message");
+if (broken.value !== "a question\\n") fail("the ctrl+enter did not break the line: " + broken.value);
+const other = field("a question");
+build(key({ altKey: true }), other, composer);
+if (sent !== 1) fail("the alt+enter sent the message");
+if (other.value !== "a question\\n") fail("the alt+enter did not break the line: " + other.value);
+const writing = field("a question");
+build(key({ isComposing: true }), writing, composer);
+if (sent !== 1) fail("the enter key of a writing word sent the message");
+if (writing.value !== "a question") fail("the enter key of a writing word wrote in the field");
+"""
+"""The keys of the input, read as the browser reads them."""
+
+
+def test_the_enter_key_sends_the_message_and_the_ctrl_enter_breaks_the_line():
+    """The enter key sends the question. The ctrl+enter and the alt+enter break
+    the line: the browser would send the form on the ctrl+enter."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", ENTER, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
+
+
 BUBBLES = """
 const fs = require("fs");
 const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
@@ -249,7 +302,6 @@ def test_the_dropdowns_are_the_ones_of_the_browser():
     assert ".picker" not in css
     assert "<select" in markup
     assert 'title="{{ strings.mode_default }}"' in markup
-
 
 
 DIALOG = """

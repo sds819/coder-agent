@@ -64,7 +64,8 @@ Three columns:
   buttons — a fourth one shows up when the agent has asked enough. The box
   under the conversation takes a message or a slash command
   (`/help`, `/clear`, `/cost`, … — the same commands as the terminal
-  interface).
+  interface). The enter key sends the message; the ctrl+enter and the
+  alt+enter break the line, so a message can be written in many lines.
 
   The bubbles look like the messengers of the phone: the question of the user
   is on the left, with a mark of its own and a background that leans blue; the

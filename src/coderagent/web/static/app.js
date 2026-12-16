@@ -1373,6 +1373,22 @@ function showImages() {
 
 // -- the wiring ------------------------------------------------------------
 
+function enterSends(event, input, composer) {
+  /* The enter key sends the message. The ctrl+enter and the alt+enter break
+     the line: the browser would send the form on the ctrl+enter, so the line
+     is put in by hand. */
+  if (event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+  if (!event.ctrlKey && !event.altKey && !event.shiftKey) {
+    if (composer) composer.requestSubmit();
+    return;
+  }
+  const start = input.selectionStart === null ? input.value.length : input.selectionStart;
+  const end = input.selectionEnd === null ? start : input.selectionEnd;
+  input.setRangeText("\n", start, end, "end");
+  input.dispatchEvent(new Event("input"));
+}
+
 function wire() {
   const box = messages();
   if (box) {
@@ -1430,6 +1446,7 @@ function wire() {
   }
 
   if (input) {
+    input.addEventListener("keydown", (event) => enterSends(event, input, composer));
     input.addEventListener("paste", (event) => {
       /* The items carry what was copied: a picture of a web page comes as an
          item of its own, not as a file. */

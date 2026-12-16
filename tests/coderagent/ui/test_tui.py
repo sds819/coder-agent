@@ -21,7 +21,6 @@ from coderagent.ui.widgets.tool_card import summarize
 pytest.importorskip("textual")
 
 from textual.containers import VerticalScroll  # noqa: E402
-from textual.widgets import Input  # noqa: E402
 
 from coderagent.ui.tui import CoderApp, TUIAprover  # noqa: E402
 from coderagent.ui.widgets import (  # noqa: E402
@@ -32,6 +31,7 @@ from coderagent.ui.widgets import (  # noqa: E402
     ToolCard,
     WorkingDots,
 )
+from coderagent.ui.widgets.prompt import Prompt  # noqa: E402
 
 
 def _app(tmp_path, responses=None, mode="default", markdown=True, include_dirs=None, model=None, dense=True):
@@ -681,13 +681,13 @@ def test_the_messages_that_were_sent_can_be_seen_again(tmp_path):
             await pilot.press(*"second")
             await pilot.press("enter")
             await pilot.press("up")
-            assert app.query_one(Input).value == "second"
+            assert app.query_one("#input", Prompt).text == "second"
             await pilot.press("up")
-            assert app.query_one(Input).value == "first"
+            assert app.query_one("#input", Prompt).text == "first"
             await pilot.press("down")
-            assert app.query_one(Input).value == "second"
+            assert app.query_one("#input", Prompt).text == "second"
             await pilot.press("down")
-            assert app.query_one(Input).value == ""
+            assert app.query_one("#input", Prompt).text == ""
 
     asyncio.run(go())
 
@@ -702,9 +702,44 @@ def test_the_message_that_is_being_written_is_kept(tmp_path):
             await pilot.press("enter")
             await pilot.press(*"draft")
             await pilot.press("up")
-            assert app.query_one(Input).value == "sent"
+            assert app.query_one("#input", Prompt).text == "sent"
             await pilot.press("down")
-            assert app.query_one(Input).value == "draft"
+            assert app.query_one("#input", Prompt).text == "draft"
+
+    asyncio.run(go())
+
+
+@pytest.mark.parametrize("key", ["ctrl+enter", "alt+enter", "ctrl+j"])
+def test_the_keys_that_break_the_line_do_not_send_the_question(key, tmp_path):
+    """The enter sends the question. The ctrl+enter, the alt+enter and the
+    ctrl+j break the line: the question is written in many lines."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"first")
+            await pilot.press(key)
+            await pilot.press(*"second")
+            assert app.query_one("#input", Prompt).text == "first\nsecond"
+            await pilot.press("enter")
+            assert await _wait_for(lambda: _assistant_blocks(app))
+            assert app.query_one("#input", Prompt).text == ""
+
+    asyncio.run(go())
+    messages = app.loop.context.history.messages
+    assert messages[-2]["content"] == "first\nsecond"
+
+
+def test_the_enter_key_sends_the_question(tmp_path):
+    """The enter sends the question of the user, and the input is empty again."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.press(*"hello")
+            await pilot.press("enter")
+            assert await _wait_for(lambda: _assistant_blocks(app))
+            assert app.query_one("#input", Prompt).text == ""
 
     asyncio.run(go())
 
@@ -766,7 +801,8 @@ def test_a_file_is_completed_in_the_input(tmp_path):
         async with app.run_test() as pilot:
             await pilot.press(*"look at @READ")
             await asyncio.sleep(0.2)
-            suggestions.append(app.query_one(Input)._suggestion)
+            prompt = app.query_one("#input", Prompt)
+            suggestions.append(prompt.text + prompt.suggestion)
 
     asyncio.run(go())
     assert suggestions[0] == "look at @README.md"
@@ -849,7 +885,7 @@ def test_the_input_is_a_region_of_its_own(tmp_path, height):
         async with app.run_test(size=(100, height)) as pilot:
             await pilot.pause()
             regions["conversation"] = app.query_one("#conversation", VerticalScroll).region
-            regions["input"] = app.query_one("#input", Input).region
+            regions["input"] = app.query_one("#input", Prompt).region
 
     asyncio.run(go())
     conversation, input_box = regions["conversation"], regions["input"]
@@ -870,7 +906,7 @@ def test_the_task_list_does_not_lie_over_the_conversation(tmp_path):
             )
             await pilot.pause()
             regions["conversation"] = app.query_one("#conversation", VerticalScroll).region
-            regions["input"] = app.query_one("#input", Input).region
+            regions["input"] = app.query_one("#input", Prompt).region
             regions["todos"] = app.query_one("#todos", TodoPanel).region
 
     asyncio.run(go())
@@ -890,7 +926,7 @@ def test_the_file_tree_stands_beside_the_conversation(tmp_path):
             app.query_one("#files", FileTree).display = True
             await pilot.pause()
             regions["files"] = app.query_one("#files", FileTree).region
-            regions["input"] = app.query_one("#input", Input).region
+            regions["input"] = app.query_one("#input", Prompt).region
 
     asyncio.run(go())
     files, input_box = regions["files"], regions["input"]
@@ -925,7 +961,7 @@ def test_the_question_of_the_agent_is_where_the_user_can_see_it(tmp_path):
             await pilot.pause()
             regions["prompt"] = app.query_one("#prompt").region
             regions["conversation"] = app.query_one("#conversation").region
-            regions["input"] = app.query_one("#input", Input).region
+            regions["input"] = app.query_one("#input", Prompt).region
             regions["screen"] = app.screen.region
 
     asyncio.run(go())
@@ -969,7 +1005,7 @@ def test_a_long_question_does_not_push_the_input_away(tmp_path):
             await asyncio.sleep(0.2)
             await pilot.pause()
             regions["prompt"] = app.query_one("#prompt").region
-            regions["input"] = app.query_one("#input", Input).region
+            regions["input"] = app.query_one("#input", Prompt).region
             regions["screen"] = app.screen.region
 
     asyncio.run(go())
@@ -991,7 +1027,7 @@ def test_the_question_goes_away_after_the_answer(tmp_path):
             app._decide("n")
             await pilot.pause()
             assert not app.query_one("#prompt").display
-            assert not app.query_one("#input", Input).disabled
+            assert not app.query_one("#input", Prompt).disabled
 
     asyncio.run(go())
 
@@ -1005,7 +1041,7 @@ def test_the_question_goes_away_when_the_answer_is_too_late(tmp_path):
             await pilot.pause()
             app._show_approval({"id": "1", "tool": "bash", "params": {"command": "ls"}, "reason": ""})
             await pilot.pause()
-            assert app.query_one("#input", Input).disabled
+            assert app.query_one("#input", Prompt).disabled
             app.bus.publish(
                 Event(
                     type=EventType.APPROVAL_RESPONSE,
@@ -1016,7 +1052,7 @@ def test_the_question_goes_away_when_the_answer_is_too_late(tmp_path):
             )
             await pilot.pause()
             assert not app.query_one("#prompt").display
-            assert not app.query_one("#input", Input).disabled
+            assert not app.query_one("#input", Prompt).disabled
 
     asyncio.run(go())
 

@@ -69,7 +69,7 @@ coder web --cwd ~/projects/my-app --port 8080 -m deepseek/deepseek-flash
   写成 Windows 那种样子（`sub\file.txt`）也认。
 - **中栏**：对话。消息是气泡，工具调用是卡片（带输出和这次改动的 diff），审批是带三个
   按钮的卡片（agent 问得够多的时候多一个）。下面的输入框既能发消息也能发 slash 命令（`/help`、`/clear`、`/cost`……，
-  和终端里是同一套命令）。
+  和终端里是同一套命令）。回车键发送消息；ctrl+enter 和 alt+enter 换行，一条消息可以写好几行。
 
 气泡是手机聊天软件的样子：你的提问在左边，带着一个自己的勾，底色偏蓝；
 agent 的回答在右边，也带着勾，底色偏褐。
