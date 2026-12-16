@@ -5075,6 +5075,9 @@ $ python -m pytest -q
   of the command are messages of their own; the answer of the agent stays.</li>
 <li><strong>The input has a history</strong> — <code>↑</code> and <code>↓</code> walk through the messages you sent,
   the way a shell does; walking past the newest one gives your draft back.</li>
+<li><strong>The input takes many lines</strong> — <code>enter</code> sends the question, <code>ctrl+enter</code>
+  breaks the line (<code>ctrl+j</code> does the same on a terminal that cannot tell the
+  two apart).</li>
 <li><strong>A file is mentioned with <code>@</code></strong> — type <code>@src/app</code> and the path of the file is
   completed; <code>→</code> takes the completion.</li>
 <li><strong>A panel of the sessions</strong> — <code>ctrl+o</code> lists the sessions of this directory;
