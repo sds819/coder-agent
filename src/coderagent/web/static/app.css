@@ -146,6 +146,19 @@ a { color: var(--accent); text-decoration: none; }
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16);
 }
 .spacer { flex: 1; }
+/* The button of the model layer: the page of the layer opens in a tab of its
+   own, and the reason it did not open is written next to it. */
+.layer-button {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.layer-button:hover { color: var(--text); border-color: var(--accent); }
+.layer-note { color: var(--err); font-size: 12px; }
 .language, .theme { font-size: 12px; color: var(--muted); background: var(--field); border: 1px solid var(--edge); border-radius: 999px; padding: 3px 8px; }
 .status { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 

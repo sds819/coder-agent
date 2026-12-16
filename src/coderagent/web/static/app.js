@@ -1492,6 +1492,25 @@ function wire() {
   }
   showDense();
 
+  /* The page of the model layer opens in a tab of its own: the tab is opened
+     before the server is asked, or the browser calls it a window that was not
+     wanted and shows nothing. */
+  const layerButton = document.getElementById("open-layer");
+  if (layerButton) {
+    layerButton.onclick = async () => {
+      const tab = window.open("", "_blank");
+      const note = document.getElementById("layer-message");
+      try {
+        const answer = await api("/api/layer/open", { method: "POST" });
+        if (note) note.textContent = "";
+        if (tab) tab.location = answer.url;
+      } catch (error) {
+        if (tab) tab.close();
+        if (note) note.textContent = error.message;
+      }
+    };
+  }
+
   const listButton = document.getElementById("list-files");
   if (listButton) {
     listButton.onclick = () => {

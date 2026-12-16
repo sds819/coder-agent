@@ -55,6 +55,21 @@ TOKEN_HEADER = "X-Coder-Token"
 """The header that carries the token of the server."""
 
 
+def require_token(request: Request) -> None:
+    """The word of the server is enough to write something.
+
+    The word may come from any of the three places: an old cookie must not
+    refuse a request that carries the word of the server.
+    """
+    given = (
+        request.cookies.get(TOKEN_COOKIE),
+        request.query_params.get("token"),
+        request.headers.get(TOKEN_HEADER, ""),
+    )
+    if request.app.state.token not in given:
+        raise HTTPException(status_code=403, detail="the token of the server is missing")
+
+
 def require_client(request: Request, x_coder_client: str = Header(default="")) -> None:
     """The write requests need a header a browser on another site cannot send.
 
@@ -65,15 +80,7 @@ def require_client(request: Request, x_coder_client: str = Header(default="")) -
     """
     if x_coder_client != "1":
         raise HTTPException(status_code=403, detail="the X-Coder-Client header is missing")
-    # The word may come from any of the three places: an old cookie must not
-    # refuse a request that carries the word of the server.
-    given = (
-        request.cookies.get(TOKEN_COOKIE),
-        request.query_params.get("token"),
-        request.headers.get(TOKEN_HEADER, ""),
-    )
-    if request.app.state.token not in given:
-        raise HTTPException(status_code=403, detail="the token of the server is missing")
+    require_token(request)
 
 
 def _runtime(request: Request, session_id: str) -> SessionRuntime:

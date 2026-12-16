@@ -15,6 +15,8 @@
       <a href="/models" class="{% if path.startswith('/models') %}active{% endif %}">{{ strings.nav_models }}</a>
       <a href="/settings" class="{% if path.startswith('/settings') %}active{% endif %}">{{ strings.nav_settings }}</a>
     </nav>
+    <button type="button" id="open-layer" class="layer-button" title="{{ strings.layer_button_title }}">{{ strings.layer_button }}</button>
+    <span class="layer-note" id="layer-message"></span>
     <span class="spacer"></span>
     <select class="theme" title="{{ strings.theme }}" onchange="chooseTheme(this.value)">
       <option value="glass"{% if theme == 'glass' %} selected{% endif %}>{{ strings.theme_glass }}</option>

@@ -5,7 +5,8 @@ interface with a window around it, and the settings page writes the
 permissions for you — which is the part that is tedious in a text editor.
 
 The settings of a model are not written there: the model layer keeps them in
-a file of its own, and the page of the layer writes them.
+a file of its own, and the page of the layer writes them. The button **Model
+layer** in the top bar opens that page of the layer in a tab of its own.
 
 > 中文版：[网页版](coderagent_web_zh.md)
 
@@ -212,6 +213,22 @@ default reaches a user who never touched it.
 A **new** session reads the files again, so the new permissions apply from the
 next session on. The session you are in keeps the mode it has; use `/model
 <name>` to switch the model right away.
+
+### The page of the model layer (the button of the top bar)
+
+The button **Model layer** in the top bar opens the page of the model layer in a
+tab of its own — the page that `model-access web` starts, with the table of the
+models and the form that writes them. The service of the layer starts with the
+tab, and the word of the server goes with the address, so the page may write
+the settings of the model.
+
+The service stops when the tab is closed: the page says every few seconds that
+it is still there, and a page that does not say so is a page that is gone — the
+service stops half a minute later. The service is a thread of the agent: it is
+gone when the agent is gone.
+
+The page of the layer is the page of the layer: the agent starts the service
+and passes the page on, it does not write the settings of a model itself.
 
 ### The models page (`/models`)
 
@@ -502,6 +519,9 @@ curl -N "http://127.0.0.1:8765/api/sessions/20261108-382ff4/stream?since=0"
 | PUT | `/api/config/routing` | Write the routing of the purposes to the user file |
 | GET | `/lang/{language}` | The language of the pages, remembered in a cookie |
 | GET | `/api/i18n/{language}` | The strings of a language, for a browser that switches without a reload |
+| POST | `/api/layer/open` | Start the service of the model layer, and give the address of its page |
+| GET | `/api/layer/ping` | The page of the layer says that it is still there |
+| GET, POST | `/layer/{path}` | The page of the model layer, passed on by the agent |
 | PUT | `/api/config/permissions` | Write the permission settings to the user file |
 | GET | `/api/files?path=&depth=` | The entries of a directory |
 | GET | `/api/file?path=` | The content of a file |

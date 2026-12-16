@@ -1,23 +1,27 @@
 """The FastAPI application: the pages, the API and the state they share."""
 
 import secrets
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from models_access.protocols import ModelBackend
 from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from coderagent.config.loader import ConfigError, load_config, problems
 from coderagent.config.schema import Config
 from coderagent.core.session import SessionStore
 from coderagent.ui.spinner import FRAMES
-from coderagent.web.api import TOKEN_COOKIE, router
+from coderagent.web.api import TOKEN_COOKIE, require_client, require_token, router
 from coderagent.web.i18n import COOKIE, DEFAULT_LANGUAGE, LANGUAGES, STRINGS, Language, locale_of
+from coderagent.web.layer import LayerService
 from coderagent.web.sessions import SessionRegistry
 from coderagent.web.skills_api import router as skills_router
 from coderagent.web.theme import theme_of
@@ -62,7 +66,16 @@ def create_app(
     cwd = Path(cwd)
     spec = list(config_spec or [])
     registry = SessionRegistry(config, cwd, store=store, model=model, permission_mode=permission_mode, config_spec=spec)
-    app = FastAPI(title="coderagent", docs_url="/api/docs")
+    layer = LayerService()
+    """The page of the model layer: it runs while the page of it is open."""
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        """The agent is gone: the service of the layer is gone with it."""
+        yield
+        layer.stop()
+
+    app = FastAPI(title="coderagent", docs_url="/api/docs", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts or LOOPBACK_HOSTS))
     app.state.registry = registry
     app.state.cwd = cwd
@@ -70,6 +83,8 @@ def create_app(
     app.state.config_spec = spec
     app.state.token = token or secrets.token_urlsafe(32)
     """The word that lets the browser write. Only the address of the server has it."""
+    app.state.layer = layer
+    """The page of the model layer: it runs while the page of it is open."""
     app.state.config_of = lambda: load_config(app.state.config_spec, cwd=cwd)
     app.include_router(router)
     app.include_router(skills_router)
@@ -162,6 +177,36 @@ def create_app(
         in effect, and writes the choice there.
         """
         return page(request, "models.html")
+
+    @app.post("/api/layer/open")
+    def open_layer(request: Request, _: None = Depends(require_client)) -> dict[str, Any]:
+        """The page of the model layer, in a tab of its own.
+
+        The service of the layer starts here, and the word of the server goes
+        with the address: the page writes the settings of the model, and only
+        the browser that knows the word may do that.
+        """
+        request.app.state.layer.start()
+        return {"url": f"/layer/?token={request.app.state.token}"}
+
+    @app.api_route("/layer/{path:path}", methods=["GET", "POST"])
+    async def layer_page(request: Request, path: str = "") -> Response:
+        """The page of the model layer: the layer serves it, the agent passes it on."""
+        if request.method == "POST":
+            require_token(request)
+        body = await request.body()
+        answer = await run_in_threadpool(request.app.state.layer.proxy, request.method, path, request.url.query, body)
+        if request.query_params.get("token") == request.app.state.token:
+            """The browser that opened the address of the server keeps the token."""
+            answer.set_cookie(TOKEN_COOKIE, request.app.state.token, max_age=86400, samesite="lax", httponly=True)
+        return answer
+
+    @app.get("/api/layer/ping")
+    def layer_ping(request: Request) -> dict[str, Any]:
+        """The page of the layer says that it is still there."""
+        layer = request.app.state.layer
+        layer.ping()
+        return {"ok": True, "running": layer.server is not None}
 
     @app.get("/api/i18n/{language}")
     def strings_of(language: str):
