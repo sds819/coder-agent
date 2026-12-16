@@ -121,13 +121,11 @@ Three columns:
   under the dropdown, with the reason.
 
 Every choice of the page — the mode, the theme, the language, the model of a
-purpose — keeps the field of the browser and opens its list in the middle of
-the screen, over the page: the little popups of the browser hang under the
-field and cover what is around it. The list is a card with the choices in it
-and the note of every choice under it. `Esc` closes it, the arrow keys walk
-through the choices.
+purpose — is a dropdown of the browser: the field shows the choice and the list
+opens under the field. The note of a choice stays in the title of the option,
+the browser shows it when the pointer rests on it.
 
-The page asks in the same way: the questions that wait for an answer (removing
+The page asks in its own way: the questions that wait for an answer (removing
 a skill, turning the bypass mode on) are cards in the middle of the screen,
 not the little boxes of the browser.
 
