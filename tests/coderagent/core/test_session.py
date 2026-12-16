@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from coderagent.core.events import Event, EventType
 from coderagent.core.session import SessionStore, session_priced
@@ -39,6 +40,19 @@ def test_a_broken_meta_file_does_not_lose_the_other_sessions(tmp_path):
     (tmp_path / "sessions" / "broken.meta.json").write_text("{not json", encoding="utf-8")
 
     assert [item.id for item in store.list()] == [session.id]
+
+
+def test_the_sessions_of_a_directory_are_the_same_how_the_path_is_written(tmp_path, monkeypatch):
+    """The path of the directory may be written in two ways: the sessions of
+    that directory are the same ones either way."""
+    store = SessionStore(tmp_path / "sessions")
+    monkeypatch.chdir(tmp_path)
+    session = store.create(Path("."))
+    other = store.create(tmp_path / "other")
+
+    assert [item.id for item in store.list(tmp_path)] == [session.id]
+    assert [item.id for item in store.list(Path("."))] == [session.id]
+    assert other.id not in [item.id for item in store.list(tmp_path)]
 
 
 def test_the_meta_file_is_written_at_once(tmp_path):

@@ -227,7 +227,8 @@ class SessionStore:
             except (json.JSONDecodeError, OSError):
                 logger.warning("The meta file of a session is broken, it is skipped: %s", meta_path)
                 continue
-            if cwd is not None and Path(meta.get("cwd", "")) != Path(cwd):
+            if cwd is not None and Path(meta.get("cwd", "")).resolve() != Path(cwd).resolve():
+                """The two paths are the same directory, however they are written."""
                 continue
             session = self.rebuild(meta["id"])
             if archived is not None and session.archived != archived:
