@@ -208,6 +208,8 @@ class CoderApp(App):
         """When the last ctrl+c came: a second one soon after leaves."""
         self.alive = True
         """False when the interface is gone; the events are dropped then."""
+        self.layer_service = None
+        """The service of the page of the model layer, when the user was told about it."""
         self.history: list[str] = []
         """The messages the user sent, the oldest first."""
         self.history_index: int | None = None
@@ -243,6 +245,7 @@ class CoderApp(App):
         a moment to read, and the screen comes first."""
         self.call_after_refresh(self._update_status)
         self._say_pending()
+        self._say_model()
         self.query_one("#input", Prompt).focus()
         self.set_timer(WARM_UP_DELAY, warm_up_litellm)
         """The screen is up: litellm loads while the user reads it and writes.
@@ -265,6 +268,26 @@ class CoderApp(App):
                 f"The project has code that waits for a decision of the user: {', '.join(pending.values())}. "
                 "It is not used. Run /trust to see it.",
             )
+
+    def _say_model(self) -> None:
+        """Say that the model is not configured yet: it is the first step of the user.
+
+        The page of the model layer writes the settings of the model, and it is
+        served here so that the address of it may be shown.
+        """
+        from coderagent.models.layer import missing
+        from coderagent.web.layer import LayerService
+
+        if not missing(self.cwd):
+            return
+        service = LayerService()
+        service.start()
+        self.layer_service = service
+        self._add_message(
+            "notice",
+            f"The model is not configured yet: open the page of the model layer at {service.address()}, "
+            "write the settings of the model there, and choose the model of the conversation with /model <name>.",
+        )
 
     # -- the events of the core -------------------------------------------
 
@@ -525,6 +548,9 @@ class CoderApp(App):
     def on_unmount(self) -> None:
         """The interface is gone; the events that still come are dropped."""
         self.alive = False
+        if self.layer_service is not None:
+            self.layer_service.stop()
+            """The page of the model layer is gone with the interface."""
 
     # -- the input --------------------------------------------------------
 

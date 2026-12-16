@@ -222,6 +222,10 @@ models and the form that writes them. The service of the layer starts with the
 tab, and the word of the server goes with the address, so the page may write
 the settings of the model.
 
+The address of that page is printed when the server starts (see
+[above](#the-models-page-models)), so the page is one click away and the
+address is known before the tab is opened.
+
 The service stops when the tab is closed: the page says every few seconds that
 it is still there, and a page that does not say so is a page that is gone — the
 service stops half a minute later. The service is a thread of the agent: it is
@@ -261,10 +265,23 @@ coder web
 ```
 coder web: http://127.0.0.1:8765/?token=…
 coder web: models at http://127.0.0.1:8765/models?token=…
+coder web: the page of the model layer: http://127.0.0.1:8765/layer/?token=…
 ```
 
 The second line goes straight to this page, and the terminal (`coder models`,
 `/models`) says the same address while the server runs.
+
+The third line is the page of the model layer, where the settings of the model
+are written. A model that cannot be called yet is said so as well:
+
+```
+coder web: the model is not configured yet: open the page of the model layer at http://127.0.0.1:8765/layer/?token=…
+coder web: write the settings of the model there, and choose the model of the conversation on the models page.
+```
+
+That is the first step of a fresh installation: the settings of the model go
+into the file of the layer, and the model of the conversation is chosen on the
+models page.
 
 The word in the address is the one of the user, and it does not change between
 runs: the page in the browser keeps working when the server is started again. A

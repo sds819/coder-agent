@@ -189,6 +189,12 @@ the model layer (`~/.model-access/settings.yaml`), and the layer writes them
 (`model-access web`). The agent reads that file as one more layer of its own
 configuration, so what is written there is what the next session uses.
 
+A model that cannot be called yet is said so when the agent starts: the
+interface says that the model is not configured, and it gives the address of
+the page of the model layer, where the settings of the model are written. That
+page is served by the agent while it runs, and the service of it is gone with
+the agent.
+
 The key of a model is never written by the agent at all: it belongs to the
 layer, and the environment variable of the provider is the safer place for it.
 

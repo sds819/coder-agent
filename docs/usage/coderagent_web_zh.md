@@ -188,6 +188,9 @@ agent 没了，它也没了。
 模型层的那一页就是模型层的那一页：agent 起服务、把页面递过去，
 它自己不写模型的参数。
 
+这一页的地址在服务启动时就打印出来了（见上面[模型页](#models)），
+所以它就在手边：点一下按钮就开，地址在标签页打开之前就知道了。
+
 ## 模型页 {#models}
 
 模型层知道的那些配置，还有生效的是哪一个。
@@ -213,10 +216,20 @@ coder web
 ```
 coder web: http://127.0.0.1:8765/?token=…
 coder web: models at http://127.0.0.1:8765/models?token=…
+coder web: the page of the model layer: http://127.0.0.1:8765/layer/?token=…
 ```
 
 第二行直接通到这一页。服务在跑的时候，终端里（`coder models`、`/models`）
 说的也是这个地址。
+
+第三行是模型层的那一页，模型的参数写在那里。模型还调不通的时候，还会再说一句：
+
+```
+coder web: the model is not configured yet: open the page of the model layer at http://127.0.0.1:8765/layer/?token=…
+coder web: write the settings of the model there, and choose the model of the conversation on the models page.
+```
+
+这就是刚装好时的第一步：模型的参数写进模型层的文件，主对话模型在模型页上选。
 
 地址里那个词是用户自己的词，而且一次运行和下一次运行是一样的：服务重新起来，
 浏览器里的那一页照样能用。不能写的页面会在权限模式下面说清楚，并且请用户打开

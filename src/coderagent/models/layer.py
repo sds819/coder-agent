@@ -7,11 +7,24 @@ the choice goes into the file of the agent, which names a configuration of the
 layer. The layer resolves the name when the model is called.
 """
 
+from pathlib import Path
 from typing import Any
 
 from models_access import config as layer_config
 from models_access.diagnose import state_of, states, view
 from models_access.settings import effective_for
+
+
+def missing(cwd: Path) -> bool:
+    """Whether the model of the session cannot be called yet.
+
+    A model needs an address or a key: without one of them there is nothing
+    to call, and the settings of the model have to be written first.
+    """
+    from coderagent.models.settings import model_view
+
+    view_of_the_model = model_view(cwd)
+    return not (view_of_the_model["api_base"] or view_of_the_model["api_key_set"])
 
 
 def configurations(model) -> list[dict[str, Any]]:

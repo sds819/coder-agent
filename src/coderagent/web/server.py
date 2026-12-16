@@ -11,6 +11,7 @@ from models_access.protocols import ModelBackend
 from coderagent.config.loader import ConfigError, load_config
 from coderagent.web import address
 from coderagent.web.app import LOOPBACK_HOSTS
+from coderagent.web.layer import reminder
 
 logger = logging.getLogger("coderagent.web")
 
@@ -94,6 +95,9 @@ def serve(
     address.remember(host, port, app.state.token)
     print(f"coder web: models at http://{host}:{port}/models?token={app.state.token}", flush=True)
     """The page of the models: the terminal points at it while the server runs."""
+    for line in reminder(cwd, f"http://{host}:{port}/layer/?token={app.state.token}"):
+        print(f"coder web: {line}", flush=True)
+    """The page of the model layer: the settings of the model are written there."""
     config = uvicorn.Config(
         app,
         host=host,

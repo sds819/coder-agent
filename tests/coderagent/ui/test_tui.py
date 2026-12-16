@@ -1350,3 +1350,27 @@ def test_the_auto_answer_turns_the_auto_of_the_session_on(tmp_path):
             assert any("Auto" in notice for notice in notices)
 
     asyncio.run(go())
+
+
+def test_the_terminal_says_how_the_model_is_configured(tmp_path, monkeypatch):
+    """The model is not configured: the page of the model layer is the first
+    step of the user, and the interface says where that page is."""
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "coder"))
+    monkeypatch.setenv("MSWEA_MODEL_HOME", str(tmp_path / "layer"))
+    monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
+    home = tmp_path / "layer"
+    home.mkdir(parents=True, exist_ok=True)
+    (home / "settings.yaml").write_text("model_name: ollama/llama3\n", encoding="utf-8")
+    """A model without an address and without a key: there is nothing to call."""
+    app = _app(tmp_path)
+
+    async def go():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            notices = [block.content for block in app.query(MessageBlock) if block.role == "notice"]
+            return notices, app.layer_service.address() if app.layer_service else ""
+
+    notices, address = asyncio.run(go())
+
+    assert any("the page of the model layer" in notice for notice in notices)
+    assert address.startswith("http://127.0.0.1:")
