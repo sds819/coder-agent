@@ -2697,6 +2697,9 @@ tab of its own — the page that <code>model-access web</code> starts, with the 
 models and the form that writes them. The service of the layer starts with the
 tab, and the word of the server goes with the address, so the page may write
 the settings of the model.</p>
+<p>The address of that page is printed when the server starts (see
+<a href="#the-models-page-models">above</a>), so the page is one click away and the
+address is known before the tab is opened.</p>
 <p>The service stops when the tab is closed: the page says every few seconds that
 it is still there, and a page that does not say so is a page that is gone — the
 service stops half a minute later. The service is a thread of the agent: it is
@@ -2725,9 +2728,18 @@ the model the agent calls, and it is not lost silently.</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>coder web: http://127.0.0.1:8765/?token=…
 coder web: models at http://127.0.0.1:8765/models?token=…
+coder web: the page of the model layer: http://127.0.0.1:8765/layer/?token=…
 </code></pre></div>
 <p>The second line goes straight to this page, and the terminal (<code>coder models</code>,
 <code>/models</code>) says the same address while the server runs.</p>
+<p>The third line is the page of the model layer, where the settings of the model
+are written. A model that cannot be called yet is said so as well:</p>
+<div class="highlight"><pre><span></span><code>coder web: the model is not configured yet: open the page of the model layer at http://127.0.0.1:8765/layer/?token=…
+coder web: write the settings of the model there, and choose the model of the conversation on the models page.
+</code></pre></div>
+<p>That is the first step of a fresh installation: the settings of the model go
+into the file of the layer, and the model of the conversation is chosen on the
+models page.</p>
 <p>The word in the address is the one of the user, and it does not change between
 runs: the page in the browser keeps working when the server is started again. A
 page that may not write says so under the permission mode, and it asks for the
