@@ -800,6 +800,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型层的那一页（顶栏的按钮）{#layer}
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2239,6 +2250,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模型层的那一页（顶栏的按钮）{#layer}
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2472,7 +2494,8 @@
 <h1 id="_1">网页版</h1>
 <p><code>coder web</code> 在浏览器里跑同一个 agent。聊天页是终端界面的窗口版，设置页把权限配成表单——
 这件事在文本编辑器里最烦人。</p>
-<p>模型参数不在设置页里写：模型层把它们放在自己的文件里，写它们的是模型层的那一页。</p>
+<p>模型参数不在设置页里写：模型层把它们放在自己的文件里，写它们的是模型层的那一页。
+顶栏上的按钮<strong>模型层</strong>在自己的一个标签页里打开那一页。</p>
 <blockquote>
 <p>英文版：<a href="../coderagent_web/">The web interface</a></p>
 </blockquote>
@@ -2481,6 +2504,7 @@
 <li><a href="#cli">命令行选项</a></li>
 <li><a href="#chat">聊天页</a></li>
 <li><a href="#settings">设置页</a></li>
+<li><a href="#layer">模型层的那一页</a></li>
 <li><a href="#skills">技能页</a></li>
 <li><a href="#permissions">权限</a></li>
 <li><a href="#approvals">审批</a></li>
@@ -2631,6 +2655,16 @@ agent 把那个文件当成自己配置里的一层来读，
 <li><strong>对新会话生效</strong>。跑着的服务保留启动时的配置，新会话建 loop 时重新读一遍文件。
   当前这个会话想立刻换模型，用 <code>/model &lt;名字&gt;</code>。</li>
 </ul>
+<h2 id="layer">模型层的那一页（顶栏的按钮）{#layer}</h2>
+<p>顶栏上的按钮<strong>模型层</strong>在自己的一个标签页里打开模型层的那一页——就是
+<code>model-access web</code> 起的那一页：模型的表，还有写它们的表单。
+模型层的服务跟着这个标签页一起起来，服务器的词跟着地址走，
+所以那一页可以写模型的参数。</p>
+<p>标签页关了，服务也就停了：那一页每隔几秒说一声自己还在，
+不说就是没了——服务在半分钟之后停下。这个服务是 agent 的一个线程：
+agent 没了，它也没了。</p>
+<p>模型层的那一页就是模型层的那一页：agent 起服务、把页面递过去，
+它自己不写模型的参数。</p>
 <h2 id="models">模型页</h2>
 <p>模型层知道的那些配置，还有生效的是哪一个。</p>
 <p>表里先是模型层的那一个模型，然后是它注册表里的那些：带着模型名、地址、key
@@ -2928,6 +2962,21 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <td>GET</td>
 <td><code>/api/i18n/{language}</code></td>
 <td>一种语言的文案，给不想刷新页面的浏览器用</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/layer/open</code></td>
+<td>起模型层的服务，给出它那一页的地址</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/layer/ping</code></td>
+<td>模型层的那一页说自己还在</td>
+</tr>
+<tr>
+<td>GET, POST</td>
+<td><code>/layer/{path}</code></td>
+<td>模型层的那一页，由 agent 递过去</td>
 </tr>
 <tr>
 <td>PUT</td>

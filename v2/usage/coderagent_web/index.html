@@ -773,6 +773,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-page-of-the-model-layer-the-button-of-the-top-bar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The page of the model layer (the button of the top bar)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-models-page-models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2240,6 +2251,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-page-of-the-model-layer-the-button-of-the-top-bar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The page of the model layer (the button of the top bar)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-models-page-models" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2474,7 +2496,8 @@
 interface with a window around it, and the settings page writes the
 permissions for you — which is the part that is tedious in a text editor.</p>
 <p>The settings of a model are not written there: the model layer keeps them in
-a file of its own, and the page of the layer writes them.</p>
+a file of its own, and the page of the layer writes them. The button <strong>Model
+layer</strong> in the top bar opens that page of the layer in a tab of its own.</p>
 <blockquote>
 <p>中文版：<a href="../coderagent_web_zh/">网页版</a></p>
 </blockquote>
@@ -2668,6 +2691,18 @@ default reaches a user who never touched it.</p>
 A <strong>new</strong> session reads the files again, so the new permissions apply from the
 next session on. The session you are in keeps the mode it has; use <code>/model
 &lt;name&gt;</code> to switch the model right away.</p>
+<h3 id="the-page-of-the-model-layer-the-button-of-the-top-bar">The page of the model layer (the button of the top bar)</h3>
+<p>The button <strong>Model layer</strong> in the top bar opens the page of the model layer in a
+tab of its own — the page that <code>model-access web</code> starts, with the table of the
+models and the form that writes them. The service of the layer starts with the
+tab, and the word of the server goes with the address, so the page may write
+the settings of the model.</p>
+<p>The service stops when the tab is closed: the page says every few seconds that
+it is still there, and a page that does not say so is a page that is gone — the
+service stops half a minute later. The service is a thread of the agent: it is
+gone when the agent is gone.</p>
+<p>The page of the layer is the page of the layer: the agent starts the service
+and passes the page on, it does not write the settings of a model itself.</p>
 <h3 id="the-models-page-models">The models page (<code>/models</code>)</h3>
 <p>The configurations the model layer knows, and the one that is in effect.</p>
 <p>The table holds the model of the layer first, then the models of the registry
@@ -3084,6 +3119,21 @@ curl<span class="w"> </span>-N<span class="w"> </span><span class="s2">"http://1
 <td>GET</td>
 <td><code>/api/i18n/{language}</code></td>
 <td>The strings of a language, for a browser that switches without a reload</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/layer/open</code></td>
+<td>Start the service of the model layer, and give the address of its page</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/layer/ping</code></td>
+<td>The page of the layer says that it is still there</td>
+</tr>
+<tr>
+<td>GET, POST</td>
+<td><code>/layer/{path}</code></td>
+<td>The page of the model layer, passed on by the agent</td>
 </tr>
 <tr>
 <td>PUT</td>
