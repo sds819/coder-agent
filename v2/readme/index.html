@@ -599,10 +599,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-050" class="md-nav__link">
+  <a href="#whats-new-in-060" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.5.0
+        What's new in 0.6.0
       
     </span>
   </a>
@@ -2051,10 +2051,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-050" class="md-nav__link">
+  <a href="#whats-new-in-060" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.5.0
+        What's new in 0.6.0
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> and <code>pipx install coder-agent</code> do the same in one
 step and put <code>coder</code> on the path.</p>
-<p>The package is on PyPI, the current version is <code>0.5.0</code>. To follow the
+<p>The package is on PyPI, the current version is <code>0.6.0</code>. To follow the
 repository instead (<code>git</code> is needed for that):
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>.</p>
 <h3 id="upgrading">Upgrading</h3>
@@ -2207,31 +2207,20 @@ with the package, the ones that were installed from a registry are updated by
 the <strong>Check for an update</strong> button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.</p>
-<h3 id="whats-new-in-050">What's new in 0.5.0</h3>
+<h3 id="whats-new-in-060">What's new in 0.6.0</h3>
 <ul>
-<li><strong>The question of the user takes many lines</strong> — the enter sends it and the ctrl+enter (the
-  alt+enter) breaks the line, in the terminal and in the browser. The terminal gets a text area of
-  its own that keeps the path completion of the old input, and <code>ctrl+j</code> breaks the line as well,
-  for the terminals that do not speak the kitty protocol.</li>
-<li><strong>The dropdowns of the page are the ones of the browser</strong> — the list of the choices opens under
-  the field, and the note of a choice stays in the title of the option. The questions that wait
-  for an answer still ask in the middle of the screen.</li>
-<li><strong>The bubbles of the chat look like the messengers</strong> — the question is on the left with a mark
-  beside it, and the answer of the agent on the right.</li>
-<li><strong>The main model is the model in effect</strong> — the routing may not name a model for <code>main</code>: the row
-  of <code>main</code> on the page of the models is not a dropdown, it shows the model that is in effect and
-  follows the choice of "use this one".</li>
-<li><strong>The page may write again when the server is started anew</strong> — the word of the server does not
-  change between the runs, so the page in the browser keeps working. A page that may not write
-  says so under the permission mode, and it asks for the address the server printed.</li>
-<li><strong>The sessions of a directory are found however the path is written</strong> — a dot and the directory
-  it stands for are the same directory, so the history of the default <code>coder web</code> shows up in the
-  page.</li>
-<li><strong>The probe asks again when the model misses the color</strong> — a model that may see the picture but
-  misses its color is asked once more, before it is written down as a model that does not see
-  pictures.</li>
+<li><strong>The page of the model layer opens in a tab of its own</strong> — the button in the top bar starts the
+  service of the layer and opens its page in a new tab, with the word of the server so that the
+  page may write the settings of a model. The page says every few seconds that it is still there,
+  and the service stops half a minute after the tab is closed.</li>
+<li><strong>The agent says how the model is configured</strong> — the web interface prints the address of the
+  page of the model layer when it starts, and the terminal says it when the model cannot be called
+  yet: the page of the layer writes the settings of the model, and the models page chooses the
+  model of the conversation.</li>
+<li><strong>The license says where the project comes from</strong> — the package keeps its own copyright, and
+  the notice of mini-swe-agent travels with the distribution.</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.5.0">The release notes</a> have the rest.</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.6.0">The release notes</a> have the rest.</p>
 <h2 id="what-it-does">What it does</h2>
 <p><strong>Tools.</strong> Fourteen built-ins: <code>read</code>, <code>write</code>, <code>edit</code>, <code>multi_edit</code> and <code>apply_patch</code> to change
 files; <code>glob</code>, <code>grep</code> and <code>ls</code> to find code; <code>bash</code>, <code>bash_output</code> and <code>bash_kill</code> to run commands
