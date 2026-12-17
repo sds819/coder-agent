@@ -868,7 +868,9 @@ def test_a_turn_that_was_cut_off_says_why_it_ended(tmp_path):
             notices.extend(b for b in app.query(MessageBlock) if b.role == "notice")
 
     asyncio.run(go())
-    assert "ceiling of 1 model calls" in notices[0].content
+    """The ceiling is not the only thing the interface may say: on a machine
+    where no model is configured, it says that first."""
+    assert any("ceiling of 1 model calls" in notice.content for notice in notices)
 
 
 @pytest.mark.parametrize("height", [30, 20, 12, 8])

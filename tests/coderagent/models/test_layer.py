@@ -42,9 +42,12 @@ def test_the_list_never_holds_a_key(tmp_path):
     layer_config.write_model("cheap", {"model_name": "deepseek/deepseek-chat", "api_key": "sk-secret-value"})
 
     configurations = layer.configurations(_model(tmp_path))
+    cheap = next(entry for entry in configurations if entry["name"] == "cheap")
+    """The table holds every configuration of the layer: the one of the layer may
+    be there or not, so the one of the test is looked for by its name."""
 
     assert "sk-secret-value" not in str(configurations)
-    assert configurations[1]["api_key_set"] is True
+    assert cheap["api_key_set"] is True
 
 
 def test_the_model_of_the_layer_is_the_one_in_effect_when_the_file_names_none(tmp_path):

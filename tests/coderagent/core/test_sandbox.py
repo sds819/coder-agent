@@ -1,5 +1,7 @@
 """The sandbox: where the commands of the agent run."""
 
+import sys
+
 import pytest
 
 from coderagent.config.schema import SandboxConfig
@@ -103,8 +105,10 @@ def test_the_path_of_the_host_is_not_sent_to_a_remote_sandbox(tmp_path):
 
 def test_the_local_commands_run_in_the_working_directory(tmp_path):
     context = build_context(tmp_path)
-    result = BashTool().run({"command": "cd"}, context)
-    """`cd` alone prints the working directory, the way of the shell of this machine."""
+    """The way of printing the working directory is not the same everywhere:
+    `cd` alone says it on the shell of Windows and stays quiet on the one of
+    Linux. The interpreter of the tests says it the same way everywhere."""
+    result = BashTool().run({"command": f'"{sys.executable}" -c "import os; print(os.getcwd())"'}, context)
     assert str(tmp_path) in result.content
 
 
