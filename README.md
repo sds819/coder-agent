@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.5.0`. To follow the
+The package is on PyPI, the current version is `0.6.0`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,31 +56,20 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.5.0
+### What's new in 0.6.0
 
-- **The question of the user takes many lines** — the enter sends it and the ctrl+enter (the
-  alt+enter) breaks the line, in the terminal and in the browser. The terminal gets a text area of
-  its own that keeps the path completion of the old input, and `ctrl+j` breaks the line as well,
-  for the terminals that do not speak the kitty protocol.
-- **The dropdowns of the page are the ones of the browser** — the list of the choices opens under
-  the field, and the note of a choice stays in the title of the option. The questions that wait
-  for an answer still ask in the middle of the screen.
-- **The bubbles of the chat look like the messengers** — the question is on the left with a mark
-  beside it, and the answer of the agent on the right.
-- **The main model is the model in effect** — the routing may not name a model for `main`: the row
-  of `main` on the page of the models is not a dropdown, it shows the model that is in effect and
-  follows the choice of "use this one".
-- **The page may write again when the server is started anew** — the word of the server does not
-  change between the runs, so the page in the browser keeps working. A page that may not write
-  says so under the permission mode, and it asks for the address the server printed.
-- **The sessions of a directory are found however the path is written** — a dot and the directory
-  it stands for are the same directory, so the history of the default `coder web` shows up in the
-  page.
-- **The probe asks again when the model misses the color** — a model that may see the picture but
-  misses its color is asked once more, before it is written down as a model that does not see
-  pictures.
+- **The page of the model layer opens in a tab of its own** — the button in the top bar starts the
+  service of the layer and opens its page in a new tab, with the word of the server so that the
+  page may write the settings of a model. The page says every few seconds that it is still there,
+  and the service stops half a minute after the tab is closed.
+- **The agent says how the model is configured** — the web interface prints the address of the
+  page of the model layer when it starts, and the terminal says it when the model cannot be called
+  yet: the page of the layer writes the settings of the model, and the models page chooses the
+  model of the conversation.
+- **The license says where the project comes from** — the package keeps its own copyright, and
+  the notice of mini-swe-agent travels with the distribution.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.5.0) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.6.0) have the rest.
 
 ## What it does
 
