@@ -1,4 +1,6 @@
 import os
+import shutil
+import stat
 import subprocess
 from unittest.mock import patch
 
@@ -16,7 +18,24 @@ def is_singularity_available():
         return False
 
 
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+def singularity_may_make_a_sandbox():
+    """Whether singularity may make the fakeroot of a sandbox.
+
+    The binary may be there and the container may not: apptainer without the
+    setuid bit cannot run the commands of the agent in a container.
+    """
+    path = shutil.which("singularity")
+    if not path:
+        return False
+    return bool(os.stat(os.path.realpath(path)).st_mode & stat.S_ISUID)
+
+
+def singularity_is_usable():
+    """Whether the tests of the sandbox of singularity may run on this machine."""
+    return is_singularity_available() and singularity_may_make_a_sandbox()
+
+
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_config_defaults():
     """Test that SingularityEnvironmentConfig has correct default values."""
     config = SingularityEnvironmentConfig(image="python:3.11")
@@ -32,7 +51,7 @@ def test_singularity_environment_config_defaults():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_basic_execution():
     """Test basic command execution in Singularity container."""
     # Using a lightweight image that should be available or easily pulled
@@ -44,7 +63,7 @@ def test_singularity_environment_basic_execution():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_set_env_variables():
     """Test setting environment variables in the container."""
     env = SingularityEnvironment(
@@ -63,7 +82,7 @@ def test_singularity_environment_set_env_variables():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_forward_env_variables():
     """Test forwarding environment variables from host to container."""
     with patch.dict(os.environ, {"HOST_VAR": "host_value", "ANOTHER_HOST_VAR": "another_host_value"}):
@@ -81,7 +100,7 @@ def test_singularity_environment_forward_env_variables():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_forward_nonexistent_env_variables():
     """Test forwarding non-existent environment variables (should be empty)."""
     env = SingularityEnvironment(image="docker://python:3.11-slim", forward_env=["NONEXISTENT_VAR"])
@@ -92,7 +111,7 @@ def test_singularity_environment_forward_nonexistent_env_variables():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_combined_env_and_forward():
     """Test both setting and forwarding environment variables together."""
     with patch.dict(os.environ, {"HOST_VAR": "from_host"}):
@@ -106,7 +125,7 @@ def test_singularity_environment_combined_env_and_forward():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_env_override_forward():
     """Test that explicitly set env variables take precedence over forwarded ones."""
     with patch.dict(os.environ, {"CONFLICT_VAR": "from_host"}):
@@ -121,7 +140,7 @@ def test_singularity_environment_env_override_forward():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_custom_cwd():
     """Test executing commands in a custom working directory."""
     env = SingularityEnvironment(image="docker://python:3.11-slim", cwd="/tmp")
@@ -132,7 +151,7 @@ def test_singularity_environment_custom_cwd():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_cwd_parameter_override():
     """Test that the cwd parameter in execute() overrides the config cwd."""
     env = SingularityEnvironment(image="docker://python:3.11-slim", cwd="/")
@@ -143,7 +162,7 @@ def test_singularity_environment_cwd_parameter_override():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_command_failure():
     """Test that command failures are properly captured."""
     env = SingularityEnvironment(image="docker://python:3.11-slim")
@@ -153,7 +172,7 @@ def test_singularity_environment_command_failure():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_timeout():
     """Test timeout functionality returns structured output instead of raising."""
     env = SingularityEnvironment(image="docker://python:3.11-slim", timeout=1)
@@ -165,7 +184,7 @@ def test_singularity_environment_timeout():
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not is_singularity_available(), reason="Singularity not available")
+@pytest.mark.skipif(not singularity_is_usable(), reason="Singularity not usable")
 def test_singularity_environment_writable_sandbox():
     """Test that the sandbox is writable"""
     env = SingularityEnvironment(image="docker://python:3.11-slim")
