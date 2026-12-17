@@ -56,12 +56,16 @@ jobs:
           sudo chmod u+s $(which bwrap)  # ensure we can set uid permissions
       - name: Install singularity/apptainer
         run: |
-            sudo apt-get install -y wget
+            sudo apt-get install -y wget libfuse3-3 libseccomp2
             cd /tmp
             wget https://github.com/apptainer/apptainer/releases/download/v1.3.4/apptainer_1.3.4_amd64.deb
+            # The packages of apptainer need libfuse3 and libseccomp: without them
+            # the package is unpacked but not configured, and apptainer has no
+            # setuid bit: the commands of the agent cannot run in a container.
             sudo dpkg -i apptainer_1.3.4_amd64.deb || sudo apt-get install -f -y
             # Create singularity symlink for compatibility
             sudo ln -sf /usr/bin/apptainer /usr/bin/singularity
+            singularity --version
       - name: Install uv
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
