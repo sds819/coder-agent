@@ -418,7 +418,7 @@ def test_the_card_of_a_tool_call_is_shown(tmp_path):
             await pilot.press(*"run it")
             await pilot.press("enter")
             assert await _wait_for(lambda: app.query(ToolCard))
-            assert await _wait_for(lambda: app.query_one(ToolCard).content)
+            assert await _wait_for(lambda: any(card.content for card in app.query(ToolCard)))
             cards.extend(app.query(ToolCard))
 
     asyncio.run(go())
@@ -1246,7 +1246,7 @@ def test_the_output_of_a_tool_is_folded(tmp_path):
         async with app.run_test() as pilot:
             await pilot.press(*"fix it")
             await pilot.press("enter")
-            assert await _wait_for(lambda: app.query_one(ToolCard).content)
+            assert await _wait_for(lambda: any(card.content for card in app.query(ToolCard)))
             cards.extend(app.query(ToolCard))
 
     asyncio.run(go())
