@@ -1,7 +1,7 @@
 import os
-import shutil
 import stat
 import subprocess
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -21,13 +21,18 @@ def is_singularity_available():
 def singularity_may_make_a_sandbox():
     """Whether singularity may make the fakeroot of a sandbox.
 
-    The binary may be there and the container may not: apptainer without the
-    setuid bit cannot run the commands of the agent in a container.
+    The starter of the container runs as root: the binary of apptainer may be
+    there without the setuid bit of the starter, and then the commands of the
+    agent cannot run in a container.
     """
-    path = shutil.which("singularity")
-    if not path:
-        return False
-    return bool(os.stat(os.path.realpath(path)).st_mode & stat.S_ISUID)
+    return any(
+        os.stat(path).st_mode & stat.S_ISUID
+        for path in (
+            Path("/usr/libexec/apptainer/bin/starter-suid"),
+            Path("/usr/libexec/singularity/bin/starter-suid"),
+        )
+        if path.exists()
+    )
 
 
 def singularity_is_usable():
