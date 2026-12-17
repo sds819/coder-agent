@@ -845,8 +845,17 @@ def test_the_tree_of_the_files_shows_the_directories_that_are_open(tmp_path):
     asyncio.run(go())
 
 
-def test_a_turn_that_was_cut_off_says_why_it_ended(tmp_path):
+def test_a_turn_that_was_cut_off_says_why_it_ended(tmp_path, monkeypatch):
     """The agent goes quiet at the ceiling of the model calls: the user has to know."""
+    monkeypatch.setenv("MSWEA_CODER_HOME", str(tmp_path / "coder"))
+    monkeypatch.setenv("MSWEA_MODEL_HOME", str(tmp_path / "layer"))
+    (tmp_path / "coder").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "coder" / "config.yaml").write_text(
+        "model:\n  model_name: deepseek/deepseek-flash\n  models:\n    deepseek/deepseek-flash:\n      api_key: sk-test\n",
+        encoding="utf-8",
+    )
+    """A model with a key: the interface has nothing to say about the model
+    before the turn, so the notice of the ceiling is the first one."""
     call = {
         "id": "call_1",
         "type": "function",
@@ -864,13 +873,13 @@ def test_a_turn_that_was_cut_off_says_why_it_ended(tmp_path):
         async with app.run_test() as pilot:
             await pilot.press(*"run it")
             await pilot.press("enter")
-            assert await _wait_for(lambda: [b for b in app.query(MessageBlock) if b.role == "notice"])
+            assert await _wait_for(
+                lambda: [b for b in app.query(MessageBlock) if b.role == "notice" and "ceiling of 1 model calls" in b.content]
+            )
             notices.extend(b for b in app.query(MessageBlock) if b.role == "notice")
 
     asyncio.run(go())
-    """The ceiling is not the only thing the interface may say: on a machine
-    where no model is configured, it says that first."""
-    assert any("ceiling of 1 model calls" in notice.content for notice in notices)
+    assert "ceiling of 1 model calls" in notices[0].content
 
 
 @pytest.mark.parametrize("height", [30, 20, 12, 8])
