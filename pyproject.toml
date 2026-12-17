@@ -10,7 +10,7 @@ description = "A coding agent for the terminal, for the browser and as a library
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE.md"]
+license-files = ["LICENSE.md", "THIRD_PARTY_LICENSES/*"]
 keywords = ["nlp", "agents", "code", "coding-agent"]
 authors = [
     {name = "sailor", email = "sds819@126.com" },

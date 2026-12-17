@@ -222,13 +222,19 @@ And if you want to know how it was designed, see `docs/design`:
 
 ## Where it comes from
 
-This agent is built on the ideas of [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent),
-the minimal AI software engineering agent: the linear history of the messages, the commands run
-through one `bash` tool, the model layer of litellm, and the sandbox environments (Docker,
-Singularity, bubblewrap, contree, SWE-ReX) that came with it. Everything else — the agent loop,
-the tool system and the permission layer, the sessions and the event log, the context engine and
-its compaction, the memory, the sub agents and the model routing, the extensions (hooks, MCP,
-plugins, skills), the terminal interface, the web interface and the evaluation harness — is new.
+This agent descends from [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent),
+the minimal AI software engineering agent, starting from the branch at
+https://github.com/sds819/mini-swe-agent. What came along with it is the model layer of litellm,
+the sandbox environments (Docker, Singularity, bubblewrap, contree, SWE-ReX), the configuration
+loader, the Jinja2 prompt and observation templates, and the `MSWEA_` names. Everything else — the
+agent loop, the tool system and the permission layer, the sessions and the event log, the context
+engine and its compaction, the memory, the sub agents and the model routing, the extensions (hooks,
+MCP, plugins, skills), the terminal interface, the web interface and the evaluation harness — is new.
+The one thing mini-swe-agent did that this agent deliberately does not do is run a linear history
+with a single `bash` tool: both of those are why the tool system and the permission layer exist.
+
+Upstream is MIT-licensed and its copyright notice is retained in
+[THIRD_PARTY_LICENSES/mini-swe-agent-LICENSE](THIRD_PARTY_LICENSES/mini-swe-agent-LICENSE).
 
 mini-swe-agent itself is a research project of the SWE-agent team. If you found that work helpful,
 please consider citing the [SWE-agent paper](https://arxiv.org/abs/2405.15793) in your work:

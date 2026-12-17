@@ -1,0 +1,48 @@
+# Third-party notice: mini-swe-agent
+
+This project contains portions derived from **mini-swe-agent**, the minimal AI
+software engineering agent of the SWE-agent team (Princeton & Stanford NLP):
+
+- Upstream project: https://github.com/SWE-agent/mini-swe-agent
+- Documentation:   https://mini-swe-agent.com
+- Related paper:   "SWE-agent: Agent-Computer Interfaces Enable Automated Software
+  Engineering" (Yang et al., NeurIPS 2024) — https://arxiv.org/abs/2405.15793
+
+The branch this project started from is https://github.com/sds819/mini-swe-agent.
+
+The portions carried over from mini-swe-agent are the environment backends (local,
+docker, singularity, bubblewrap, contree, swerex), the configuration loader
+(`get_config_from_spec`, `recursive_merge`), the model helpers (`set_cache_control`,
+`retry`, `FormatError`), the Jinja2 prompt and observation templates, the YAML
+configuration shape and the `MSWEA_` environment variable names.
+
+The agent loop, the tool system, the context engine and the permission layer were
+written for this project and are not derived from mini-swe-agent — the history of
+that decision is in `docs/design/coderagent-design-logic.md` and
+`docs/design/coderagent-standalone.md`.
+
+mini-swe-agent is distributed under the MIT License, reproduced in full below.
+
+---
+
+MIT License
+
+Copyright (c) 2025 Kilian A. Lieret and Carlos E. Jimenez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
