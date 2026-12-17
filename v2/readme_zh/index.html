@@ -2287,11 +2287,15 @@ coder<span class="w"> </span>model<span class="w"> </span>--test<span class="w">
   <a href="https://discord.gg/AVEFbBn2rH">Discord</a> 上说。</li>
 </ul>
 <h2 id="_6">来历</h2>
-<p>这个 agent 建立在 <a href="https://github.com/SWE-agent/mini-swe-agent">mini-swe-agent</a> 的想法之上：
-消息的线性历史、只用 <code>bash</code> 一个工具跑命令、litellm 的模型层，以及随它而来的那些沙箱环境
-（Docker、Singularity、bubblewrap、contree、SWE-ReX）。其余的——agent 的循环、工具系统和权限层、
-会话和事件日志、上下文引擎和它的压缩、记忆、子 agent 和模型路由、扩展（hook、MCP、插件、
-技能）、终端界面、网页界面和评测工具——都是新的。</p>
+<p>这个 agent 派生自 <a href="https://github.com/SWE-agent/mini-swe-agent">mini-swe-agent</a>——那个最小的 AI 软件工程
+智能体，起步的分支是 <a href="https://github.com/sds819/mini-swe-agent。跟着一起过来的是">https://github.com/sds819/mini-swe-agent。跟着一起过来的是</a> litellm 的模型层、
+那些沙箱环境（Docker、Singularity、bubblewrap、contree、SWE-ReX）、配置加载器、Jinja2 的 prompt 与
+observation 模板，以及 <code>MSWEA_</code> 开头的名字。其余的——agent 的循环、工具系统和权限层、会话和事件日志、
+上下文引擎和它的压缩、记忆、子 agent 和模型路由、扩展（hook、MCP、插件、技能）、终端界面、网页界面
+和评测工具——都是新的。mini-swe-agent 有一件事这个 agent 故意不做：用线性历史加一个 <code>bash</code> 工具跑
+所有命令；恰恰因为这两点，才有了工具系统和权限层。</p>
+<p>上游以 MIT 许可发布，其版权声明保留在
+<a href="../THIRD_PARTY_LICENSES/mini-swe-agent-LICENSE">THIRD_PARTY_LICENSES/mini-swe-agent-LICENSE</a> 里。</p>
 <p>mini-swe-agent 本身是 SWE-agent 团队的研究项目。如果你觉得那部分有用，请在你的工作里引用
 <a href="https://arxiv.org/abs/2405.15793">SWE-agent 的论文</a>：</p>
 <div class="highlight"><pre><span></span><code><span class="nc">@inproceedings</span><span class="p">{</span><span class="nl">yang2024sweagent</span><span class="p">,</span>
