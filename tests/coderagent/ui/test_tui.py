@@ -874,7 +874,9 @@ def test_a_turn_that_was_cut_off_says_why_it_ended(tmp_path, monkeypatch):
             await pilot.press(*"run it")
             await pilot.press("enter")
             assert await _wait_for(
-                lambda: [b for b in app.query(MessageBlock) if b.role == "notice" and "ceiling of 1 model calls" in b.content]
+                lambda: [
+                    b for b in app.query(MessageBlock) if b.role == "notice" and "ceiling of 1 model calls" in b.content
+                ]
             )
             notices.extend(b for b in app.query(MessageBlock) if b.role == "notice")
 
