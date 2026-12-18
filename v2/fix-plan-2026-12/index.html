@@ -2007,7 +2007,7 @@
 <li><strong>验收</strong>：<code>python -m build</code> 后检查 <code>*.dist-info/METADATA</code> 的 <code>License-Expression: MIT</code> 与 <code>License-File: LICENSE.md</code>，且不再出现 <code>Lieret</code>。</li>
 <li><strong>风险</strong>：元数据字段变更属于「破坏性协议变更」——旧版本仍带旧字段，需在发版说明里点明。</li>
 </ul>
-<p>—— <strong>已完成</strong>：版权与安全策略换成项目自己的，包元数据用 SPDX 的 <code>license = "MIT"</code></p>
+<p>—— <strong>已完成</strong>：版权与安全策略换成项目自己的，包元数据用 SPDX 的 <code>license = "MIT"</code>；借鉴自 mini-swe-agent 的部分另有 <code>THIRD_PARTY_LICENSES/mini-swe-agent-LICENSE</code> 说明来源与许可</p>
 <h2 id="l0-2-bash">L0-2　<code>bash</code> 分段器不认 <code>&amp;</code>，破坏性命令被放行</h2>
 <p><strong>对应</strong> <code>P0-1</code></p>
 <ul>
