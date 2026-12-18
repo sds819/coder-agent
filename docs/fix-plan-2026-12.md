@@ -47,7 +47,7 @@
 - **验收**：`python -m build` 后检查 `*.dist-info/METADATA` 的 `License-Expression: MIT` 与 `License-File: LICENSE.md`，且不再出现 `Lieret`。
 - **风险**：元数据字段变更属于「破坏性协议变更」——旧版本仍带旧字段，需在发版说明里点明。
 
-—— **已完成**：版权与安全策略换成项目自己的，包元数据用 SPDX 的 `license = "MIT"`
+—— **已完成**：版权与安全策略换成项目自己的，包元数据用 SPDX 的 `license = "MIT"`；借鉴自 mini-swe-agent 的部分另有 `THIRD_PARTY_LICENSES/mini-swe-agent-LICENSE` 说明来源与许可
 
 ## L0-2　`bash` 分段器不认 `&`，破坏性命令被放行
 **对应** `P0-1`
