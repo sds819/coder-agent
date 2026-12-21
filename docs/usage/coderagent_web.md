@@ -157,10 +157,11 @@ one of the layer:
 model-access web
 ```
 
-That page holds a table of the models the layer knows — the model of the
-session first, then the models of the registry — and a form below it. The form
+That page holds a table of the models the layer knows — the models of its
+registry and the ones cc-switch has chosen — and a form below it. The form
 has the name of the model in the registry, the provider, the model name, the
-address, the key, the file of the aliases and the retries. **Save** writes the
+mode of the model (it chats, it embeds, it reranks), the address, the key, the
+file of the aliases and the retries. **Save** writes the
 file, **Test** tries the settings of the form out and writes nothing,
 **Add** empties the form for a new model, and every row of the table has an
 **Edit**, a **Test** and a **Delete** of its own. The answer of a test comes
@@ -170,6 +171,12 @@ shows what the model answered and the word that was said. A model that answers
 nothing is red: it did not answer. The table has a **State** column: the
 answer of the last try-out of that model — green when it answered, red when it
 did not, gray when nobody tried it out.
+
+The page speaks the language of the browser: it is written in English and in
+Chinese, and it says in which language it is written. The model of the
+conversation is not among the models of that table: it is the business of the
+caller, and the agent names it in the file of the agent (see
+[the models page](#the-models-page-models)).
 
 The agent
 reads that file as one more layer of its own configuration, so what is written
@@ -271,17 +278,16 @@ coder web: the page of the model layer: http://127.0.0.1:8765/layer/?token=…
 The second line goes straight to this page, and the terminal (`coder models`,
 `/models`) says the same address while the server runs.
 
-The third line is the page of the model layer, where the settings of the model
-are written. A model that cannot be called yet is said so as well:
+The third line is the page of the model layer, where the models of the registry
+of the layer are written. A model that cannot be called yet is said so as well:
 
 ```
 coder web: the model is not configured yet: open the page of the model layer at http://127.0.0.1:8765/layer/?token=…
-coder web: write the settings of the model there, and choose the model of the conversation on the models page.
+coder web: add the model, its address and its key to the registry of the layer there, and choose the model of the conversation on the models page.
 ```
 
-That is the first step of a fresh installation: the settings of the model go
-into the file of the layer, and the model of the conversation is chosen on the
-models page.
+That is the first step of a fresh installation: the model goes into the registry
+of the layer, and the model of the conversation is chosen on the models page.
 
 The word in the address is the one of the user, and it does not change between
 runs: the page in the browser keeps working when the server is started again. A

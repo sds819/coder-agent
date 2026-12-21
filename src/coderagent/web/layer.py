@@ -44,10 +44,10 @@ agent that passes it on, and the word of the ping is the same in both.
 def reminder(cwd: Path, url: str) -> list[str]:
     """The lines that tell the user how the model is configured.
 
-    The page of the model layer writes the settings of the model, and the
-    models page chooses the model of the conversation. A model that cannot be
-    called yet is said so: the first step of the user is the one that is
-    missing.
+    The page of the model layer writes the models of the registry of the layer,
+    and the models page chooses the model of the conversation. A model that
+    cannot be called yet is said so: the first step of the user is the one
+    that is missing.
     """
     from coderagent.models.layer import missing
 
@@ -55,7 +55,8 @@ def reminder(cwd: Path, url: str) -> list[str]:
         return [f"the page of the model layer: {url}"]
     return [
         f"the model is not configured yet: open the page of the model layer at {url}",
-        "write the settings of the model there, and choose the model of the conversation on the models page.",
+        "add the model, its address and its key to the registry of the layer there, "
+        "and choose the model of the conversation on the models page.",
     ]
 
 

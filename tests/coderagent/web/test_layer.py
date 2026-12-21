@@ -163,4 +163,5 @@ def test_the_reminder_says_that_the_model_is_not_configured(tmp_path):
     assert lines[0] == (
         "the model is not configured yet: open the page of the model layer at http://127.0.0.1:8765/layer/?token=word"
     )
+    assert "the registry of the layer" in lines[1]
     assert "choose the model of the conversation" in lines[1]

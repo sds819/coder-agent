@@ -1386,4 +1386,5 @@ def test_the_terminal_says_how_the_model_is_configured(tmp_path, monkeypatch):
     notices, address = asyncio.run(go())
 
     assert any("the page of the model layer" in notice for notice in notices)
+    assert any("the registry of the layer" in notice for notice in notices)
     assert address.startswith("http://127.0.0.1:")

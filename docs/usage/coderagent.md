@@ -191,9 +191,10 @@ configuration, so what is written there is what the next session uses.
 
 A model that cannot be called yet is said so when the agent starts: the
 interface says that the model is not configured, and it gives the address of
-the page of the model layer, where the settings of the model are written. That
-page is served by the agent while it runs, and the service of it is gone with
-the agent.
+the page of the model layer, where the models of the registry of the layer are
+written — a model, its address and its key. The model of the conversation is
+the agent's own choice: the file of the agent names it. That page is served by
+the agent while it runs, and the service of it is gone with the agent.
 
 The key of a model is never written by the agent at all: it belongs to the
 layer, and the environment variable of the provider is the safer place for it.

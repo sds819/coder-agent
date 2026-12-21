@@ -272,8 +272,8 @@ class CoderApp(App):
     def _say_model(self) -> None:
         """Say that the model is not configured yet: it is the first step of the user.
 
-        The page of the model layer writes the settings of the model, and it is
-        served here so that the address of it may be shown.
+        The page of the model layer writes the models of the registry of the
+        layer, and it is served here so that the address of it may be shown.
         """
         from coderagent.models.layer import missing
         from coderagent.web.layer import LayerService
@@ -286,7 +286,8 @@ class CoderApp(App):
         self._add_message(
             "notice",
             f"The model is not configured yet: open the page of the model layer at {service.address()}, "
-            "write the settings of the model there, and choose the model of the conversation with /model <name>.",
+            "add the model, its address and its key to the registry of the layer there, "
+            "and choose the model of the conversation with /model <name>.",
         )
 
     # -- the events of the core -------------------------------------------
