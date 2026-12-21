@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.7.1`. To follow the
+The package is on PyPI, the current version is `0.7.2`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,20 +56,14 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.7.1
+### What's new in 0.7.2
 
-- **The page of the model layer is the page of the model layer** — the agent runs the layer that is
-  installed, so the page it shows is the page of the layer: the lock names 0.10.13 now, and that
-  page knows the mode of a model (it chats, it embeds, it reranks), the models cc-switch has chosen
-  and the languages of the browser.
-- **The page of the model layer speaks the language of the browser** — the agent passes the request
-  on with the header that says which language the reader reads, so the page is written in it and
-  says so.
-- **The notice says what the page does** — the page writes the models of the registry of the layer:
-  a model, its address and its key. The model of the conversation is the choice of the agent, and
-  the agent names it in its own file. The notice in the terminal and the one of the server say so.
+- **The file of the model layer cannot break the agent** — the layer says what a model does (it
+  chats, it embeds, it reranks) and writes that in its own file. The agent knows the mode now, and
+  it leaves out what the layer writes and the agent does not know: that file belongs to the layer,
+  and the layer says what is wrong with it itself.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.7.1) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.7.2) have the rest.
 
 ## What it does
 
