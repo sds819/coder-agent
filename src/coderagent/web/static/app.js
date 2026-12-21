@@ -884,6 +884,8 @@ function restoreForm(values) {
    the log, the settings are read from the configuration. The values of the
    form are the ones of before the switch, so nothing that was typed is lost. */
 async function relocalize(values = {}) {
+  wireLayer();
+  /* The body was replaced: the button of the layer is a new element. */
   if (document.getElementById("messages")) {
     wire();
     await loadCommands().catch(() => {});
@@ -1389,6 +1391,30 @@ function enterSends(event, input, composer) {
   input.dispatchEvent(new Event("input"));
 }
 
+/* The page of the model layer opens in a tab of its own: the tab is opened
+   before the server is asked, or the browser calls it a window that was not
+   wanted and shows nothing.
+
+   The button is in the top bar, so it is on every page: every page wires it.
+   The chat page alone does not wire it, or the button of the layer would be
+   dead on the pages of the settings, the skills and the models. */
+function wireLayer() {
+  const layerButton = document.getElementById("open-layer");
+  if (!layerButton) return;
+  layerButton.onclick = async () => {
+    const tab = window.open("", "_blank");
+    const note = document.getElementById("layer-message");
+    try {
+      const answer = await api("/api/layer/open", { method: "POST" });
+      if (note) note.textContent = "";
+      if (tab) tab.location = answer.url;
+    } catch (error) {
+      if (tab) tab.close();
+      if (note) note.textContent = error.message;
+    }
+  };
+}
+
 function wire() {
   const box = messages();
   if (box) {
@@ -1491,25 +1517,6 @@ function wire() {
     denseButton.onclick = () => setDense(!state.dense);
   }
   showDense();
-
-  /* The page of the model layer opens in a tab of its own: the tab is opened
-     before the server is asked, or the browser calls it a window that was not
-     wanted and shows nothing. */
-  const layerButton = document.getElementById("open-layer");
-  if (layerButton) {
-    layerButton.onclick = async () => {
-      const tab = window.open("", "_blank");
-      const note = document.getElementById("layer-message");
-      try {
-        const answer = await api("/api/layer/open", { method: "POST" });
-        if (note) note.textContent = "";
-        if (tab) tab.location = answer.url;
-      } catch (error) {
-        if (tab) tab.close();
-        if (note) note.textContent = error.message;
-      }
-    };
-  }
 
   const listButton = document.getElementById("list-files");
   if (listButton) {
@@ -1840,6 +1847,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (saved && saved !== document.documentElement.lang) {
     await switchLanguage(saved).catch(() => {});
   }
+  wireLayer();
+  /* The button of the layer is in the top bar of every page: it is wired
+     here, and again when the language replaces the body. */
   if (document.getElementById("messages")) start();
   if (document.getElementById("permissions-form")) startSettings();
   if (document.getElementById("skills-page")) startSkills();

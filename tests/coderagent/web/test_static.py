@@ -126,6 +126,47 @@ def test_a_function_of_the_page_is_defined_once():
     assert not {name for name in names if names.count(name) > 1}
 
 
+LAYER = """
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[process.argv.length - 1], "utf8");
+const take = (name) => {
+  const start = src.indexOf("function " + name + "(");
+  const rest = src.slice(start);
+  const stop = rest.match(/\\r?\\n\\}\\r?\\n/);
+  return rest.slice(0, stop.index + stop[0].length);
+};
+const button = { onclick: null };
+const document = { getElementById: (id) => (id === "open-layer" ? button : null) };
+const code = take("wireLayer");
+const build = eval(code + "; wireLayer");
+build();
+const fail = (what) => { throw new Error(what); };
+if (!button.onclick) fail("the button of the model layer was not wired");
+"""
+"""The button of the model layer, read as the browser reads it."""
+
+
+def test_the_button_of_the_model_layer_is_wired():
+    """The button of the layer opens the page of the layer: it has to be wired
+    when the page is drawn."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    answer = subprocess.run([node, "-e", LAYER, str(JS)], capture_output=True, text=True)
+
+    assert answer.returncode == 0, answer.stderr
+
+
+def test_the_button_of_the_model_layer_is_wired_on_every_page():
+    """The button is in the top bar, so it is on every page: every page wires
+    it. The chat page alone does not wire it, or the button is dead on the
+    pages of the models, the skills and the settings."""
+    text = JS.read_text(encoding="utf-8")
+    boot = text[text.index('document.addEventListener("DOMContentLoaded"') :]
+
+    assert "wireLayer()" in boot
+
+
 def test_the_column_of_the_sidebar_is_pinned():
     assert "grid-template-columns: minmax(0, 1fr)" in CSS.read_text(encoding="utf-8")
 
