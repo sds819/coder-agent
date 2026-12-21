@@ -2621,16 +2621,18 @@ slash 命令不能带图。</p>
 写它们的是模型层的那一页：</p>
 <div class="highlight"><pre><span></span><code>model-access<span class="w"> </span>web
 </code></pre></div>
-<p>那一页上半是这一层认识的模型的表——先是会话的那一个，然后是注册表里的那些——
-下面是表单。表单里有模型在注册表里的名字、厂商、模型名、接口地址、API key、
-别名文件和重试次数。<strong>Save</strong> 写文件，<strong>Test</strong> 拿表单里的设置试一下，什么也不写；
+<p>那一页上半是这一层认识的模型的表——注册表里的那些，加上 cc-switch 选中的那些——
+下面是表单。表单里有模型在注册表里的名字、厂商、模型名、模型的用途（说话、嵌入、
+重排）、接口地址、API key、别名文件和重试次数。<strong>Save</strong> 写文件，<strong>Test</strong> 拿表单里的设置试一下，什么也不写；
 <strong>Add</strong> 把表单清空，好往里写一个新的模型；表里每一行还有自己的 <strong>Edit</strong>、
 <strong>Test</strong> 和 <strong>Delete</strong>。试试的结果在自己的一个窗口里，表格不会在读者眼前长出来。
 试试是真的说一回话：这一层跟模型说一声<strong>你好</strong>，窗口里摆出模型答了什么，
 连说出口的那句话一起摆出来。模型什么也没答，就是红的——它没答应。
 表里还有一栏<strong>状态</strong>：这个模型上一次试试的时候答没答应——答了是绿的，没答应是红的，
-没人试过是灰的。
-agent 把那个文件当成自己配置里的一层来读，
+没人试过是灰的。</p>
+<p>那一页说浏览器的语言：它有英文和中文两种，页面上也写着它是哪一种语言。主对话的模型
+不在那张表里：那是调用方的事，agent 在自己的文件里点名它（见<a href="#models">模型页</a>）。</p>
+<p>agent 把那个文件当成自己配置里的一层来读，
 所以那儿写了什么，下一个会话就用什么——模型的参数用它，模型的名字不用：
 名字是 agent 自己的选择，写在 agent 自己的文件里。</p>
 <p>模型的其他设置——思考预算（<code>model.reasoning_effort</code>）、啰嗦程度（<code>model.verbosity</code>）、
@@ -2687,11 +2689,11 @@ coder web: the page of the model layer: http://127.0.0.1:8765/layer/?token=…
 </code></pre></div>
 <p>第二行直接通到这一页。服务在跑的时候，终端里（<code>coder models</code>、<code>/models</code>）
 说的也是这个地址。</p>
-<p>第三行是模型层的那一页，模型的参数写在那里。模型还调不通的时候，还会再说一句：</p>
+<p>第三行是模型层的那一页，模型层的注册表写在那里。模型还调不通的时候，还会再说一句：</p>
 <div class="highlight"><pre><span></span><code>coder web: the model is not configured yet: open the page of the model layer at http://127.0.0.1:8765/layer/?token=…
-coder web: write the settings of the model there, and choose the model of the conversation on the models page.
+coder web: add the model, its address and its key to the registry of the layer there, and choose the model of the conversation on the models page.
 </code></pre></div>
-<p>这就是刚装好时的第一步：模型的参数写进模型层的文件，主对话模型在模型页上选。</p>
+<p>这就是刚装好时的第一步：模型进模型层的注册表，主对话模型在模型页上选。</p>
 <p>地址里那个词是用户自己的词，而且一次运行和下一次运行是一样的：服务重新起来，
 浏览器里的那一页照样能用。不能写的页面会在权限模式下面说清楚，并且请用户打开
 服务打印出来的那个地址。</p>
