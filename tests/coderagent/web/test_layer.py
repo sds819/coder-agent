@@ -5,6 +5,7 @@ import time
 
 import pytest
 import requests
+from models_access.web import TOKEN
 
 pytest.importorskip("fastapi")
 
@@ -67,10 +68,14 @@ def test_a_write_of_the_page_needs_the_word_of_the_server(make_client):
 
 def test_the_write_of_the_page_reaches_the_file_of_the_layer(make_client, tmp_path):
     """The form of the page writes the settings of the layer, in the file of the
-    layer: the agent does not write them."""
+    layer: the agent does not write them.
+
+    The page of the layer carries a word of its own in the form: the page of
+    the user is the one that knows it.
+    """
     client = make_client()
 
-    answer = client.post("/layer/", content=b"api_key=secret")
+    answer = client.post("/layer/", content=f"name=cheap&api_key=secret&token={TOKEN}".encode())
 
     assert answer.status_code == 200
     assert "secret" in (tmp_path / "layer" / "settings.yaml").read_text(encoding="utf-8")
