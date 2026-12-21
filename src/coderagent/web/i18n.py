@@ -176,7 +176,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "theme_dark": "Night",
         "nav_chat": "Chat",
         "nav_skills": "Skills",
-        "nav_models": "Models",
+        "nav_models": "Routing",
         "nav_settings": "Settings",
         "layer_button": "Model layer",
         "layer_button_title": "opens the page of the model layer in a tab of its own",
@@ -185,7 +185,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "title_chat": "chat",
         "title_settings": "settings",
         "title_skills": "skills",
-        "title_models": "models",
+        "title_models": "routing",
         "sessions": "Sessions",
         "new_session": "New session",
         "files": "Files",
@@ -230,7 +230,8 @@ STRINGS: dict[str, dict[str, str]] = {
             "The models the layer knows: the one of the session first, then the ones of "
             "the registry. A key is never shown here either."
         ),
-        "models_heading": "The models",
+        "models_heading": "The routing",
+        "models_section": "The configurations of the layer",
         "models_note": (
             "The configurations of the model layer: the model of the layer first, then the "
             "ones of its registry. Choosing one writes its name into the file of the agent; "
@@ -420,7 +421,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "theme_dark": "黑夜",
         "nav_chat": "聊天",
         "nav_skills": "技能",
-        "nav_models": "模型",
+        "nav_models": "路由",
         "nav_settings": "设置",
         "layer_button": "模型层",
         "layer_button_title": "在单独的标签页里打开模型层的页面",
@@ -429,7 +430,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "title_chat": "聊天",
         "title_settings": "设置",
         "title_skills": "技能",
-        "title_models": "模型",
+        "title_models": "路由",
         "sessions": "会话",
         "new_session": "新会话",
         "files": "文件",
@@ -469,7 +470,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "layer_keys": "key：",
         "layer_models": "这一层认识的模型",
         "layer_models_note": ("这一层知道的模型：先是会话的那一个，然后是注册表里的那些。这里同样不显示 key。"),
-        "models_heading": "模型",
+        "models_heading": "路由",
+        "models_section": "这一层有的配置",
         "models_note": (
             "模型层有的配置：先是这一层的那一个模型，然后是它注册表里的那些。"
             "选一个就是把它的名字写进 agent 自己的文件里，模型层在用模型的时候把名字解析成参数。"
