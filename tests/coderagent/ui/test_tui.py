@@ -1262,11 +1262,14 @@ def test_a_click_opens_a_step_and_folds_it_again(tmp_path):
     blocks = []
 
     async def go():
-        async with app.run_test() as pilot:
+        async with app.run_test(size=(100, 60)) as pilot:
+            """The screen is big enough for the whole turn: the click lands on the step."""
             await pilot.press(*"fix it")
             await pilot.press("enter")
             assert await _wait_for(lambda: len(app.query(MarkdownMessage)) == 2)
             blocks.extend(app.query(MarkdownMessage))
+            assert await _wait_for(lambda: blocks[0].folded)
+            """The step of the turn folds when the tool is called."""
             await pilot.click(blocks[0])
             await pilot.pause()
             assert blocks[0].folded is False
