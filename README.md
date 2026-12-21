@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.7.0`. To follow the
+The package is on PyPI, the current version is `0.7.1`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,23 +56,20 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.7.0
+### What's new in 0.7.1
 
-- **The page of the models is called the routing** — the tab of the top bar says "Routing" now, in
-  English and in Chinese: the page does not show the models of the layer, it shows which model every
-  purpose of the agent uses — the main one, the cheap one, the strong one, the ones of the summary,
-  the reflection and the review.
-- **The button of the model layer works on every page** — the button sits in the top bar, but only the
-  chat page wired it: on the pages of the skills, the settings and the routing it did nothing. Every
-  page wires it now, and switching the language does not kill it either.
-- **The contree sandbox runs on python 3.10** — `NotRequired` is not in `typing` before python 3.11, so
-  the package `typing-extensions` is a dependency now and the sandbox loads on every python the project
-  supports.
-- **The sandbox of singularity is tested where it can run** — the tests of it now ask whether the
-  container may run at all (the starter of apptainer runs as root), the CI installs the packages it
-  needs, and the tests that only passed on the machine of the author run everywhere.
+- **The page of the model layer is the page of the model layer** — the agent runs the layer that is
+  installed, so the page it shows is the page of the layer: the lock names 0.10.13 now, and that
+  page knows the mode of a model (it chats, it embeds, it reranks), the models cc-switch has chosen
+  and the languages of the browser.
+- **The page of the model layer speaks the language of the browser** — the agent passes the request
+  on with the header that says which language the reader reads, so the page is written in it and
+  says so.
+- **The notice says what the page does** — the page writes the models of the registry of the layer:
+  a model, its address and its key. The model of the conversation is the choice of the agent, and
+  the agent names it in its own file. The notice in the terminal and the one of the server say so.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.7.0) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.7.1) have the rest.
 
 ## What it does
 
