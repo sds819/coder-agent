@@ -8,7 +8,7 @@ from models_access.config import read as read_layer
 from pydantic import BaseModel, ValidationError
 
 from coderagent.compat import get_config_from_spec, recursive_merge
-from coderagent.config.schema import Config
+from coderagent.config.schema import Config, ModelConfig
 from coderagent.core.os_sandbox import FULL_ACCESS, MODES
 from coderagent.core.trust import tightened, waiting, without_untrusted
 from coderagent.paths import config_home
@@ -63,9 +63,20 @@ def config_layers(cwd: Path | None = None) -> list[tuple[str, dict]]:
     user = config_home() / "config.yaml"
     if user.exists():
         layers.append(("user", _read(user)))
-    layers.append(("model-access", {"model": _read_layer()}))
+    layers.append(("model-access", {"model": _known_model(_read_layer())}))
     """The settings of the model layer. They are the ones of the layer: it keeps them."""
     return layers
+
+
+def _known_model(settings: dict) -> dict:
+    """The settings of the layer, as the agent knows them.
+
+    The file of the layer belongs to the layer: a setting the agent does not
+    know is not a reason to refuse the whole configuration. The layer says
+    what is wrong with its own file itself.
+    """
+    known = ModelConfig.model_fields
+    return {key: value for key, value in settings.items() if key in known}
 
 
 def pending_code(cwd: Path | None = None, user_home: Path | None = None) -> dict[str, str]:

@@ -3,6 +3,7 @@
 from typing import Any
 
 from models_access.call import check_reserved
+from models_access.prices import MODES as MODEL_MODES
 from models_access.reasoning import EFFORTS
 from models_access.verbosity import VERBOSITIES
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -224,6 +225,12 @@ class ModelConfig(BaseModel):
     """How much the model thinks: minimal, low, medium, high. Empty is the default of the model."""
     verbosity: str = ""
     """How much the model says: low, medium, high. Empty is the habit of the model."""
+    mode: str = ""
+    """What the model does: it chats, it embeds, it reranks.
+
+    The layer says it, and the agent keeps it: the file of the layer is read
+    as a layer of the configuration of the agent.
+    """
     review_model: str = ""
     """The model that reviews the changes. Empty means: the model of the session."""
     capabilities: dict[str, dict[str, bool]] = Field(default_factory=dict)
@@ -273,6 +280,13 @@ class ModelConfig(BaseModel):
     def _known_verbosity(cls, value: str) -> str:
         if value and value not in VERBOSITIES:
             raise ValueError(f"unknown verbosity '{value}'. Use one of: {', '.join(VERBOSITIES)}.")
+        return value
+
+    @field_validator("mode")
+    @classmethod
+    def _known_mode(cls, value: str) -> str:
+        if value and value not in MODEL_MODES:
+            raise ValueError(f"unknown mode '{value}'. Use one of: {', '.join(MODEL_MODES)}.")
         return value
 
     @field_validator("routing")

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from coderagent.config.loader import load_config
+from coderagent.config.loader import _known_model, load_config
 from coderagent.config.schema import BUILTIN_TOOL_NAMES, DEFAULT_SYSTEM_PROMPT, Config
 from coderagent.tools.builtin import TOOL_NAMES
 
@@ -83,6 +83,24 @@ def test_the_settings_of_the_model_layer_are_read(tmp_path, monkeypatch):
     (layer / "settings.yaml").write_text("model_name: openai/gpt-5\n", encoding="utf-8")
 
     assert load_config([], cwd=tmp_path).model.model_name == "openai/gpt-5"
+
+
+def test_the_mode_of_the_model_layer_is_read(tmp_path, monkeypatch):
+    """The layer says what the model does: it chats, it embeds, it reranks."""
+    layer = tmp_path / "layer"
+    layer.mkdir()
+    monkeypatch.setenv("MSWEA_MODEL_HOME", str(layer))
+    (layer / "settings.yaml").write_text("model_name: openai/gpt-5\nmode: embedding\n", encoding="utf-8")
+
+    assert load_config([], cwd=tmp_path).model.mode == "embedding"
+
+
+def test_a_setting_of_the_layer_that_the_agent_does_not_know_is_left_out():
+    """The file of the layer is the layer's own: it cannot break the agent."""
+    assert _known_model({"model_name": "openai/gpt-5", "mode": "embedding", "of_the_future": 1}) == {
+        "model_name": "openai/gpt-5",
+        "mode": "embedding",
+    }
 
 
 def test_the_name_of_the_model_comes_from_the_file_of_the_user(tmp_path, monkeypatch):
