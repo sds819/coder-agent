@@ -627,10 +627,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#060" class="md-nav__link">
+  <a href="#070" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.6.0 有什么新的
+        0.7.0 有什么新的
       
     </span>
   </a>
@@ -2034,10 +2034,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#060" class="md-nav__link">
+  <a href="#070" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0.6.0 有什么新的
+        0.7.0 有什么新的
       
     </span>
   </a>
@@ -2154,7 +2154,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> 和 <code>pipx install coder-agent</code> 一步就装好，
 <code>coder</code> 直接在 path 上。</p>
-<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.6.0</code>。想跟着仓库走（那样要装 <code>git</code>）：
+<p>这个包已经发到 PyPI 上，现在的版本是 <code>0.7.0</code>。想跟着仓库走（那样要装 <code>git</code>）：
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>。</p>
 <h3 id="_1">升级</h3>
 <p>这个包不会自己更新——把它装上的那个安装器负责升级：</p>
@@ -2167,16 +2167,18 @@ pipx<span class="w"> </span>upgrade<span class="w"> </span>coder-agent<span clas
 <p>技能是另一回事：随包来的技能跟着包变，从注册处装来的技能由技能页上的
 <strong>检查更新</strong>按钮更新，你自己写的技能是你的——没人动它。插件没有自己的更新
 机制：它是在 path 上被找到的，靠名字信任。</p>
-<h3 id="060">0.6.0 有什么新的</h3>
+<h3 id="070">0.7.0 有什么新的</h3>
 <ul>
-<li><strong>模型层的页面开在自己的标签里</strong>——顶栏上的按钮启动模型层的服务，把它的页面开在一个新标签
-  里，带着服务器的暗号，这样页面才能写模型的设置。页面每隔几秒说自己还在，标签关掉半分钟
-  之后服务就停了。</li>
-<li><strong>agent 会说模型是怎么配的</strong>——网页界面启动的时候打印模型层页面的地址，模型还调不通的时候
-  终端也说：模型层的页面写模型的设置，模型页挑的是这一轮对话用的那个模型。</li>
-<li><strong>许可证说清项目是从哪里来的</strong>——包保留自己的版权，mini-swe-agent 的声明跟着分发一起走。</li>
+<li><strong>模型页叫路由页</strong>——顶栏上的标签现在写的是「路由」，中英文都是：这一页不问模型层有哪些模型，
+  它说的是 agent 的每个用途用哪个模型——主模型、便宜的那个、强的那个，还有总结、反思、审查用的。</li>
+<li><strong>模型层的按钮在每个页面上都管用</strong>——按钮在顶栏上，但只有聊天页给它接上了线：技能页、设置页和
+  路由页上点它没有任何反应。现在每个页面都接上它，换语言也不会把它弄死。</li>
+<li><strong>contree 的沙箱在 python 3.10 上跑得起来</strong>——<code>NotRequired</code> 在 python 3.11 之前不在 <code>typing</code> 里，
+  所以 <code>typing-extensions</code> 现在是依赖，沙箱在项目支持的每个 python 上都装得上。</li>
+<li><strong>singularity 的沙箱在跑得动的地方才测</strong>——它的测试先问容器到底能不能跑（apptainer 的 starter
+  是以 root 身份跑的），CI 把它需要的包装上了，只在作者机器上通过的测试现在到处都跑。</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.6.0">发布说明</a>里有全部内容。</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.7.0">发布说明</a>里有全部内容。</p>
 <h2 id="_2">它能做什么</h2>
 <p><strong>工具。</strong> 十四个内置工具：<code>read</code>、<code>write</code>、<code>edit</code>、<code>multi_edit</code> 和 <code>apply_patch</code> 改文件；
 <code>glob</code>、<code>grep</code> 和 <code>ls</code> 找代码；<code>bash</code>、<code>bash_output</code> 和 <code>bash_kill</code> 跑命令（也能放后台跑）；

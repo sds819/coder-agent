@@ -599,10 +599,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-060" class="md-nav__link">
+  <a href="#whats-new-in-070" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.6.0
+        What's new in 0.7.0
       
     </span>
   </a>
@@ -2051,10 +2051,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#whats-new-in-060" class="md-nav__link">
+  <a href="#whats-new-in-070" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What's new in 0.6.0
+        What's new in 0.7.0
       
     </span>
   </a>
@@ -2190,7 +2190,7 @@ pip<span class="w"> </span>install<span class="w"> </span>coder-agent
 </code></pre></div>
 <p><code>uv tool install coder-agent</code> and <code>pipx install coder-agent</code> do the same in one
 step and put <code>coder</code> on the path.</p>
-<p>The package is on PyPI, the current version is <code>0.6.0</code>. To follow the
+<p>The package is on PyPI, the current version is <code>0.7.0</code>. To follow the
 repository instead (<code>git</code> is needed for that):
 <code>pip install "coder-agent @ git+https://github.com/sds819/coder-agent"</code>.</p>
 <h3 id="upgrading">Upgrading</h3>
@@ -2207,20 +2207,23 @@ with the package, the ones that were installed from a registry are updated by
 the <strong>Check for an update</strong> button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.</p>
-<h3 id="whats-new-in-060">What's new in 0.6.0</h3>
+<h3 id="whats-new-in-070">What's new in 0.7.0</h3>
 <ul>
-<li><strong>The page of the model layer opens in a tab of its own</strong> — the button in the top bar starts the
-  service of the layer and opens its page in a new tab, with the word of the server so that the
-  page may write the settings of a model. The page says every few seconds that it is still there,
-  and the service stops half a minute after the tab is closed.</li>
-<li><strong>The agent says how the model is configured</strong> — the web interface prints the address of the
-  page of the model layer when it starts, and the terminal says it when the model cannot be called
-  yet: the page of the layer writes the settings of the model, and the models page chooses the
-  model of the conversation.</li>
-<li><strong>The license says where the project comes from</strong> — the package keeps its own copyright, and
-  the notice of mini-swe-agent travels with the distribution.</li>
+<li><strong>The page of the models is called the routing</strong> — the tab of the top bar says "Routing" now, in
+  English and in Chinese: the page does not show the models of the layer, it shows which model every
+  purpose of the agent uses — the main one, the cheap one, the strong one, the ones of the summary,
+  the reflection and the review.</li>
+<li><strong>The button of the model layer works on every page</strong> — the button sits in the top bar, but only the
+  chat page wired it: on the pages of the skills, the settings and the routing it did nothing. Every
+  page wires it now, and switching the language does not kill it either.</li>
+<li><strong>The contree sandbox runs on python 3.10</strong> — <code>NotRequired</code> is not in <code>typing</code> before python 3.11, so
+  the package <code>typing-extensions</code> is a dependency now and the sandbox loads on every python the project
+  supports.</li>
+<li><strong>The sandbox of singularity is tested where it can run</strong> — the tests of it now ask whether the
+  container may run at all (the starter of apptainer runs as root), the CI installs the packages it
+  needs, and the tests that only passed on the machine of the author run everywhere.</li>
 </ul>
-<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.6.0">The release notes</a> have the rest.</p>
+<p><a href="https://github.com/sds819/coder-agent/releases/tag/v0.7.0">The release notes</a> have the rest.</p>
 <h2 id="what-it-does">What it does</h2>
 <p><strong>Tools.</strong> Fourteen built-ins: <code>read</code>, <code>write</code>, <code>edit</code>, <code>multi_edit</code> and <code>apply_patch</code> to change
 files; <code>glob</code>, <code>grep</code> and <code>ls</code> to find code; <code>bash</code>, <code>bash_output</code> and <code>bash_kill</code> to run commands
