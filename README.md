@@ -32,7 +32,7 @@ pip install coder-agent
 `uv tool install coder-agent` and `pipx install coder-agent` do the same in one
 step and put `coder` on the path.
 
-The package is on PyPI, the current version is `0.6.0`. To follow the
+The package is on PyPI, the current version is `0.7.0`. To follow the
 repository instead (`git` is needed for that):
 `pip install "coder-agent @ git+https://github.com/sds819/coder-agent"`.
 
@@ -56,20 +56,23 @@ the **Check for an update** button of the skill page, and the ones you wrote
 yourself are yours — nothing touches them. The plugins have no update of their
 own: they are found on the path and trusted by name.
 
-### What's new in 0.6.0
+### What's new in 0.7.0
 
-- **The page of the model layer opens in a tab of its own** — the button in the top bar starts the
-  service of the layer and opens its page in a new tab, with the word of the server so that the
-  page may write the settings of a model. The page says every few seconds that it is still there,
-  and the service stops half a minute after the tab is closed.
-- **The agent says how the model is configured** — the web interface prints the address of the
-  page of the model layer when it starts, and the terminal says it when the model cannot be called
-  yet: the page of the layer writes the settings of the model, and the models page chooses the
-  model of the conversation.
-- **The license says where the project comes from** — the package keeps its own copyright, and
-  the notice of mini-swe-agent travels with the distribution.
+- **The page of the models is called the routing** — the tab of the top bar says "Routing" now, in
+  English and in Chinese: the page does not show the models of the layer, it shows which model every
+  purpose of the agent uses — the main one, the cheap one, the strong one, the ones of the summary,
+  the reflection and the review.
+- **The button of the model layer works on every page** — the button sits in the top bar, but only the
+  chat page wired it: on the pages of the skills, the settings and the routing it did nothing. Every
+  page wires it now, and switching the language does not kill it either.
+- **The contree sandbox runs on python 3.10** — `NotRequired` is not in `typing` before python 3.11, so
+  the package `typing-extensions` is a dependency now and the sandbox loads on every python the project
+  supports.
+- **The sandbox of singularity is tested where it can run** — the tests of it now ask whether the
+  container may run at all (the starter of apptainer runs as root), the CI installs the packages it
+  needs, and the tests that only passed on the machine of the author run everywhere.
 
-[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.6.0) have the rest.
+[The release notes](https://github.com/sds819/coder-agent/releases/tag/v0.7.0) have the rest.
 
 ## What it does
 
