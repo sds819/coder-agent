@@ -45,6 +45,17 @@ def test_the_page_of_the_layer_is_served(make_client):
     assert 'fetch("ping"' in answer.text
 
 
+def test_the_page_of_the_layer_speaks_the_language_of_the_browser(make_client):
+    """The page of the layer has languages of its own: the language of the
+    browser goes with the request, or the page speaks English to a reader who
+    reads Chinese."""
+    client = make_client()
+
+    answer = client.get("/layer/", headers={"Accept-Language": "zh-CN,zh;q=0.9"})
+
+    assert '<html lang="zh"' in answer.text
+
+
 def test_the_page_of_the_layer_is_opened_in_a_tab_of_its_own(make_client):
     """The button of the page opens the page of the layer, and the word of the
     server goes with it: the page writes the settings of the model."""

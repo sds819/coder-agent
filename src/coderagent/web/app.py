@@ -195,7 +195,14 @@ def create_app(
         if request.method == "POST":
             require_token(request)
         body = await request.body()
-        answer = await run_in_threadpool(request.app.state.layer.proxy, request.method, path, request.url.query, body)
+        answer = await run_in_threadpool(
+            request.app.state.layer.proxy,
+            request.method,
+            path,
+            request.url.query,
+            body,
+            request.headers.get("accept-language", ""),
+        )
         if request.query_params.get("token") == request.app.state.token:
             """The browser that opened the address of the server keeps the token."""
             answer.set_cookie(TOKEN_COOKIE, request.app.state.token, max_age=86400, samesite="lax", httponly=True)

@@ -153,18 +153,23 @@ class LayerService:
 
         return Page
 
-    def proxy(self, method: str, path: str, query: str, body: bytes) -> Response:
+    def proxy(self, method: str, path: str, query: str, body: bytes, language: str = "") -> Response:
         """The page of the layer, as the browser asks for it.
 
         The browser asks the agent, the agent asks the layer: the page of the
         layer is the one of the layer, and the heartbeat of the agent goes into
+        it.
+
+        The language of the browser goes with the request: the page of the layer
+        speaks the language of the reader, and the agent does not read it for
         it.
         """
         self.start()
         url = f"http://127.0.0.1:{self.server.server_address[1]}/{quote(path)}"
         if query:
             url = f"{url}?{query}"
-        answer = requests.request(method, url, data=body or None, timeout=120)
+        headers = {"Accept-Language": language} if language else {}
+        answer = requests.request(method, url, data=body or None, headers=headers, timeout=120)
         return Response(
             answer.content,
             status_code=answer.status_code,
